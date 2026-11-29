@@ -65,7 +65,9 @@ export interface TooltipOptions {
   target?: HTMLElement | string;
   // 提示内容，可传字符串或 DOM 节点
   content?: TooltipContent;
-  // content 为字符串时是否按 HTML 解析
+  // content 为字符串时是否按 HTML 解析（与 button / checkbox / select 的 html 选项一致）
+  html?: boolean;
+  // 旧名称，等价于 html，保留以兼容已有用法
   rawContent?: boolean;
   // 主题，dark / light
   effect?: TooltipEffect;
@@ -400,7 +402,7 @@ export default class Tooltip {
 
     if (isNull(content) || isUndefined(content)) return;
     if (isString(content)) {
-      if (this.options.rawContent) {
+      if (this.options.html || this.options.rawContent) {
         node.innerHTML = content;
       } else {
         node.textContent = content;

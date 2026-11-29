@@ -40,8 +40,8 @@ const button = picker.plugins.ewColorPickerButton
 | `enableSure` | `(enable = true) => void` | 显示/隐藏确定按钮 |
 | `enableButtons` | `(enable = true) => void` | 同时控制两个按钮 |
 | `hasClear` / `hasSure` | `boolean`（getter/setter） | setter 会重新渲染 |
-| `setClearText` | `(text: string) => void` | 修改清空文案 |
-| `setSureText` | `(text: string) => void` | 修改确定文案 |
+| `setClearText` | `(text: string \| HTMLElement) => void` | 修改清空文案 |
+| `setSureText` | `(text: string \| HTMLElement) => void` | 修改确定文案 |
 | `setDisabled` | `(disabled: boolean) => void` | 设置按钮 `disabled` 属性 |
 | `updateOptions` | `() => void` | 重新读取配置并重绘（延后一帧以避开 ColorMode） |
 | `onClearColor` | `() => void` | 执行清空逻辑（防抖 100ms） |
@@ -141,7 +141,8 @@ button.destroy()
 
 | 选项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| text | string | `''` | 按钮文案 |
+| text | `string \| HTMLElement` | `''` | 按钮文案；传节点可插入图标 |
+| html | boolean | `false` | `text` 为字符串时是否按 HTML 解析（XSS 风险，见下） |
 | type | `default \| primary \| danger \| text` | `default` | 类型 |
 | size | `small \| default \| large` | `default` | 尺寸 |
 | disabled | boolean | `false` | 是否禁用 |
@@ -151,6 +152,18 @@ button.destroy()
 | onClick | `(event) => void` | - | 点击回调 |
 
 方法：`setText()`、`setDisabled()`、`setType()`、`isDisabled()`、`getElement()`、`destroy()`。
+
+::: tip 图标与 HTML
+推荐传入 `HTMLElement`，样式与事件都可控：
+
+```ts
+const icon = document.createElement('span')
+icon.className = 'my-icon'
+new Button.Button({ text: icon })
+```
+
+`html: true` 时字符串会走 `innerHTML`，**只适用于可信内容**；内容来自用户输入或接口时存在 XSS 风险，务必先做转义或过滤。
+:::
 
 完整示例见 [examples/23-button.html](https://github.com/eveningwater/ew-color-picker/blob/master/examples/23-button.html)。
 

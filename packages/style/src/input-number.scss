@@ -75,3 +75,220 @@ $prefix: "ew-" !default;
   margin: 0 auto;
   pointer-events: none;
 }
+
+/* 横向步进：− 值 ＋ 单行 */
+.#{$prefix}input-number--horizontal {
+  border-radius: var(--input-number-radius, 10px);
+}
+.#{$prefix}input-number--horizontal:focus-within {
+  border-color: #1677ff;
+  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.12);
+}
+.#{$prefix}input-number--horizontal .#{$prefix}input-number__button {
+  width: var(--input-number-buttons-width, 32px);
+  height: 100%;
+  flex: 0 0 auto;
+}
+.#{$prefix}input-number--horizontal .#{$prefix}input-number__button:hover {
+  background: #f5f5f5;
+  color: #1677ff;
+}
+.#{$prefix}input-number--horizontal .#{$prefix}input-number__button--down {
+  border-right: 1px solid #e5e6eb;
+  border-bottom: none;
+}
+.#{$prefix}input-number--horizontal .#{$prefix}input-number__button--up {
+  border-left: 1px solid #e5e6eb;
+  border-bottom: none;
+}
+.#{$prefix}input-number--horizontal .#{$prefix}input-number__icon {
+  width: 12px;
+  height: 12px;
+  flex-basis: 12px;
+}
+.#{$prefix}input-number--horizontal .#{$prefix}input-number__input {
+  text-align: center;
+}
+
+/* 尺寸 */
+.#{$prefix}input-number--small {
+  height: var(--input-number-height-sm, 28px);
+}
+.#{$prefix}input-number--large {
+  height: var(--input-number-height-lg, 38px);
+}
+
+/* 内前缀 / 内后缀 */
+.#{$prefix}input-number__prefix,
+.#{$prefix}input-number__suffix {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  color: #999;
+  font-size: var(--input-number-input-font-size, 13px);
+  white-space: nowrap;
+}
+.#{$prefix}input-number__prefix {
+  padding-left: 8px;
+}
+.#{$prefix}input-number__suffix {
+  padding-right: 8px;
+}
+
+/* 外置前后缀 */
+.#{$prefix}input-number__addon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding: 0 8px;
+  background: #fafafa;
+  color: #666;
+  font-size: var(--input-number-input-font-size, 13px);
+  white-space: nowrap;
+}
+.#{$prefix}input-number__addon--before {
+  border-right: 1px solid #e5e6eb;
+}
+
+/* 清除按钮 */
+.#{$prefix}input-number__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  /* 根节点为 stretch，固定高度的清除按钮需单独居中，否则会贴顶 */
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  margin: 0 6px 0 4px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #c9cdd4;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+.#{$prefix}input-number__clear:hover {
+  background: #909399;
+}
+.#{$prefix}input-number__clear--hidden {
+  display: none;
+}
+
+/* 变体 */
+.#{$prefix}input-number--filled {
+  background: #f5f5f5;
+  border-color: transparent;
+}
+.#{$prefix}input-number--filled:focus-within {
+  background: #fff;
+  border-color: #4096ef;
+}
+.#{$prefix}input-number--borderless {
+  background: transparent;
+  border-color: transparent;
+}
+.#{$prefix}input-number--borderless:focus-within {
+  border-color: transparent;
+}
+.#{$prefix}input-number--underlined {
+  background: transparent;
+  border-width: 0 0 var(--input-number-border-width, 1.5px) 0;
+  border-radius: 0;
+}
+
+/* 状态 */
+.#{$prefix}input-number--error,
+.#{$prefix}input-number--error:focus-within {
+  border-color: #ff4d4f;
+}
+.#{$prefix}input-number--warning,
+.#{$prefix}input-number--warning:focus-within {
+  border-color: #faad14;
+}
+
+/* 只读 / 禁用 */
+.#{$prefix}input-number--readonly,
+.#{$prefix}input-number--disabled {
+  background: #f5f5f5;
+  cursor: not-allowed;
+}
+.#{$prefix}input-number--disabled .#{$prefix}input-number__input {
+  cursor: not-allowed;
+  color: #b0b3b8;
+}
+.#{$prefix}input-number__button:disabled {
+  cursor: not-allowed;
+  color: #c9cdd4;
+  background: transparent;
+}
+
+/* 拨轮模式 */
+$spinner-height: 84px !default;
+$spinner-item-height: 28px !default;
+.#{$prefix}input-number--spinner {
+  height: auto;
+  border: none;
+  background: transparent;
+  overflow: visible;
+}
+.#{$prefix}input-number__input--hidden {
+  display: none;
+}
+.#{$prefix}input-number__spinner {
+  position: relative;
+  width: 100%;
+  height: $spinner-height;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 28%,
+    #000 72%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 28%,
+    #000 72%,
+    transparent
+  );
+}
+.#{$prefix}input-number__spinner-list {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+/* 上下留白让首尾项也能滚动到正中，与 scrollTop = index * 行高 的算法对齐 */
+.#{$prefix}input-number__spinner-list::before,
+.#{$prefix}input-number__spinner-list::after {
+  content: "";
+  display: block;
+  height: calc((#{$spinner-height} - #{$spinner-item-height}) / 2);
+}
+.#{$prefix}input-number__spinner-list::-webkit-scrollbar {
+  display: none;
+}
+.#{$prefix}input-number__spinner-item {
+  height: $spinner-item-height;
+  line-height: $spinner-item-height;
+  text-align: center;
+  font-size: var(--input-number-input-font-size, 13px);
+  color: #999;
+  scroll-snap-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.2s;
+}
+.#{$prefix}input-number__spinner-item:hover {
+  color: #4096ef;
+}
+.#{$prefix}input-number__spinner-item--active {
+  color: #222;
+  font-weight: 600;
+}

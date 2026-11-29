@@ -5,6 +5,7 @@ import {
   addClass,
   removeClass,
   setAttr,
+  setContent,
   removeElement,
   insertNode,
   extend,
@@ -15,7 +16,10 @@ import {
 
 export interface CheckboxOptions {
   checked?: boolean;
-  label?: string;
+  // 字符串按纯文本渲染；传 HTMLElement 可插入图标等节点
+  label?: string | HTMLElement;
+  // label 为字符串时是否按 HTML 解析（存在 XSS 风险，仅限可信内容）
+  html?: boolean;
   disabled?: boolean;
   size?: "small" | "default" | "large";
   prefix?: string;
@@ -72,7 +76,9 @@ export default class Checkbox {
 
     this.labelText = create<HTMLSpanElement>("span");
     addClass(this.labelText, `${p}checkbox__label`);
-    this.labelText.textContent = this.options.label || "";
+    setContent(this.labelText, this.options.label || "", {
+      html: this.options.html,
+    });
 
     insertNode(this.container, this.input);
     insertNode(this.container, this.box);
@@ -126,9 +132,9 @@ export default class Checkbox {
     }
   }
 
-  public setLabel(label: string) {
+  public setLabel(label: string | HTMLElement) {
     if (this.labelText) {
-      this.labelText.textContent = label || "";
+      setContent(this.labelText, label || "", { html: this.options.html });
     }
     this.options.label = label;
   }

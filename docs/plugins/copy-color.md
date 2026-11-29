@@ -21,7 +21,8 @@ description: 'Copy the current color value to the clipboard with one click: a ro
 | --- | --- | --- | --- |
 | `showCopyColor` | `boolean` | `true` | Set `false` to hide the copy button |
 | `copyColorText` | `string` | `'复制颜色到剪贴板'` | Button `title` / `aria-label` |
-| `copiedText` | `string` | `'已复制'` | Text of the success toast shown for 1.5s |
+| `copiedText` | `string \| HTMLElement` | `'已复制'` | Text of the success toast shown for 1.5s; pass a node to embed an icon |
+| `copiedTextHtml` | `boolean` | `false` | Parse `copiedText` as HTML when it is a string (XSS risk, trusted content only) |
 | `onCopyColor` | `(color: string) => void` | — | Called with the copied color value |
 
 ```ts

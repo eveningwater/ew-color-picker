@@ -53,6 +53,13 @@ $prefix: "ew-" !default;
   color: #999;
 }
 
+/* 富内容（节点 / HTML）：图标与文字水平居中对齐 */
+.#{$prefix}select__value--rich {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .#{$prefix}select__clear {
   display: inline-flex;
   align-items: center;
@@ -135,6 +142,13 @@ $prefix: "ew-" !default;
   text-overflow: ellipsis;
   cursor: pointer;
   transition: background 0.15s;
+}
+
+.#{$prefix}select__option--rich {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-overflow: clip;
 }
 
 .#{$prefix}select__option:hover,

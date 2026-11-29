@@ -14,6 +14,7 @@ import {
   $,
   off,
   setAttr,
+  setContent,
   debounce,
   colorToRgba,
   colorRgbaToHsva,
@@ -22,8 +23,12 @@ import {
 import { ewColorPickerOptions } from "@ew-color-picker/core";
 
 export interface ButtonOptions {
-  clearText?: string;
-  sureText?: string;
+  // 字符串按纯文本渲染；传 HTMLElement 可插入图标等节点
+  clearText?: string | HTMLElement;
+  sureText?: string | HTMLElement;
+  // 对应文案为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容）
+  clearTextHtml?: boolean;
+  sureTextHtml?: boolean;
   clear?: Function;
   sure?: Function;
   showButton?: boolean;
@@ -250,15 +255,15 @@ export default class ewColorPickerButtonPlugin {
     this.ewColorPicker.hidePanel();
   }
 
-  setClearText(text: string) {
+  setClearText(text: string | HTMLElement) {
     if (this.clearButton) {
-      this.clearButton.textContent = text;
+      setContent(this.clearButton, text, { html: this.options.clearTextHtml });
     }
   }
 
-  setSureText(text: string) {
+  setSureText(text: string | HTMLElement) {
     if (this.sureButton) {
-      this.sureButton.textContent = text;
+      setContent(this.sureButton, text, { html: this.options.sureTextHtml });
     }
   }
 

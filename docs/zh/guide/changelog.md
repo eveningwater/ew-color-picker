@@ -5,6 +5,27 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.14
+
+### 新增
+
+- `@ew-color-picker/input-number` 全面对齐 antd InputNumber：`allowClear`（支持配置对象、自定义图标与 `onClear`）、`defaultValue`、`formatter` / `parser`、`decimalSeparator`、`stringMode`（字符串高精度）、`mode: 'spinner'` 滚动拨轮、`controlsPosition: 'horizontal'` 横向 `− 值 ＋` 步进、`status`、`variant`（含 `underlined`）、`size` 增加 `medium`、`controls` 自定义图标，以及 `keyboard` / `changeOnWheel` / `changeOnBlur`
+- `@ew-color-picker/input-number` 新增 `prefixContent` / `suffixContent` / `addonBefore` / `addonAfter`、语义化 `classNames` / `styles`（支持对象与函数）、`id` / `name` / `autoFocus`
+- `@ew-color-picker/input-number` 回调与实例方法：`onChange(value, info)` 携带 `up` / `down` / `blur` / `clear` / `input` 事件类型，新增 `onStep`、`onClear`、`onPressEnter`，实例新增 `focus()` / `blur()` / `nativeElement`
+- Button、Checkbox、Select、CopyColor、Eyedropper、Tooltip 的文案与选项支持传入 `HTMLElement`，并统一提供 `html` / `*Html` 选项按 HTML 解析字符串（存在 XSS 风险，仅限可信内容）
+- 新增聚合样式入口 `@ew-color-picker/style/dist/all.css`，可一次性引入核心与全部插件/组件样式
+
+### 修复
+
+- `@ew-color-picker/input-number` 清除按钮未垂直居中（受根节点 `align-items: stretch` 影响贴顶）
+- `@ew-color-picker/input-number` 拨轮模式不再渲染步进/清除按钮，并修正初始滚动与吸附算法，避免初始值与选中项错位；选中项增加高亮
+- `@ew-color-picker/input-number` `precision` 改为按候选值推断，避免输入过程中被提前截断
+
+### 文档
+
+- 中英文 InputNumber 文档补齐全部新参数、方法与示例，并新增示例 `examples/25-input-number-full.html`
+- 更新中英文更新日志与 README 版本号
+
 ## 2.0.13
 
 ### 修复

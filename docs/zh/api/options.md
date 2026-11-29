@@ -30,8 +30,10 @@ new ewColorPicker({ el: '#picker', defaultColor: '#6366f1' })
 | `isClickOutside` | `boolean` | `true` | 点击容器外部时收起面板 |
 | `hueDirection` | `'vertical' \| 'horizontal'` | `'vertical'` | 色相滑块方向 |
 | `alphaDirection` | `'vertical' \| 'horizontal'` | `'vertical'` | 透明度滑块方向 |
-| `clearText` | `string` | `'清空'` | 清空按钮文本 |
-| `sureText` | `string` | `'确定'` | 确定按钮文本 |
+| `clearText` | `string \| HTMLElement` | `'清空'` | 清空按钮文本；传节点可插入图标 |
+| `sureText` | `string \| HTMLElement` | `'确定'` | 确定按钮文本；传节点可插入图标 |
+| `clearTextHtml` | `boolean` | `false` | `clearText` 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容） |
+| `sureTextHtml` | `boolean` | `false` | `sureText` 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容） |
 | `togglePickerAnimation` | `'default' \| 'height' \| 'opacity'` | `'default'` | 面板开合动画 |
 | `pickerAnimationTime` | `number` | `200` | 动画时长（毫秒，上限 10000） |
 | `autoPanelPosition` | `boolean` | `false` | 面板自动定位（需注册 Box 插件且未关闭 `hasBox`） |

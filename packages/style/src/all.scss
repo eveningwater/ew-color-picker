@@ -1,0 +1,10 @@
+// 聚合样式入口：一次引入核心与全部插件/组件样式。
+// 适合「不想逐个确认依赖」的场景（例如 select 需要同时引入 tooltip 样式）；
+// 只想按需加载时仍可单独引入 index.css、select.css 等。
+@import './index.scss';
+@import './input-number.scss';
+@import './select.scss';
+@import './checkbox.scss';
+@import './tooltip.scss';
+@import './input.scss';
+@import './button.scss';

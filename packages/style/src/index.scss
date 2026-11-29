@@ -516,6 +516,10 @@ $prefix: "ew-" !default;
 
 // 按钮
 .#{$prefix}color-picker-drop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   padding: var(--btn-padding);
   font-size: var(--btn-font-size);
   border-radius: var(--btn-radius);
@@ -1083,6 +1087,9 @@ $prefix: "ew-" !default;
 // 复制成功提示气泡
 .#{$prefix}color-picker-copy-tip {
   position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   left: calc(100% + 8px);
   top: 50%;
   padding: 3px 8px;

@@ -26,7 +26,8 @@ EyeDropper API 目前在 Chromium 系浏览器（Chrome / Edge 等）中可用�
 | 配置 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `showEyedropper` | `boolean` | `true` | `false` 时隐藏按钮；浏览器不支持时始终不渲染 |
-| `eyedropperText` | `string` | `undefined` | 按钮的 `title` / `aria-label`（缺省为 `'取色'`）；设置后同时作为可见文本显示 |
+| `eyedropperText` | `string \| HTMLElement` | `undefined` | 按钮的 `title` / `aria-label`（缺省为 `'取色'`）；设置后同时作为可见文本显示，传节点可插入图标 |
+| `eyedropperTextHtml` | `boolean` | `false` | `eyedropperText` 为字符串时是否按 HTML 解析可见文本（XSS 风险，仅限可信内容；`title` / `aria-label` 始终取纯文本） |
 | `onEyedropperPick` | `(color: string) => void` | - | 取色成功回调，参数为 `sRGBHex` 颜色值 |
 
 ```ts

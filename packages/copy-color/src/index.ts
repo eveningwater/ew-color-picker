@@ -7,6 +7,7 @@ import {
   removeClass,
   setAttr,
   setStyle,
+  setContent,
   insertNode,
   removeElement,
   isFunction,
@@ -22,12 +23,19 @@ import {
 export interface CopyColorOptions {
   showCopyColor?: boolean;
   copyColorText?: string;
-  copiedText?: string;
+  // 复制成功提示；字符串按纯文本渲染，传 HTMLElement 可插入图标等节点
+  copiedText?: string | HTMLElement;
+  // copiedText 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容）
+  copiedTextHtml?: boolean;
   onCopyColor?: (color: string) => void;
 }
 
 const DEFAULT_COPY_TEXT = "复制颜色到剪贴板";
 const DEFAULT_COPIED_TEXT = "已复制";
+
+// title / aria-label 只接受纯文本，节点取其 textContent
+const toText = (value: string | HTMLElement): string =>
+  typeof value === "string" ? value : value.textContent || "";
 
 export default class ewColorPickerCopyColorPlugin {
   static pluginName = "ewColorPickerCopyColor";
@@ -103,7 +111,10 @@ export default class ewColorPickerCopyColorPlugin {
     this.tip = create<HTMLDivElement>("div");
     addClass(this.tip, `${this.prefix}color-picker-copy-tip`);
     setAttr(this.tip, { role: "status", "aria-live": "polite" });
-    this.tip.textContent = this.options.copiedText || DEFAULT_COPIED_TEXT;
+    this.tip.textContent = "";
+    setContent(this.tip, this.options.copiedText || DEFAULT_COPIED_TEXT, {
+      html: this.options.copiedTextHtml,
+    });
 
     insertNode(this.container, this.button);
     insertNode(this.container, this.tip);
@@ -221,12 +232,14 @@ export default class ewColorPickerCopyColorPlugin {
     if (!this.button) return;
 
     const copiedText = this.options.copiedText || DEFAULT_COPIED_TEXT;
-    setAttr(this.button, { title: copiedText, "aria-label": copiedText });
+    const copiedTextStr = toText(copiedText);
+    setAttr(this.button, { title: copiedTextStr, "aria-label": copiedTextStr });
     addClass(this.button, `${this.prefix}color-picker-copy-btn-copied`);
 
     // 弹出复制成功提示气泡
     if (this.tip) {
-      this.tip.textContent = copiedText;
+      this.tip.textContent = "";
+      setContent(this.tip, copiedText, { html: this.options.copiedTextHtml });
       addClass(this.tip, `${this.prefix}color-picker-copy-tip-show`);
     }
 

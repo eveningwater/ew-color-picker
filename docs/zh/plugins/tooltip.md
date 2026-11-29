@@ -65,8 +65,9 @@ tooltip.destroy()
 | --- | --- | --- | --- |
 | `prefix` | `string` | `'ew-'` | 类名前缀，需与选择器前缀保持一致 |
 | `target` | `HTMLElement \| string` | — | 触发元素（或选择器），自动绑定触发事件 |
-| `content` | `string \| HTMLElement` | — | 提示内容；`rawContent` 开启时字符串按 HTML 解析 |
-| `rawContent` | `boolean` | `false` | 是否把字符串内容按 HTML 渲染 |
+| `content` | `string \| HTMLElement` | — | 提示内容；`html` 开启时字符串按 HTML 解析 |
+| `html` | `boolean` | `false` | 是否把字符串内容按 HTML 渲染（推荐，与 Button / Checkbox / Select 一致） |
+| `rawContent` | `boolean` | `false` | `html` 的旧名称，等价，保留兼容 |
 | `effect` | `'dark' \| 'light'` | `'dark'` | 主题 |
 | `placement` | `TooltipPlacement` | `'bottom'` | 首选方位，支持 12 种（`top`、`top-start`、`left-end` 等） |
 | `fallbackPlacements` | `TooltipPlacement[]` | `[]` | 首选方位放不下时的候选方位，默认取反方向 |
@@ -147,7 +148,7 @@ tooltip.on('visibleChange', (visible) => console.log(visible))
 
 - `el-tooltip` 的插槽在原生 DOM 中由 `content`（字符串 / `HTMLElement`）和真实触发元素（`target`）替代，默认插槽没有直接对应物。
 - `transition` 只是额外类名，需要你自己提供对应 CSS；默认淡入淡出已内置。
-- `rawContent` 会原样渲染 HTML，请自行对不可信内容做转义。
+- `html`（或旧名称 `rawContent`）会原样渲染 HTML，请自行对不可信内容做转义。
 
 ## 示例
 

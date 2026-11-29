@@ -36,8 +36,8 @@ description: 'Clear and Sure buttons: custom labels, visibility toggles, disable
 | `enableSure` | `(enable = true) => void` | Show/hide Sure |
 | `enableButtons` | `(enable = true) => void` | Both |
 | `hasClear` / `hasSure` | `boolean` getter/setter | Re-render |
-| `setClearText` | `(text: string) => void` | Change label |
-| `setSureText` | `(text: string) => void` | Change label |
+| `setClearText` | `(text: string \| HTMLElement) => void` | Change label |
+| `setSureText` | `(text: string \| HTMLElement) => void` | Change label |
 | `setDisabled` | `(disabled: boolean) => void` | Toggle `disabled` |
 | `updateOptions` | `() => void` | Re-read and redraw (deferred one frame) |
 | `onClearColor` | `() => void` | Clear logic (100ms debounce) |
@@ -115,9 +115,21 @@ button.setDisabled(true)
 button.destroy()
 ```
 
-Options: `text`, `type` (`default | primary | danger | text`), `size`, `disabled`, `block`, `nativeType`, `prefix`, `onClick`.
+Options: `text` (`string | HTMLElement`), `html`, `type` (`default | primary | danger | text`), `size`, `disabled`, `block`, `nativeType`, `prefix`, `onClick`.
 
 Methods: `setText()`, `setDisabled()`, `setType()`, `isDisabled()`, `getElement()`, `destroy()`.
+
+::: tip Icons and HTML
+Passing an `HTMLElement` is the recommended way to put an icon inside the button — styles and events stay under your control:
+
+```ts
+const icon = document.createElement('span')
+icon.className = 'my-icon'
+new Button({ text: icon })
+```
+
+With `html: true`, a string is written via `innerHTML`; **trusted content only**, since untrusted input introduces XSS risk.
+:::
 
 See [examples/23-button.html](https://github.com/eveningwater/ew-color-picker/blob/master/examples/23-button.html).
 

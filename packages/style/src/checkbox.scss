@@ -17,6 +17,13 @@ $prefix: "ew-" !default;
   box-sizing: border-box;
 }
 
+/* 标签支持插入图标等节点，与文字水平居中对齐 */
+.#{$prefix}checkbox__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--checkbox-gap, 6px);
+}
+
 // 原生 input 只保留语义与键盘能力，视觉交给自定义方块
 .#{$prefix}checkbox__input {
   position: absolute;

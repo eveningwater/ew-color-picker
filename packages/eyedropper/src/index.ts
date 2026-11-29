@@ -5,6 +5,7 @@ import {
   create,
   addClass,
   setAttr,
+  setContent,
   insertNode,
   removeElement,
   isFunction,
@@ -18,7 +19,10 @@ import {
 
 export interface EyedropperOptions {
   showEyedropper?: boolean;
-  eyedropperText?: string;
+  // 按钮文字；字符串按纯文本渲染，传 HTMLElement 可插入图标等节点
+  eyedropperText?: string | HTMLElement;
+  // eyedropperText 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容）
+  eyedropperTextHtml?: boolean;
   onEyedropperPick?: (color: string) => void;
 }
 
@@ -78,19 +82,27 @@ export default class ewColorPickerEyedropperPlugin {
     this.container = create<HTMLDivElement>("div");
     addClass(this.container, `${this.prefix}color-picker-eyedropper-group`);
 
+    const label = this.options.eyedropperText;
+    // title / aria-label 只接受纯文本，节点取其 textContent
+    const labelText = label
+      ? typeof label === "string"
+        ? label
+        : label.textContent || "取色"
+      : "取色";
+
     this.button = create<HTMLButtonElement>("button");
     addClass(this.button, `${this.prefix}color-picker-eyedropper-btn`);
     setAttr(this.button, {
       type: "button",
-      title: this.options.eyedropperText || "取色",
-      "aria-label": this.options.eyedropperText || "取色",
+      title: labelText,
+      "aria-label": labelText,
     });
     this.button.innerHTML = eyedropperIcon(undefined, 16, this.prefix);
 
-    if (this.options.eyedropperText) {
+    if (label) {
       const text = create<HTMLSpanElement>("span");
       addClass(text, `${this.prefix}color-picker-eyedropper-text`);
-      text.textContent = this.options.eyedropperText;
+      setContent(text, label, { html: this.options.eyedropperTextHtml });
       insertNode(this.button, text);
     }
 

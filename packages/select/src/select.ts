@@ -5,6 +5,7 @@ import {
   addClass,
   removeClass,
   setAttr,
+  setContent,
   removeElement,
   insertNode,
   extend,
@@ -16,9 +17,12 @@ import {
 import Tooltip, { isTextTruncated } from "@ew-color-picker/tooltip";
 
 export interface SelectOption {
-  label: string;
+  // 字符串按纯文本渲染；传 HTMLElement 可插入色块、图标等节点
+  label: string | HTMLElement;
   value: string | number;
   disabled?: boolean;
+  // label 为字符串时是否按 HTML 解析（存在 XSS 风险，仅限可信内容）
+  html?: boolean;
 }
 
 export interface SelectOptions {
@@ -144,7 +148,10 @@ export default class Select {
         role: "option",
         "data-select-index": String(index),
       });
-      option.textContent = item.label;
+      if (this.isRichLabel(item)) {
+        addClass(option, `${p}select__option--rich`);
+      }
+      setContent(option, item.label, { html: item.html });
       if (item.disabled) {
         addClass(option, `${p}select__option--disabled`);
         setAttr(option, { "aria-disabled": "true" });
@@ -176,6 +183,11 @@ export default class Select {
     });
   }
 
+  // 富内容（节点或 HTML 字符串）改用 flex 排版，纯文本仍保留省略号截断
+  private isRichLabel(item: SelectOption): boolean {
+    return typeof item.label !== "string" || Boolean(item.html);
+  }
+
   private updateDisplayValue() {
     const p = this.prefix;
     const matched = this.items.find(
@@ -184,13 +196,20 @@ export default class Select {
     const isEmpty = this.currentValue === undefined || this.currentValue === "";
 
     if (this.valueText) {
+      removeClass(this.valueText, `${p}select__value--rich`);
       if (isEmpty) {
-        this.valueText.textContent = this.options.placeholder || "";
+        setContent(this.valueText, this.options.placeholder || "");
         addClass(this.valueText, `${p}select__value--placeholder`);
       } else {
-        this.valueText.textContent = matched
-          ? matched.label
-          : String(this.currentValue);
+        if (matched && this.isRichLabel(matched)) {
+          addClass(this.valueText, `${p}select__value--rich`);
+        }
+        // 下拉项与触发器要同时展示，节点必须克隆一份
+        setContent(
+          this.valueText,
+          matched ? matched.label : String(this.currentValue),
+          { html: matched && matched.html, clone: true }
+        );
         removeClass(this.valueText, `${p}select__value--placeholder`);
       }
     }

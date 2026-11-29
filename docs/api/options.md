@@ -193,8 +193,10 @@ Gap is 5px; out-of-viewport positions are adjusted automatically.
 
 | Option | Type | Default |
 | --- | --- | --- |
-| `clearText` | `string` | `'清空'` |
-| `sureText` | `string` | `'确定'` |
+| `clearText` | `string \| HTMLElement` | `'清空'` |
+| `sureText` | `string \| HTMLElement` | `'确定'` |
+| `clearTextHtml` | `boolean` | `false` |
+| `sureTextHtml` | `boolean` | `false` |
 
 Change them for i18n:
 

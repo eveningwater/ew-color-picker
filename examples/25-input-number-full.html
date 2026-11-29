@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>25. 数字输入框全能力</title>
+    <link rel="stylesheet" href="../packages/style/dist/index.css">
+    <link rel="stylesheet" href="../packages/style/dist/input-number.css">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; background: #f5f5f5; }
+        .demo { max-width: 880px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; }
+        .item { margin-bottom: 22px; padding: 15px; border: 1px solid #e8e8e8; border-radius: 6px; }
+        .title { font-weight: 600; margin-bottom: 10px; }
+        .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+        .cell { width: 200px; }
+        .cell--wide { width: 260px; }
+        .result { margin-top: 10px; padding: 8px; background: #f8f9fa; border-radius: 4px; font-family: monospace; font-size: 12px; color: #555; min-height: 18px; }
+        .hint { color: #999; font-size: 12px; margin-top: 6px; }
+        .toolbar { display: flex; gap: 8px; margin-top: 10px; }
+        .toolbar button { padding: 4px 10px; border: 1px solid #d9d9d9; background: #fff; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .toolbar button:hover { border-color: #4096ef; color: #4096ef; }
+        .spinner-wrap { width: 120px; border: 1px solid #e8e8e8; border-radius: 6px; }
+        .my-clear-icon { display: inline-block; width: 10px; height: 10px; background: #ff4d4f; border-radius: 50%; }
+        .brand-input { border-color: #722ed1 !important; }
+    </style>
+</head>
+<body>
+    <div class="demo">
+        <h2>25. 数字输入框全能力（对齐 antd InputNumber）</h2>
+        <p style="color:#666;font-size:13px;">覆盖 allowClear / formatter / decimalSeparator / stringMode / spinner / 变体 / 横向步进 / 语义化样式 / Ref 方法等新增能力。</p>
+
+        <div class="item">
+            <div class="title">1. allowClear：基础与配置对象（自定义图标、无障碍名、onClear）</div>
+            <div class="row">
+                <div class="cell" id="i1"></div>
+                <div class="cell" id="i2"></div>
+            </div>
+            <div class="result" id="log1">尝试悬停输入框并点击清除按钮</div>
+        </div>
+
+        <div class="item">
+            <div class="title">2. formatter / parser：货币展示（失焦解析回数字）</div>
+            <div class="row">
+                <div class="cell--wide" id="i3"></div>
+            </div>
+            <div class="result" id="log3">值: 1000</div>
+        </div>
+
+        <div class="item">
+            <div class="title">3. decimalSeparator：欧洲写法 1,5</div>
+            <div class="row">
+                <div class="cell" id="i4"></div>
+            </div>
+            <div class="result" id="log4">值: 1.5</div>
+        </div>
+
+        <div class="item">
+            <div class="title">4. stringMode：高精度字符串（1e-18 级步进不丢精度）</div>
+            <div class="row">
+                <div class="cell--wide" id="i5"></div>
+            </div>
+            <div class="result" id="log5">值: 1.000000000000000001</div>
+        </div>
+
+        <div class="item">
+            <div class="title">5. mode: 'spinner'：滚动拨轮（0 ~ 10）</div>
+            <div class="row">
+                <div class="spinner-wrap" id="i6"></div>
+            </div>
+            <div class="result" id="log6">值: 5</div>
+        </div>
+
+        <div class="item">
+            <div class="title">6. 变体 variant：outlined / filled / borderless / underlined</div>
+            <div class="row">
+                <div class="cell" id="v1"></div>
+                <div class="cell" id="v2"></div>
+                <div class="cell" id="v3"></div>
+                <div class="cell" id="v4"></div>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="title">7. 状态 status：error / warning</div>
+            <div class="row">
+                <div class="cell" id="s1"></div>
+                <div class="cell" id="s2"></div>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="title">8. 尺寸：small / medium（=default）/ large</div>
+            <div class="row">
+                <div class="cell" id="z1"></div>
+                <div class="cell" id="z2"></div>
+                <div class="cell" id="z3"></div>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="title">9. 前后缀与附加块：prefixContent / suffixContent / addonBefore / addonAfter</div>
+            <div class="row">
+                <div class="cell--wide" id="i7"></div>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="title">10. controls：隐藏按钮 / 自定义箭头图标</div>
+            <div class="row">
+                <div class="cell" id="c1"></div>
+                <div class="cell" id="c2"></div>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="title">11. readOnly / disabled</div>
+            <div class="row">
+                <div class="cell" id="r1"></div>
+                <div class="cell" id="r2"></div>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="title">12. classNames / styles（函数形式，按 size 生成类名）</div>
+            <div class="row">
+                <div class="cell" id="i8"></div>
+            </div>
+            <div class="hint">根节点应带有 brand-input 类与内联边框色</div>
+        </div>
+
+        <div class="item">
+            <div class="title">13. Ref 方法：focus() / blur() / nativeElement</div>
+            <div class="row">
+                <div class="cell" id="i9"></div>
+            </div>
+            <div class="toolbar">
+                <button id="btn-focus">focus()</button>
+                <button id="btn-blur">blur()</button>
+                <button id="btn-native">读取 nativeElement.value</button>
+            </div>
+            <div class="result" id="log9"></div>
+        </div>
+
+        <div class="item">
+            <div class="title">14. 回调：onChange / onStep / onClear / onPressEnter</div>
+            <div class="row">
+                <div class="cell" id="i10"></div>
+            </div>
+            <div class="result" id="log10">操作上面输入框查看事件类型</div>
+        </div>
+        <div class="item">
+            <div class="title">15. controlsPosition: 'horizontal'（− 值 ＋ 单行步进）</div>
+            <div class="row">
+                <div class="cell--wide" id="h1"></div>
+                <div class="cell--wide" id="h2"></div>
+            </div>
+            <div class="result" id="log11">点击 − / ＋ 或聚焦输入框查看蓝色描边</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { InputNumber } from '../packages/input-number/src/index.ts';
+
+        const mount = (id, options) => {
+            const instance = new InputNumber(options);
+            document.getElementById(id).appendChild(instance.getElement());
+            return instance;
+        };
+        const write = (id, text) => {
+            document.getElementById(id).textContent = text;
+        };
+        const formatValue = (value) => (value === null ? 'null' : `${typeof value === 'string' ? 'string' : 'number'}: ${value}`);
+
+        // 1. allowClear
+        mount('i1', {
+            value: 12,
+            allowClear: true,
+            onChange: (v) => write('log1', `基础：${formatValue(v)}`),
+        });
+        mount('i2', {
+            value: 12,
+            allowClear: { clearIcon: '<i class="my-clear-icon"></i>', label: '清空数值' },
+            onChange: (v) => write('log1', `配置对象：${formatValue(v)}`),
+            onClear: () => write('log1', 'onClear 触发，值已被清空为 null'),
+        });
+
+        // 2. formatter / parser
+        const formatter = (value) => `$ ${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+        const parser = (text) => Number(String(text).replace(/[^\d.-]/g, ''));
+        mount('i3', {
+            value: 1000,
+            precision: 0,
+            formatter,
+            parser,
+            allowClear: true,
+            onChange: (v) => write('log3', `提交值: ${formatValue(v)}`),
+        });
+
+        // 3. decimalSeparator
+        mount('i4', {
+            value: 1.5,
+            step: 0.1,
+            precision: 1,
+            decimalSeparator: ',',
+            onChange: (v) => write('log4', `提交值: ${formatValue(v)}`),
+        });
+
+        // 4. stringMode
+        mount('i5', {
+            value: '1.000000000000000001',
+            step: '0.000000000000000001',
+            stringMode: true,
+            onChange: (v) => write('log5', `提交值: ${formatValue(v)}`),
+        });
+
+        // 5. spinner
+        mount('i6', {
+            value: 5,
+            min: 0,
+            max: 10,
+            mode: 'spinner',
+            onChange: (v) => write('log6', `提交值: ${formatValue(v)}`),
+        });
+
+        // 6. 变体
+        ['outlined', 'filled', 'borderless', 'underlined'].forEach((variant, index) => {
+            mount(`v${index + 1}`, { value: 8, variant });
+        });
+
+        // 7. 状态
+        mount('s1', { value: 8, status: 'error' });
+        mount('s2', { value: 8, status: 'warning' });
+
+        // 8. 尺寸
+        mount('z1', { value: 8, size: 'small' });
+        mount('z2', { value: 8, size: 'medium' });
+        mount('z3', { value: 8, size: 'large' });
+
+        // 9. 前后缀与附加块
+        mount('i7', {
+            value: 100,
+            prefixContent: '¥',
+            suffixContent: '元',
+            addonBefore: '价格',
+            addonAfter: 'CNY',
+        });
+
+        // 10. controls
+        mount('c1', { value: 5, controls: false });
+        mount('c2', {
+            value: 5,
+            controls: {
+                upIcon: '<span style="font-size:10px;line-height:1">▲</span>',
+                downIcon: '<span style="font-size:10px;line-height:1">▼</span>',
+            },
+        });
+
+        // 11. readOnly / disabled
+        mount('r1', { value: 6, readOnly: true });
+        mount('r2', { value: 6, disabled: true });
+
+        // 12. classNames / styles
+        mount('i8', {
+            value: 66,
+            classNames: (info) => ({ root: `brand-input size-${info.props.size}` }),
+            styles: { root: { borderColor: '#722ed1' }, input: { color: '#722ed1', fontWeight: '600' } },
+        });
+
+        // 13. Ref 方法
+        const apiInput = mount('i9', { value: 9, min: 0, max: 20 });
+        document.getElementById('btn-focus').onclick = () => {
+            apiInput.focus({ preventScroll: true });
+            write('log9', `focus() 后 activeElement 是输入框：${document.activeElement === apiInput.nativeElement}`);
+        };
+        document.getElementById('btn-blur').onclick = () => {
+            apiInput.blur();
+            write('log9', `blur() 后 activeElement 是输入框：${document.activeElement === apiInput.nativeElement}`);
+        };
+        document.getElementById('btn-native').onclick = () => {
+            write('log9', `nativeElement.value = "${apiInput.nativeElement.value}"，getValue() = ${formatValue(apiInput.getValue())}`);
+        };
+
+        // 14. 回调
+        mount('i10', {
+            value: 5,
+            min: 0,
+            max: 10,
+            allowClear: true,
+            onChange: (v, info) => write('log10', `onChange(${formatValue(v)}, type=${info.type})`),
+            onStep: (v, info) => write('log10', `onStep(${formatValue(v)}, ${info.type}/${info.emitter})`),
+            onClear: () => write('log10', 'onClear()'),
+            onPressEnter: (event) => write('log10', `onPressEnter，输入框当前值: ${event.target.value}`),
+        });
+
+        // 15. 横向步进
+        mount('h1', {
+            value: 1,
+            min: 0,
+            max: 100,
+            suffixContent: 'kg',
+            allowClear: true,
+            controlsPosition: 'horizontal',
+            onChange: (v, info) => write('log11', `横向：${formatValue(v)}，type=${info.type}`),
+        });
+        mount('h2', {
+            value: 0,
+            min: 0,
+            max: 100,
+            variant: 'filled',
+            suffixContent: 'kg',
+            allowClear: true,
+            controlsPosition: 'horizontal',
+            onChange: (v, info) => write('log11', `filled：${formatValue(v)}，type=${info.type}`),
+        });
+    </script>
+</body>
+</html>

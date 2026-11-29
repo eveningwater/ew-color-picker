@@ -24,9 +24,38 @@ import '@ew-color-picker/style/dist/select.css'
 import '@ew-color-picker/style/dist/tooltip.css'
 ```
 Without the first file the dropdown is unstyled; without the second one the truncated-value tooltip stays invisible.
+
+Neither file missing throws an error — the only symptom is missing styling. Import the aggregated `all.css` if you would rather not track the pair.
 :::
 
 The `selectTooltip` hint is rendered by the standalone [`@ew-color-picker/tooltip`](./tooltip) package, which you can also use in your own components.
+
+## Option content
+
+`SelectOption.label` is typed `string | HTMLElement`. Pass a node to render color dots, icons, and so on — the dropdown and the trigger each show one copy (the trigger uses a clone).
+
+```ts
+const dot = document.createElement('span')
+dot.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#ef4444'
+
+new Select.Select({
+  items: [{ label: dot, value: '#ef4444' }],
+})
+```
+
+If the content has to be written as a string, set `html: true` on that option and `label` is parsed as HTML:
+
+```ts
+new Select.Select({
+  items: [{ label: '<span class="dot"></span>Red', value: '#ef4444', html: true }],
+})
+```
+
+::: warning XSS risk
+`html: true` parses the string as HTML and is **only for trusted content**. Escape or sanitize anything coming from user input, URL params, or a backend API, otherwise you introduce an XSS hole. Prefer the `HTMLElement` form, which keeps styles and events under your control and never parses strings.
+:::
+
+> `value` is always the bound data (used for comparison and callbacks) and is never rendered, so do not put HTML in `value`.
 
 ## Plugin options
 

@@ -5,6 +5,27 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.14
+
+### Features
+
+- `@ew-color-picker/input-number` now matches antd InputNumber: `allowClear` (including the config object, custom icon and `onClear`), `defaultValue`, `formatter` / `parser`, `decimalSeparator`, `stringMode` (high-precision strings), `mode: 'spinner'` wheel picker, `controlsPosition: 'horizontal'` single-row `− value +` stepper, `status`, `variant` (including `underlined`), `medium` size, custom `controls` icons, plus `keyboard` / `changeOnWheel` / `changeOnBlur`
+- `@ew-color-picker/input-number` adds `prefixContent` / `suffixContent` / `addonBefore` / `addonAfter`, semantic `classNames` / `styles` (object or function), and `id` / `name` / `autoFocus`
+- `@ew-color-picker/input-number` callbacks and methods: `onChange(value, info)` now reports `up` / `down` / `blur` / `clear` / `input`, plus new `onStep`, `onClear`, `onPressEnter`, and instance methods `focus()` / `blur()` / `nativeElement`
+- Button, Checkbox, Select, CopyColor, Eyedropper and Tooltip now accept `HTMLElement` for their text/label options and expose `html` / `*Html` flags to parse strings as HTML (XSS risk, trusted content only)
+- Added an aggregate style entry `@ew-color-picker/style/dist/all.css` that pulls in the core and every plugin/component stylesheet at once
+
+### Fixes
+
+- `@ew-color-picker/input-number` clear button was not vertically centered because the root uses `align-items: stretch`
+- `@ew-color-picker/input-number` spinner mode no longer renders the step/clear buttons, and the initial scroll now matches the snap algorithm so the initial value and selected item stay in sync; the active item is highlighted
+- `@ew-color-picker/input-number` `precision` is now inferred from the candidate value, so typing is no longer truncated early
+
+### Docs
+
+- Documented every new InputNumber option, method and example in English and Chinese, and added `examples/25-input-number-full.html`
+- Updated both changelogs and the README version strings
+
 ## 2.0.13
 
 ### Fixes

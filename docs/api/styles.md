@@ -13,6 +13,7 @@ description: Stylesheet entries, CSS variables, class name groups and theming ti
 | `@ew-color-picker/style/dist/input-number.css` | Yes for numeric inputs | InputNumber component |
 | `@ew-color-picker/style/dist/select.css` | Only when using Select | Select dropdown component |
 | `@ew-color-picker/style/dist/tooltip.css` | Required by Select / Gradient tooltips | Tooltip utility (`.ew-tooltip`) |
+| `@ew-color-picker/style/dist/all.css` | Optional aggregate | Every stylesheet above in one file |
 
 ```ts
 import '@ew-color-picker/style/dist/index.css'
@@ -21,6 +22,12 @@ import '@ew-color-picker/style/dist/input-number.css'
 
 ::: warning
 Importing only `index.css` leaves RGB/HSL numeric inputs unstyled. Add `select.css` and `tooltip.css` only when you use the Select component.
+
+A missing stylesheet never throws — it only shows up as unstyled markup. Import the aggregate if you would rather not track each file:
+
+```ts
+import '@ew-color-picker/style/dist/all.css'
+```
 :::
 
 ## Class prefix

@@ -65,8 +65,9 @@ tooltip.destroy()
 | --- | --- | --- | --- |
 | `prefix` | `string` | `'ew-'` | Class prefix; keep it in sync with the picker prefix |
 | `target` | `HTMLElement \| string` | — | Trigger element (or selector); bind trigger events automatically |
-| `content` | `string \| HTMLElement` | — | Tooltip content; strings may contain HTML when `rawContent` is on |
-| `rawContent` | `boolean` | `false` | Treat string content as HTML |
+| `content` | `string \| HTMLElement` | — | Tooltip content; strings may contain HTML when `html` is on |
+| `html` | `boolean` | `false` | Treat string content as HTML (preferred; matches Button / Checkbox / Select) |
+| `rawContent` | `boolean` | `false` | Legacy alias of `html`, kept for compatibility |
 | `effect` | `'dark' \| 'light'` | `'dark'` | Theme |
 | `placement` | `TooltipPlacement` | `'bottom'` | Preferred placement, 12 values (`top`, `top-start`, `left-end`, …) |
 | `fallbackPlacements` | `TooltipPlacement[]` | `[]` | Candidates tried when the preferred placement overflows; defaults to the opposite side |
@@ -147,7 +148,7 @@ When visible, the trigger receives `aria-describedby` pointing at the tooltip no
 
 - `el-tooltip` slots are replaced by `content` (string / `HTMLElement`) and a real trigger element (`target`); the default slot has no direct equivalent in vanilla DOM.
 - `transition` accepts a class name; provide the matching CSS yourself. The default fade is built in.
-- `rawContent` renders HTML as-is — sanitize untrusted input yourself.
+- `html` (or the legacy `rawContent`) renders HTML as-is — sanitize untrusted input yourself.
 
 ## Examples
 

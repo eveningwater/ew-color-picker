@@ -24,9 +24,38 @@ import '@ew-color-picker/style/dist/select.css'
 import '@ew-color-picker/style/dist/tooltip.css'
 ```
 未引入第一个文件时下拉框没有样式；未引入第二个文件时，截断文字的悬浮提示不可见。
+
+这两个文件漏引都不会报错，只会表现为样式缺失。不想逐项确认时，可以直接引入聚合样式 `all.css`。
 :::
 
 `selectTooltip` 的悬浮提示由独立的 [`@ew-color-picker/tooltip`](./tooltip) 包渲染，你也可以在自己的组件里直接使用它。
+
+## 选项内容
+
+`SelectOption.label` 的类型是 `string | HTMLElement`：传节点即可在选项里放色块、图标等内容，下拉项与触发器会各自展示一份（触发器使用克隆节点）。
+
+```ts
+const dot = document.createElement('span')
+dot.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#ef4444'
+
+new Select.Select({
+  items: [{ label: dot, value: '#ef4444' }],
+})
+```
+
+如果内容必须以字符串形式书写，可以给该选项加 `html: true`，此时 `label` 会走 `innerHTML`：
+
+```ts
+new Select.Select({
+  items: [{ label: '<span class="dot"></span>红色', value: '#ef4444', html: true }],
+})
+```
+
+::: warning XSS 风险
+`html: true` 会解析字符串中的 HTML，**只适用于可信内容**。数据来自用户输入、URL 参数或后端接口时，请先转义或过滤，否则会引入 XSS 风险。推荐优先使用 `HTMLElement` 方式，样式与事件都可控，也不会解析任何字符串。
+:::
+
+> `value` 始终是绑定的数据（用于比较与回传），不参与渲染，因此不要把 HTML 放进 `value`。
 
 ## 配置项
 

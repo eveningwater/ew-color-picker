@@ -29,6 +29,12 @@ const picker = new ewColorPicker({ el: '#app' })
 
 ::: warning Two stylesheets
 `index.css` covers the picker. `input-number.css` is required for the numeric inputs used by RGB/HSL modes. Import both. The optional `select.css` and `tooltip.css` are only needed for the Select or Gradient components.
+
+If you would rather not track per-component dependencies, import the aggregated `all.css` (core plus every plugin/component, ~8 KB gzipped) instead — at the cost of shipping styles you may not use:
+
+```ts
+import '@ew-color-picker/style/dist/all.css'
+```
 :::
 
 To keep the v1 package name, install the unscoped entry package instead — it is equivalent:

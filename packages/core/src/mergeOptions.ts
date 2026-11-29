@@ -28,8 +28,11 @@ export interface ewColorPickerOptions {
   isClickOutside?: boolean;
   hueDirection?: string;
   alphaDirection?: string;
-  clearText?: string;
-  sureText?: string;
+  clearText?: string | HTMLElement;
+  sureText?: string | HTMLElement;
+  // clearText / sureText 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容）
+  clearTextHtml?: boolean;
+  sureTextHtml?: boolean;
   togglePickerAnimation?: string;
   pickerAnimationTime?: number;
   autoPanelPosition?: boolean;

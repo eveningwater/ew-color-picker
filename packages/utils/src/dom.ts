@@ -323,5 +323,30 @@ export const off = (
   });
 };
 
+/**
+ * 写入元素内容。
+ * - 字符串：默认按纯文本写入；`html: true` 时按 HTML 解析（存在 XSS 风险，仅限可信内容）
+ * - HTMLElement：直接插入，`clone: true` 时插入副本（同一节点需要在多处同时展示时必须克隆）
+ */
+export const setContent = (
+  target: HTMLElement,
+  content: string | HTMLElement,
+  options: { html?: boolean; clone?: boolean } = {}
+) => {
+  const { html = false, clone = false } = options;
+  target.textContent = "";
+
+  if (typeof content === "string") {
+    if (html) {
+      target.innerHTML = content;
+    } else {
+      target.textContent = content;
+    }
+    return;
+  }
+
+  target.appendChild(clone ? content.cloneNode(true) : content);
+};
+
 // 这些函数已经在base.ts中定义，这里只是重新导出
 export { isString, isFunction, isUndefined, isNull, isDeepArray, isDeepObject, isPromise, removeAllSpace, throwError } from './base';

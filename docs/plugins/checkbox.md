@@ -69,11 +69,16 @@ import { Checkbox } from '@ew-color-picker/checkbox'
 | Option | Type | Default |
 | --- | --- | --- |
 | `checked` | `boolean` | `false` |
-| `label` | `string` | `''` |
+| `label` | `string \| HTMLElement` | `''` |
+| `html` | `boolean` | `false` |
 | `disabled` | `boolean` | `false` |
 | `size` | `'small' \| 'default' \| 'large'` | `'default'` |
 | `prefix` | `string` | `'ew-'` |
 | `onChange` | `(checked: boolean) => void` | - |
+
+::: tip Icons and HTML
+`label` accepts an `HTMLElement` for icons; strings render as plain text by default. Only an explicit `html: true` parses the string as HTML — **trusted content only**, otherwise it is an XSS risk.
+:::
 
 ### Methods
 

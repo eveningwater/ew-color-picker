@@ -21,7 +21,8 @@ description: CopyColor 插件在输入框上方的工具栏行渲染圆形复制
 | --- | --- | --- | --- |
 | `showCopyColor` | `boolean` | `true` | `false` 时隐藏复制按钮 |
 | `copyColorText` | `string` | `'复制颜色到剪贴板'` | 按钮的 `title` / `aria-label` |
-| `copiedText` | `string` | `'已复制'` | 复制成功后提示气泡的文案，显示 1.5 秒 |
+| `copiedText` | `string \| HTMLElement` | `'已复制'` | 复制成功后提示气泡的文案，显示 1.5 秒；传节点可插入图标 |
+| `copiedTextHtml` | `boolean` | `false` | `copiedText` 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容） |
 | `onCopyColor` | `(color: string) => void` | - | 复制成功回调，参数为复制的颜色值 |
 
 ```ts

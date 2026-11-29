@@ -5,6 +5,7 @@ import {
   addClass,
   removeClass,
   setAttr,
+  setContent,
   removeElement,
   extend,
   isFunction,
@@ -15,7 +16,10 @@ export type ButtonType = "default" | "primary" | "danger" | "text";
 export type ButtonSize = "small" | "default" | "large";
 
 export interface ButtonComponentOptions {
-  text?: string;
+  // 字符串按纯文本渲染；传 HTMLElement 可插入图标等节点
+  text?: string | HTMLElement;
+  // text 为字符串时是否按 HTML 解析（存在 XSS 风险，仅限可信内容）
+  html?: boolean;
   type?: ButtonType;
   size?: ButtonSize;
   disabled?: boolean;
@@ -67,7 +71,9 @@ export default class Button {
     }
 
     setAttr(this.button, { type: this.options.nativeType });
-    this.button.textContent = this.options.text || "";
+    setContent(this.button, this.options.text || "", {
+      html: this.options.html,
+    });
 
     if (this.options.disabled) {
       this.setDisabled(true);
@@ -86,10 +92,10 @@ export default class Button {
     }
   };
 
-  public setText(text: string) {
+  public setText(text: string | HTMLElement) {
     this.options.text = text;
     if (this.button) {
-      this.button.textContent = text || "";
+      setContent(this.button, text || "", { html: this.options.html });
     }
   }
 

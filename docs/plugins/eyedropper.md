@@ -26,7 +26,8 @@ Some browsers also require `open()` to run inside a user gesture (a click), and 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `showEyedropper` | `boolean` | `true` | Set `false` to hide the button; unsupported browsers never render it |
-| `eyedropperText` | `string` | `undefined` | Accessible label and tooltip (falls back to `'取色'`); when set it is also rendered as visible text |
+| `eyedropperText` | `string \| HTMLElement` | `undefined` | Accessible label and tooltip (falls back to `'取色'`); when set it is also rendered as visible text — pass a node to embed an icon |
+| `eyedropperTextHtml` | `boolean` | `false` | Parse the visible `eyedropperText` string as HTML (XSS risk, trusted content only; `title` / `aria-label` always use plain text) |
 | `onEyedropperPick` | `(color: string) => void` | — | Called with the picked `sRGBHex` value |
 
 ```ts

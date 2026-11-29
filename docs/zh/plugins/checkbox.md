@@ -69,11 +69,16 @@ import { Checkbox } from '@ew-color-picker/checkbox'
 | 配置 | 类型 | 默认值 |
 | --- | --- | --- |
 | `checked` | `boolean` | `false` |
-| `label` | `string` | `''` |
+| `label` | `string \| HTMLElement` | `''` |
+| `html` | `boolean` | `false` |
 | `disabled` | `boolean` | `false` |
 | `size` | `'small' \| 'default' \| 'large'` | `'default'` |
 | `prefix` | `string` | `'ew-'` |
 | `onChange` | `(checked: boolean) => void` | - |
+
+::: tip 图标与 HTML
+`label` 传 `HTMLElement` 可插入图标等节点；传字符串时默认按纯文本渲染。只有显式设置 `html: true` 才会按 HTML 解析，该模式**仅限可信内容**，否则存在 XSS 风险。
+:::
 
 ### 方法
 

@@ -7,7 +7,7 @@ description: 样式入口、CSS 变量、全部类名分组与主题定制方式
 
 ## 样式入口
 
-样式包 `@ew-color-picker/style` 提供两个独立入口：
+样式包 `@ew-color-picker/style` 提供多个独立入口，以及一个聚合入口：
 
 ```ts
 import '@ew-color-picker/style/dist/index.css'
@@ -20,9 +20,16 @@ import '@ew-color-picker/style/dist/input-number.css'
 | `input-number.css` | 数字输入框组件 `.ew-input-number` 系列样式 |
 | `select.css` | 下拉选择组件 `.ew-select` 系列样式（使用 Select 时引入） |
 | `tooltip.css` | 悬浮提示工具类 `.ew-tooltip`（Select / Gradient 使用时引入） |
+| `all.css` | 聚合入口，包含上述全部样式，适合不想逐项确认依赖的场景 |
 
 ::: warning
 `index.css` 与 `input-number.css` 都需要引入。只引入 `index.css` 时，RGB / HSL 模式下的数字输入框会丢失样式；使用 Select 组件时还需额外引入 `select.css` 与 `tooltip.css`。
+
+所有样式文件漏引都不会报错，只会表现为样式缺失。不想逐项确认时可以直接用聚合入口：
+
+```ts
+import '@ew-color-picker/style/dist/all.css'
+```
 :::
 
 ## 类名前缀
