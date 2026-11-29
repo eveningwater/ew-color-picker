@@ -35,7 +35,14 @@ const GLOBAL_NAMES = {
 // pkgName: npm 包名（用于 banner）；globalName: UMD 全局变量名；
 // distName: 输出文件名（默认与目录名相同）；exports/declaration: 按需覆盖
 export const PACKAGES = {
-  utils: { pkgName: 'utils', globalName: 'Utils', external: [] },
+  // utils 需要被 Node ESM 直接具名导入，ESM 产物使用 .mjs 扩展名，
+  // 否则在 "type": "commonjs" 的包里会被当成 CJS 解析
+  utils: {
+    pkgName: 'utils',
+    globalName: 'Utils',
+    external: [],
+    esmExt: '.esm.mjs',
+  },
   core: { pkgName: 'core', globalName: 'Core', external: [UTILS] },
   alpha: { pkgName: 'alpha', globalName: 'Alpha', external: [CORE, UTILS], exports: 'default' },
   hue: { pkgName: 'hue', globalName: 'Hue', external: [CORE, UTILS], exports: 'default' },
@@ -194,6 +201,8 @@ export function createPackageConfigs(pkgDir) {
     : path.join(rootDir, 'tsconfig.json');
 
   return (spec.onlyUmd ? BUILD_TYPES.filter((type) => type.format === 'umd') : BUILD_TYPES).map(({ format, ext, minify }) => {
+    // 允许个别包覆盖 ESM 产物扩展名（如 utils 的 .esm.mjs）
+    const outputExt = format === 'es' && spec.esmExt ? spec.esmExt : ext;
     const plugins = [
       typescript({
         verbosity: -1,
@@ -222,7 +231,7 @@ export function createPackageConfigs(pkgDir) {
         ? path.join(rootDir, spec.input)
         : path.join(pkgDir, 'src/index.ts'),
       output: {
-        file: path.join(pkgDir, 'dist', `${spec.distName || dirName}${ext}`),
+        file: path.join(pkgDir, 'dist', `${spec.distName || dirName}${outputExt}`),
         name: spec.globalName,
         format,
         ...(spec.exports ? { exports: spec.exports } : {}),

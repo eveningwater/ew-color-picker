@@ -5,6 +5,18 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.17
+
+### 修复
+
+- `@ew-color-picker/utils` 补齐 `exports` 字段，Node ESM / SSR 环境可直接具名导入（`import { on } from '@ew-color-picker/utils'`），不再报 “Named export not found”
+- `@ew-color-picker/utils` 的 ESM 产物改用 `.esm.mjs` 扩展名，避免在 CommonJS 包中被 Node 按 CJS 解析而出现 `Unexpected token 'export'`
+- `@ew-color-picker/utils` 增加 `"sideEffects": false`，便于打包工具做 tree-shaking
+
+### 构建
+
+- Rollup 配置支持按包覆盖 ESM 产物扩展名，`utils` 单独输出 `.esm.mjs`
+
 ## 2.0.16
 
 ### 新增

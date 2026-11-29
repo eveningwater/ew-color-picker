@@ -5,6 +5,18 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.17
+
+### Fixes
+
+- `@ew-color-picker/utils` now ships an `exports` field, so Node ESM / SSR can use named imports (`import { on } from '@ew-color-picker/utils'`) without “Named export not found”
+- The `@ew-color-picker/utils` ESM bundle now uses the `.esm.mjs` extension, preventing Node from parsing it as CommonJS (`Unexpected token 'export'`)
+- Added `"sideEffects": false` to `@ew-color-picker/utils` for better tree-shaking
+
+### Build
+
+- Rollup config now allows per-package ESM extension overrides; `utils` emits `.esm.mjs`
+
 ## 2.0.16
 
 ### Features
