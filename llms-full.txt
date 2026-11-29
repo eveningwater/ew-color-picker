@@ -421,17 +421,22 @@ Returns the live options object.
 ### updateOptions
 
 ```ts
-updateOptions(newOptions: Record<string, any>): void
+updateOptions(newOptions: ewColorPickerUpdateOptions): void
 ```
 
-1. Merges new options;
-2. If `defaultColor` is present and valid, calls `setColor(defaultColor)`; invalid values warn and keep the current color;
-3. Re-applies plugins so plugin `updateOptions()` can refresh;
-4. Emits `options-update(options)`.
+`ewColorPickerUpdateOptions` is `Partial<ewColorPickerOptions> & Record<string, any>`, so boolean flags (`disabled`, `showAlpha`, `showCopyColor`), objects (`panelMode`, `predefineColor`) and plugin options can all be updated at runtime.
+
+1. Merges new options. Top-level plain objects are shallow-merged (existing child keys are kept, e.g. `allowClear.clearIcon`); arrays, functions and primitives replace the old value; `undefined` leaves the key untouched.
+2. If `defaultColor` changed and is valid, updates the internal color and syncs plugin views **without** emitting `change` / `changeColor`; invalid values warn and keep the current color.
+3. Applies only the plugins related to the changed keys. Plugins with `updateOptions(changedKeys)` update incrementally (no destroy/rebuild, so input focus, panel scroll and open state survive); otherwise the plugin `run()` is used.
+4. Emits `options-update(options)` exactly once.
 
 ```ts
 picker.updateOptions({ size: 'small', disabled: true })
+picker.updateOptions({ allowClear: { clearIcon: false } })
 ```
+
+`prefix` still requires `destroy()` + re-create because it changes every class name.
 
 ### syncAllPlugins
 
@@ -503,6 +508,29 @@ getDestroyedStatus(): boolean
 | `pickerFlag` | `boolean` | Panel open state |
 | `panelWidth` / `panelHeight` | `number` | Panel size |
 | `panelLeft` / `panelTop` | `number` | Panel position |
+
+## Standalone component lifecycle
+
+`Button`, `Checkbox`, `Select`, `Input` and `InputNumber` share the same contract:
+
+| API | Behaviour |
+| --- | --- |
+| `mount(el?: string \| HTMLElement): this` | Creates the DOM if needed and appends the root node to `el`; repeated calls do not duplicate the node |
+| `getElement(): HTMLElement \| null` | Returns `null` after `destroy()`, and in SSR before `mount()` |
+| `destroy()` | Idempotent; calling it twice, or calling setters / getters afterwards, is a safe no-op |
+
+In the browser the constructor still creates the DOM eagerly, so existing code that appends `getElement()` directly keeps working. In SSR (`typeof document === 'undefined'`) the constructor only stores options; call `mount(el)` after hydration.
+
+```ts
+// SSR-safe
+const button = new Button({ text: 'OK' }) // no DOM access
+button.mount('#app')
+
+button.destroy()
+button.destroy()          // safe
+button.getElement()       // null
+button.setDisabled(true)  // no-op, no throw
+```
 
 ## Next steps
 
@@ -900,6 +928,85 @@ Override them after importing the styles:
   --panel-height: 200px;
 }
 ```
+
+### Semantic variables (`--ewcp-*`)
+
+Prefer overriding semantic variables when theming. They live on `:root` and can be scoped to any wrapper such as `.my-theme`.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `--ewcp-color-primary` | `#4096ef` | Primary: selected, focus, active |
+| `--ewcp-color-primary-hover` | `#66b1ff` | Primary hover |
+| `--ewcp-color-success` | `#52c41a` | Success |
+| `--ewcp-color-danger` | `#f56c6c` | Danger / error |
+| `--ewcp-color-warning` | `#faad14` | Warning |
+| `--ewcp-color-info` | `#909399` | Info / secondary icons |
+| `--ewcp-color-text` | `#303133` | Primary text |
+| `--ewcp-color-text-secondary` | `#606266` | Secondary text |
+| `--ewcp-color-text-tertiary` | `#999` | Muted text / placeholder |
+| `--ewcp-color-text-disabled` | `#c0c4cc` | Disabled text |
+| `--ewcp-color-border` | `#dcdfe6` | Default border |
+| `--ewcp-color-border-light` | `#e5e6eb` | Light border / divider |
+| `--ewcp-color-border-hover` | `#c0c4cc` | Hover border |
+| `--ewcp-color-border-focus` | `var(--ewcp-color-primary)` | Focus border |
+| `--ewcp-color-bg` | `#fff` | Component background |
+| `--ewcp-color-bg-disabled` | `#f5f7fa` | Disabled background |
+| `--ewcp-color-bg-hover` | `#f0f8ff` | Hover background |
+| `--ewcp-color-bg-secondary` | `#fafafa` | Secondary background |
+| `--ewcp-color-checkbox-border` | `#d9d9d9` | Checkbox border |
+| `--ewcp-color-checkbox-disabled-bg` | `#f7f8fa` | Disabled checkbox background |
+| `--ewcp-color-checkbox-disabled-checked` | `#c8c9cc` | Disabled checked background |
+| `--ewcp-radius-sm` / `md` / `lg` | `3px` / `4px` / `8px` | Radius |
+| `--ewcp-shadow-popper` | `0 4px 16px rgba(0,0,0,.12)` | Popper shadow |
+| `--ewcp-z-popper` | `1000` | Popper z-index |
+| `--ewcp-z-tooltip` | `3000` | Tooltip z-index |
+
+### Minimal theming example
+
+```css
+.my-theme {
+  --ewcp-color-primary: #1677ff;
+  --ewcp-color-border: #d6e4ff;
+  --ewcp-color-text: #1f1f1f;
+  --ewcp-color-bg: #ffffff;
+  --ewcp-radius-md: 8px;
+}
+```
+
+### Dark theme
+
+Dark semantic values are built in, covering background, border, text, disabled and popper shadow without changing component structure. Both switches can be used together:
+
+```html
+<!-- Global -->
+<html data-theme="dark">
+
+<!-- Scoped -->
+<div class="ewcp-scope--dark">
+  <div id="picker"></div>
+</div>
+```
+
+Follow the system preference:
+
+```css
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ewcp-color-text: #e5e6eb;
+    --ewcp-color-bg: #1f1f23;
+    --ewcp-color-border: #3f3f46;
+    --ewcp-color-bg-disabled: #2a2a30;
+    --ewcp-color-bg-hover: #2f3640;
+  }
+}
+```
+
+Under `prefers-reduced-motion: reduce`, panel, popper, button and tooltip transitions are disabled automatically.
+
+### Compatibility
+
+- Legacy size variables (`--select-height`, `--input-number-height`, `--checkbox-box-size`, etc.) keep working; no rename is required when upgrading 2.x.
+- New variables always use the `--ewcp-*` prefix. If size variables are migrated later, the old names stay for at least one major version with a documented deprecation.
 
 ## Class reference
 
@@ -1347,6 +1454,32 @@ const { iframe, destroy } = createEditor({
 Source: https://eveningwater.github.io/ew-color-picker/guide/changelog
 
 # Changelog
+
+## 2.0.15
+
+### Features
+
+- `@ew-color-picker/core` `updateOptions` now accepts `ewColorPickerUpdateOptions` and supports hot-updating boolean flags, objects and plugin options: top-level objects are shallow-merged, arrays replaced, `undefined` ignored; only plugins related to the changed keys are updated, so input focus, open panel state and scroll position survive; `defaultColor` changes no longer emit `change` / `changeColor`
+- Button, Checkbox, Select, Input, InputNumber and Tooltip now support `className` / `attrs` / `setAttrs()` passthrough, with `null` or empty string removing an attribute
+- Checkbox supports the `indeterminate` tri-state: `indeterminate` / `indeterminateIcon`, `setIndeterminate()` / `isIndeterminate()`, `aria-checked="mixed"`, a mixed icon and theme class; clicking a mixed checkbox selects it
+- Button supports `href` / `target` / `rel` (renders `<a>`, disabled uses `aria-disabled` plus click interception), `ghost` / `link` variants, `sm` / `md` / `lg` size aliases, and new `setSize` / `setBlock` / `setNativeType` / `setAttrs`
+- Select adds `aria-activedescendant`, stable option ids, `aria-controls` / `aria-required` / `aria-invalid`, `appendTo` teleport with flip, `popperClass` / `dropdownClass`, a hidden `name` input, `updateOption()`, controlled `open` with `onOpenChange`, Home / End and type-ahead navigation, `emptyText` / `loading`
+- Input adds `clearable`, `name` / `required` / `autocomplete` / `maxLength` / `minLength` / `pattern`, `onInput`, `aria-invalid`, plus `setReadOnly` / `setAttrs` / `getContainer`
+- InputNumber adds runtime `setMin` / `setMax` / `setStep` / `setPrecision` / `setStatus` / `setVariant` / `setFormatter` / `setParser` / `setDecimalSeparator` / `setAttrs`, `aria-describedby` / `aria-invalid`, and exports the full type set from the package root
+
+### Theme
+
+- Added `--ewcp-*` semantic variables (brand, text, border, background, radius, popper shadow and z-index); component styles now consume them
+- Added dark theme `[data-theme="dark"]` / `.ewcp-scope--dark` and `prefers-reduced-motion` handling
+
+### Refactor
+
+- Standalone components add `mount(el?)`; constructors no longer touch `document` under SSR; `destroy()` is idempotent, `getElement()` returns `null` afterwards and setters become safe no-ops
+
+### Docs
+
+- Documented `updateOptions`, Checkbox tri-state, Button, Select, Input, InputNumber, CSS variables and dark theme, and the component lifecycle contract in English and Chinese
+- Added axe accessibility scans and keyboard, Checkbox tri-state, SSR / mount and `updateOptions` contract tests
 
 ## 2.0.14
 
@@ -2913,9 +3046,13 @@ button.setDisabled(true)
 button.destroy()
 ```
 
-Options: `text` (`string | HTMLElement`), `html`, `type` (`default | primary | danger | text`), `size`, `disabled`, `block`, `nativeType`, `prefix`, `onClick`.
+Options: `text` (`string | HTMLElement`), `html`, `type` (`default | primary | danger | text | ghost | link`), `size` (`small | default | large`, also accepts `sm | md | lg | medium`), `disabled`, `block`, `nativeType`, `href`, `target`, `rel`, `className` (`string | string[]`), `attrs` (`Record<string, string | number | boolean | null>`), `prefix`, `onClick`.
 
-Methods: `setText()`, `setDisabled()`, `setType()`, `isDisabled()`, `getElement()`, `destroy()`.
+When `href` is provided the component renders `<a>` instead of `<button>`. `disabled` then uses `aria-disabled="true"` plus `preventDefault()` on click.
+
+`attrs` is written to the root node. `class` / `className` / `style` / `disabled` inside `attrs` are mapped to component capabilities; `null` or `''` removes an attribute. `setAttrs()` replaces the whole attribute set.
+
+Methods: `setText()`, `setDisabled()`, `setType()`, `setSize()`, `setBlock()`, `setNativeType()`, `setAttrs()`, `isDisabled()`, `getElement()`, `destroy()`.
 
 ::: tip Icons and HTML
 Passing an `HTMLElement` is the recommended way to put an icon inside the button — styles and events stay under your control:
@@ -2968,6 +3105,8 @@ Without it the checkbox has no visual.
 | `showCheckbox` | `boolean` | `true` | Set to `false` to hide the checkbox |
 | `checkboxLabel` | `string` | `undefined` | Label text; nothing renders when empty |
 | `checkboxChecked` | `boolean` | `false` | Initial checked state |
+| `checkboxIndeterminate` | `boolean` | `false` | Initial indeterminate (mixed) state |
+| `checkboxIndeterminateIcon` | `string \| HTMLElement` | built-in minus | Custom indeterminate icon; trusted HTML only |
 | `checkboxDisabled` | `boolean` | `false` | Disable interaction |
 | `onCheckboxChange` | `(checked: boolean) => void` | - | Fired after the user toggles the checkbox |
 
@@ -2990,7 +3129,8 @@ new ewColorPicker({
 | Method | Signature | Description |
 | --- | --- | --- |
 | `createCheckbox` | `(options) => Checkbox` | Create a component instance |
-| `updateOptions` | `() => void` | Re-read options and re-render |
+| `setIndeterminate` | `(value: boolean) => void` | Toggle the indeterminate state |
+| `updateOptions` | `(changedKeys?: string[]) => void` | Incremental update; re-renders when called without keys |
 | `run` | `() => void` | Render the checkbox when a label is present |
 | `destroy` | `() => void` | Remove the checkbox and release events |
 
@@ -3005,12 +3145,19 @@ import { Checkbox } from '@ew-color-picker/checkbox'
 | Option | Type | Default |
 | --- | --- | --- |
 | `checked` | `boolean` | `false` |
+| `indeterminate` | `boolean` | `false` |
+| `indeterminateIcon` | `string \| HTMLElement` | built-in minus |
 | `label` | `string \| HTMLElement` | `''` |
 | `html` | `boolean` | `false` |
 | `disabled` | `boolean` | `false` |
 | `size` | `'small' \| 'default' \| 'large'` | `'default'` |
+| `name` / `value` / `required` | form fields | - |
+| `className` | `string \| string[]` | - |
+| `attrs` | `Record<string, string \| null>` | - |
 | `prefix` | `string` | `'ew-'` |
 | `onChange` | `(checked: boolean) => void` | - |
+
+`attrs` is written to the hidden `<input type="checkbox">`; `aria-*` and `data-*` are mirrored to the root `<label>`. Passing `null` or `''` removes an attribute.
 
 ::: tip Icons and HTML
 `label` accepts an `HTMLElement` for icons; strings render as plain text by default. Only an explicit `html: true` parses the string as HTML — **trusted content only**, otherwise it is an XSS risk.
@@ -3021,15 +3168,20 @@ import { Checkbox } from '@ew-color-picker/checkbox'
 | Method | Signature | Description |
 | --- | --- | --- |
 | `isChecked` | `() => boolean` | Current checked state |
+| `isIndeterminate` | `() => boolean` | Current indeterminate state |
 | `setChecked` | `(checked, triggerChange?) => void` | Set state; pass `false` to skip `onChange` |
+| `setIndeterminate` | `(value) => void` | Toggle indeterminate without firing `onChange` |
 | `setLabel` | `(label) => void` | Replace the label text |
 | `setDisabled` | `(disabled) => void` | Toggle the disabled state |
+| `setAttrs` | `(attrs) => void` | Replace passthrough attributes |
 | `getElement` | `() => HTMLLabelElement` | Root node |
 | `destroy` | `() => void` | Unbind events and remove the node |
 
 ## Accessibility
 
 The component keeps a native `<input type="checkbox">` visually hidden inside a `<label>`, so clicking the box or the label toggles it and keyboard focus / <kbd>Space</kbd> work as expected. The native input drives the visual box through `:checked` and `:focus-visible`, while disabled states are mirrored with `input.disabled` and the `ew-checkbox--disabled` class.
+
+When `indeterminate` is true, `input.indeterminate` is set, the root gets `ew-checkbox--indeterminate`, and `aria-checked` becomes `mixed` instead of `true`/`false`. Clicking a mixed checkbox clears indeterminate and selects it (`checked = true`); `checked` and `indeterminate` can both be true, in which case the mixed visual wins until the next click.
 
 ## DOM
 
@@ -3803,11 +3955,34 @@ import { InputNumber } from '@ew-color-picker/input-number'
 | `setValue` | `(value: number \| string \| null, triggerChange = true) => void` | Set clamped value |
 | `setDisabled` | `(disabled: boolean) => void` | Toggle disabled |
 | `setReadOnly` | `(readOnly: boolean) => void` | Toggle read-only |
+| `setMin` / `setMax` | `(value: number) => void` | Update boundary and clamp the current value (emits `onChange` once if it changes) |
+| `setStep` | `(step: number \| string) => void` | Update step |
+| `setPrecision` | `(precision?: number) => void` | Update precision; `undefined` restores automatic precision |
+| `setStatus` | `(status: InputNumberStatus \| null) => void` | Toggle `error` / `warning` visuals and `aria-invalid` |
+| `setVariant` | `(variant: InputNumberVariant) => void` | Switch visual variant |
+| `setFormatter` / `setParser` | `(fn?) => void` | Replace formatter / parser |
+| `setDecimalSeparator` | `(separator: string) => void` | Update decimal separator |
+| `setAttrs` | `(attrs) => void` | Replace passthrough attributes (`null` / `''` removes) |
 | `focus` | `(option?: { preventScroll?: boolean }) => void` | Focus the input |
 | `blur` | `() => void` | Blur the input (commits) |
 | `nativeElement` | `HTMLInputElement \| null` | Native input element |
 | `getElement` | `() => HTMLElement` | Root element |
 | `destroy` | `() => void` | Cleanup |
+
+The package root exports the full type set, so hosts do not need to re-declare them:
+
+```ts
+import type {
+  InputNumberOptions,
+  InputNumberSize,
+  InputNumberStatus,
+  InputNumberVariant,
+  InputNumberChangeInfo,
+  InputNumberStepInfo,
+} from '@ew-color-picker/input-number'
+```
+
+`attrs` supports `aria-describedby` / `aria-invalid`; `aria-invalid` is also set automatically when `status === 'error'`.
 
 ### Standalone example
 
@@ -4005,9 +4180,15 @@ input.setDisabled(true)
 input.destroy()
 ```
 
-Options: `value`, `placeholder`, `size` (`small | default | large`), `type`, `disabled`, `readonly`, `prefix`, `onChange`, `onFocus`, `onBlur`, `onEnter`.
+Options: `value`, `placeholder`, `size` (`small | default | large`), `type`, `disabled`, `readonly`, `clearable`, `name`, `required`, `autocomplete`, `maxLength`, `minLength`, `pattern`, `className` (`string | string[]`), `attrs`, `prefix`, `onInput`, `onChange`, `onFocus`, `onBlur`, `onEnter`.
 
-Methods: `getValue()`, `setValue(value, triggerChange?)`, `setPlaceholder()`, `setDisabled()`, `setReadonly()`, `focus()`, `getElement()`, `destroy()`.
+`onInput` fires on every keystroke; `onChange` keeps the existing "fires while typing" behaviour for 2.x compatibility. `clearable: true` wraps the input in a `.ew-input-wrapper` and shows a clear button on hover/focus; clearing fires `onChange('')`. `attrs` is written to the inner `<input>`; `null` or `''` removes an attribute.
+
+Methods: `getValue()`, `setValue(value, triggerChange?)`, `setPlaceholder()`, `setDisabled()`, `setReadonly()` / `setReadOnly()`, `setAttrs()`, `focus()`, `getContainer()`, `getElement()`, `destroy()`.
+
+::: tip clearable root node
+Without `clearable`, `getElement()` returns the `<input>` itself. With `clearable`, it returns the wrapper `.ew-input-wrapper`; use `getContainer()` if you need to be explicit.
+:::
 
 See [examples/22-input.html](https://github.com/eveningwater/ew-color-picker/blob/master/examples/22-input.html).
 
@@ -4328,7 +4509,7 @@ new ewColorPicker({
 | Method | Signature | Description |
 | --- | --- | --- |
 | `createSelect` | `(options) => Select` | Create a component instance |
-| `updateOptions` | `() => void` | Re-read options and re-render |
+| `updateOptions` | `(changedKeys?: string[]) => void` | Incremental update; re-renders when called without keys |
 | `run` | `() => void` | Render the dropdown when items are configured |
 | `destroy` | `() => void` | Remove the dropdown and release events |
 
@@ -4349,11 +4530,24 @@ import { Select } from '@ew-color-picker/select'
 | `size` | `'small' \| 'default' \| 'large'` | `'default'` |
 | `prefix` | `string` | `'ew-'` |
 | `clearable` | `boolean` | `true` |
+| `tooltip` | `boolean` | `true` |
+| `appendTo` | `HTMLElement \| string` | — |
+| `popperClass` / `dropdownClass` | `string` | — |
+| `name` | `string` | — |
+| `required` | `boolean` | `false` |
+| `open` | `boolean` | — |
+| `emptyText` | `string` | `'暂无数据'` |
+| `loading` | `boolean` | `false` |
+| `className` | `string \| string[]` | — |
+| `attrs` | `Record<string, string \| null>` | — |
 | `onChange` | `(value, option) => void` | — |
 | `onClear` | `() => void` | — |
 | `onOpen` / `onClose` | `() => void` | — |
+| `onOpenChange` | `(open: boolean) => void` | — |
 
-`SelectOption` is `{ label: string; value: string | number; disabled?: boolean }`.
+`SelectOption` is `{ label: string | HTMLElement; value: string | number; disabled?: boolean; html?: boolean }`.
+
+`appendTo` moves the dropdown out of the component root and positions it with `position: fixed`, so a parent with `overflow: hidden` no longer clips it; when there is not enough space below, it flips above the trigger. `popperClass` / `dropdownClass` are added to the dropdown and to the internal tooltip, giving hosts a theming hook. `name` renders a hidden input for form submission; `required` adds `aria-required` and toggles `aria-invalid` when empty. Passing `open` sets the initial open state; use `setOpen()` or `open()` / `close()` at runtime and listen to `onOpenChange`.
 
 The clear icon only appears when `clearable` is `true` and a value is selected. Clicking it resets the value to `undefined`, restores the placeholder text, closes the dropdown and fires `onClear`. Disabled selects never show the clear icon.
 
@@ -4365,9 +4559,16 @@ The clear icon only appears when `clearable` is `true` and a value is selected. 
 | `setValue` | `(value, triggerChange?) => void` | Set the value; pass `false` to skip `onChange` |
 | `clear` | `(triggerChange?) => void` | Reset to empty; pass `false` to skip `onClear` |
 | `setItems` | `(items) => void` | Replace the option list |
+| `updateOption` | `(value, patch) => void` | Patch one option in place; keeps highlight and scroll |
 | `setDisabled` | `(disabled) => void` | Toggle the disabled state |
+| `setPlaceholder` | `(text) => void` | Update the placeholder |
+| `setClearable` | `(value) => void` | Toggle the clear button |
+| `setAttrs` | `(attrs) => void` | Replace passthrough attributes |
 | `open` / `close` | `() => void` | Control the dropdown |
+| `setOpen` | `(open) => void` | Controlled open/close alias |
 | `isDropdownOpen` | `() => boolean` | Whether the dropdown is open |
+
+Keyboard support: <kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd> move the active option, <kbd>Home</kbd> / <kbd>End</kbd> jump to the first/last enabled option, <kbd>Enter</kbd> selects, <kbd>Escape</kbd> closes, <kbd>Tab</kbd> closes, and typing letters jumps to the first matching option. The active option is exposed through `aria-activedescendant`; the trigger references the listbox with `aria-controls` and the listbox options have stable ids.
 | `getElement` | `() => HTMLElement` | Root node |
 | `destroy` | `() => void` | Unbind events and remove the node |
 
@@ -5162,19 +5363,28 @@ picker.getOptions(): ewColorPickerMergeOptionsData
 运行时更新配置。
 
 ```ts
-picker.updateOptions(newOptions: Record<string, any>): void
+picker.updateOptions(newOptions: ewColorPickerUpdateOptions): void
 ```
+
+`ewColorPickerUpdateOptions` 等价于 `Partial<ewColorPickerOptions> & Record<string, any>`，因此布尔项（`disabled`、`showAlpha`、`showCopyColor`）、对象项（`panelMode`、`predefineColor`）与插件选项都可以在运行时更新。
 
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
-| `newOptions` | `Record<string, any>` | 需要覆盖的配置片段 |
+| `newOptions` | `ewColorPickerUpdateOptions` | 需要覆盖的配置片段 |
 
 行为说明：
 
-- 与现有配置浅合并；
-- 若包含 `defaultColor`，会校验颜色：合法则立即 `setColor`，非法则保持当前颜色并输出警告；
-- 依次调用全部插件的 `run()` 重新渲染；
-- 触发 `options-update` 事件。
+- 顶层普通对象做浅合并（保留未提及的子键，如 `allowClear.clearIcon`）；数组、函数与原始值整体替换；`undefined` 表示本次不修改。
+- 若 `defaultColor` 发生变化且合法，直接更新内部颜色并同步插件视图，**不会**触发 `change` / `changeColor`；非法值保持当前颜色并输出警告。
+- 只通知与变更项相关的插件：实现了 `updateOptions(changedKeys)` 的插件走增量更新（不销毁重建，输入焦点、面板滚动位置与展开状态都会保留），否则回退到插件 `run()`。
+- 只触发一次 `options-update` 事件。
+
+```ts
+picker.updateOptions({ size: 'small', disabled: true })
+picker.updateOptions({ allowClear: { clearIcon: false } })
+```
+
+`prefix` 会改变全部类名，仍需 `destroy()` 后重新创建。
 
 ```ts
 picker.updateOptions({
@@ -5312,6 +5522,29 @@ picker.use(badge)
 ```ts
 picker.plugins.ewColorPickerButton.enableClear(false)
 console.log(picker.wrapper)
+```
+
+## 独立组件生命周期
+
+`Button`、`Checkbox`、`Select`、`Input`、`InputNumber` 采用统一契约：
+
+| API | 行为 |
+| --- | --- |
+| `mount(el?: string \| HTMLElement): this` | 需要时创建 DOM 并把根节点插入 `el`；重复调用不会重复插入 |
+| `getElement(): HTMLElement \| null` | `destroy()` 之后、以及 SSR 未 `mount()` 时返回 `null` |
+| `destroy()` | 幂等；重复调用或销毁后继续调用 setter / getter 都是安全空操作，不抛错 |
+
+浏览器环境构造函数仍会立即创建 DOM，因此原有「直接 append `getElement()`」的用法不受影响。SSR（`typeof document === 'undefined'`）下构造只保存配置，水合完成后再调用 `mount(el)`。
+
+```ts
+// SSR 安全
+const button = new Button({ text: 'OK' }) // 不访问 document
+button.mount('#app')
+
+button.destroy()
+button.destroy()          // 幂等
+button.getElement()       // null
+button.setDisabled(true)  // 空操作，不抛错
 ```
 
 ## 相关链接
@@ -5885,6 +6118,85 @@ import '@ew-color-picker/style/dist/all.css'
 }
 ```
 
+### 语义变量（`--ewcp-*`）
+
+换肤优先覆盖语义变量，变量挂在 `:root`，也可以在任意作用域（如 `.my-theme`）里局部覆盖。
+
+| 变量 | 默认值 | 作用 |
+| --- | --- | --- |
+| `--ewcp-color-primary` | `#4096ef` | 主色：选中、聚焦、激活 |
+| `--ewcp-color-primary-hover` | `#66b1ff` | 主色悬停 |
+| `--ewcp-color-success` | `#52c41a` | 成功 |
+| `--ewcp-color-danger` | `#f56c6c` | 危险 / 错误 |
+| `--ewcp-color-warning` | `#faad14` | 警告 |
+| `--ewcp-color-info` | `#909399` | 信息 / 次要图标 |
+| `--ewcp-color-text` | `#303133` | 主文字 |
+| `--ewcp-color-text-secondary` | `#606266` | 次要文字 |
+| `--ewcp-color-text-tertiary` | `#999` | 辅助文字 / 占位符 |
+| `--ewcp-color-text-disabled` | `#c0c4cc` | 禁用文字 |
+| `--ewcp-color-border` | `#dcdfe6` | 默认边框 |
+| `--ewcp-color-border-light` | `#e5e6eb` | 浅边框 / 分隔线 |
+| `--ewcp-color-border-hover` | `#c0c4cc` | 边框悬停 |
+| `--ewcp-color-border-focus` | `var(--ewcp-color-primary)` | 边框聚焦 |
+| `--ewcp-color-bg` | `#fff` | 组件背景 |
+| `--ewcp-color-bg-disabled` | `#f5f7fa` | 禁用背景 |
+| `--ewcp-color-bg-hover` | `#f0f8ff` | 悬停背景 |
+| `--ewcp-color-bg-secondary` | `#fafafa` | 次级背景 |
+| `--ewcp-color-checkbox-border` | `#d9d9d9` | 复选框边框 |
+| `--ewcp-color-checkbox-disabled-bg` | `#f7f8fa` | 禁用复选框背景 |
+| `--ewcp-color-checkbox-disabled-checked` | `#c8c9cc` | 禁用选中复选框背景 |
+| `--ewcp-radius-sm` / `md` / `lg` | `3px` / `4px` / `8px` | 圆角 |
+| `--ewcp-shadow-popper` | `0 4px 16px rgba(0,0,0,.12)` | 浮层阴影 |
+| `--ewcp-z-popper` | `1000` | 浮层层级 |
+| `--ewcp-z-tooltip` | `3000` | Tooltip 层级 |
+
+### 换肤最小示例
+
+```css
+.my-theme {
+  --ewcp-color-primary: #1677ff;
+  --ewcp-color-border: #d6e4ff;
+  --ewcp-color-text: #1f1f1f;
+  --ewcp-color-bg: #ffffff;
+  --ewcp-radius-md: 8px;
+}
+```
+
+### 暗色主题
+
+内置暗色变量，覆盖背景、边框、文字、禁用与浮层阴影，组件结构不变。两种启用方式可同时使用：
+
+```html
+<!-- 全局 -->
+<html data-theme="dark">
+
+<!-- 局部 -->
+<div class="ewcp-scope--dark">
+  <div id="picker"></div>
+</div>
+```
+
+跟随系统：
+
+```css
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ewcp-color-text: #e5e6eb;
+    --ewcp-color-bg: #1f1f23;
+    --ewcp-color-border: #3f3f46;
+    --ewcp-color-bg-disabled: #2a2a30;
+    --ewcp-color-bg-hover: #2f3640;
+  }
+}
+```
+
+`prefers-reduced-motion: reduce` 下会自动关闭面板、浮层、按钮与 Tooltip 的过渡动画。
+
+### 兼容说明
+
+- 旧的组件尺寸变量（`--select-height`、`--input-number-height`、`--checkbox-box-size` 等）继续生效，未做重命名，2.x 升级不需要改样式。
+- 新增变量统一使用 `--ewcp-*` 前缀；后续若迁移尺寸变量，会保留旧变量至少一个大版本并标注弃用版本。
+
 ## 类名一览
 
 ### 容器
@@ -6343,6 +6655,32 @@ const { iframe, destroy } = createEditor({
 Source: https://eveningwater.github.io/ew-color-picker/zh/guide/changelog
 
 # 更新日志
+
+## 2.0.15
+
+### 新增
+
+- `@ew-color-picker/core` 的 `updateOptions` 类型放宽为 `ewColorPickerUpdateOptions`，支持布尔项、对象项与插件选项热更新：顶层对象浅合并、数组整体替换、`undefined` 跳过；按变更键增量应用插件，不再全量重建，保留输入焦点、面板展开状态与滚动位置；`defaultColor` 变化不再触发 `change` / `changeColor`
+- Button、Checkbox、Select、Input、InputNumber、Tooltip 统一支持 `className` / `attrs` / `setAttrs()` 属性透传，`null` 或空字符串可移除属性
+- Checkbox 支持 `indeterminate` 三态：`indeterminate` / `indeterminateIcon`、`setIndeterminate()` / `isIndeterminate()`、`aria-checked="mixed"`、半选图标与主题类，半选点击后变为全选
+- Button 支持 `href` / `target` / `rel`（渲染 `<a>`，禁用态使用 `aria-disabled` + 点击拦截）、`ghost` / `link` 变体、`sm` / `md` / `lg` 尺寸别名，新增 `setSize` / `setBlock` / `setNativeType` / `setAttrs`
+- Select 新增 `aria-activedescendant`、稳定 option id、`aria-controls` / `aria-required` / `aria-invalid`、`appendTo` 浮层 teleport 与上下翻转、`popperClass` / `dropdownClass`、`name` 隐藏 input、`updateOption()`、`open` 受控与 `onOpenChange`、Home / End 与首字母跳转、`emptyText` / `loading`
+- Input 新增 `clearable`、`name` / `required` / `autocomplete` / `maxLength` / `minLength` / `pattern`、`onInput`、`aria-invalid`，以及 `setReadOnly` / `setAttrs` / `getContainer`
+- InputNumber 新增运行时 `setMin` / `setMax` / `setStep` / `setPrecision` / `setStatus` / `setVariant` / `setFormatter` / `setParser` / `setDecimalSeparator` / `setAttrs`，补齐 `aria-describedby` / `aria-invalid`，根入口导出完整类型
+
+### 主题
+
+- 新增 `--ewcp-*` 语义变量（品牌色、文字、边框、背景、圆角、浮层阴影与层级），组件样式统一消费变量
+- 新增暗色主题 `[data-theme="dark"]` / `.ewcp-scope--dark`，并支持 `prefers-reduced-motion` 关闭过渡动画
+
+### 重构
+
+- 独立组件新增 `mount(el?)`；SSR 环境构造不再访问 `document`；`destroy()` 幂等，销毁后 `getElement()` 返回 `null`，setter 为空操作
+
+### 文档
+
+- 中英文补齐 `updateOptions`、Checkbox 三态、Button、Select、Input、InputNumber、CSS 变量与暗色主题、组件生命周期契约
+- 新增 axe 无障碍扫描、Select 键盘、Checkbox 三态、SSR / mount 与 updateOptions 契约测试
 
 ## 2.0.14
 
@@ -8043,15 +8381,20 @@ button.destroy()
 | --- | --- | --- | --- |
 | text | `string \| HTMLElement` | `''` | 按钮文案；传节点可插入图标 |
 | html | boolean | `false` | `text` 为字符串时是否按 HTML 解析（XSS 风险，见下） |
-| type | `default \| primary \| danger \| text` | `default` | 类型 |
-| size | `small \| default \| large` | `default` | 尺寸 |
+| type | `default \| primary \| danger \| text \| ghost \| link` | `default` | 类型 |
+| size | `small \| default \| large`，兼容 `sm \| md \| lg \| medium` | `default` | 尺寸 |
 | disabled | boolean | `false` | 是否禁用 |
 | block | boolean | `false` | 是否占满整行 |
 | nativeType | `button \| submit \| reset` | `button` | 原生 type |
+| href / target / rel | string | - | 传入 `href` 时渲染 `<a>`；禁用态用 `aria-disabled` + 拦截点击 |
+| className | `string \| string[]` | - | 追加到根节点的类名 |
+| attrs | `Record<string, string \| number \| boolean \| null>` | - | 透传到根节点；`null` / 空字符串表示移除 |
 | prefix | string | `ew` | 类名前缀 |
 | onClick | `(event) => void` | - | 点击回调 |
 
-方法：`setText()`、`setDisabled()`、`setType()`、`isDisabled()`、`getElement()`、`destroy()`。
+`attrs` 中的 `class` / `className` / `style` / `disabled` 会映射到组件能力，其余原样写入根节点。`setAttrs()` 为全量替换。
+
+方法：`setText()`、`setDisabled()`、`setType()`、`setSize()`、`setBlock()`、`setNativeType()`、`setAttrs()`、`isDisabled()`、`getElement()`、`destroy()`。
 
 ::: tip 图标与 HTML
 推荐传入 `HTMLElement`，样式与事件都可控：
@@ -8105,6 +8448,8 @@ import '@ew-color-picker/style/dist/checkbox.css'
 | `showCheckbox` | `boolean` | `true` | `false` 时隐藏复选框 |
 | `checkboxLabel` | `string` | `undefined` | 文本；为空时不渲染 |
 | `checkboxChecked` | `boolean` | `false` | 初始选中状态 |
+| `checkboxIndeterminate` | `boolean` | `false` | 初始半选（mixed）状态 |
+| `checkboxIndeterminateIcon` | `string \| HTMLElement` | 内置横杠 | 自定义半选图标；字符串仅限可信内容 |
 | `checkboxDisabled` | `boolean` | `false` | 禁用交互 |
 | `onCheckboxChange` | `(checked: boolean) => void` | - | 用户切换后触发 |
 
@@ -8127,7 +8472,8 @@ new ewColorPicker({
 | 方法 | 签名 | 说明 |
 | --- | --- | --- |
 | `createCheckbox` | `(options) => Checkbox` | 创建组件实例 |
-| `updateOptions` | `() => void` | 重新读取配置并重新渲染 |
+| `setIndeterminate` | `(value: boolean) => void` | 切换半选状态 |
+| `updateOptions` | `(changedKeys?: string[]) => void` | 增量更新；不传变更键时保持整块重建 |
 | `run` | `() => void` | 在有文本时渲染复选框 |
 | `destroy` | `() => void` | 移除复选框并释放事件 |
 
@@ -8142,12 +8488,19 @@ import { Checkbox } from '@ew-color-picker/checkbox'
 | 配置 | 类型 | 默认值 |
 | --- | --- | --- |
 | `checked` | `boolean` | `false` |
+| `indeterminate` | `boolean` | `false` |
+| `indeterminateIcon` | `string \| HTMLElement` | 内置横杠 |
 | `label` | `string \| HTMLElement` | `''` |
 | `html` | `boolean` | `false` |
 | `disabled` | `boolean` | `false` |
 | `size` | `'small' \| 'default' \| 'large'` | `'default'` |
+| `name` / `value` / `required` | 表单字段 | - |
+| `className` | `string \| string[]` | - |
+| `attrs` | `Record<string, string \| null>` | - |
 | `prefix` | `string` | `'ew-'` |
 | `onChange` | `(checked: boolean) => void` | - |
+
+`attrs` 写入隐藏的 `<input type="checkbox">`，其中 `aria-*` / `data-*` 会额外镜像到根 `<label>`；传 `null` 或空字符串表示移除该属性。
 
 ::: tip 图标与 HTML
 `label` 传 `HTMLElement` 可插入图标等节点；传字符串时默认按纯文本渲染。只有显式设置 `html: true` 才会按 HTML 解析，该模式**仅限可信内容**，否则存在 XSS 风险。
@@ -8158,15 +8511,20 @@ import { Checkbox } from '@ew-color-picker/checkbox'
 | 方法 | 签名 | 说明 |
 | --- | --- | --- |
 | `isChecked` | `() => boolean` | 当前选中状态 |
+| `isIndeterminate` | `() => boolean` | 当前半选状态 |
 | `setChecked` | `(checked, triggerChange?) => void` | 设置状态；传 `false` 不触发 `onChange` |
+| `setIndeterminate` | `(value) => void` | 切换半选状态，不触发 `onChange` |
 | `setLabel` | `(label) => void` | 替换文本 |
 | `setDisabled` | `(disabled) => void` | 切换禁用状态 |
+| `setAttrs` | `(attrs) => void` | 全量替换透传属性 |
 | `getElement` | `() => HTMLLabelElement` | 根节点 |
 | `destroy` | `() => void` | 解绑事件并移除节点 |
 
 ## 无障碍
 
 组件把原生 `<input type="checkbox">` 视觉隐藏后包在 `<label>` 内：点击方块或文本都能切换，键盘焦点与 <kbd>Space</kbd> 也保持原生行为。原生 input 通过 `:checked` 与 `:focus-visible` 驱动自定义方块的外观，禁用状态由 `input.disabled` 与 `ew-checkbox--disabled` 类同时体现。
+
+`indeterminate` 为真时会设置 `input.indeterminate`，根节点追加 `ew-checkbox--indeterminate`，`aria-checked` 输出 `mixed`。点击半选复选框会清除半选并置为选中（`checked = true`）；`checked` 与 `indeterminate` 同时为真时保持半选视觉，直到下一次点击。
 
 ## DOM
 
@@ -9064,11 +9422,34 @@ import { InputNumber } from '@ew-color-picker/input-number'
 | `setValue` | `(value: number \| string \| null, triggerChange = true) => void` | 设置值并规整 |
 | `setDisabled` | `(disabled: boolean) => void` | 切换禁用态 |
 | `setReadOnly` | `(readOnly: boolean) => void` | 切换只读态 |
+| `setMin` / `setMax` | `(value: number) => void` | 更新边界并按新规则收敛当前值（若值变化会触发一次 `onChange`） |
+| `setStep` | `(step: number \| string) => void` | 更新步长 |
+| `setPrecision` | `(precision?: number) => void` | 更新精度；传 `undefined` 恢复自动精度 |
+| `setStatus` | `(status: InputNumberStatus \| null) => void` | 切换 `error` / `warning` 视觉与 `aria-invalid` |
+| `setVariant` | `(variant: InputNumberVariant) => void` | 切换外观变体 |
+| `setFormatter` / `setParser` | `(fn?) => void` | 替换格式化 / 解析函数 |
+| `setDecimalSeparator` | `(separator: string) => void` | 更新小数点分隔符 |
+| `setAttrs` | `(attrs) => void` | 全量替换透传属性（`null` / 空字符串移除） |
 | `focus` | `(option?: { preventScroll?: boolean }) => void` | 聚焦输入框 |
 | `blur` | `() => void` | 移除焦点（会走失焦提交逻辑） |
 | `nativeElement` | `HTMLInputElement \| null` | 原生 input 元素 |
 | `getElement` | `() => HTMLElement` | 获取根 DOM，便于自行挂载 |
 | `destroy` | `() => void` | 解绑事件并移除 DOM |
+
+包根入口已导出完整类型，宿主无需重复声明：
+
+```ts
+import type {
+  InputNumberOptions,
+  InputNumberSize,
+  InputNumberStatus,
+  InputNumberVariant,
+  InputNumberChangeInfo,
+  InputNumberStepInfo,
+} from '@ew-color-picker/input-number'
+```
+
+`attrs` 支持 `aria-describedby` / `aria-invalid`；当 `status === 'error'` 时也会自动设置 `aria-invalid`。
 
 ### 独立使用示例
 
@@ -9357,12 +9738,24 @@ input.destroy()
 | size | `small \| default \| large` | `default` | 尺寸 |
 | type | `text \| password \| number \| search` | `text` | 原生类型 |
 | disabled / readonly | boolean | `false` | 禁用 / 只读 |
+| clearable | boolean | `false` | 悬停 / 聚焦时显示清空按钮 |
+| name / required | string / boolean | - | 表单提交字段 |
+| autocomplete / maxLength / minLength / pattern | 原生属性 | - | 表单校验 |
+| className | `string \| string[]` | - | 追加到根节点的类名 |
+| attrs | `Record<string, string \| null>` | - | 透传到内部 input |
 | prefix | string | `ew` | 类名前缀 |
-| onChange | `(value, event) => void` | - | 输入时触发 |
+| onInput | `(value, event) => void` | - | 每次键入触发 |
+| onChange | `(value, event) => void` | - | 输入时触发（保持 2.x 语义） |
 | onFocus / onBlur | `(value, event) => void` | - | 聚焦 / 失焦 |
 | onEnter | `(value, event) => void` | - | 回车时触发 |
 
-方法：`getValue()`、`setValue(value, triggerChange?)`、`setPlaceholder()`、`setDisabled()`、`setReadonly()`、`focus()`、`getElement()`、`destroy()`。
+`clearable: true` 时输入框外层会包一层 `.ew-input-wrapper` 并显示清空按钮，清空后触发 `onChange('')`。`attrs` 写入内部 `<input>`，传 `null` 或空字符串表示移除。
+
+方法：`getValue()`、`setValue(value, triggerChange?)`、`setPlaceholder()`、`setDisabled()`、`setReadonly()` / `setReadOnly()`、`setAttrs()`、`focus()`、`getContainer()`、`getElement()`、`destroy()`。
+
+::: tip clearable 下的根节点
+未开启 `clearable` 时 `getElement()` 返回 `<input>` 本身；开启后返回外层 `.ew-input-wrapper`，需要明确根节点时用 `getContainer()`。
+:::
 
 完整示例见 [examples/22-input.html](https://github.com/eveningwater/ew-color-picker/blob/master/examples/22-input.html)。
 
@@ -9796,7 +10189,7 @@ new ewColorPicker({
 | 方法 | 签名 | 说明 |
 | --- | --- | --- |
 | `createSelect` | `(options) => Select` | 创建组件实例 |
-| `updateOptions` | `() => void` | 重新读取配置并重新渲染 |
+| `updateOptions` | `(changedKeys?: string[]) => void` | 增量更新；不传变更键时整块重建 |
 | `run` | `() => void` | 在有选项时渲染下拉框 |
 | `destroy` | `() => void` | 移除下拉框并释放事件 |
 
@@ -9817,11 +10210,24 @@ import { Select } from '@ew-color-picker/select'
 | `size` | `'small' \| 'default' \| 'large'` | `'default'` |
 | `prefix` | `string` | `'ew-'` |
 | `clearable` | `boolean` | `true` |
+| `tooltip` | `boolean` | `true` |
+| `appendTo` | `HTMLElement \| string` | - |
+| `popperClass` / `dropdownClass` | `string` | - |
+| `name` | `string` | - |
+| `required` | `boolean` | `false` |
+| `open` | `boolean` | - |
+| `emptyText` | `string` | `'暂无数据'` |
+| `loading` | `boolean` | `false` |
+| `className` | `string \| string[]` | - |
+| `attrs` | `Record<string, string \| null>` | - |
 | `onChange` | `(value, option) => void` | - |
 | `onClear` | `() => void` | - |
 | `onOpen` / `onClose` | `() => void` | - |
+| `onOpenChange` | `(open: boolean) => void` | - |
 
-`SelectOption` 为 `{ label: string; value: string | number; disabled?: boolean }`。
+`SelectOption` 为 `{ label: string | HTMLElement; value: string | number; disabled?: boolean; html?: boolean }`。
+
+`appendTo` 会把下拉层移出组件根节点并用 `position: fixed` 定位，父容器 `overflow: hidden` 不再裁切；下方空间不足时自动翻转到触发器上方。`popperClass` / `dropdownClass` 同时作用于下拉层与内部 Tooltip，便于宿主按自己的类名收口主题。`name` 会渲染隐藏 input 供表单提交；`required` 会补充 `aria-required`，空值时切换 `aria-invalid`。`open` 用于设置初始展开状态，运行时用 `setOpen()` 或 `open()` / `close()`，并通过 `onOpenChange` 监听。
 
 清空图标仅在 `clearable` 为 `true` 且已有选中值时显示。点击后会把值重置为 `undefined`、恢复占位文案、关闭下拉层并触发 `onClear`。禁用状态下不显示清空图标。
 
@@ -9833,8 +10239,13 @@ import { Select } from '@ew-color-picker/select'
 | `setValue` | `(value, triggerChange?) => void` | 设置值；传 `false` 不触发 `onChange` |
 | `clear` | `(triggerChange?) => void` | 清空选中值；传 `false` 不触发 `onClear` |
 | `setItems` | `(items) => void` | 替换选项列表 |
+| `updateOption` | `(value, patch) => void` | 局部更新一个选项，不丢高亮与滚动位置 |
 | `setDisabled` | `(disabled) => void` | 切换禁用状态 |
+| `setPlaceholder` | `(text) => void` | 更新占位文案 |
+| `setClearable` | `(value) => void` | 切换清空按钮 |
+| `setAttrs` | `(attrs) => void` | 全量替换透传属性 |
 | `open` / `close` | `() => void` | 打开 / 关闭下拉层 |
+| `setOpen` | `(open) => void` | 受控开关别名 |
 | `isDropdownOpen` | `() => boolean` | 下拉层是否打开 |
 | `getElement` | `() => HTMLElement` | 根节点 |
 | `destroy` | `() => void` | 解绑事件并移除节点 |
@@ -9844,11 +10255,13 @@ import { Select } from '@ew-color-picker/select'
 | 按键 | 行为 |
 | --- | --- |
 | <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | 打开下拉层，或在选项间移动 |
+| <kbd>Home</kbd> / <kbd>End</kbd> | 跳到第一个 / 最后一个可用选项 |
+| 字母键 | 跳转到首个匹配文本的选项 |
 | <kbd>Enter</kbd> | 选中当前高亮项 |
 | <kbd>Escape</kbd> | 关闭下拉层 |
 | <kbd>Tab</kbd> | 关闭并移出焦点 |
 
-触发器带有 `aria-haspopup="listbox"` / `aria-expanded`，选项使用 `role="option"` 并同步 `aria-selected`、`aria-disabled`。
+触发器带有 `aria-haspopup="listbox"` / `aria-expanded` / `aria-controls`；当前键盘高亮项通过 `aria-activedescendant` 关联，选项使用 `role="option"` 与稳定 id，并同步 `aria-selected`、`aria-disabled`。`required` 时还会输出 `aria-required` 与 `aria-invalid`。
 
 ## DOM
 
