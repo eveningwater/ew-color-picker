@@ -115,9 +115,13 @@ button.setDisabled(true)
 button.destroy()
 ```
 
-Options: `text` (`string | HTMLElement`), `html`, `type` (`default | primary | danger | text`), `size`, `disabled`, `block`, `nativeType`, `prefix`, `onClick`.
+Options: `text` (`string | HTMLElement`), `html`, `type` (`default | primary | danger | text | ghost | link`), `size` (`small | default | large`, also accepts `sm | md | lg | medium`), `disabled`, `block`, `nativeType`, `href`, `target`, `rel`, `className` (`string | string[]`), `attrs` (`Record<string, string | number | boolean | null>`), `prefix`, `onClick`.
 
-Methods: `setText()`, `setDisabled()`, `setType()`, `isDisabled()`, `getElement()`, `destroy()`.
+When `href` is provided the component renders `<a>` instead of `<button>`. `disabled` then uses `aria-disabled="true"` plus `preventDefault()` on click.
+
+`attrs` is written to the root node. `class` / `className` / `style` / `disabled` inside `attrs` are mapped to component capabilities; `null` or `''` removes an attribute. `setAttrs()` replaces the whole attribute set.
+
+Methods: `setText()`, `setDisabled()`, `setType()`, `setSize()`, `setBlock()`, `setNativeType()`, `setAttrs()`, `isDisabled()`, `getElement()`, `destroy()`.
 
 ::: tip Icons and HTML
 Passing an `HTMLElement` is the recommended way to put an icon inside the button — styles and events stay under your control:

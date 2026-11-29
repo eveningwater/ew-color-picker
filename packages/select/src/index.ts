@@ -44,9 +44,48 @@ export class ewColorPickerSelectPlugin {
     }
   }
 
-  updateOptions() {
+  // 热更新：items / value / placeholder / clearable / tooltip / disabled 走 setter
+  updateOptions(changedKeys: string[] = []) {
     this.handleOptions();
-    this.run();
+
+    const items = this.options.selectItems;
+    const shouldRender =
+      this.options.showSelect !== false &&
+      Array.isArray(items) &&
+      items.length > 0;
+
+    if (!shouldRender) {
+      this.removeInstance();
+      return;
+    }
+    if (!this.instance) {
+      this.run();
+      return;
+    }
+    // 直接调用（无变更键）时保持旧的整块重建语义
+    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+      this.run();
+      return;
+    }
+
+    if (changedKeys.includes("selectItems")) {
+      this.instance.setItems(items as SelectOption[]);
+    }
+    if (changedKeys.includes("selectValue")) {
+      this.instance.setValue(this.options.selectValue, false);
+    }
+    if (changedKeys.includes("selectPlaceholder")) {
+      this.instance.setPlaceholder(this.options.selectPlaceholder || "");
+    }
+    if (changedKeys.includes("selectClearable")) {
+      this.instance.setClearable(this.options.selectClearable !== false);
+    }
+    if (changedKeys.includes("selectTooltip")) {
+      this.instance.setTooltipEnabled(this.options.selectTooltip !== false);
+    }
+    if (changedKeys.includes("disabled")) {
+      this.instance.setDisabled(this.options.disabled === true);
+    }
   }
 
   run() {
@@ -89,7 +128,10 @@ export class ewColorPickerSelectPlugin {
       `.${prefix}color-picker-bottom-row`,
       panelContainer
     ) as HTMLElement | null;
-    (bottomRow || panelContainer).appendChild(this.instance.getElement());
+    const selectEl = this.instance.getElement();
+    if (selectEl) {
+      (bottomRow || panelContainer).appendChild(selectEl);
+    }
   }
 
   createSelect(options: SelectOptions = {}): Select {

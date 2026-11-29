@@ -98,6 +98,19 @@ export default class ewColorPickerHuePlugin {
     }
   }
 
+  // 热更新：只有方向变化需要重建色相条，disabled 等运行时项只刷新 options
+  updateOptions(changedKeys: string[] = []) {
+    this.handleOptions();
+
+    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+      this.run();
+      return;
+    }
+    if (changedKeys.includes("hueDirection") || changedKeys.includes("showHue")) {
+      this.run();
+    }
+  }
+
   run() {
     if (this.hasHue) {
       this.render();

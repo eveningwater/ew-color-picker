@@ -143,6 +143,29 @@ export default class ewColorPickerPanelPlugin {
     }
   }
 
+  // 热更新：结构项才重建面板，disabled 等运行时项只刷新 options
+  updateOptions(changedKeys: string[] = []) {
+    this.handleOptions();
+
+    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+      this.run();
+      return;
+    }
+
+    const structuralKeys = [
+      "panelMode",
+      "hueDirection",
+      "alphaDirection",
+      "size",
+      "hasPanel",
+      "ewColorPickerPanel",
+      "showPanel",
+    ];
+    if (changedKeys.some((key) => structuralKeys.includes(key))) {
+      this.run();
+    }
+  }
+
   run() {
     // 检查是否显示面板（兼容 ewColorPickerPanel / hasPanel 两种写法）
     if (

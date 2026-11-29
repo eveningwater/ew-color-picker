@@ -88,6 +88,16 @@ export default class ewColorPickerBoxPlugin {
   run() {
     this.render();
   }
+
+  // 热更新：命中相关配置时增量更新盒子，避免重建丢失 DOM 引用
+  updateOptions(changedKeys: string[] = []) {
+    this.handleOptions();
+    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+      this.run();
+      return;
+    }
+    this.update(changedKeys);
+  }
   
   updateChildren() {
     if (this.box) {

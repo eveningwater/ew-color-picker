@@ -441,7 +441,7 @@ export default class ewColorPickerColorModePlugin {
             this.debouncedUpdateColorFromRgb();
           }
         });
-        input = inputNumber.getElement();
+        input = inputNumber.getElement()!;
         this.inputNumberInstances.set(label.toLowerCase(), inputNumber);
         addClass(input, `${p}color-picker-rgb-${label.toLowerCase()}-input`);
       } else if (this.currentMode === 'hsl') {
@@ -461,7 +461,7 @@ export default class ewColorPickerColorModePlugin {
               this.debouncedUpdateColorFromHsl();
             }
           });
-          input = inputNumber.getElement();
+          input = inputNumber.getElement()!;
           this.inputNumberInstances.set('h', inputNumber);
         } else if (idx === 3 && this.hasAlphaPlugin) {
           // A通道：0-1
@@ -478,7 +478,7 @@ export default class ewColorPickerColorModePlugin {
               this.debouncedUpdateColorFromHsl();
             }
           });
-          input = inputNumber.getElement();
+          input = inputNumber.getElement()!;
           this.inputNumberInstances.set('a', inputNumber);
         } else {
           // S和L通道：0-100%

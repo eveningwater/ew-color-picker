@@ -1,6 +1,10 @@
 // 测试环境设置
-import { beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { beforeAll, afterEach, afterAll, vi, expect } from 'vitest';
+import * as axeMatchers from 'vitest-axe/matchers';
 import { create } from '../packages/utils/src';
+
+// 注册无障碍断言：expect(await axe(el)).toHaveNoViolations()
+expect.extend(axeMatchers);
 
 // 模拟 __DEV__ 变量
 declare global {

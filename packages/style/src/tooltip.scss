@@ -5,7 +5,7 @@ $prefix: "ew-" !default;
 // 悬浮提示（供 Select / Checkbox / Gradient 等复用，能力对齐 el-tooltip）
 .#{$prefix}tooltip {
   position: fixed;
-  z-index: 3000;
+  z-index: var(--ewcp-z-tooltip, 3000);
   box-sizing: border-box;
   max-width: var(--ew-tooltip-max-width, none);
   padding: 5px 10px;
@@ -31,10 +31,17 @@ $prefix: "ew-" !default;
 
 // 主题：light
 .#{$prefix}tooltip--light {
-  --ew-tooltip-bg: #fff;
-  --ew-tooltip-color: #303133;
-  --ew-tooltip-border-color: #e4e7ed;
-  --ew-tooltip-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  --ew-tooltip-bg: var(--ewcp-color-bg, #fff);
+  --ew-tooltip-color: var(--ewcp-color-text, #303133);
+  --ew-tooltip-border-color: var(--ewcp-color-border-light, #e4e7ed);
+  --ew-tooltip-shadow: var(--ewcp-shadow-popper, 0 2px 12px rgba(0, 0, 0, 0.1));
+}
+
+// 减少动态效果
+@media (prefers-reduced-motion: reduce) {
+  .#{$prefix}tooltip {
+    transition: none;
+  }
 }
 
 .#{$prefix}tooltip--dark,

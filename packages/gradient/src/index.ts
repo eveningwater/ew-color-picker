@@ -580,7 +580,8 @@ export default class ewColorPickerGradientPlugin {
         max: 360,
         step: 1,
         precision: 0,
-        onChange: (value) => {
+        onChange: (rawValue) => {
+          const value = Number(rawValue ?? 0);
           if (isConic) {
             this.value.conicFrom = { value, unit: "deg" };
           } else {
@@ -673,8 +674,8 @@ export default class ewColorPickerGradientPlugin {
       max: 100,
       step: 1,
       precision: 0,
-      onChange: (value) => {
-        this.value.position.x = clamp(value, 0, 100);
+      onChange: (rawValue) => {
+        this.value.position.x = clamp(Number(rawValue ?? 0), 0, 100);
         this.emitChange();
       },
     });
@@ -686,8 +687,8 @@ export default class ewColorPickerGradientPlugin {
       max: 100,
       step: 1,
       precision: 0,
-      onChange: (value) => {
-        this.value.position.y = clamp(value, 0, 100);
+      onChange: (rawValue) => {
+        this.value.position.y = clamp(Number(rawValue ?? 0), 0, 100);
         this.emitChange();
       },
     });
@@ -741,10 +742,10 @@ export default class ewColorPickerGradientPlugin {
       max: 100,
       step: 1,
       precision: 0,
-      onChange: (value) => {
+      onChange: (rawValue) => {
         const target = this.value.stops[this.selectedIndex];
         if (!target) return;
-        target.position = clamp(value, 0, 100);
+        target.position = clamp(Number(rawValue ?? 0), 0, 100);
         this.updatePreview();
         this.emitChange();
       },
@@ -759,10 +760,11 @@ export default class ewColorPickerGradientPlugin {
       max: 100,
       step: 1,
       precision: 0,
-      onChange: (value) => {
+      onChange: (rawValue) => {
         const target = this.value.stops[this.selectedIndex];
         if (!target) return;
         const position = target.position ?? primary;
+        const value = Number(rawValue ?? 0);
         if (value === position) {
           delete target.position2;
         } else {

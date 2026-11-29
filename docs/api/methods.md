@@ -156,17 +156,22 @@ Returns the live options object.
 ### updateOptions
 
 ```ts
-updateOptions(newOptions: Record<string, any>): void
+updateOptions(newOptions: ewColorPickerUpdateOptions): void
 ```
 
-1. Merges new options;
-2. If `defaultColor` is present and valid, calls `setColor(defaultColor)`; invalid values warn and keep the current color;
-3. Re-applies plugins so plugin `updateOptions()` can refresh;
-4. Emits `options-update(options)`.
+`ewColorPickerUpdateOptions` is `Partial<ewColorPickerOptions> & Record<string, any>`, so boolean flags (`disabled`, `showAlpha`, `showCopyColor`), objects (`panelMode`, `predefineColor`) and plugin options can all be updated at runtime.
+
+1. Merges new options. Top-level plain objects are shallow-merged (existing child keys are kept, e.g. `allowClear.clearIcon`); arrays, functions and primitives replace the old value; `undefined` leaves the key untouched.
+2. If `defaultColor` changed and is valid, updates the internal color and syncs plugin views **without** emitting `change` / `changeColor`; invalid values warn and keep the current color.
+3. Applies only the plugins related to the changed keys. Plugins with `updateOptions(changedKeys)` update incrementally (no destroy/rebuild, so input focus, panel scroll and open state survive); otherwise the plugin `run()` is used.
+4. Emits `options-update(options)` exactly once.
 
 ```ts
 picker.updateOptions({ size: 'small', disabled: true })
+picker.updateOptions({ allowClear: { clearIcon: false } })
 ```
+
+`prefix` still requires `destroy()` + re-create because it changes every class name.
 
 ### syncAllPlugins
 
@@ -238,6 +243,29 @@ getDestroyedStatus(): boolean
 | `pickerFlag` | `boolean` | Panel open state |
 | `panelWidth` / `panelHeight` | `number` | Panel size |
 | `panelLeft` / `panelTop` | `number` | Panel position |
+
+## Standalone component lifecycle
+
+`Button`, `Checkbox`, `Select`, `Input` and `InputNumber` share the same contract:
+
+| API | Behaviour |
+| --- | --- |
+| `mount(el?: string \| HTMLElement): this` | Creates the DOM if needed and appends the root node to `el`; repeated calls do not duplicate the node |
+| `getElement(): HTMLElement \| null` | Returns `null` after `destroy()`, and in SSR before `mount()` |
+| `destroy()` | Idempotent; calling it twice, or calling setters / getters afterwards, is a safe no-op |
+
+In the browser the constructor still creates the DOM eagerly, so existing code that appends `getElement()` directly keeps working. In SSR (`typeof document === 'undefined'`) the constructor only stores options; call `mount(el)` after hydration.
+
+```ts
+// SSR-safe
+const button = new Button({ text: 'OK' }) // no DOM access
+button.mount('#app')
+
+button.destroy()
+button.destroy()          // safe
+button.getElement()       // null
+button.setDisabled(true)  // no-op, no throw
+```
 
 ## Next steps
 

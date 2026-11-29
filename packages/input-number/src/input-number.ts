@@ -10,6 +10,9 @@ import {
   removeElement,
   insertNode,
   DEFAULT_PREFIX,
+  applyExtraAttrs,
+  normalizeClassName,
+  type AttrRecord,
 } from "@ew-color-picker/utils";
 import { upArrowIcon, downArrowIcon } from "@ew-color-picker/utils";
 import ewColorPicker from "@ew-color-picker/core";
@@ -136,6 +139,10 @@ export interface InputNumberOptions {
   styles?: InputNumberStyles;
   id?: string;
   name?: string;
+  // 追加到根节点的类名，不替换组件内部类名
+  className?: string | string[];
+  // 透传到内部 input
+  attrs?: AttrRecord;
   autoFocus?: boolean;
   onChange?: (
     value: number | string | null,
@@ -285,6 +292,10 @@ export default class InputNumber {
   private isFocused: boolean = false;
   private prefixNode: HTMLElement | null = null;
   private suffixNode: HTMLElement | null = null;
+  // 记录上一次由 attrs 写入的属性，便于 setAttrs 时做差异清理
+  private appliedAttrs: AttrRecord = {};
+  // 构造时保存的初始值，供 SSR 场景延迟创建后同步
+  private initialValue: number | string | null = null;
   // spinner 模式
   private spinnerEl: HTMLElement | null = null;
   private spinnerList: HTMLElement | null = null;
@@ -369,10 +380,32 @@ export default class InputNumber {
           ? this.options.defaultValue
           : null;
     this.lastEmitted = null;
+    this.initialValue = initial;
 
+    // SSR 环境只保存配置，不触碰 document
+    if (typeof document !== "undefined") {
+      this.init();
+    }
+  }
+
+  private init() {
     this.createElements();
     this.bindEvents();
-    this.syncValue(initial, false);
+    this.syncValue(this.initialValue, false);
+  }
+
+  // 手动挂载：SSR 或延迟挂载时调用
+  public mount(el?: string | HTMLElement): this {
+    if (typeof document === "undefined") return this;
+    if (!this.container) {
+      this.init();
+    }
+    const target =
+      typeof el === "string" ? document.querySelector(el) : el;
+    if (target && this.container && this.container.parentElement !== target) {
+      target.appendChild(this.container);
+    }
+    return this;
   }
 
   private createElements() {
@@ -436,6 +469,11 @@ export default class InputNumber {
     if (this.options.id) setAttr(this.input, { id: this.options.id });
     if (this.options.name) setAttr(this.input, { name: this.options.name });
     insertNode(this.container, this.input);
+
+    normalizeClassName(this.options.className).forEach((className) => {
+      addClass(this.container!, className);
+    });
+    this.applyAttrs();
 
     // 拨轮模式：隐藏输入框，用滚动列表承载取值
     if (this.options.mode === "spinner") {
@@ -1055,6 +1093,28 @@ export default class InputNumber {
     );
   }
 
+  // 应用透传属性到内部 input（aria-* / data-* 均写在这里）
+  private applyAttrs() {
+    if (!this.input) return;
+
+    const plain: AttrRecord = {};
+    Object.entries(this.options.attrs || {}).forEach(([key, value]) => {
+      if (key === "class" || key === "className") {
+        normalizeClassName(value as string | string[]).forEach((className) => {
+          addClass(this.container!, className);
+        });
+        return;
+      }
+      if (key === "disabled") {
+        this.setDisabled(Boolean(value));
+        return;
+      }
+      plain[key] = value;
+    });
+
+    this.appliedAttrs = applyExtraAttrs(this.input, plain, this.appliedAttrs);
+  }
+
   private syncAria() {
     if (!this.input) return;
     const min = this.options.min ?? -Infinity;
@@ -1071,10 +1131,23 @@ export default class InputNumber {
     }
     if (Number.isFinite(min)) setAttr(this.input, { "aria-valuemin": String(min) });
     if (Number.isFinite(max)) setAttr(this.input, { "aria-valuemax": String(max) });
+    const invalid =
+      this.options.status === "error" ||
+      this.appliedAttrs["aria-invalid"] === true ||
+      this.appliedAttrs["aria-invalid"] === "true";
     setAttr(this.input, {
       "aria-disabled": String(Boolean(this.options.disabled)),
       "aria-readonly": String(Boolean(this.options.readOnly)),
+      "aria-invalid": String(invalid),
     });
+    // aria-describedby 由 attrs 透传，若未提供则清理，避免残留旧 id
+    if (this.appliedAttrs["aria-describedby"]) {
+      setAttr(this.input, {
+        "aria-describedby": String(this.appliedAttrs["aria-describedby"]),
+      });
+    } else {
+      this.input.removeAttribute("aria-describedby");
+    }
   }
 
   private syncBoundaryState() {
@@ -1162,8 +1235,88 @@ export default class InputNumber {
     this.updateClearVisibility();
   }
 
-  public getElement(): HTMLElement {
-    return this.container!;
+  // 边界 / 步长变化后按新规则收敛当前值，必要时触发一次 onChange
+  private reflowAfterBoundaryChange(triggerChange: boolean = true) {
+    const current = this.options.stringMode ? this.currentText : this.currentValue;
+    this.syncValue(current, triggerChange, { type: "blur" });
+  }
+
+  public setMin(min: number) {
+    this.options.min = min;
+    this.reflowAfterBoundaryChange();
+  }
+
+  public setMax(max: number) {
+    this.options.max = max;
+    this.reflowAfterBoundaryChange();
+  }
+
+  public setStep(step: number | string) {
+    this.options.step = step;
+    this.reflowAfterBoundaryChange();
+  }
+
+  public setPrecision(precision?: number) {
+    this.options.precision = precision;
+    const current = this.options.stringMode ? this.currentText : this.currentValue;
+    this.syncValue(current, false, { type: "blur" });
+  }
+
+  public setStatus(status: InputNumberStatus | null) {
+    const p = this.prefix;
+    this.options.status = status || undefined;
+    if (!this.container) return;
+
+    removeClass(this.container, `${p}input-number--error`);
+    removeClass(this.container, `${p}input-number--warning`);
+    if (status) {
+      addClass(this.container, `${p}input-number--${status}`);
+    }
+    this.syncAria();
+  }
+
+  public setVariant(variant: InputNumberVariant) {
+    const p = this.prefix;
+    const variants: InputNumberVariant[] = [
+      "outlined",
+      "borderless",
+      "filled",
+      "underlined",
+    ];
+    this.options.variant = variant;
+    if (!this.container) return;
+
+    variants.forEach((item) => {
+      removeClass(this.container!, `${p}input-number--${item}`);
+    });
+    addClass(this.container, `${p}input-number--${variant}`);
+  }
+
+  public setFormatter(
+    formatter?: InputNumberOptions["formatter"]
+  ) {
+    this.options.formatter = formatter;
+    this.formatDisplayValue();
+  }
+
+  public setParser(parser?: InputNumberOptions["parser"]) {
+    this.options.parser = parser;
+  }
+
+  public setDecimalSeparator(separator: string) {
+    this.options.decimalSeparator = separator;
+    this.formatDisplayValue();
+  }
+
+  // 全量替换透传属性：未传入的键会被移除
+  public setAttrs(attrs: AttrRecord = {}) {
+    this.options.attrs = { ...attrs };
+    this.applyAttrs();
+    this.syncAria();
+  }
+
+  public getElement(): HTMLElement | null {
+    return this.container;
   }
 
   public destroy() {

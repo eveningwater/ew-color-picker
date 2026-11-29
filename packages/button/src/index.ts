@@ -116,13 +116,40 @@ export default class ewColorPickerButtonPlugin {
     this.options = extend({}, this.options, this.ewColorPicker.options);
   }
 
-  // 更新配置并重新渲染
-  updateOptions(): void {
+  // 更新配置：文案 / 禁用增量应用，显隐类变化才重建按钮组
+  updateOptions(changedKeys: string[] = []): void {
     this.handleOptions();
-    // 延迟执行，确保在颜色模式插件之后执行
-    setTimeout(() => {
-      this.render();
-    }, 0);
+
+    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+      // 延迟执行，确保在颜色模式插件之后执行
+      setTimeout(() => {
+        this.render();
+      }, 0);
+      return;
+    }
+
+    if (
+      changedKeys.includes("hasClear") ||
+      changedKeys.includes("hasSure") ||
+      changedKeys.includes("showButton")
+    ) {
+      this._hasClear = this.options.hasClear !== false;
+      this._hasSure = this.options.hasSure !== false;
+      setTimeout(() => {
+        this.render();
+      }, 0);
+      return;
+    }
+
+    if (changedKeys.includes("clearText")) {
+      this.setClearText(this.options.clearText || "清空");
+    }
+    if (changedKeys.includes("sureText")) {
+      this.setSureText(this.options.sureText || "确认");
+    }
+    if (changedKeys.includes("disabled")) {
+      this.setDisabled(this.options.disabled === true);
+    }
   }
 
   run() {

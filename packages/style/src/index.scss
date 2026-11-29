@@ -3,6 +3,59 @@
 $prefix: "ew-" !default;
 // 基础样式 - 基于原版 ew-color-picker.min.css
 
+// ============================================================
+// 语义变量（--ewcp-*）：宿主只需覆盖这里的核心变量即可换肤
+// 默认值保持 2.x 现有视觉不变
+// ============================================================
+:root {
+  // 品牌色
+  --ewcp-color-primary: #4096ef;
+  --ewcp-color-primary-hover: #66b1ff;
+  --ewcp-color-success: #52c41a;
+  --ewcp-color-danger: #f56c6c;
+  --ewcp-color-warning: #faad14;
+  --ewcp-color-info: #909399;
+
+  // 文字
+  --ewcp-color-text: #303133;
+  --ewcp-color-text-secondary: #606266;
+  --ewcp-color-text-tertiary: #999;
+  --ewcp-color-text-disabled: #c0c4cc;
+
+  // 边框
+  --ewcp-color-border: #dcdfe6;
+  --ewcp-color-border-light: #e5e6eb;
+  --ewcp-color-border-hover: #c0c4cc;
+  --ewcp-color-border-focus: var(--ewcp-color-primary);
+
+  // 背景
+  --ewcp-color-bg: #fff;
+  --ewcp-color-bg-disabled: #f5f7fa;
+  --ewcp-color-bg-hover: #f0f8ff;
+  --ewcp-color-bg-secondary: #fafafa;
+
+  // 组件专用语义色
+  --ewcp-color-checkbox-border: #d9d9d9;
+  --ewcp-color-checkbox-disabled-bg: #f7f8fa;
+  --ewcp-color-checkbox-disabled-checked: #c8c9cc;
+
+  // 圆角
+  --ewcp-radius-sm: 3px;
+  --ewcp-radius-md: 4px;
+  --ewcp-radius-lg: 8px;
+
+  // 阴影与层级
+  --ewcp-shadow-popper: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --ewcp-z-popper: 1000;
+  --ewcp-z-tooltip: 3000;
+}
+
+// 局部换肤作用域：把变量挂在选择器上即可只影响子树
+.ewcp-scope,
+.#{$prefix}color-picker {
+  // 允许宿主在局部作用域覆盖，这里不需要重复声明默认值
+}
+
 // CSS 变量默认值（对应 panelMode: large），各尺寸档位在文件末尾覆盖
 :root {
   // 面板整体
@@ -510,7 +563,7 @@ $prefix: "ew-" !default;
   box-sizing: border-box;
 }
 .#{$prefix}color-picker-input:focus {
-  border-color: #4096ef;
+  border-color: var(--ewcp-color-primary, #4096ef);
 }
 
 
@@ -534,7 +587,7 @@ $prefix: "ew-" !default;
 
 // 清空按钮
 .#{$prefix}color-picker-clear-btn {
-  color: #4096ef;
+  color: var(--ewcp-color-primary, #4096ef);
   border-color: transparent;
   background-color: transparent;
   padding-left: 0;
@@ -551,8 +604,8 @@ $prefix: "ew-" !default;
 // 确定按钮悬停
 .#{$prefix}color-picker-sure-btn:active,
 .#{$prefix}color-picker-sure-btn:hover {
-  border-color: #4096ef;
-  color: #4096ef;
+  border-color: var(--ewcp-color-primary, #4096ef);
+  color: var(--ewcp-color-primary, #4096ef);
 }
 
 // 预定义颜色容器
@@ -612,7 +665,7 @@ $prefix: "ew-" !default;
   color: #666666;
 }
 .#{$prefix}color-picker-box:hover {
-  border-color: #4096ef;
+  border-color: var(--ewcp-color-primary, #4096ef);
   box-shadow: 0 0 0 2px rgba(64,150,239,0.12);
 }
 .#{$prefix}color-picker-box.is-disabled {
@@ -623,12 +676,12 @@ $prefix: "ew-" !default;
 
 // 色块盒子悬停效果
 .#{$prefix}color-picker-box:hover {
-  border-color: #4096ef;
+  border-color: var(--ewcp-color-primary, #4096ef);
 }
 
 // 色块盒子激活效果
 .#{$prefix}color-picker-box:active {
-  border-color: #4096ef;
+  border-color: var(--ewcp-color-primary, #4096ef);
   box-shadow: 0 0 0 2px rgba(64, 150, 239, 0.2);
 }
 
@@ -1031,11 +1084,11 @@ $prefix: "ew-" !default;
   white-space: nowrap;
 }
 .#{$prefix}color-picker-eyedropper-btn:hover {
-  color: #4096ef;
+  color: var(--ewcp-color-primary, #4096ef);
   border-color: #dcdfe6;
 }
 .#{$prefix}color-picker-eyedropper-btn:focus-visible {
-  border-color: #4096ef;
+  border-color: var(--ewcp-color-primary, #4096ef);
 }
 .#{$prefix}color-picker-eyedropper-btn .#{$prefix}color-picker-icon {
   display: block;
@@ -1069,7 +1122,7 @@ $prefix: "ew-" !default;
 }
 .#{$prefix}color-picker-copy-btn:hover,
 .#{$prefix}color-picker-copy-btn:focus-visible {
-  border-color: #4096ef;
+  border-color: var(--ewcp-color-primary, #4096ef);
   box-shadow: 0 0 0 2px rgba(64, 150, 239, 0.18);
 }
 .#{$prefix}color-picker-copy-btn:active {
@@ -1190,7 +1243,7 @@ $prefix: "ew-" !default;
   outline: none;
 }
 .#{$prefix}gradient-text:focus {
-  border-color: #4096ef;
+  border-color: var(--ewcp-color-primary, #4096ef);
   box-shadow: 0 0 0 2px rgba(64, 150, 239, 0.18);
 }
 .#{$prefix}gradient-btn {
@@ -1207,8 +1260,8 @@ $prefix: "ew-" !default;
   transition: border-color 0.2s, color 0.2s, transform 0.2s;
 }
 .#{$prefix}gradient-btn:hover {
-  border-color: #4096ef;
-  color: #4096ef;
+  border-color: var(--ewcp-color-primary, #4096ef);
+  color: var(--ewcp-color-primary, #4096ef);
 }
 .#{$prefix}gradient-btn:active {
   transform: scale(0.94);
@@ -1719,4 +1772,83 @@ $prefix: "ew-" !default;
 .#{$prefix}color-picker-panel-mini .#{$prefix}gradient-row-stop > .#{$prefix}input-number > .#{$prefix}input-number__buttons {
   width: 14px;
   min-width: 14px;
+}
+
+// ============================================================
+// 暗色主题：重定义语义变量即可，组件结构不变
+// 启用方式：<html data-theme="dark"> 或局部 class="ewcp-scope--dark"
+// ============================================================
+[data-theme="dark"],
+.ewcp-scope--dark {
+  --ewcp-color-text: #e5e6eb;
+  --ewcp-color-text-secondary: #c9cdd4;
+  --ewcp-color-text-tertiary: #86909c;
+  --ewcp-color-text-disabled: #6b6b6b;
+  --ewcp-color-border: #3f3f46;
+  --ewcp-color-border-light: #333338;
+  --ewcp-color-border-hover: #52525b;
+  --ewcp-color-bg: #1f1f23;
+  --ewcp-color-bg-disabled: #2a2a30;
+  --ewcp-color-bg-hover: #2f3640;
+  --ewcp-color-bg-secondary: #26262b;
+  --ewcp-color-checkbox-border: #4a4a52;
+  --ewcp-color-checkbox-disabled-bg: #2a2a30;
+  --ewcp-color-checkbox-disabled-checked: #4a4a52;
+  --ewcp-shadow-popper: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+// 面板与内部容器的暗色覆盖（历史硬编码背景的兜底）
+[data-theme="dark"] .#{$prefix}color-picker-panel-container,
+.ewcp-scope--dark .#{$prefix}color-picker-panel-container {
+  background: var(--ewcp-color-bg);
+  border-color: var(--ewcp-color-border-light);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+[data-theme="dark"] .#{$prefix}color-picker-input,
+[data-theme="dark"] .#{$prefix}color-picker-box,
+[data-theme="dark"] .#{$prefix}color-picker-sure-btn,
+[data-theme="dark"] .#{$prefix}color-picker-arrow-left,
+[data-theme="dark"] .#{$prefix}color-picker-arrow-right,
+.ewcp-scope--dark .#{$prefix}color-picker-input,
+.ewcp-scope--dark .#{$prefix}color-picker-box,
+.ewcp-scope--dark .#{$prefix}color-picker-sure-btn,
+.ewcp-scope--dark .#{$prefix}color-picker-arrow-left,
+.ewcp-scope--dark .#{$prefix}color-picker-arrow-right {
+  background-color: var(--ewcp-color-bg);
+  border-color: var(--ewcp-color-border);
+  color: var(--ewcp-color-text);
+}
+[data-theme="dark"] .#{$prefix}color-picker-mode-container,
+.ewcp-scope--dark .#{$prefix}color-picker-mode-container {
+  background-color: var(--ewcp-color-bg-secondary);
+  border-color: var(--ewcp-color-border-light);
+}
+[data-theme="dark"] .#{$prefix}color-mode-title,
+[data-theme="dark"] .#{$prefix}color-picker-mode-text,
+.ewcp-scope--dark .#{$prefix}color-mode-title,
+.ewcp-scope--dark .#{$prefix}color-picker-mode-text {
+  color: var(--ewcp-color-text);
+}
+[data-theme="dark"] .#{$prefix}color-picker-drop-container,
+.ewcp-scope--dark .#{$prefix}color-picker-drop-container {
+  border-top-color: var(--ewcp-color-border-light);
+}
+
+// ============================================================
+// 减少动态效果：尊重系统偏好，关闭过渡与位移动画
+// ============================================================
+@media (prefers-reduced-motion: reduce) {
+  .#{$prefix}color-picker-panel-container,
+  .#{$prefix}fade-in,
+  .#{$prefix}fade-out,
+  .#{$prefix}slide-down,
+  .#{$prefix}slide-up,
+  .#{$prefix}color-picker-copy-tip,
+  .#{$prefix}input,
+  .#{$prefix}select__dropdown,
+  .#{$prefix}checkbox__box,
+  .#{$prefix}button {
+    transition: none !important;
+    animation: none !important;
+  }
 }

@@ -24,6 +24,8 @@ import {
   setAttr,
   toStyleStr,
   DEFAULT_PREFIX,
+  applyExtraAttrs,
+  type AttrRecord,
   type Placement,
   type PlacementSide,
 } from "@ew-color-picker/utils";
@@ -121,6 +123,8 @@ export interface TooltipOptions {
   popperOptions?: TooltipPopperOptions;
   // 兼容旧版：等同于 popperClass
   className?: string;
+  // 透传到触发元素的属性，null / 空字符串表示移除
+  attrs?: AttrRecord;
   // 兼容旧版：等同于 appendTo
   container?: HTMLElement;
   // 事件回调
@@ -226,6 +230,8 @@ export default class Tooltip {
     type: string;
     handler: EventListener;
   }> = [];
+  private targetAttrEl: HTMLElement | null = null;
+  private appliedTargetAttrs: AttrRecord = {};
   private popperListeners: Array<{ type: string; handler: EventListener }> = [];
   private listeners: Partial<
     Record<TooltipEvent, Array<(...args: any[]) => void>>
@@ -654,11 +660,36 @@ export default class Tooltip {
     this.triggerListeners.push({ el, type, handler });
   }
 
+  // 把 attrs 透传到触发元素
+  private applyTargetAttrs() {
+    const el = this.resolveElement(this.options.target);
+    if (!el) return;
+    if (this.targetAttrEl && this.targetAttrEl !== el) {
+      Object.keys(this.appliedTargetAttrs).forEach((key) => {
+        this.targetAttrEl!.removeAttribute(key);
+      });
+      this.appliedTargetAttrs = {};
+    }
+    this.targetAttrEl = el;
+    this.appliedTargetAttrs = applyExtraAttrs(
+      el,
+      this.options.attrs || {},
+      this.appliedTargetAttrs
+    );
+  }
+
+  // 全量替换触发元素上的透传属性
+  setAttrs(attrs: AttrRecord = {}) {
+    this.options.attrs = { ...attrs };
+    this.applyTargetAttrs();
+  }
+
   private bindTriggerEvents() {
     this.unbindTriggerEvents();
     if (this.options.virtualTriggering) return;
     const el = this.resolveElement(this.options.target);
     if (!el) return;
+    this.applyTargetAttrs();
 
     const triggers = this.triggerList;
     const hasHover = triggers.indexOf("hover") > -1;
@@ -1052,6 +1083,9 @@ export default class Tooltip {
     }
     if (Object.prototype.hasOwnProperty.call(options, "visible")) {
       this.controlled = isBoolean(options.visible);
+    }
+    if (options.attrs !== undefined) {
+      this.applyTargetAttrs();
     }
 
     // 触发/挂载相关配置变化时重新绑定

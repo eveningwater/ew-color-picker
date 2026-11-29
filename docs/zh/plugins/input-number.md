@@ -108,11 +108,34 @@ import { InputNumber } from '@ew-color-picker/input-number'
 | `setValue` | `(value: number \| string \| null, triggerChange = true) => void` | 设置值并规整 |
 | `setDisabled` | `(disabled: boolean) => void` | 切换禁用态 |
 | `setReadOnly` | `(readOnly: boolean) => void` | 切换只读态 |
+| `setMin` / `setMax` | `(value: number) => void` | 更新边界并按新规则收敛当前值（若值变化会触发一次 `onChange`） |
+| `setStep` | `(step: number \| string) => void` | 更新步长 |
+| `setPrecision` | `(precision?: number) => void` | 更新精度；传 `undefined` 恢复自动精度 |
+| `setStatus` | `(status: InputNumberStatus \| null) => void` | 切换 `error` / `warning` 视觉与 `aria-invalid` |
+| `setVariant` | `(variant: InputNumberVariant) => void` | 切换外观变体 |
+| `setFormatter` / `setParser` | `(fn?) => void` | 替换格式化 / 解析函数 |
+| `setDecimalSeparator` | `(separator: string) => void` | 更新小数点分隔符 |
+| `setAttrs` | `(attrs) => void` | 全量替换透传属性（`null` / 空字符串移除） |
 | `focus` | `(option?: { preventScroll?: boolean }) => void` | 聚焦输入框 |
 | `blur` | `() => void` | 移除焦点（会走失焦提交逻辑） |
 | `nativeElement` | `HTMLInputElement \| null` | 原生 input 元素 |
 | `getElement` | `() => HTMLElement` | 获取根 DOM，便于自行挂载 |
 | `destroy` | `() => void` | 解绑事件并移除 DOM |
+
+包根入口已导出完整类型，宿主无需重复声明：
+
+```ts
+import type {
+  InputNumberOptions,
+  InputNumberSize,
+  InputNumberStatus,
+  InputNumberVariant,
+  InputNumberChangeInfo,
+  InputNumberStepInfo,
+} from '@ew-color-picker/input-number'
+```
+
+`attrs` 支持 `aria-describedby` / `aria-invalid`；当 `status === 'error'` 时也会自动设置 `aria-invalid`。
 
 ### 独立使用示例
 

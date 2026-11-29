@@ -5,6 +5,32 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.15
+
+### 新增
+
+- `@ew-color-picker/core` 的 `updateOptions` 类型放宽为 `ewColorPickerUpdateOptions`，支持布尔项、对象项与插件选项热更新：顶层对象浅合并、数组整体替换、`undefined` 跳过；按变更键增量应用插件，不再全量重建，保留输入焦点、面板展开状态与滚动位置；`defaultColor` 变化不再触发 `change` / `changeColor`
+- Button、Checkbox、Select、Input、InputNumber、Tooltip 统一支持 `className` / `attrs` / `setAttrs()` 属性透传，`null` 或空字符串可移除属性
+- Checkbox 支持 `indeterminate` 三态：`indeterminate` / `indeterminateIcon`、`setIndeterminate()` / `isIndeterminate()`、`aria-checked="mixed"`、半选图标与主题类，半选点击后变为全选
+- Button 支持 `href` / `target` / `rel`（渲染 `<a>`，禁用态使用 `aria-disabled` + 点击拦截）、`ghost` / `link` 变体、`sm` / `md` / `lg` 尺寸别名，新增 `setSize` / `setBlock` / `setNativeType` / `setAttrs`
+- Select 新增 `aria-activedescendant`、稳定 option id、`aria-controls` / `aria-required` / `aria-invalid`、`appendTo` 浮层 teleport 与上下翻转、`popperClass` / `dropdownClass`、`name` 隐藏 input、`updateOption()`、`open` 受控与 `onOpenChange`、Home / End 与首字母跳转、`emptyText` / `loading`
+- Input 新增 `clearable`、`name` / `required` / `autocomplete` / `maxLength` / `minLength` / `pattern`、`onInput`、`aria-invalid`，以及 `setReadOnly` / `setAttrs` / `getContainer`
+- InputNumber 新增运行时 `setMin` / `setMax` / `setStep` / `setPrecision` / `setStatus` / `setVariant` / `setFormatter` / `setParser` / `setDecimalSeparator` / `setAttrs`，补齐 `aria-describedby` / `aria-invalid`，根入口导出完整类型
+
+### 主题
+
+- 新增 `--ewcp-*` 语义变量（品牌色、文字、边框、背景、圆角、浮层阴影与层级），组件样式统一消费变量
+- 新增暗色主题 `[data-theme="dark"]` / `.ewcp-scope--dark`，并支持 `prefers-reduced-motion` 关闭过渡动画
+
+### 重构
+
+- 独立组件新增 `mount(el?)`；SSR 环境构造不再访问 `document`；`destroy()` 幂等，销毁后 `getElement()` 返回 `null`，setter 为空操作
+
+### 文档
+
+- 中英文补齐 `updateOptions`、Checkbox 三态、Button、Select、Input、InputNumber、CSS 变量与暗色主题、组件生命周期契约
+- 新增 axe 无障碍扫描、Select 键盘、Checkbox 三态、SSR / mount 与 updateOptions 契约测试
+
 ## 2.0.14
 
 ### 新增

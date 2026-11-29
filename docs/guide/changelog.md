@@ -5,6 +5,32 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.15
+
+### Features
+
+- `@ew-color-picker/core` `updateOptions` now accepts `ewColorPickerUpdateOptions` and supports hot-updating boolean flags, objects and plugin options: top-level objects are shallow-merged, arrays replaced, `undefined` ignored; only plugins related to the changed keys are updated, so input focus, open panel state and scroll position survive; `defaultColor` changes no longer emit `change` / `changeColor`
+- Button, Checkbox, Select, Input, InputNumber and Tooltip now support `className` / `attrs` / `setAttrs()` passthrough, with `null` or empty string removing an attribute
+- Checkbox supports the `indeterminate` tri-state: `indeterminate` / `indeterminateIcon`, `setIndeterminate()` / `isIndeterminate()`, `aria-checked="mixed"`, a mixed icon and theme class; clicking a mixed checkbox selects it
+- Button supports `href` / `target` / `rel` (renders `<a>`, disabled uses `aria-disabled` plus click interception), `ghost` / `link` variants, `sm` / `md` / `lg` size aliases, and new `setSize` / `setBlock` / `setNativeType` / `setAttrs`
+- Select adds `aria-activedescendant`, stable option ids, `aria-controls` / `aria-required` / `aria-invalid`, `appendTo` teleport with flip, `popperClass` / `dropdownClass`, a hidden `name` input, `updateOption()`, controlled `open` with `onOpenChange`, Home / End and type-ahead navigation, `emptyText` / `loading`
+- Input adds `clearable`, `name` / `required` / `autocomplete` / `maxLength` / `minLength` / `pattern`, `onInput`, `aria-invalid`, plus `setReadOnly` / `setAttrs` / `getContainer`
+- InputNumber adds runtime `setMin` / `setMax` / `setStep` / `setPrecision` / `setStatus` / `setVariant` / `setFormatter` / `setParser` / `setDecimalSeparator` / `setAttrs`, `aria-describedby` / `aria-invalid`, and exports the full type set from the package root
+
+### Theme
+
+- Added `--ewcp-*` semantic variables (brand, text, border, background, radius, popper shadow and z-index); component styles now consume them
+- Added dark theme `[data-theme="dark"]` / `.ewcp-scope--dark` and `prefers-reduced-motion` handling
+
+### Refactor
+
+- Standalone components add `mount(el?)`; constructors no longer touch `document` under SSR; `destroy()` is idempotent, `getElement()` returns `null` afterwards and setters become safe no-ops
+
+### Docs
+
+- Documented `updateOptions`, Checkbox tri-state, Button, Select, Input, InputNumber, CSS variables and dark theme, and the component lifecycle contract in English and Chinese
+- Added axe accessibility scans and keyboard, Checkbox tri-state, SSR / mount and `updateOptions` contract tests
+
 ## 2.0.14
 
 ### Features

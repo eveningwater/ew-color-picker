@@ -49,7 +49,7 @@ export class ewColorPickerInputNumberPlugin {
         panelContainer
       );
       if (bottomRow) {
-        bottomRow.appendChild(inputNumber.getElement());
+        bottomRow.appendChild(inputNumber.getElement()!);
       }
     }
   }
@@ -81,5 +81,21 @@ export class ewColorPickerInputNumberPlugin {
 }
 
 export { InputNumber };
-export type { InputNumberOptions };
+export type {
+  InputNumberOptions,
+  InputNumberSize,
+  InputNumberStatus,
+  InputNumberVariant,
+  InputNumberChangeType,
+  InputNumberChangeInfo,
+  InputNumberStepInfo,
+  InputNumberStepEmitter,
+  InputNumberControlsConfig,
+  InputNumberAllowClearConfig,
+  InputNumberClassNames,
+  InputNumberStyles,
+  InputNumberSemanticDOM,
+  InputNumberSemanticStyles,
+  InputNumberFormatterInfo,
+} from "./input-number";
 export default ewColorPickerInputNumberPlugin;

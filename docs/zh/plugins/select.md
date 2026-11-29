@@ -92,7 +92,7 @@ new ewColorPicker({
 | 方法 | 签名 | 说明 |
 | --- | --- | --- |
 | `createSelect` | `(options) => Select` | 创建组件实例 |
-| `updateOptions` | `() => void` | 重新读取配置并重新渲染 |
+| `updateOptions` | `(changedKeys?: string[]) => void` | 增量更新；不传变更键时整块重建 |
 | `run` | `() => void` | 在有选项时渲染下拉框 |
 | `destroy` | `() => void` | 移除下拉框并释放事件 |
 
@@ -113,11 +113,24 @@ import { Select } from '@ew-color-picker/select'
 | `size` | `'small' \| 'default' \| 'large'` | `'default'` |
 | `prefix` | `string` | `'ew-'` |
 | `clearable` | `boolean` | `true` |
+| `tooltip` | `boolean` | `true` |
+| `appendTo` | `HTMLElement \| string` | - |
+| `popperClass` / `dropdownClass` | `string` | - |
+| `name` | `string` | - |
+| `required` | `boolean` | `false` |
+| `open` | `boolean` | - |
+| `emptyText` | `string` | `'暂无数据'` |
+| `loading` | `boolean` | `false` |
+| `className` | `string \| string[]` | - |
+| `attrs` | `Record<string, string \| null>` | - |
 | `onChange` | `(value, option) => void` | - |
 | `onClear` | `() => void` | - |
 | `onOpen` / `onClose` | `() => void` | - |
+| `onOpenChange` | `(open: boolean) => void` | - |
 
-`SelectOption` 为 `{ label: string; value: string | number; disabled?: boolean }`。
+`SelectOption` 为 `{ label: string | HTMLElement; value: string | number; disabled?: boolean; html?: boolean }`。
+
+`appendTo` 会把下拉层移出组件根节点并用 `position: fixed` 定位，父容器 `overflow: hidden` 不再裁切；下方空间不足时自动翻转到触发器上方。`popperClass` / `dropdownClass` 同时作用于下拉层与内部 Tooltip，便于宿主按自己的类名收口主题。`name` 会渲染隐藏 input 供表单提交；`required` 会补充 `aria-required`，空值时切换 `aria-invalid`。`open` 用于设置初始展开状态，运行时用 `setOpen()` 或 `open()` / `close()`，并通过 `onOpenChange` 监听。
 
 清空图标仅在 `clearable` 为 `true` 且已有选中值时显示。点击后会把值重置为 `undefined`、恢复占位文案、关闭下拉层并触发 `onClear`。禁用状态下不显示清空图标。
 
@@ -129,8 +142,13 @@ import { Select } from '@ew-color-picker/select'
 | `setValue` | `(value, triggerChange?) => void` | 设置值；传 `false` 不触发 `onChange` |
 | `clear` | `(triggerChange?) => void` | 清空选中值；传 `false` 不触发 `onClear` |
 | `setItems` | `(items) => void` | 替换选项列表 |
+| `updateOption` | `(value, patch) => void` | 局部更新一个选项，不丢高亮与滚动位置 |
 | `setDisabled` | `(disabled) => void` | 切换禁用状态 |
+| `setPlaceholder` | `(text) => void` | 更新占位文案 |
+| `setClearable` | `(value) => void` | 切换清空按钮 |
+| `setAttrs` | `(attrs) => void` | 全量替换透传属性 |
 | `open` / `close` | `() => void` | 打开 / 关闭下拉层 |
+| `setOpen` | `(open) => void` | 受控开关别名 |
 | `isDropdownOpen` | `() => boolean` | 下拉层是否打开 |
 | `getElement` | `() => HTMLElement` | 根节点 |
 | `destroy` | `() => void` | 解绑事件并移除节点 |
@@ -140,11 +158,13 @@ import { Select } from '@ew-color-picker/select'
 | 按键 | 行为 |
 | --- | --- |
 | <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | 打开下拉层，或在选项间移动 |
+| <kbd>Home</kbd> / <kbd>End</kbd> | 跳到第一个 / 最后一个可用选项 |
+| 字母键 | 跳转到首个匹配文本的选项 |
 | <kbd>Enter</kbd> | 选中当前高亮项 |
 | <kbd>Escape</kbd> | 关闭下拉层 |
 | <kbd>Tab</kbd> | 关闭并移出焦点 |
 
-触发器带有 `aria-haspopup="listbox"` / `aria-expanded`，选项使用 `role="option"` 并同步 `aria-selected`、`aria-disabled`。
+触发器带有 `aria-haspopup="listbox"` / `aria-expanded` / `aria-controls`；当前键盘高亮项通过 `aria-activedescendant` 关联，选项使用 `role="option"` 与稳定 id，并同步 `aria-selected`、`aria-disabled`。`required` 时还会输出 `aria-required` 与 `aria-invalid`。
 
 ## DOM
 

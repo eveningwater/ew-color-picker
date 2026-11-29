@@ -4,9 +4,9 @@ $prefix: "ew-" !default;
 .#{$prefix}input-number {
   display: flex;
   align-items: stretch;
-  border: var(--input-number-border-width, 1.5px) solid #d9d9d9;
+  border: var(--input-number-border-width, 1.5px) solid var(--ewcp-color-border, #d9d9d9);
   border-radius: var(--input-number-radius, 8px);
-  background: #fff;
+  background: var(--ewcp-color-bg, #fff);
   overflow: hidden;
   width: 100%;
   min-width: 0;
@@ -17,7 +17,7 @@ $prefix: "ew-" !default;
   height: var(--input-number-height, 32px);
 }
 .#{$prefix}input-number:focus-within {
-  border-color: #4096ef;
+  border-color: var(--ewcp-color-primary, #4096ef);
 }
 .#{$prefix}input-number__input {
   flex: 1;
@@ -29,7 +29,7 @@ $prefix: "ew-" !default;
   min-width: 0;
   height: 100%;
   box-sizing: border-box;
-  color: #222;
+  color: var(--ewcp-color-text, #222);
   font-family: inherit;
   line-height: 1;
 }
@@ -38,11 +38,11 @@ $prefix: "ew-" !default;
   min-width: var(--input-number-buttons-min-width, 24px);
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--ewcp-color-bg, #fff);
   height: 100%;
   padding: 0;
   margin: 0;
-  border-left: var(--input-number-border-width, 1.5px) solid #e5e6eb;
+  border-left: var(--input-number-border-width, 1.5px) solid var(--ewcp-color-border-light, #e5e6eb);
   flex-shrink: 0;
 }
 .#{$prefix}input-number__button {
@@ -59,13 +59,13 @@ $prefix: "ew-" !default;
   box-sizing: border-box;
   line-height: 0;
   transition: background 0.2s;
-  color: #666;
+  color: var(--ewcp-color-text-secondary, #666);
 }
 .#{$prefix}input-number__button--up {
-  border-bottom: 1px solid #e5e6eb;
+  border-bottom: 1px solid var(--ewcp-color-border-light, #e5e6eb);
 }
 .#{$prefix}input-number__button:active {
-  background: #f0f8ff;
+  background: var(--ewcp-color-bg-hover, #f0f8ff);
 }
 .#{$prefix}input-number__icon {
   width: var(--input-number-icon-size, 10px);
@@ -90,15 +90,15 @@ $prefix: "ew-" !default;
   flex: 0 0 auto;
 }
 .#{$prefix}input-number--horizontal .#{$prefix}input-number__button:hover {
-  background: #f5f5f5;
+  background: var(--ewcp-color-bg-disabled, #f5f5f5);
   color: #1677ff;
 }
 .#{$prefix}input-number--horizontal .#{$prefix}input-number__button--down {
-  border-right: 1px solid #e5e6eb;
+  border-right: 1px solid var(--ewcp-color-border-light, #e5e6eb);
   border-bottom: none;
 }
 .#{$prefix}input-number--horizontal .#{$prefix}input-number__button--up {
-  border-left: 1px solid #e5e6eb;
+  border-left: 1px solid var(--ewcp-color-border-light, #e5e6eb);
   border-bottom: none;
 }
 .#{$prefix}input-number--horizontal .#{$prefix}input-number__icon {
@@ -125,7 +125,7 @@ $prefix: "ew-" !default;
   align-items: center;
   gap: 4px;
   flex: 0 0 auto;
-  color: #999;
+  color: var(--ewcp-color-text-tertiary, #999);
   font-size: var(--input-number-input-font-size, 13px);
   white-space: nowrap;
 }
@@ -143,13 +143,13 @@ $prefix: "ew-" !default;
   gap: 4px;
   flex: 0 0 auto;
   padding: 0 8px;
-  background: #fafafa;
-  color: #666;
+  background: var(--ewcp-color-bg-secondary, #fafafa);
+  color: var(--ewcp-color-text-secondary, #666);
   font-size: var(--input-number-input-font-size, 13px);
   white-space: nowrap;
 }
 .#{$prefix}input-number__addon--before {
-  border-right: 1px solid #e5e6eb;
+  border-right: 1px solid var(--ewcp-color-border-light, #e5e6eb);
 }
 
 /* 清除按钮 */
@@ -167,12 +167,12 @@ $prefix: "ew-" !default;
   border: none;
   border-radius: 50%;
   background: #c9cdd4;
-  color: #fff;
+  color: var(--ewcp-color-bg, #fff);
   cursor: pointer;
   transition: background 0.2s, opacity 0.2s;
 }
 .#{$prefix}input-number__clear:hover {
-  background: #909399;
+  background: var(--ewcp-color-info, #909399);
 }
 .#{$prefix}input-number__clear--hidden {
   display: none;
@@ -180,12 +180,12 @@ $prefix: "ew-" !default;
 
 /* 变体 */
 .#{$prefix}input-number--filled {
-  background: #f5f5f5;
+  background: var(--ewcp-color-bg-disabled, #f5f5f5);
   border-color: transparent;
 }
 .#{$prefix}input-number--filled:focus-within {
-  background: #fff;
-  border-color: #4096ef;
+  background: var(--ewcp-color-bg, #fff);
+  border-color: var(--ewcp-color-primary, #4096ef);
 }
 .#{$prefix}input-number--borderless {
   background: transparent;
@@ -203,17 +203,17 @@ $prefix: "ew-" !default;
 /* 状态 */
 .#{$prefix}input-number--error,
 .#{$prefix}input-number--error:focus-within {
-  border-color: #ff4d4f;
+  border-color: var(--ewcp-color-danger, #ff4d4f);
 }
 .#{$prefix}input-number--warning,
 .#{$prefix}input-number--warning:focus-within {
-  border-color: #faad14;
+  border-color: var(--ewcp-color-warning, #faad14);
 }
 
 /* 只读 / 禁用 */
 .#{$prefix}input-number--readonly,
 .#{$prefix}input-number--disabled {
-  background: #f5f5f5;
+  background: var(--ewcp-color-bg-disabled, #f5f5f5);
   cursor: not-allowed;
 }
 .#{$prefix}input-number--disabled .#{$prefix}input-number__input {
@@ -279,16 +279,16 @@ $spinner-item-height: 28px !default;
   line-height: $spinner-item-height;
   text-align: center;
   font-size: var(--input-number-input-font-size, 13px);
-  color: #999;
+  color: var(--ewcp-color-text-tertiary, #999);
   scroll-snap-align: center;
   cursor: pointer;
   user-select: none;
   transition: color 0.2s;
 }
 .#{$prefix}input-number__spinner-item:hover {
-  color: #4096ef;
+  color: var(--ewcp-color-primary, #4096ef);
 }
 .#{$prefix}input-number__spinner-item--active {
-  color: #222;
+  color: var(--ewcp-color-text, #222);
   font-weight: 600;
 }

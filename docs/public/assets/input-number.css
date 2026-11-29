@@ -2,9 +2,9 @@
 .ew-input-number {
   display: flex;
   align-items: stretch;
-  border: var(--input-number-border-width, 1.5px) solid #d9d9d9;
+  border: var(--input-number-border-width, 1.5px) solid var(--ewcp-color-border, #d9d9d9);
   border-radius: var(--input-number-radius, 8px);
-  background: #fff;
+  background: var(--ewcp-color-bg, #fff);
   overflow: hidden;
   width: 100%;
   min-width: 0;
@@ -16,7 +16,7 @@
 }
 
 .ew-input-number:focus-within {
-  border-color: #4096ef;
+  border-color: var(--ewcp-color-primary, #4096ef);
 }
 
 .ew-input-number__input {
@@ -29,7 +29,7 @@
   min-width: 0;
   height: 100%;
   box-sizing: border-box;
-  color: #222;
+  color: var(--ewcp-color-text, #222);
   font-family: inherit;
   line-height: 1;
 }
@@ -39,11 +39,11 @@
   min-width: var(--input-number-buttons-min-width, 24px);
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--ewcp-color-bg, #fff);
   height: 100%;
   padding: 0;
   margin: 0;
-  border-left: var(--input-number-border-width, 1.5px) solid #e5e6eb;
+  border-left: var(--input-number-border-width, 1.5px) solid var(--ewcp-color-border-light, #e5e6eb);
   flex-shrink: 0;
 }
 
@@ -61,15 +61,15 @@
   box-sizing: border-box;
   line-height: 0;
   transition: background 0.2s;
-  color: #666;
+  color: var(--ewcp-color-text-secondary, #666);
 }
 
 .ew-input-number__button--up {
-  border-bottom: 1px solid #e5e6eb;
+  border-bottom: 1px solid var(--ewcp-color-border-light, #e5e6eb);
 }
 
 .ew-input-number__button:active {
-  background: #f0f8ff;
+  background: var(--ewcp-color-bg-hover, #f0f8ff);
 }
 
 .ew-input-number__icon {
@@ -98,17 +98,17 @@
 }
 
 .ew-input-number--horizontal .ew-input-number__button:hover {
-  background: #f5f5f5;
+  background: var(--ewcp-color-bg-disabled, #f5f5f5);
   color: #1677ff;
 }
 
 .ew-input-number--horizontal .ew-input-number__button--down {
-  border-right: 1px solid #e5e6eb;
+  border-right: 1px solid var(--ewcp-color-border-light, #e5e6eb);
   border-bottom: none;
 }
 
 .ew-input-number--horizontal .ew-input-number__button--up {
-  border-left: 1px solid #e5e6eb;
+  border-left: 1px solid var(--ewcp-color-border-light, #e5e6eb);
   border-bottom: none;
 }
 
@@ -138,7 +138,7 @@
   align-items: center;
   gap: 4px;
   flex: 0 0 auto;
-  color: #999;
+  color: var(--ewcp-color-text-tertiary, #999);
   font-size: var(--input-number-input-font-size, 13px);
   white-space: nowrap;
 }
@@ -158,14 +158,14 @@
   gap: 4px;
   flex: 0 0 auto;
   padding: 0 8px;
-  background: #fafafa;
-  color: #666;
+  background: var(--ewcp-color-bg-secondary, #fafafa);
+  color: var(--ewcp-color-text-secondary, #666);
   font-size: var(--input-number-input-font-size, 13px);
   white-space: nowrap;
 }
 
 .ew-input-number__addon--before {
-  border-right: 1px solid #e5e6eb;
+  border-right: 1px solid var(--ewcp-color-border-light, #e5e6eb);
 }
 
 /* 清除按钮 */
@@ -183,13 +183,13 @@
   border: none;
   border-radius: 50%;
   background: #c9cdd4;
-  color: #fff;
+  color: var(--ewcp-color-bg, #fff);
   cursor: pointer;
   transition: background 0.2s, opacity 0.2s;
 }
 
 .ew-input-number__clear:hover {
-  background: #909399;
+  background: var(--ewcp-color-info, #909399);
 }
 
 .ew-input-number__clear--hidden {
@@ -198,13 +198,13 @@
 
 /* 变体 */
 .ew-input-number--filled {
-  background: #f5f5f5;
+  background: var(--ewcp-color-bg-disabled, #f5f5f5);
   border-color: transparent;
 }
 
 .ew-input-number--filled:focus-within {
-  background: #fff;
-  border-color: #4096ef;
+  background: var(--ewcp-color-bg, #fff);
+  border-color: var(--ewcp-color-primary, #4096ef);
 }
 
 .ew-input-number--borderless {
@@ -225,18 +225,18 @@
 /* 状态 */
 .ew-input-number--error,
 .ew-input-number--error:focus-within {
-  border-color: #ff4d4f;
+  border-color: var(--ewcp-color-danger, #ff4d4f);
 }
 
 .ew-input-number--warning,
 .ew-input-number--warning:focus-within {
-  border-color: #faad14;
+  border-color: var(--ewcp-color-warning, #faad14);
 }
 
 /* 只读 / 禁用 */
 .ew-input-number--readonly,
 .ew-input-number--disabled {
-  background: #f5f5f5;
+  background: var(--ewcp-color-bg-disabled, #f5f5f5);
   cursor: not-allowed;
 }
 
@@ -296,7 +296,7 @@
   line-height: 28px;
   text-align: center;
   font-size: var(--input-number-input-font-size, 13px);
-  color: #999;
+  color: var(--ewcp-color-text-tertiary, #999);
   scroll-snap-align: center;
   cursor: pointer;
   user-select: none;
@@ -304,10 +304,10 @@
 }
 
 .ew-input-number__spinner-item:hover {
-  color: #4096ef;
+  color: var(--ewcp-color-primary, #4096ef);
 }
 
 .ew-input-number__spinner-item--active {
-  color: #222;
+  color: var(--ewcp-color-text, #222);
   font-weight: 600;
 }

@@ -236,19 +236,28 @@ picker.getOptions(): ewColorPickerMergeOptionsData
 运行时更新配置。
 
 ```ts
-picker.updateOptions(newOptions: Record<string, any>): void
+picker.updateOptions(newOptions: ewColorPickerUpdateOptions): void
 ```
+
+`ewColorPickerUpdateOptions` 等价于 `Partial<ewColorPickerOptions> & Record<string, any>`，因此布尔项（`disabled`、`showAlpha`、`showCopyColor`）、对象项（`panelMode`、`predefineColor`）与插件选项都可以在运行时更新。
 
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
-| `newOptions` | `Record<string, any>` | 需要覆盖的配置片段 |
+| `newOptions` | `ewColorPickerUpdateOptions` | 需要覆盖的配置片段 |
 
 行为说明：
 
-- 与现有配置浅合并；
-- 若包含 `defaultColor`，会校验颜色：合法则立即 `setColor`，非法则保持当前颜色并输出警告；
-- 依次调用全部插件的 `run()` 重新渲染；
-- 触发 `options-update` 事件。
+- 顶层普通对象做浅合并（保留未提及的子键，如 `allowClear.clearIcon`）；数组、函数与原始值整体替换；`undefined` 表示本次不修改。
+- 若 `defaultColor` 发生变化且合法，直接更新内部颜色并同步插件视图，**不会**触发 `change` / `changeColor`；非法值保持当前颜色并输出警告。
+- 只通知与变更项相关的插件：实现了 `updateOptions(changedKeys)` 的插件走增量更新（不销毁重建，输入焦点、面板滚动位置与展开状态都会保留），否则回退到插件 `run()`。
+- 只触发一次 `options-update` 事件。
+
+```ts
+picker.updateOptions({ size: 'small', disabled: true })
+picker.updateOptions({ allowClear: { clearIcon: false } })
+```
+
+`prefix` 会改变全部类名，仍需 `destroy()` 后重新创建。
 
 ```ts
 picker.updateOptions({
@@ -386,6 +395,29 @@ picker.use(badge)
 ```ts
 picker.plugins.ewColorPickerButton.enableClear(false)
 console.log(picker.wrapper)
+```
+
+## 独立组件生命周期
+
+`Button`、`Checkbox`、`Select`、`Input`、`InputNumber` 采用统一契约：
+
+| API | 行为 |
+| --- | --- |
+| `mount(el?: string \| HTMLElement): this` | 需要时创建 DOM 并把根节点插入 `el`；重复调用不会重复插入 |
+| `getElement(): HTMLElement \| null` | `destroy()` 之后、以及 SSR 未 `mount()` 时返回 `null` |
+| `destroy()` | 幂等；重复调用或销毁后继续调用 setter / getter 都是安全空操作，不抛错 |
+
+浏览器环境构造函数仍会立即创建 DOM，因此原有「直接 append `getElement()`」的用法不受影响。SSR（`typeof document === 'undefined'`）下构造只保存配置，水合完成后再调用 `mount(el)`。
+
+```ts
+// SSR 安全
+const button = new Button({ text: 'OK' }) // 不访问 document
+button.mount('#app')
+
+button.destroy()
+button.destroy()          // 幂等
+button.getElement()       // null
+button.setDisabled(true)  // 空操作，不抛错
 ```
 
 ## 相关链接

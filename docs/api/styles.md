@@ -58,6 +58,85 @@ Override them after importing the styles:
 }
 ```
 
+### Semantic variables (`--ewcp-*`)
+
+Prefer overriding semantic variables when theming. They live on `:root` and can be scoped to any wrapper such as `.my-theme`.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `--ewcp-color-primary` | `#4096ef` | Primary: selected, focus, active |
+| `--ewcp-color-primary-hover` | `#66b1ff` | Primary hover |
+| `--ewcp-color-success` | `#52c41a` | Success |
+| `--ewcp-color-danger` | `#f56c6c` | Danger / error |
+| `--ewcp-color-warning` | `#faad14` | Warning |
+| `--ewcp-color-info` | `#909399` | Info / secondary icons |
+| `--ewcp-color-text` | `#303133` | Primary text |
+| `--ewcp-color-text-secondary` | `#606266` | Secondary text |
+| `--ewcp-color-text-tertiary` | `#999` | Muted text / placeholder |
+| `--ewcp-color-text-disabled` | `#c0c4cc` | Disabled text |
+| `--ewcp-color-border` | `#dcdfe6` | Default border |
+| `--ewcp-color-border-light` | `#e5e6eb` | Light border / divider |
+| `--ewcp-color-border-hover` | `#c0c4cc` | Hover border |
+| `--ewcp-color-border-focus` | `var(--ewcp-color-primary)` | Focus border |
+| `--ewcp-color-bg` | `#fff` | Component background |
+| `--ewcp-color-bg-disabled` | `#f5f7fa` | Disabled background |
+| `--ewcp-color-bg-hover` | `#f0f8ff` | Hover background |
+| `--ewcp-color-bg-secondary` | `#fafafa` | Secondary background |
+| `--ewcp-color-checkbox-border` | `#d9d9d9` | Checkbox border |
+| `--ewcp-color-checkbox-disabled-bg` | `#f7f8fa` | Disabled checkbox background |
+| `--ewcp-color-checkbox-disabled-checked` | `#c8c9cc` | Disabled checked background |
+| `--ewcp-radius-sm` / `md` / `lg` | `3px` / `4px` / `8px` | Radius |
+| `--ewcp-shadow-popper` | `0 4px 16px rgba(0,0,0,.12)` | Popper shadow |
+| `--ewcp-z-popper` | `1000` | Popper z-index |
+| `--ewcp-z-tooltip` | `3000` | Tooltip z-index |
+
+### Minimal theming example
+
+```css
+.my-theme {
+  --ewcp-color-primary: #1677ff;
+  --ewcp-color-border: #d6e4ff;
+  --ewcp-color-text: #1f1f1f;
+  --ewcp-color-bg: #ffffff;
+  --ewcp-radius-md: 8px;
+}
+```
+
+### Dark theme
+
+Dark semantic values are built in, covering background, border, text, disabled and popper shadow without changing component structure. Both switches can be used together:
+
+```html
+<!-- Global -->
+<html data-theme="dark">
+
+<!-- Scoped -->
+<div class="ewcp-scope--dark">
+  <div id="picker"></div>
+</div>
+```
+
+Follow the system preference:
+
+```css
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ewcp-color-text: #e5e6eb;
+    --ewcp-color-bg: #1f1f23;
+    --ewcp-color-border: #3f3f46;
+    --ewcp-color-bg-disabled: #2a2a30;
+    --ewcp-color-bg-hover: #2f3640;
+  }
+}
+```
+
+Under `prefers-reduced-motion: reduce`, panel, popper, button and tooltip transitions are disabled automatically.
+
+### Compatibility
+
+- Legacy size variables (`--select-height`, `--input-number-height`, `--checkbox-box-size`, etc.) keep working; no rename is required when upgrading 2.x.
+- New variables always use the `--ewcp-*` prefix. If size variables are migrated later, the old names stay for at least one major version with a documented deprecation.
+
 ## Class reference
 
 ### Container

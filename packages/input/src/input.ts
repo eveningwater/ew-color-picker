@@ -5,10 +5,16 @@ import {
   addClass,
   removeClass,
   setAttr,
+  setContent,
   removeElement,
+  insertNode,
   extend,
   isFunction,
   DEFAULT_PREFIX,
+  closeIcon,
+  applyExtraAttrs,
+  normalizeClassName,
+  type AttrRecord,
 } from "@ew-color-picker/utils";
 
 export interface InputComponentOptions {
@@ -18,7 +24,23 @@ export interface InputComponentOptions {
   readonly?: boolean;
   size?: "small" | "default" | "large";
   type?: "text" | "password" | "number" | "search";
+  // 表单提交相关
+  name?: string;
+  required?: boolean;
+  autocomplete?: string;
+  maxLength?: number;
+  minLength?: number;
+  pattern?: string;
+  // 悬停/聚焦时显示清除按钮，清空后触发 onChange('')
+  clearable?: boolean;
   prefix?: string;
+  // 追加到根节点的类名，不替换组件内部类名
+  className?: string | string[];
+  // 透传到内部 input
+  attrs?: AttrRecord;
+  // 每次键入触发
+  onInput?: (value: string, event?: Event) => void;
+  // 值变化回调（保持既有语义：输入时触发）
   onChange?: (value: string, event?: Event) => void;
   onFocus?: (value: string, event?: FocusEvent) => void;
   onBlur?: (value: string, event?: FocusEvent) => void;
@@ -32,6 +54,11 @@ export interface InputComponentOptions {
 export default class Input {
   private options: InputComponentOptions;
   private input: HTMLInputElement | null = null;
+  // clearable 时用于承载输入框与清除按钮
+  private container: HTMLSpanElement | null = null;
+  private clearButton: HTMLButtonElement | null = null;
+  // 记录上一次由 attrs 写入的属性，便于 setAttrs 时做差异清理
+  private appliedAttrs: AttrRecord = {};
 
   private get prefix(): string {
     return this.options.prefix || DEFAULT_PREFIX;
@@ -46,13 +73,33 @@ export default class Input {
         readonly: false,
         size: "default",
         type: "text",
+        clearable: false,
         prefix: DEFAULT_PREFIX,
       },
       options
     ) as InputComponentOptions;
 
-    this.createElements();
-    this.bindEvents();
+    // SSR 环境只保存配置，不触碰 document
+    if (typeof document !== "undefined") {
+      this.createElements();
+      this.bindEvents();
+    }
+  }
+
+  // 手动挂载：SSR 或延迟挂载时调用
+  public mount(el?: string | HTMLElement): this {
+    if (typeof document === "undefined") return this;
+    if (!this.input) {
+      this.createElements();
+      this.bindEvents();
+    }
+    const target =
+      typeof el === "string" ? document.querySelector(el) : el;
+    const root = this.getContainer();
+    if (target && root && root.parentElement !== target) {
+      target.appendChild(root);
+    }
+    return this;
   }
 
   private createElements() {
@@ -66,10 +113,77 @@ export default class Input {
       type: this.options.type,
       placeholder: this.options.placeholder,
     });
+    if (this.options.name) {
+      setAttr(this.input, { name: this.options.name });
+    }
+    if (this.options.required) {
+      setAttr(this.input, { required: "true" });
+    }
+    if (this.options.autocomplete) {
+      setAttr(this.input, { autocomplete: this.options.autocomplete });
+    }
+    if (this.options.maxLength !== undefined) {
+      setAttr(this.input, { maxlength: this.options.maxLength });
+    }
+    if (this.options.minLength !== undefined) {
+      setAttr(this.input, { minlength: this.options.minLength });
+    }
+    if (this.options.pattern) {
+      setAttr(this.input, { pattern: this.options.pattern });
+    }
     this.input.value = this.options.value || "";
+
+    // clearable 时用一层容器承载清除按钮，根节点即该容器
+    if (this.options.clearable) {
+      this.container = create<HTMLSpanElement>("span");
+      addClass(this.container, `${p}input-wrapper`);
+      insertNode(this.container, this.input);
+
+      this.clearButton = create<HTMLButtonElement>("button");
+      addClass(this.clearButton, `${p}input__clear`);
+      addClass(this.clearButton, `${p}input__clear--hidden`);
+      setAttr(this.clearButton, {
+        type: "button",
+        tabindex: "-1",
+        "aria-label": "Clear input",
+      });
+      this.clearButton.innerHTML = closeIcon(`${p}input__clear-icon`, 12, p);
+      insertNode(this.container, this.clearButton);
+    }
+
+    normalizeClassName(this.options.className).forEach((className) => {
+      addClass(this.container || this.input!, className);
+    });
+
+    this.applyAttrs();
+    this.syncClearVisibility();
 
     if (this.options.disabled) this.setDisabled(true);
     if (this.options.readonly) this.setReadonly(true);
+  }
+
+  // 应用透传属性到内部 input
+  private applyAttrs() {
+    if (!this.input) return;
+
+    const plain: AttrRecord = {};
+    Object.entries(this.options.attrs || {}).forEach(([key, value]) => {
+      if (key === "class" || key === "className") {
+        normalizeClassName(value as string | string[]).forEach((className) => {
+          addClass(this.container || this.input!, className);
+        });
+        return;
+      }
+      if (key === "disabled") {
+        this.setDisabled(Boolean(value));
+        return;
+      }
+      plain[key] = value;
+    });
+
+    this.appliedAttrs = applyExtraAttrs(this.input, plain, this.appliedAttrs);
+
+    // aria-invalid 等状态属性只在透传时生效，status 由宿主自行决定
   }
 
   private bindEvents() {
@@ -78,21 +192,30 @@ export default class Input {
     on(this.input, "focus", this.handleFocus);
     on(this.input, "blur", this.handleBlur);
     on(this.input, "keydown", this.handleKeydown);
+    if (this.clearButton) {
+      on(this.clearButton, "click", this.handleClear);
+    }
   }
 
   private handleInput = (event: Event) => {
+    this.syncClearVisibility();
+    if (isFunction(this.options.onInput)) {
+      this.options.onInput(this.getValue(), event);
+    }
     if (isFunction(this.options.onChange)) {
       this.options.onChange(this.getValue(), event);
     }
   };
 
   private handleFocus = (event: Event) => {
+    this.syncClearVisibility();
     if (isFunction(this.options.onFocus)) {
       this.options.onFocus(this.getValue(), event as FocusEvent);
     }
   };
 
   private handleBlur = (event: Event) => {
+    this.syncClearVisibility();
     if (isFunction(this.options.onBlur)) {
       this.options.onBlur(this.getValue(), event as FocusEvent);
     }
@@ -105,6 +228,37 @@ export default class Input {
     }
   };
 
+  private handleClear = () => {
+    if (this.options.disabled || this.options.readonly) return;
+    this.setValue("", false);
+    this.input?.focus();
+    if (isFunction(this.options.onChange)) {
+      this.options.onChange("");
+    }
+  };
+
+  private syncClearVisibility() {
+    // required 时同步 aria-invalid，便于读屏感知空值
+    if (this.input && this.options.required) {
+      setAttr(this.input, {
+        "aria-required": "true",
+        "aria-invalid": String(!this.input.value),
+      });
+    }
+    if (!this.clearButton) return;
+    const p = this.prefix;
+    const hidden =
+      !this.options.clearable ||
+      !this.input?.value ||
+      this.options.disabled ||
+      this.options.readonly;
+    if (hidden) {
+      addClass(this.clearButton, `${p}input__clear--hidden`);
+    } else {
+      removeClass(this.clearButton, `${p}input__clear--hidden`);
+    }
+  }
+
   public getValue(): string {
     return this.input ? this.input.value : "";
   }
@@ -115,6 +269,7 @@ export default class Input {
     if (!this.input) return;
 
     this.input.value = next;
+    this.syncClearVisibility();
     if (triggerChange && isFunction(this.options.onChange)) {
       this.options.onChange(next);
     }
@@ -137,6 +292,7 @@ export default class Input {
     } else {
       removeClass(this.input, `${this.prefix}input--disabled`);
     }
+    this.syncClearVisibility();
   }
 
   public setReadonly(readonly: boolean) {
@@ -149,14 +305,31 @@ export default class Input {
     } else {
       removeClass(this.input, `${this.prefix}input--readonly`);
     }
+    this.syncClearVisibility();
+  }
+
+  // 与常见组件库命名对齐
+  public setReadOnly(readonly: boolean) {
+    this.setReadonly(readonly);
+  }
+
+  // 全量替换透传属性：未传入的键会被移除
+  public setAttrs(attrs: AttrRecord = {}) {
+    this.options.attrs = { ...attrs };
+    this.applyAttrs();
   }
 
   public focus() {
     this.input?.focus();
   }
 
-  public getElement(): HTMLInputElement {
-    return this.input!;
+  // 根节点：clearable 时为容器，否则就是 input 本身；销毁后返回 null
+  public getContainer(): HTMLElement | null {
+    return this.container || this.input;
+  }
+
+  public getElement(): HTMLElement | null {
+    return this.getContainer();
   }
 
   public destroy() {
@@ -166,9 +339,17 @@ export default class Input {
       off(this.input, "blur", this.handleBlur);
       off(this.input, "keydown", this.handleKeydown);
     }
-    if (this.input?.parentNode) {
+    if (this.clearButton) {
+      off(this.clearButton, "click", this.handleClear);
+    }
+    if (this.container?.parentNode) {
+      removeElement(this.container);
+    } else if (this.input?.parentNode) {
       removeElement(this.input);
     }
+    this.container = null;
+    this.clearButton = null;
     this.input = null;
+    this.appliedAttrs = {};
   }
 }

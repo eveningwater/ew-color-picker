@@ -25,6 +25,7 @@ import {
   checkContainer,
   isObject,
   isString,
+  isArray,
   isHTMLElement,
   DEFAULT_PREFIX,
   $,
@@ -123,6 +124,98 @@ const EVENT_TYPES = [
 
 // 默认动画时间
 export const DEFAULT_ANIMATION_TIME = 200;
+
+// 热更新配置类型：所有顶层选项均可选，插件自定义选项通过索引签名宽松放行
+export type ewColorPickerUpdateOptions = Partial<ewColorPickerOptions> &
+  Record<string, any>;
+
+// 插件与配置项的映射：仅当变更键命中时才通知对应插件，
+// 避免无关配置触发全量重建导致焦点、面板展开状态与滚动位置丢失。
+const OPTION_PLUGIN_MAP: Record<string, string[]> = {
+  ewColorPickerBox: [
+    "defaultColor",
+    "size",
+    "disabled",
+    "readonly",
+    "className",
+    "style",
+  ],
+  ewColorPickerPanel: [
+    "panelMode",
+    "hueDirection",
+    "alphaDirection",
+    "size",
+    "disabled",
+    "hasPanel",
+    "ewColorPickerPanel",
+    "showPanel",
+  ],
+  ewColorPickerHue: ["hueDirection", "disabled", "showHue"],
+  ewColorPickerAlpha: ["alphaDirection", "disabled", "showAlpha"],
+  ewColorPickerPredefine: [
+    "defaultColor",
+    "predefineColor",
+    "disabled",
+    "ewColorPickerPredefine",
+  ],
+  ewColorPickerInput: ["defaultColor", "hasInput", "disabled"],
+  ewColorPickerButton: [
+    "clearText",
+    "sureText",
+    "clearTextHtml",
+    "sureTextHtml",
+    "hasClear",
+    "hasSure",
+    "showButton",
+    "disabled",
+  ],
+  ewColorPickerInputNumber: ["disabled", "inputNumber"],
+  ewColorPickerColorMode: [
+    "defaultColor",
+    "openChangeColorMode",
+    "showColorMode",
+    "ewColorPickerColorMode",
+    "defaultMode",
+    "disabled",
+  ],
+  ewColorPickerSelect: [
+    "selectItems",
+    "selectValue",
+    "selectPlaceholder",
+    "selectClearable",
+    "selectTooltip",
+    "showSelect",
+    "disabled",
+  ],
+  ewColorPickerCheckbox: [
+    "checkboxLabel",
+    "checkboxChecked",
+    "checkboxIndeterminate",
+    "checkboxIndeterminateIcon",
+    "checkboxDisabled",
+    "showCheckbox",
+    "disabled",
+  ],
+  ewColorPickerCopyColor: [
+    "showCopyColor",
+    "copyColorText",
+    "copiedText",
+    "copiedTextHtml",
+    "disabled",
+  ],
+  ewColorPickerEyedropper: [
+    "showEyedropper",
+    "eyedropperText",
+    "eyedropperTextHtml",
+    "disabled",
+  ],
+  ewColorPickerGradient: [
+    "gradient",
+    "gradientStops",
+    "showGradient",
+    "disabled",
+  ],
+};
 
 export default class ewColorPicker extends EventEmitter {
   // 静态属性
@@ -371,16 +464,6 @@ export default class ewColorPicker extends EventEmitter {
     this.notifyHuePluginUpdate(this.hsvaColor.h);
 
     return this;
-  }
-
-  // 重新应用插件（挂载点创建后）
-  private reapplyPlugins(): void {
-    // 重新应用插件，确保它们能正确访问挂载点
-    Object.values(this.plugins).forEach((plugin) => {
-      if (isFunction(plugin.run)) {
-        plugin.run();
-      }
-    });
   }
 
   // 显示面板
@@ -705,36 +788,89 @@ export default class ewColorPicker extends EventEmitter {
     });
   }
 
-  // 更新配置并重新渲染
-  public updateOptions<T extends string>(newOptions: Record<string, T>): void {
-    if (this.isDestroyed) return;
+  // 更新配置并增量应用到插件
+  public updateOptions(newOptions: ewColorPickerUpdateOptions): void {
+    if (this.isDestroyed || !isObject(newOptions)) return;
 
-    // 合并新配置
-    this.options = extend(
-      {},
-      this.options,
-      newOptions
-    ) as ewColorPickerMergeOptionsData;
+    const changedKeys: string[] = [];
+    const nextOptions = extend({}, this.options) as Record<string, any>;
 
-    // 如果更新了 defaultColor，需要同步更新当前颜色
-    const { defaultColor } = this.options || {};
-    if (!isUndefined(defaultColor)) {
-      // 验证颜色是否有效，无效时保持当前颜色不变
-      const rgbaColor = colorToRgba(defaultColor);
-      if (rgbaColor) {
-        this.setColor(defaultColor);
+    Object.keys(newOptions).forEach((key) => {
+      const value = newOptions[key];
+      // undefined 表示本次不修改
+      if (isUndefined(value)) return;
+
+      const prev = nextOptions[key];
+      // 顶层普通对象做浅合并，保留未提及的子键（如 allowClear.clearIcon）；
+      // 数组、函数与原始值整体替换
+      if (isObject(value) && isObject(prev) && !isArray(value) && !isArray(prev)) {
+        nextOptions[key] = extend({}, prev, value);
       } else {
-        warn(
-          `[ewColorPicker warning]: Invalid defaultColor '${defaultColor}', keep current color unchanged.`
-        );
+        nextOptions[key] = value;
       }
+      changedKeys.push(key);
+    });
+
+    if (changedKeys.length === 0) return;
+
+    this.options = nextOptions as ewColorPickerMergeOptionsData;
+
+    // defaultColor 变化时同步当前颜色，但不走 setColor，避免触发 change / changeColor
+    if (changedKeys.includes("defaultColor")) {
+      this.applyDefaultColorChange();
     }
 
-    // 重新应用插件
-    this.reapplyPlugins();
+    // 仅通知与变更项相关的插件
+    this.applyChangedOptions(changedKeys);
 
-    // 触发配置更新事件
+    // 配置更新只触发一次 options-update 事件
     this.trigger("options-update", this.options);
+  }
+
+  // 处理 defaultColor 热更新：直接更新内部颜色状态并同步插件视图
+  private applyDefaultColorChange(): void {
+    const { defaultColor } = this.options;
+
+    if (!defaultColor) {
+      this.currentColor = "";
+      this.hsvaColor = { h: 0, s: 0, v: 0, a: 0 };
+      this.syncAllPlugins("");
+      return;
+    }
+
+    const rgbaColor = colorToRgba(defaultColor);
+    if (!rgbaColor) {
+      warn(
+        `[ewColorPicker warning]: Invalid defaultColor '${defaultColor}', keep current color unchanged.`
+      );
+      return;
+    }
+
+    this.currentColor = defaultColor;
+    const newHsva = colorRgbaToHsva(rgbaColor);
+    if (!isNaN(newHsva.h)) {
+      this.hsvaColor = newHsva;
+    }
+    this.syncAllPlugins(defaultColor);
+  }
+
+  // 按配置项映射增量应用：优先调用插件的 updateOptions，缺失时回退重建
+  private applyChangedOptions(changedKeys: string[]): void {
+    Object.entries(this.plugins || {}).forEach(([name, plugin]) => {
+      const mappedKeys = OPTION_PLUGIN_MAP[name];
+      if (!mappedKeys) return;
+
+      const matchedKeys = changedKeys.filter((key) =>
+        mappedKeys.includes(key)
+      );
+      if (matchedKeys.length === 0) return;
+
+      if (isFunction(plugin.updateOptions)) {
+        plugin.updateOptions(matchedKeys);
+      } else if (isFunction(plugin.run)) {
+        plugin.run();
+      }
+    });
   }
 
   public openPicker(): void {

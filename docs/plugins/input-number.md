@@ -95,11 +95,34 @@ import { InputNumber } from '@ew-color-picker/input-number'
 | `setValue` | `(value: number \| string \| null, triggerChange = true) => void` | Set clamped value |
 | `setDisabled` | `(disabled: boolean) => void` | Toggle disabled |
 | `setReadOnly` | `(readOnly: boolean) => void` | Toggle read-only |
+| `setMin` / `setMax` | `(value: number) => void` | Update boundary and clamp the current value (emits `onChange` once if it changes) |
+| `setStep` | `(step: number \| string) => void` | Update step |
+| `setPrecision` | `(precision?: number) => void` | Update precision; `undefined` restores automatic precision |
+| `setStatus` | `(status: InputNumberStatus \| null) => void` | Toggle `error` / `warning` visuals and `aria-invalid` |
+| `setVariant` | `(variant: InputNumberVariant) => void` | Switch visual variant |
+| `setFormatter` / `setParser` | `(fn?) => void` | Replace formatter / parser |
+| `setDecimalSeparator` | `(separator: string) => void` | Update decimal separator |
+| `setAttrs` | `(attrs) => void` | Replace passthrough attributes (`null` / `''` removes) |
 | `focus` | `(option?: { preventScroll?: boolean }) => void` | Focus the input |
 | `blur` | `() => void` | Blur the input (commits) |
 | `nativeElement` | `HTMLInputElement \| null` | Native input element |
 | `getElement` | `() => HTMLElement` | Root element |
 | `destroy` | `() => void` | Cleanup |
+
+The package root exports the full type set, so hosts do not need to re-declare them:
+
+```ts
+import type {
+  InputNumberOptions,
+  InputNumberSize,
+  InputNumberStatus,
+  InputNumberVariant,
+  InputNumberChangeInfo,
+  InputNumberStepInfo,
+} from '@ew-color-picker/input-number'
+```
+
+`attrs` supports `aria-describedby` / `aria-invalid`; `aria-invalid` is also set automatically when `status === 'error'`.
 
 ### Standalone example
 

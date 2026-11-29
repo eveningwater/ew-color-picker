@@ -138,12 +138,24 @@ input.destroy()
 | size | `small \| default \| large` | `default` | 尺寸 |
 | type | `text \| password \| number \| search` | `text` | 原生类型 |
 | disabled / readonly | boolean | `false` | 禁用 / 只读 |
+| clearable | boolean | `false` | 悬停 / 聚焦时显示清空按钮 |
+| name / required | string / boolean | - | 表单提交字段 |
+| autocomplete / maxLength / minLength / pattern | 原生属性 | - | 表单校验 |
+| className | `string \| string[]` | - | 追加到根节点的类名 |
+| attrs | `Record<string, string \| null>` | - | 透传到内部 input |
 | prefix | string | `ew` | 类名前缀 |
-| onChange | `(value, event) => void` | - | 输入时触发 |
+| onInput | `(value, event) => void` | - | 每次键入触发 |
+| onChange | `(value, event) => void` | - | 输入时触发（保持 2.x 语义） |
 | onFocus / onBlur | `(value, event) => void` | - | 聚焦 / 失焦 |
 | onEnter | `(value, event) => void` | - | 回车时触发 |
 
-方法：`getValue()`、`setValue(value, triggerChange?)`、`setPlaceholder()`、`setDisabled()`、`setReadonly()`、`focus()`、`getElement()`、`destroy()`。
+`clearable: true` 时输入框外层会包一层 `.ew-input-wrapper` 并显示清空按钮，清空后触发 `onChange('')`。`attrs` 写入内部 `<input>`，传 `null` 或空字符串表示移除。
+
+方法：`getValue()`、`setValue(value, triggerChange?)`、`setPlaceholder()`、`setDisabled()`、`setReadonly()` / `setReadOnly()`、`setAttrs()`、`focus()`、`getContainer()`、`getElement()`、`destroy()`。
+
+::: tip clearable 下的根节点
+未开启 `clearable` 时 `getElement()` 返回 `<input>` 本身；开启后返回外层 `.ew-input-wrapper`，需要明确根节点时用 `getContainer()`。
+:::
 
 完整示例见 [examples/22-input.html](https://github.com/eveningwater/ew-color-picker/blob/master/examples/22-input.html)。
 

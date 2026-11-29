@@ -14,6 +14,7 @@ import {
   debounce,
   off,
   insertNode,
+  removeElement,
   ApplyOrder,
   hasClass,
   isStrictColorFormat, // 新增严格颜色格式校验
@@ -68,6 +69,33 @@ export default class ewColorPickerPredefinePlugin {
         this.options = extend(this.options, this.ewColorPicker.options.ewColorPickerPredefine);
       }
     }
+  }
+
+  // 热更新：predefineColor 变化时局部重绘色板，清空时移除容器
+  updateOptions(changedKeys: string[] = []) {
+    this.handleOptions();
+
+    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+      this.run();
+      return;
+    }
+    if (
+      !changedKeys.includes("predefineColor") &&
+      !changedKeys.includes("ewColorPickerPredefine") &&
+      !changedKeys.includes("defaultColor")
+    ) {
+      return;
+    }
+
+    if (this.getValidPredefineColors().length === 0) {
+      if (this.container) {
+        removeElement(this.container);
+        this.container = null;
+        this.predefineItems = [];
+      }
+      return;
+    }
+    this.run();
   }
 
   run() {

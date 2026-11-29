@@ -10,10 +10,34 @@ import {
   extend,
   isFunction,
   DEFAULT_PREFIX,
+  applyExtraAttrs,
+  normalizeClassName,
+  type AttrRecord,
 } from "@ew-color-picker/utils";
 
-export type ButtonType = "default" | "primary" | "danger" | "text";
-export type ButtonSize = "small" | "default" | "large";
+export type ButtonType =
+  | "default"
+  | "primary"
+  | "danger"
+  | "text"
+  | "ghost"
+  | "link";
+export type ButtonSize =
+  | "small"
+  | "medium"
+  | "default"
+  | "large"
+  | "sm"
+  | "md"
+  | "lg";
+
+// 尺寸别名与标准尺寸的映射，方便宿主沿用 sm/md/lg 的写法
+const SIZE_ALIAS: Record<string, string> = {
+  sm: "small",
+  md: "default",
+  medium: "default",
+  lg: "large",
+};
 
 export interface ButtonComponentOptions {
   // 字符串按纯文本渲染；传 HTMLElement 可插入图标等节点
@@ -25,7 +49,15 @@ export interface ButtonComponentOptions {
   disabled?: boolean;
   block?: boolean;
   nativeType?: "button" | "submit" | "reset";
+  // 传入 href 时渲染 <a>，否则渲染 <button>
+  href?: string;
+  target?: string;
+  rel?: string;
   prefix?: string;
+  // 追加到根节点的类名，不替换组件内部类名
+  className?: string | string[];
+  // 透传到根节点（button / a）的原生属性，null / 空字符串表示移除
+  attrs?: AttrRecord;
   onClick?: (event: MouseEvent) => void;
 }
 
@@ -35,10 +67,17 @@ export interface ButtonComponentOptions {
  */
 export default class Button {
   private options: ButtonComponentOptions;
-  private button: HTMLButtonElement | null = null;
+  private button: HTMLElement | null = null;
+  // 记录上一次由 attrs 写入的属性，便于 setAttrs 时做差异清理
+  private appliedAttrs: AttrRecord = {};
 
   private get prefix(): string {
     return this.options.prefix || DEFAULT_PREFIX;
+  }
+
+  // 当前渲染的是否为链接形态
+  private get isLink(): boolean {
+    return this.button?.tagName === "A";
   }
 
   constructor(options: ButtonComponentOptions = {}) {
@@ -55,29 +94,103 @@ export default class Button {
       options
     ) as ButtonComponentOptions;
 
-    this.createElements();
-    this.bindEvents();
+    // SSR 环境只保存配置，不触碰 document
+    if (typeof document !== "undefined") {
+      this.createElements();
+      this.bindEvents();
+    }
+  }
+
+  // 手动挂载：SSR 或延迟挂载时调用；重复调用不会重复插入
+  public mount(el?: string | HTMLElement): this {
+    if (typeof document === "undefined") return this;
+    if (!this.button) {
+      this.createElements();
+      this.bindEvents();
+    }
+    const target =
+      typeof el === "string" ? document.querySelector(el) : el;
+    if (target && this.button && this.button.parentElement !== target) {
+      target.appendChild(this.button);
+    }
+    return this;
+  }
+
+  private normalizeSize(size?: ButtonSize): string {
+    return SIZE_ALIAS[size || "default"] || size || "default";
   }
 
   private createElements() {
     const p = this.prefix;
 
-    this.button = create<HTMLButtonElement>("button");
+    this.button = this.options.href
+      ? create<HTMLAnchorElement>("a")
+      : create<HTMLButtonElement>("button");
     addClass(this.button, `${p}button`);
     addClass(this.button, `${p}button--${this.options.type}`);
-    addClass(this.button, `${p}button--${this.options.size}`);
+    addClass(this.button, `${p}button--${this.normalizeSize(this.options.size)}`);
     if (this.options.block) {
       addClass(this.button, `${p}button--block`);
     }
+    normalizeClassName(this.options.className).forEach((className) => {
+      addClass(this.button!, className);
+    });
 
-    setAttr(this.button, { type: this.options.nativeType });
+    if (this.isLink) {
+      setAttr(this.button, { href: this.options.href });
+      if (this.options.target) {
+        setAttr(this.button, { target: this.options.target });
+      }
+      if (this.options.rel) {
+        setAttr(this.button, { rel: this.options.rel });
+      }
+    } else {
+      setAttr(this.button, { type: this.options.nativeType });
+    }
+
     setContent(this.button, this.options.text || "", {
       html: this.options.html,
     });
 
+    this.applyAttrs();
+
     if (this.options.disabled) {
       this.setDisabled(true);
     }
+  }
+
+  // 应用 attrs：class / style / disabled 走组件能力，其余直接写到根节点
+  private applyAttrs() {
+    if (!this.button) return;
+
+    const plain: AttrRecord = {};
+    Object.entries(this.options.attrs || {}).forEach(([key, value]) => {
+      if (key === "class" || key === "className") {
+        normalizeClassName(value as string | string[]).forEach((className) => {
+          addClass(this.button!, className);
+        });
+        return;
+      }
+      if (key === "style") {
+        if (value === null || value === undefined || value === "") {
+          this.button!.removeAttribute("style");
+        } else {
+          setAttr(this.button!, { style: String(value) });
+        }
+        return;
+      }
+      if (key === "disabled") {
+        this.setDisabled(Boolean(value));
+        return;
+      }
+      plain[key] = value;
+    });
+
+    this.appliedAttrs = applyExtraAttrs(
+      this.button,
+      plain,
+      this.appliedAttrs
+    );
   }
 
   private bindEvents() {
@@ -86,7 +199,10 @@ export default class Button {
   }
 
   private handleClick = (event: Event) => {
-    if (this.options.disabled) return;
+    if (this.options.disabled) {
+      event.preventDefault();
+      return;
+    }
     if (isFunction(this.options.onClick)) {
       this.options.onClick(event as MouseEvent);
     }
@@ -103,7 +219,18 @@ export default class Button {
     this.options.disabled = disabled;
     if (!this.button) return;
 
-    this.button.disabled = disabled;
+    if (this.isLink) {
+      // 链接没有原生 disabled，用 aria-disabled + 事件拦截
+      setAttr(this.button, { "aria-disabled": String(disabled) });
+      if (disabled) {
+        setAttr(this.button, { tabindex: "-1" });
+      } else {
+        this.button.removeAttribute("tabindex");
+      }
+    } else {
+      (this.button as HTMLButtonElement).disabled = disabled;
+    }
+
     if (disabled) {
       addClass(this.button, `${this.prefix}button--disabled`);
     } else {
@@ -118,12 +245,45 @@ export default class Button {
     addClass(this.button, `${this.prefix}button--${type}`);
   }
 
+  public setSize(size: ButtonSize) {
+    if (!this.button) return;
+    removeClass(
+      this.button,
+      `${this.prefix}button--${this.normalizeSize(this.options.size)}`
+    );
+    this.options.size = size;
+    addClass(this.button, `${this.prefix}button--${this.normalizeSize(size)}`);
+  }
+
+  public setBlock(block: boolean) {
+    if (!this.button) return;
+    this.options.block = block;
+    if (block) {
+      addClass(this.button, `${this.prefix}button--block`);
+    } else {
+      removeClass(this.button, `${this.prefix}button--block`);
+    }
+  }
+
+  public setNativeType(nativeType: "button" | "submit" | "reset") {
+    this.options.nativeType = nativeType;
+    if (this.button && !this.isLink) {
+      setAttr(this.button, { type: nativeType });
+    }
+  }
+
+  // 全量替换透传属性：未传入的键会被移除
+  public setAttrs(attrs: AttrRecord = {}) {
+    this.options.attrs = { ...attrs };
+    this.applyAttrs();
+  }
+
   public isDisabled(): boolean {
     return Boolean(this.options.disabled);
   }
 
-  public getElement(): HTMLButtonElement {
-    return this.button!;
+  public getElement(): HTMLElement | null {
+    return this.button;
   }
 
   public destroy() {
@@ -134,5 +294,6 @@ export default class Button {
       removeElement(this.button);
     }
     this.button = null;
+    this.appliedAttrs = {};
   }
 }

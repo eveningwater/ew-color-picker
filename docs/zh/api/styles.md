@@ -59,6 +59,85 @@ import '@ew-color-picker/style/dist/all.css'
 }
 ```
 
+### 语义变量（`--ewcp-*`）
+
+换肤优先覆盖语义变量，变量挂在 `:root`，也可以在任意作用域（如 `.my-theme`）里局部覆盖。
+
+| 变量 | 默认值 | 作用 |
+| --- | --- | --- |
+| `--ewcp-color-primary` | `#4096ef` | 主色：选中、聚焦、激活 |
+| `--ewcp-color-primary-hover` | `#66b1ff` | 主色悬停 |
+| `--ewcp-color-success` | `#52c41a` | 成功 |
+| `--ewcp-color-danger` | `#f56c6c` | 危险 / 错误 |
+| `--ewcp-color-warning` | `#faad14` | 警告 |
+| `--ewcp-color-info` | `#909399` | 信息 / 次要图标 |
+| `--ewcp-color-text` | `#303133` | 主文字 |
+| `--ewcp-color-text-secondary` | `#606266` | 次要文字 |
+| `--ewcp-color-text-tertiary` | `#999` | 辅助文字 / 占位符 |
+| `--ewcp-color-text-disabled` | `#c0c4cc` | 禁用文字 |
+| `--ewcp-color-border` | `#dcdfe6` | 默认边框 |
+| `--ewcp-color-border-light` | `#e5e6eb` | 浅边框 / 分隔线 |
+| `--ewcp-color-border-hover` | `#c0c4cc` | 边框悬停 |
+| `--ewcp-color-border-focus` | `var(--ewcp-color-primary)` | 边框聚焦 |
+| `--ewcp-color-bg` | `#fff` | 组件背景 |
+| `--ewcp-color-bg-disabled` | `#f5f7fa` | 禁用背景 |
+| `--ewcp-color-bg-hover` | `#f0f8ff` | 悬停背景 |
+| `--ewcp-color-bg-secondary` | `#fafafa` | 次级背景 |
+| `--ewcp-color-checkbox-border` | `#d9d9d9` | 复选框边框 |
+| `--ewcp-color-checkbox-disabled-bg` | `#f7f8fa` | 禁用复选框背景 |
+| `--ewcp-color-checkbox-disabled-checked` | `#c8c9cc` | 禁用选中复选框背景 |
+| `--ewcp-radius-sm` / `md` / `lg` | `3px` / `4px` / `8px` | 圆角 |
+| `--ewcp-shadow-popper` | `0 4px 16px rgba(0,0,0,.12)` | 浮层阴影 |
+| `--ewcp-z-popper` | `1000` | 浮层层级 |
+| `--ewcp-z-tooltip` | `3000` | Tooltip 层级 |
+
+### 换肤最小示例
+
+```css
+.my-theme {
+  --ewcp-color-primary: #1677ff;
+  --ewcp-color-border: #d6e4ff;
+  --ewcp-color-text: #1f1f1f;
+  --ewcp-color-bg: #ffffff;
+  --ewcp-radius-md: 8px;
+}
+```
+
+### 暗色主题
+
+内置暗色变量，覆盖背景、边框、文字、禁用与浮层阴影，组件结构不变。两种启用方式可同时使用：
+
+```html
+<!-- 全局 -->
+<html data-theme="dark">
+
+<!-- 局部 -->
+<div class="ewcp-scope--dark">
+  <div id="picker"></div>
+</div>
+```
+
+跟随系统：
+
+```css
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ewcp-color-text: #e5e6eb;
+    --ewcp-color-bg: #1f1f23;
+    --ewcp-color-border: #3f3f46;
+    --ewcp-color-bg-disabled: #2a2a30;
+    --ewcp-color-bg-hover: #2f3640;
+  }
+}
+```
+
+`prefers-reduced-motion: reduce` 下会自动关闭面板、浮层、按钮与 Tooltip 的过渡动画。
+
+### 兼容说明
+
+- 旧的组件尺寸变量（`--select-height`、`--input-number-height`、`--checkbox-box-size` 等）继续生效，未做重命名，2.x 升级不需要改样式。
+- 新增变量统一使用 `--ewcp-*` 前缀；后续若迁移尺寸变量，会保留旧变量至少一个大版本并标注弃用版本。
+
 ## 类名一览
 
 ### 容器

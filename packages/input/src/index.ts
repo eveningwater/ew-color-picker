@@ -96,17 +96,29 @@ export default class ewColorPickerInputPlugin {
     }
   }
 
-  // 更新配置并重新渲染
-  updateOptions(): void {
+  // 更新配置：hasInput / disabled 增量应用，其余保持原有重渲染逻辑
+  updateOptions(changedKeys: string[] = []): void {
     this.handleOptions();
-    if (this.hasInput) {
-      this.render();
-    } else {
-      // 如果禁用了输入框，移除DOM
-      if (this.input && this.input.parentNode) {
+
+    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+      if (this.hasInput) {
+        this.render();
+      } else if (this.input && this.input.parentNode) {
+        // 如果禁用了输入框，移除DOM
         removeElement(this.input);
         this.input = null;
       }
+      return;
+    }
+
+    if (changedKeys.includes("defaultColor")) {
+      this.setValue(this.ewColorPicker?.getColor() || "");
+    }
+    if (changedKeys.includes("hasInput")) {
+      this.hasInput = this.options.hasInput !== false;
+    }
+    if (changedKeys.includes("disabled")) {
+      this.setDisabled(this.options.disabled === true);
     }
   }
 

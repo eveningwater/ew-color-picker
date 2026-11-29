@@ -1,4 +1,12 @@
-import { isNumber, isShallowObject, isString, isUndefined, tryErrorHandler } from "./type";
+import {
+  isArray,
+  isNull,
+  isNumber,
+  isShallowObject,
+  isString,
+  isUndefined,
+  tryErrorHandler,
+} from "./type";
 import { supportsPassive } from "./env";
 import { extend } from "./base";
 import { warn } from "./assert";
@@ -116,6 +124,45 @@ export const setAttr = <T>(el: HTMLElement, values: Record<string, T>) => {
   }
 };
 export const getAttr = (el: HTMLElement, key: string) => el.getAttribute(key);
+
+// 组件透传属性值：null / 空字符串表示移除
+export type AttrValue = string | number | boolean | null | undefined;
+export type AttrRecord = Record<string, AttrValue>;
+
+// 把透传属性写到目标节点，并返回本次实际写入的键，便于下一次做差异清理。
+// previous 中存在但本次未传入的键会被移除。
+export const applyExtraAttrs = (
+  el: HTMLElement | null | undefined,
+  attrs: AttrRecord = {},
+  previous: AttrRecord = {}
+): AttrRecord => {
+  if (!el) return { ...attrs };
+
+  Object.keys(previous).forEach((key) => {
+    if (!(key in attrs)) {
+      el.removeAttribute(key);
+    }
+  });
+
+  const applied: AttrRecord = {};
+  Object.entries(attrs).forEach(([key, value]) => {
+    if (isNull(value) || isUndefined(value) || value === "") {
+      el.removeAttribute(key);
+      return;
+    }
+    el.setAttribute(key, String(value));
+    applied[key] = value;
+  });
+  return applied;
+};
+
+// 归一化 className 选项：字符串或数组统一成类名列表
+export const normalizeClassName = (
+  className?: string | string[]
+): string[] => {
+  if (!className) return [];
+  return (isArray(className) ? className : [className]).filter(Boolean);
+};
 export const $ = <T extends HTMLElement>(selector: string, el: HTMLElement | Document = document) =>
   el.querySelector<T>(selector);
 export const $$ = <T extends HTMLElement>(selector: string, el: HTMLElement | Document = document) =>
@@ -127,7 +174,9 @@ export const removeElement = (el: HTMLElement) => {
     el?.remove();
   }
 };
-export const insertNode = (el: HTMLElement, node: Node, oldNode?: Node | null, beforeNode?: Node | null) => {
+export const insertNode = (el: HTMLElement, node: Node | null | undefined, oldNode?: Node | null, beforeNode?: Node | null) => {
+  // 组件可能尚未挂载或已销毁，此时没有可插入节点
+  if (!node) return;
   if (beforeNode && el?.contains(beforeNode)) {
     el.insertBefore(node, beforeNode);
   } else if (oldNode && el?.contains(oldNode)) {

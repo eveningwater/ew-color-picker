@@ -143,15 +143,20 @@ button.destroy()
 | --- | --- | --- | --- |
 | text | `string \| HTMLElement` | `''` | 按钮文案；传节点可插入图标 |
 | html | boolean | `false` | `text` 为字符串时是否按 HTML 解析（XSS 风险，见下） |
-| type | `default \| primary \| danger \| text` | `default` | 类型 |
-| size | `small \| default \| large` | `default` | 尺寸 |
+| type | `default \| primary \| danger \| text \| ghost \| link` | `default` | 类型 |
+| size | `small \| default \| large`，兼容 `sm \| md \| lg \| medium` | `default` | 尺寸 |
 | disabled | boolean | `false` | 是否禁用 |
 | block | boolean | `false` | 是否占满整行 |
 | nativeType | `button \| submit \| reset` | `button` | 原生 type |
+| href / target / rel | string | - | 传入 `href` 时渲染 `<a>`；禁用态用 `aria-disabled` + 拦截点击 |
+| className | `string \| string[]` | - | 追加到根节点的类名 |
+| attrs | `Record<string, string \| number \| boolean \| null>` | - | 透传到根节点；`null` / 空字符串表示移除 |
 | prefix | string | `ew` | 类名前缀 |
 | onClick | `(event) => void` | - | 点击回调 |
 
-方法：`setText()`、`setDisabled()`、`setType()`、`isDisabled()`、`getElement()`、`destroy()`。
+`attrs` 中的 `class` / `className` / `style` / `disabled` 会映射到组件能力，其余原样写入根节点。`setAttrs()` 为全量替换。
+
+方法：`setText()`、`setDisabled()`、`setType()`、`setSize()`、`setBlock()`、`setNativeType()`、`setAttrs()`、`isDisabled()`、`getElement()`、`destroy()`。
 
 ::: tip 图标与 HTML
 推荐传入 `HTMLElement`，样式与事件都可控：

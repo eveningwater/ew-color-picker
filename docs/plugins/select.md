@@ -92,7 +92,7 @@ new ewColorPicker({
 | Method | Signature | Description |
 | --- | --- | --- |
 | `createSelect` | `(options) => Select` | Create a component instance |
-| `updateOptions` | `() => void` | Re-read options and re-render |
+| `updateOptions` | `(changedKeys?: string[]) => void` | Incremental update; re-renders when called without keys |
 | `run` | `() => void` | Render the dropdown when items are configured |
 | `destroy` | `() => void` | Remove the dropdown and release events |
 
@@ -113,11 +113,24 @@ import { Select } from '@ew-color-picker/select'
 | `size` | `'small' \| 'default' \| 'large'` | `'default'` |
 | `prefix` | `string` | `'ew-'` |
 | `clearable` | `boolean` | `true` |
+| `tooltip` | `boolean` | `true` |
+| `appendTo` | `HTMLElement \| string` | — |
+| `popperClass` / `dropdownClass` | `string` | — |
+| `name` | `string` | — |
+| `required` | `boolean` | `false` |
+| `open` | `boolean` | — |
+| `emptyText` | `string` | `'暂无数据'` |
+| `loading` | `boolean` | `false` |
+| `className` | `string \| string[]` | — |
+| `attrs` | `Record<string, string \| null>` | — |
 | `onChange` | `(value, option) => void` | — |
 | `onClear` | `() => void` | — |
 | `onOpen` / `onClose` | `() => void` | — |
+| `onOpenChange` | `(open: boolean) => void` | — |
 
-`SelectOption` is `{ label: string; value: string | number; disabled?: boolean }`.
+`SelectOption` is `{ label: string | HTMLElement; value: string | number; disabled?: boolean; html?: boolean }`.
+
+`appendTo` moves the dropdown out of the component root and positions it with `position: fixed`, so a parent with `overflow: hidden` no longer clips it; when there is not enough space below, it flips above the trigger. `popperClass` / `dropdownClass` are added to the dropdown and to the internal tooltip, giving hosts a theming hook. `name` renders a hidden input for form submission; `required` adds `aria-required` and toggles `aria-invalid` when empty. Passing `open` sets the initial open state; use `setOpen()` or `open()` / `close()` at runtime and listen to `onOpenChange`.
 
 The clear icon only appears when `clearable` is `true` and a value is selected. Clicking it resets the value to `undefined`, restores the placeholder text, closes the dropdown and fires `onClear`. Disabled selects never show the clear icon.
 
@@ -129,9 +142,16 @@ The clear icon only appears when `clearable` is `true` and a value is selected. 
 | `setValue` | `(value, triggerChange?) => void` | Set the value; pass `false` to skip `onChange` |
 | `clear` | `(triggerChange?) => void` | Reset to empty; pass `false` to skip `onClear` |
 | `setItems` | `(items) => void` | Replace the option list |
+| `updateOption` | `(value, patch) => void` | Patch one option in place; keeps highlight and scroll |
 | `setDisabled` | `(disabled) => void` | Toggle the disabled state |
+| `setPlaceholder` | `(text) => void` | Update the placeholder |
+| `setClearable` | `(value) => void` | Toggle the clear button |
+| `setAttrs` | `(attrs) => void` | Replace passthrough attributes |
 | `open` / `close` | `() => void` | Control the dropdown |
+| `setOpen` | `(open) => void` | Controlled open/close alias |
 | `isDropdownOpen` | `() => boolean` | Whether the dropdown is open |
+
+Keyboard support: <kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd> move the active option, <kbd>Home</kbd> / <kbd>End</kbd> jump to the first/last enabled option, <kbd>Enter</kbd> selects, <kbd>Escape</kbd> closes, <kbd>Tab</kbd> closes, and typing letters jumps to the first matching option. The active option is exposed through `aria-activedescendant`; the trigger references the listbox with `aria-controls` and the listbox options have stable ids.
 | `getElement` | `() => HTMLElement` | Root node |
 | `destroy` | `() => void` | Unbind events and remove the node |
 

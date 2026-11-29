@@ -10,10 +10,10 @@ $prefix: "ew-" !default;
   height: 32px;
   padding: 0 15px;
   box-sizing: border-box;
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--ewcp-color-border, #dcdfe6);
   border-radius: var(--btn-radius, 4px);
-  background: #fff;
-  color: #606266;
+  background: var(--ewcp-color-bg, #fff);
+  color: var(--ewcp-color-text-secondary, #606266);
   font-family: inherit;
   font-size: 14px;
   line-height: 1;
@@ -24,44 +24,80 @@ $prefix: "ew-" !default;
 }
 
 .#{$prefix}button:hover {
-  border-color: #4096ef;
-  color: #4096ef;
+  border-color: var(--ewcp-color-primary, #4096ef);
+  color: var(--ewcp-color-primary, #4096ef);
 }
 
 .#{$prefix}button--primary {
-  border-color: #4096ef;
-  background: #4096ef;
-  color: #fff;
+  border-color: var(--ewcp-color-primary, #4096ef);
+  background: var(--ewcp-color-primary, #4096ef);
+  color: var(--ewcp-color-bg, #fff);
 }
 
 .#{$prefix}button--primary:hover {
-  border-color: #66b1ff;
-  background: #66b1ff;
-  color: #fff;
+  border-color: var(--ewcp-color-primary-hover, #66b1ff);
+  background: var(--ewcp-color-primary-hover, #66b1ff);
+  color: var(--ewcp-color-bg, #fff);
 }
 
 .#{$prefix}button--danger {
-  border-color: #f56c6c;
-  background: #f56c6c;
-  color: #fff;
+  border-color: var(--ewcp-color-danger, #f56c6c);
+  background: var(--ewcp-color-danger, #f56c6c);
+  color: var(--ewcp-color-bg, #fff);
 }
 
 .#{$prefix}button--danger:hover {
   border-color: #f78989;
   background: #f78989;
-  color: #fff;
+  color: var(--ewcp-color-bg, #fff);
 }
 
 .#{$prefix}button--text {
   border-color: transparent;
   background: transparent;
-  color: #4096ef;
+  color: var(--ewcp-color-primary, #4096ef);
 }
 
 .#{$prefix}button--text:hover {
   border-color: transparent;
   background: transparent;
-  color: #66b1ff;
+  color: var(--ewcp-color-primary-hover, #66b1ff);
+}
+
+// ghost：描边风格，透明底
+.#{$prefix}button--ghost {
+  border-color: var(--ewcp-color-primary, #4096ef);
+  background: transparent;
+  color: var(--ewcp-color-primary, #4096ef);
+}
+
+.#{$prefix}button--ghost:hover {
+  border-color: var(--ewcp-color-primary, #4096ef);
+  background: rgba(64, 150, 239, 0.08);
+  color: var(--ewcp-color-primary, #4096ef);
+}
+
+// link：纯文字链接风格
+.#{$prefix}button--link {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ewcp-color-primary, #4096ef);
+  text-decoration: none;
+}
+
+.#{$prefix}button--link:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ewcp-color-primary-hover, #66b1ff);
+  text-decoration: underline;
+}
+
+a.#{$prefix}button {
+  text-decoration: none;
+}
+
+a.#{$prefix}button--disabled {
+  pointer-events: none;
 }
 
 .#{$prefix}button--small {
@@ -83,9 +119,9 @@ $prefix: "ew-" !default;
 
 .#{$prefix}button:disabled,
 .#{$prefix}button--disabled {
-  border-color: #e4e7ed;
-  background: #f5f7fa;
-  color: #c0c4cc;
+  border-color: var(--ewcp-color-border-light, #e4e7ed);
+  background: var(--ewcp-color-bg-disabled, #f5f7fa);
+  color: var(--ewcp-color-text-disabled, #c0c4cc);
   cursor: not-allowed;
 }
 
@@ -93,5 +129,5 @@ $prefix: "ew-" !default;
 .#{$prefix}button--danger:disabled {
   border-color: #a0cfff;
   background: #a0cfff;
-  color: #fff;
+  color: var(--ewcp-color-bg, #fff);
 }

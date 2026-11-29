@@ -102,9 +102,15 @@ input.setDisabled(true)
 input.destroy()
 ```
 
-Options: `value`, `placeholder`, `size` (`small | default | large`), `type`, `disabled`, `readonly`, `prefix`, `onChange`, `onFocus`, `onBlur`, `onEnter`.
+Options: `value`, `placeholder`, `size` (`small | default | large`), `type`, `disabled`, `readonly`, `clearable`, `name`, `required`, `autocomplete`, `maxLength`, `minLength`, `pattern`, `className` (`string | string[]`), `attrs`, `prefix`, `onInput`, `onChange`, `onFocus`, `onBlur`, `onEnter`.
 
-Methods: `getValue()`, `setValue(value, triggerChange?)`, `setPlaceholder()`, `setDisabled()`, `setReadonly()`, `focus()`, `getElement()`, `destroy()`.
+`onInput` fires on every keystroke; `onChange` keeps the existing "fires while typing" behaviour for 2.x compatibility. `clearable: true` wraps the input in a `.ew-input-wrapper` and shows a clear button on hover/focus; clearing fires `onChange('')`. `attrs` is written to the inner `<input>`; `null` or `''` removes an attribute.
+
+Methods: `getValue()`, `setValue(value, triggerChange?)`, `setPlaceholder()`, `setDisabled()`, `setReadonly()` / `setReadOnly()`, `setAttrs()`, `focus()`, `getContainer()`, `getElement()`, `destroy()`.
+
+::: tip clearable root node
+Without `clearable`, `getElement()` returns the `<input>` itself. With `clearable`, it returns the wrapper `.ew-input-wrapper`; use `getContainer()` if you need to be explicit.
+:::
 
 See [examples/22-input.html](https://github.com/eveningwater/ew-color-picker/blob/master/examples/22-input.html).
 

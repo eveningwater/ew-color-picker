@@ -7,10 +7,10 @@ $prefix: "ew-" !default;
   height: 32px;
   padding: 0 11px;
   box-sizing: border-box;
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--ewcp-color-border, #dcdfe6);
   border-radius: var(--input-radius, 4px);
-  background: #fff;
-  color: #303133;
+  background: var(--ewcp-color-bg, #fff);
+  color: var(--ewcp-color-text, #303133);
   font-family: inherit;
   font-size: 14px;
   line-height: 1.5;
@@ -19,16 +19,16 @@ $prefix: "ew-" !default;
 }
 
 .#{$prefix}input:hover {
-  border-color: #c0c4cc;
+  border-color: var(--ewcp-color-border-hover, #c0c4cc);
 }
 
 .#{$prefix}input:focus {
-  border-color: #4096ef;
+  border-color: var(--ewcp-color-primary, #4096ef);
   box-shadow: 0 0 0 2px rgba(64, 150, 239, 0.12);
 }
 
 .#{$prefix}input::placeholder {
-  color: #a8abb2;
+  color: var(--ewcp-color-text-tertiary, #a8abb2);
 }
 
 .#{$prefix}input--small {
@@ -45,13 +45,55 @@ $prefix: "ew-" !default;
 
 .#{$prefix}input:disabled,
 .#{$prefix}input--disabled {
-  border-color: #e4e7ed;
-  background: #f5f7fa;
-  color: #c0c4cc;
+  border-color: var(--ewcp-color-border-light, #e4e7ed);
+  background: var(--ewcp-color-bg-disabled, #f5f7fa);
+  color: var(--ewcp-color-border-hover, #c0c4cc);
   cursor: not-allowed;
 }
 
 .#{$prefix}input--readonly {
-  background: #fafafa;
+  background: var(--ewcp-color-bg-secondary, #fafafa);
   cursor: default;
+}
+
+// clearable：容器承载输入框与清除按钮
+.#{$prefix}input-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+}
+
+.#{$prefix}input-wrapper > .#{$prefix}input {
+  padding-right: 30px;
+}
+
+.#{$prefix}input__clear {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ewcp-color-border-hover, #c0c4cc);
+  color: var(--ewcp-color-bg, #fff);
+  cursor: pointer;
+}
+
+.#{$prefix}input__clear:hover {
+  background: var(--ewcp-color-info, #909399);
+}
+
+.#{$prefix}input__clear--hidden {
+  display: none;
+}
+
+.#{$prefix}input__clear-icon {
+  display: block;
+  width: 10px;
+  height: 10px;
 }
