@@ -1455,6 +1455,26 @@ Source: https://eveningwater.github.io/ew-color-picker/guide/changelog
 
 # Changelog
 
+## 2.0.16
+
+### Features
+
+- `addClass()` / `removeClass()` now accept `string | string[]`, adding or removing multiple classes at once; `removeClass()` also cleans up redundant whitespace
+- Added `isNode()` and `isRemoveNode()` for safe DOM node checks and parent-removable detection
+- Added `hasOwn()` and `wrapperArrayValue()` for own-property checks and single-value / array wrapping
+- Added `isValidNumber()`, a number check that excludes `NaN`
+- Added `isDev()`, which safely returns `false` when `__DEV__` is undefined
+- `toArray()` now has TypeScript overloads so single values, array-likes and iterables keep precise return types
+
+### Fixes
+
+- `on()` / `off()` now forward listener options such as `signal`, `once` and `capture` instead of coercing the fourth argument to a boolean; boolean arguments remain supported
+- `isDom()` now checks `HTMLElement` / `HTMLCollection` / `NodeList` existence individually, preventing `ReferenceError` in Node / SSR environments where those globals are missing; the no-`window` early return and the `nodeType === 1` fallback are preserved
+
+### Tests
+
+- Added regression tests for multi-class operations, `isNode` / `isRemoveNode`, listener option forwarding (`AbortSignal` / `once` / `capture`), missing DOM constructors, and `hasOwn` / `wrapperArrayValue`
+
 ## 2.0.15
 
 ### Features
@@ -6655,6 +6675,26 @@ const { iframe, destroy } = createEditor({
 Source: https://eveningwater.github.io/ew-color-picker/zh/guide/changelog
 
 # 更新日志
+
+## 2.0.16
+
+### 新增
+
+- `addClass()` / `removeClass()` 支持 `string | string[]`，可一次增删多个类名；`removeClass()` 会清理替换后多余空格
+- 新增 `isNode()`、`isRemoveNode()`，用于安全判断 DOM 节点及可经父节点移除的元素
+- 新增 `hasOwn()`、`wrapperArrayValue()`，分别用于自身属性判断与单值/数组包装
+- 新增 `isValidNumber()`，排除 `NaN` 的数值判断，便于参与运算的场景
+- 新增 `isDev()`，在 `__DEV__` 未定义时安全返回 `false`
+- `toArray()` 增加 TypeScript 重载，单值、类数组与可迭代对象都能得到正确的返回类型
+
+### 修复
+
+- `on()` / `off()` 现在会透传 `signal` / `once` / `capture` 等事件监听选项，不再把第 4 个参数强制当作布尔值；布尔入参保持兼容
+- `isDom()` 重写为逐项判断 `HTMLElement` / `HTMLCollection` / `NodeList` 是否存在，避免在缺少这些全局对象的 Node / SSR 环境抛出 `ReferenceError`；保留无 `window` 时返回 `false` 以及 `nodeType === 1` 的兜底判断
+
+### 测试
+
+- 新增多类名增删、`isNode` / `isRemoveNode`、事件选项（`AbortSignal` / `once` / `capture`）转发、缺失 DOM 构造函数、`hasOwn` / `wrapperArrayValue` 的回归测试
 
 ## 2.0.15
 
