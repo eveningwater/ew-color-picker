@@ -5,6 +5,18 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.18
+
+### 新增
+
+- `@ew-color-picker/utils` 新增 `createConsoleLogger()`，输出统一的图标、级别与可选时间戳，支持自定义 `prefix`、`timestamp`、`dev`，并复用同一套 `%c` 样式，便于其他库接入
+- 新增 `ewConsoleLoggerOptions` / `ewConsoleLogger` 类型导出
+- `createConsoleLogger()` 的 `dev` 选项默认受 `__DEV__` 控制，传 `false` 时由调用方自行决定输出时机
+
+### 修复
+
+- `createConsoleLogger()` 使用 `isDev()` 判断开发环境，直接消费源码、`__DEV__` 未定义时不再抛出 `ReferenceError`
+
 ## 2.0.17
 
 ### 修复

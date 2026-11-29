@@ -5,6 +5,18 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.18
+
+### Features
+
+- Added `createConsoleLogger()` to `@ew-color-picker/utils`, with consistent icons, levels, optional timestamps, customizable `prefix` / `timestamp` / `dev`, and shared `%c` styles for reuse by other libraries
+- Exported `ewConsoleLoggerOptions` and `ewConsoleLogger` types
+- The `dev` option of `createConsoleLogger()` respects `__DEV__` by default; pass `false` to control output yourself
+
+### Fixes
+
+- `createConsoleLogger()` now uses `isDev()` so consuming source directly no longer throws `ReferenceError` when `__DEV__` is undefined
+
 ## 2.0.17
 
 ### Fixes
