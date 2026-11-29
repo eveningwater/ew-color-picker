@@ -704,8 +704,10 @@ Gap is 5px; out-of-viewport positions are adjusted automatically.
 
 | Option | Type | Default |
 | --- | --- | --- |
-| `clearText` | `string` | `'清空'` |
-| `sureText` | `string` | `'确定'` |
+| `clearText` | `string \| HTMLElement` | `'清空'` |
+| `sureText` | `string \| HTMLElement` | `'确定'` |
+| `clearTextHtml` | `boolean` | `false` |
+| `sureTextHtml` | `boolean` | `false` |
 
 Change them for i18n:
 
@@ -854,6 +856,7 @@ Source: https://eveningwater.github.io/ew-color-picker/api/styles
 | `@ew-color-picker/style/dist/input-number.css` | Yes for numeric inputs | InputNumber component |
 | `@ew-color-picker/style/dist/select.css` | Only when using Select | Select dropdown component |
 | `@ew-color-picker/style/dist/tooltip.css` | Required by Select / Gradient tooltips | Tooltip utility (`.ew-tooltip`) |
+| `@ew-color-picker/style/dist/all.css` | Optional aggregate | Every stylesheet above in one file |
 
 ```ts
 import '@ew-color-picker/style/dist/index.css'
@@ -862,6 +865,12 @@ import '@ew-color-picker/style/dist/input-number.css'
 
 ::: warning
 Importing only `index.css` leaves RGB/HSL numeric inputs unstyled. Add `select.css` and `tooltip.css` only when you use the Select component.
+
+A missing stylesheet never throws — it only shows up as unstyled markup. Import the aggregate if you would rather not track each file:
+
+```ts
+import '@ew-color-picker/style/dist/all.css'
+```
 :::
 
 ## Class prefix
@@ -1338,6 +1347,27 @@ const { iframe, destroy } = createEditor({
 Source: https://eveningwater.github.io/ew-color-picker/guide/changelog
 
 # Changelog
+
+## 2.0.14
+
+### Features
+
+- `@ew-color-picker/input-number` now matches antd InputNumber: `allowClear` (including the config object, custom icon and `onClear`), `defaultValue`, `formatter` / `parser`, `decimalSeparator`, `stringMode` (high-precision strings), `mode: 'spinner'` wheel picker, `controlsPosition: 'horizontal'` single-row `− value +` stepper, `status`, `variant` (including `underlined`), `medium` size, custom `controls` icons, plus `keyboard` / `changeOnWheel` / `changeOnBlur`
+- `@ew-color-picker/input-number` adds `prefixContent` / `suffixContent` / `addonBefore` / `addonAfter`, semantic `classNames` / `styles` (object or function), and `id` / `name` / `autoFocus`
+- `@ew-color-picker/input-number` callbacks and methods: `onChange(value, info)` now reports `up` / `down` / `blur` / `clear` / `input`, plus new `onStep`, `onClear`, `onPressEnter`, and instance methods `focus()` / `blur()` / `nativeElement`
+- Button, Checkbox, Select, CopyColor, Eyedropper and Tooltip now accept `HTMLElement` for their text/label options and expose `html` / `*Html` flags to parse strings as HTML (XSS risk, trusted content only)
+- Added an aggregate style entry `@ew-color-picker/style/dist/all.css` that pulls in the core and every plugin/component stylesheet at once
+
+### Fixes
+
+- `@ew-color-picker/input-number` clear button was not vertically centered because the root uses `align-items: stretch`
+- `@ew-color-picker/input-number` spinner mode no longer renders the step/clear buttons, and the initial scroll now matches the snap algorithm so the initial value and selected item stay in sync; the active item is highlighted
+- `@ew-color-picker/input-number` `precision` is now inferred from the candidate value, so typing is no longer truncated early
+
+### Docs
+
+- Documented every new InputNumber option, method and example in English and Chinese, and added `examples/25-input-number-full.html`
+- Updated both changelogs and the README version strings
 
 ## 2.0.13
 
@@ -2256,6 +2286,12 @@ const picker = new ewColorPicker({ el: '#app' })
 
 ::: warning Two stylesheets
 `index.css` covers the picker. `input-number.css` is required for the numeric inputs used by RGB/HSL modes. Import both. The optional `select.css` and `tooltip.css` are only needed for the Select or Gradient components.
+
+If you would rather not track per-component dependencies, import the aggregated `all.css` (core plus every plugin/component, ~8 KB gzipped) instead — at the cost of shipping styles you may not use:
+
+```ts
+import '@ew-color-picker/style/dist/all.css'
+```
 :::
 
 To keep the v1 package name, install the unscoped entry package instead — it is equivalent:
@@ -2798,8 +2834,8 @@ Source: https://eveningwater.github.io/ew-color-picker/plugins/button
 | `enableSure` | `(enable = true) => void` | Show/hide Sure |
 | `enableButtons` | `(enable = true) => void` | Both |
 | `hasClear` / `hasSure` | `boolean` getter/setter | Re-render |
-| `setClearText` | `(text: string) => void` | Change label |
-| `setSureText` | `(text: string) => void` | Change label |
+| `setClearText` | `(text: string \| HTMLElement) => void` | Change label |
+| `setSureText` | `(text: string \| HTMLElement) => void` | Change label |
 | `setDisabled` | `(disabled: boolean) => void` | Toggle `disabled` |
 | `updateOptions` | `() => void` | Re-read and redraw (deferred one frame) |
 | `onClearColor` | `() => void` | Clear logic (100ms debounce) |
@@ -2877,9 +2913,21 @@ button.setDisabled(true)
 button.destroy()
 ```
 
-Options: `text`, `type` (`default | primary | danger | text`), `size`, `disabled`, `block`, `nativeType`, `prefix`, `onClick`.
+Options: `text` (`string | HTMLElement`), `html`, `type` (`default | primary | danger | text`), `size`, `disabled`, `block`, `nativeType`, `prefix`, `onClick`.
 
 Methods: `setText()`, `setDisabled()`, `setType()`, `isDisabled()`, `getElement()`, `destroy()`.
+
+::: tip Icons and HTML
+Passing an `HTMLElement` is the recommended way to put an icon inside the button — styles and events stay under your control:
+
+```ts
+const icon = document.createElement('span')
+icon.className = 'my-icon'
+new Button({ text: icon })
+```
+
+With `html: true`, a string is written via `innerHTML`; **trusted content only**, since untrusted input introduces XSS risk.
+:::
 
 See [examples/23-button.html](https://github.com/eveningwater/ew-color-picker/blob/master/examples/23-button.html).
 
@@ -2957,11 +3005,16 @@ import { Checkbox } from '@ew-color-picker/checkbox'
 | Option | Type | Default |
 | --- | --- | --- |
 | `checked` | `boolean` | `false` |
-| `label` | `string` | `''` |
+| `label` | `string \| HTMLElement` | `''` |
+| `html` | `boolean` | `false` |
 | `disabled` | `boolean` | `false` |
 | `size` | `'small' \| 'default' \| 'large'` | `'default'` |
 | `prefix` | `string` | `'ew-'` |
 | `onChange` | `(checked: boolean) => void` | - |
+
+::: tip Icons and HTML
+`label` accepts an `HTMLElement` for icons; strings render as plain text by default. Only an explicit `html: true` parses the string as HTML — **trusted content only**, otherwise it is an XSS risk.
+:::
 
 ### Methods
 
@@ -3174,7 +3227,8 @@ Source: https://eveningwater.github.io/ew-color-picker/plugins/copy-color
 | --- | --- | --- | --- |
 | `showCopyColor` | `boolean` | `true` | Set `false` to hide the copy button |
 | `copyColorText` | `string` | `'复制颜色到剪贴板'` | Button `title` / `aria-label` |
-| `copiedText` | `string` | `'已复制'` | Text of the success toast shown for 1.5s |
+| `copiedText` | `string \| HTMLElement` | `'已复制'` | Text of the success toast shown for 1.5s; pass a node to embed an icon |
+| `copiedTextHtml` | `boolean` | `false` | Parse `copiedText` as HTML when it is a string (XSS risk, trusted content only) |
 | `onCopyColor` | `(color: string) => void` | — | Called with the copied color value |
 
 ```ts
@@ -3254,7 +3308,8 @@ Some browsers also require `open()` to run inside a user gesture (a click), and 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `showEyedropper` | `boolean` | `true` | Set `false` to hide the button; unsupported browsers never render it |
-| `eyedropperText` | `string` | `undefined` | Accessible label and tooltip (falls back to `'取色'`); when set it is also rendered as visible text |
+| `eyedropperText` | `string \| HTMLElement` | `undefined` | Accessible label and tooltip (falls back to `'取色'`); when set it is also rendered as visible text — pass a node to embed an icon |
+| `eyedropperTextHtml` | `boolean` | `false` | Parse the visible `eyedropperText` string as HTML (XSS risk, trusted content only; `title` / `aria-label` always use plain text) |
 | `onEyedropperPick` | `(color: string) => void` | — | Called with the picked `sRGBHex` value |
 
 ```ts
@@ -3703,27 +3758,54 @@ import { InputNumber } from '@ew-color-picker/input-number'
 
 | Option | Type | Default |
 | --- | --- | --- |
-| `value` | `number` | `0` |
+| `value` | `number \| null` | `null` |
+| `defaultValue` | `number \| null` | `null` |
 | `min` | `number` | `-Infinity` |
 | `max` | `number` | `Infinity` |
-| `step` | `number` | `1` |
-| `precision` | `number` | `0` |
+| `step` | `number \| string` | `1` |
+| `precision` | `number` | inferred from `step` |
+| `formatter` | `(value, info) => string` | — |
+| `parser` | `(display: string) => number` | — |
+| `decimalSeparator` | `string` | `'.'` |
+| `stringMode` | `boolean` | `false` |
+| `mode` | `'input' \| 'spinner'` | `'input'` |
+| `classNames` | `object \| (info) => object` | — |
+| `styles` | `object \| (info) => object` | — |
 | `disabled` | `boolean` | `false` |
+| `readOnly` | `boolean` | `false` |
 | `placeholder` | `string` | `''` |
-| `size` | `'small' \| 'default' \| 'large'` | `'default'` |
-| `onChange` | `(value) => void` | — |
-| `onBlur` | `(value) => void` | — |
-| `onFocus` | `(event) => void` | — |
+| `size` | `'small' \| 'medium' \| 'default' \| 'large'` | `'default'` |
+| `allowClear` | `boolean \| { clearIcon, disabled, label, tabIndex }` | `false` |
+| `prefixContent` / `suffixContent` | `string \| HTMLElement` | — |
+| `addonBefore` / `addonAfter` | `string \| HTMLElement` | — |
+| `controls` | `boolean \| { upIcon, downIcon }` | `true` |
+| `controlsPosition` | `'right' \| 'horizontal'` | `'right'` |
+| `keyboard` | `boolean` | `true` |
+| `changeOnBlur` | `boolean` | `true` |
+| `changeOnWheel` | `boolean` | `false` |
+| `status` | `'error' \| 'warning'` | — |
+| `variant` | `'outlined' \| 'borderless' \| 'filled' \| 'underlined'` | `'outlined'` |
+| `id` / `name` / `autoFocus` | `string` / `string` / `boolean` | — |
+| `onChange` | `(value: number \| string \| null, info) => void` | — |
+| `onStep` | `(value: number \| string, info) => void` | — |
+| `onClear` | `() => void` | — |
+| `onPressEnter` | `(event: KeyboardEvent) => void` | — |
+| `onBlur` | `(value: number \| null, event) => void` | — |
+| `onFocus` | `(event: FocusEvent) => void` | — |
 
-`onChange` is debounced 300ms and is **not** called during construction.
+`onChange` fires on commit (`info.type`: `up` / `down` / `blur` / `clear`) and is **not** called during construction. While typing, characters are validated but values are **not** clamped — out-of-range input converges on blur, matching antd.
 
 ### Methods
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `getValue` | `() => number` | Read value |
-| `setValue` | `(value: number) => void` | Set clamped value |
+| `getValue` | `() => number \| string \| null` | Read value (`string` in `stringMode`) |
+| `setValue` | `(value: number \| string \| null, triggerChange = true) => void` | Set clamped value |
 | `setDisabled` | `(disabled: boolean) => void` | Toggle disabled |
+| `setReadOnly` | `(readOnly: boolean) => void` | Toggle read-only |
+| `focus` | `(option?: { preventScroll?: boolean }) => void` | Focus the input |
+| `blur` | `() => void` | Blur the input (commits) |
+| `nativeElement` | `HTMLInputElement \| null` | Native input element |
 | `getElement` | `() => HTMLElement` | Root element |
 | `destroy` | `() => void` | Cleanup |
 
@@ -3738,17 +3820,77 @@ const num = new InputNumber({
   min: 0,
   max: 100,
   placeholder: 'Saturation',
-  onChange: (v) => console.log(v),
+  allowClear: true,
+  suffixContent: '%',
+  onChange: (v, info) => console.log(v, info.type),
 })
 
 document.body.appendChild(num.getElement())
 ```
 
+### Formatting and decimal separator
+
+```ts
+// Currency display: formatter renders, parser converts back
+const currency = new InputNumber({
+  value: 1000,
+  precision: 0,
+  formatter: (v) => `$ ${String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`,
+  parser: (text) => Number(text.replace(/[^\d.-]/g, '')),
+  allowClear: { label: 'Clear amount', clearIcon: '<i class="my-clear-icon"></i>' },
+})
+
+// European style: 1,5
+const decimal = new InputNumber({
+  value: 1.5,
+  step: 0.1,
+  decimalSeparator: ',',
+})
+```
+
+### High precision, spinner and semantic styles
+
+```ts
+// stringMode: value stays a string, 1e-18 stepping keeps full precision
+const precise = new InputNumber({
+  value: '1.000000000000000001',
+  step: '0.000000000000000001',
+  stringMode: true,
+  onChange: (v) => console.log(typeof v, v), // string
+})
+
+// Spinner: enumerates min..max, scroll snapping selects
+const wheel = new InputNumber({ value: 5, min: 0, max: 10, mode: 'spinner' })
+
+// Semantic DOM: root / prefix / input / suffix / actions / action / clear
+const styled = new InputNumber({
+  value: 1,
+  prefixContent: '¥',
+  classNames: (info) => ({ root: `my-input-${info.props.size}` }),
+  styles: { input: { fontWeight: '600' } },
+})
+
+// Horizontal stepper: − value + in one row with a blue focus ring
+const stepper = new InputNumber({
+  value: 1,
+  min: 0,
+  max: 100,
+  suffixContent: 'kg',
+  allowClear: true,
+  controlsPosition: 'horizontal',
+})
+```
+
+> Spinner enumerates at most 1000 candidates; without `min` / `max` it builds `0 ~ 100 × step`.
+
 ## DOM
 
 ```html
 <div class="ew-input-number ew-input-number--default">
+  <span class="ew-input-number__prefix"></span>
   <input class="ew-input-number__input" type="text" inputmode="decimal" />
+  <button class="ew-input-number__clear"></button>
+  <span class="ew-input-number__suffix"></span>
   <div class="ew-input-number__buttons">
     <button class="ew-input-number__button ew-input-number__button--up"></button>
     <button class="ew-input-number__button ew-input-number__button--down"></button>
@@ -4118,9 +4260,38 @@ import '@ew-color-picker/style/dist/select.css'
 import '@ew-color-picker/style/dist/tooltip.css'
 ```
 Without the first file the dropdown is unstyled; without the second one the truncated-value tooltip stays invisible.
+
+Neither file missing throws an error — the only symptom is missing styling. Import the aggregated `all.css` if you would rather not track the pair.
 :::
 
 The `selectTooltip` hint is rendered by the standalone [`@ew-color-picker/tooltip`](./tooltip) package, which you can also use in your own components.
+
+## Option content
+
+`SelectOption.label` is typed `string | HTMLElement`. Pass a node to render color dots, icons, and so on — the dropdown and the trigger each show one copy (the trigger uses a clone).
+
+```ts
+const dot = document.createElement('span')
+dot.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#ef4444'
+
+new Select.Select({
+  items: [{ label: dot, value: '#ef4444' }],
+})
+```
+
+If the content has to be written as a string, set `html: true` on that option and `label` is parsed as HTML:
+
+```ts
+new Select.Select({
+  items: [{ label: '<span class="dot"></span>Red', value: '#ef4444', html: true }],
+})
+```
+
+::: warning XSS risk
+`html: true` parses the string as HTML and is **only for trusted content**. Escape or sanitize anything coming from user input, URL params, or a backend API, otherwise you introduce an XSS hole. Prefer the `HTMLElement` form, which keeps styles and events under your control and never parses strings.
+:::
+
+> `value` is always the bound data (used for comparison and callbacks) and is never rendered, so do not put HTML in `value`.
 
 ## Plugin options
 
@@ -4297,8 +4468,9 @@ tooltip.destroy()
 | --- | --- | --- | --- |
 | `prefix` | `string` | `'ew-'` | Class prefix; keep it in sync with the picker prefix |
 | `target` | `HTMLElement \| string` | — | Trigger element (or selector); bind trigger events automatically |
-| `content` | `string \| HTMLElement` | — | Tooltip content; strings may contain HTML when `rawContent` is on |
-| `rawContent` | `boolean` | `false` | Treat string content as HTML |
+| `content` | `string \| HTMLElement` | — | Tooltip content; strings may contain HTML when `html` is on |
+| `html` | `boolean` | `false` | Treat string content as HTML (preferred; matches Button / Checkbox / Select) |
+| `rawContent` | `boolean` | `false` | Legacy alias of `html`, kept for compatibility |
 | `effect` | `'dark' \| 'light'` | `'dark'` | Theme |
 | `placement` | `TooltipPlacement` | `'bottom'` | Preferred placement, 12 values (`top`, `top-start`, `left-end`, …) |
 | `fallbackPlacements` | `TooltipPlacement[]` | `[]` | Candidates tried when the preferred placement overflows; defaults to the opposite side |
@@ -4379,7 +4551,7 @@ When visible, the trigger receives `aria-describedby` pointing at the tooltip no
 
 - `el-tooltip` slots are replaced by `content` (string / `HTMLElement`) and a real trigger element (`target`); the default slot has no direct equivalent in vanilla DOM.
 - `transition` accepts a class name; provide the matching CSS yourself. The default fade is built in.
-- `rawContent` renders HTML as-is — sanitize untrusted input yourself.
+- `html` (or the legacy `rawContent`) renders HTML as-is — sanitize untrusted input yourself.
 
 ## Examples
 
@@ -5179,8 +5351,10 @@ new ewColorPicker({ el: '#picker', defaultColor: '#6366f1' })
 | `isClickOutside` | `boolean` | `true` | 点击容器外部时收起面板 |
 | `hueDirection` | `'vertical' \| 'horizontal'` | `'vertical'` | 色相滑块方向 |
 | `alphaDirection` | `'vertical' \| 'horizontal'` | `'vertical'` | 透明度滑块方向 |
-| `clearText` | `string` | `'清空'` | 清空按钮文本 |
-| `sureText` | `string` | `'确定'` | 确定按钮文本 |
+| `clearText` | `string \| HTMLElement` | `'清空'` | 清空按钮文本；传节点可插入图标 |
+| `sureText` | `string \| HTMLElement` | `'确定'` | 确定按钮文本；传节点可插入图标 |
+| `clearTextHtml` | `boolean` | `false` | `clearText` 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容） |
+| `sureTextHtml` | `boolean` | `false` | `sureText` 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容） |
 | `togglePickerAnimation` | `'default' \| 'height' \| 'opacity'` | `'default'` | 面板开合动画 |
 | `pickerAnimationTime` | `number` | `200` | 动画时长（毫秒，上限 10000） |
 | `autoPanelPosition` | `boolean` | `false` | 面板自动定位（需注册 Box 插件且未关闭 `hasBox`） |
@@ -5659,7 +5833,7 @@ Source: https://eveningwater.github.io/ew-color-picker/zh/api/styles
 
 ## 样式入口
 
-样式包 `@ew-color-picker/style` 提供两个独立入口：
+样式包 `@ew-color-picker/style` 提供多个独立入口，以及一个聚合入口：
 
 ```ts
 import '@ew-color-picker/style/dist/index.css'
@@ -5672,9 +5846,16 @@ import '@ew-color-picker/style/dist/input-number.css'
 | `input-number.css` | 数字输入框组件 `.ew-input-number` 系列样式 |
 | `select.css` | 下拉选择组件 `.ew-select` 系列样式（使用 Select 时引入） |
 | `tooltip.css` | 悬浮提示工具类 `.ew-tooltip`（Select / Gradient 使用时引入） |
+| `all.css` | 聚合入口，包含上述全部样式，适合不想逐项确认依赖的场景 |
 
 ::: warning
 `index.css` 与 `input-number.css` 都需要引入。只引入 `index.css` 时，RGB / HSL 模式下的数字输入框会丢失样式；使用 Select 组件时还需额外引入 `select.css` 与 `tooltip.css`。
+
+所有样式文件漏引都不会报错，只会表现为样式缺失。不想逐项确认时可以直接用聚合入口：
+
+```ts
+import '@ew-color-picker/style/dist/all.css'
+```
 :::
 
 ## 类名前缀
@@ -6162,6 +6343,27 @@ const { iframe, destroy } = createEditor({
 Source: https://eveningwater.github.io/ew-color-picker/zh/guide/changelog
 
 # 更新日志
+
+## 2.0.14
+
+### 新增
+
+- `@ew-color-picker/input-number` 全面对齐 antd InputNumber：`allowClear`（支持配置对象、自定义图标与 `onClear`）、`defaultValue`、`formatter` / `parser`、`decimalSeparator`、`stringMode`（字符串高精度）、`mode: 'spinner'` 滚动拨轮、`controlsPosition: 'horizontal'` 横向 `− 值 ＋` 步进、`status`、`variant`（含 `underlined`）、`size` 增加 `medium`、`controls` 自定义图标，以及 `keyboard` / `changeOnWheel` / `changeOnBlur`
+- `@ew-color-picker/input-number` 新增 `prefixContent` / `suffixContent` / `addonBefore` / `addonAfter`、语义化 `classNames` / `styles`（支持对象与函数）、`id` / `name` / `autoFocus`
+- `@ew-color-picker/input-number` 回调与实例方法：`onChange(value, info)` 携带 `up` / `down` / `blur` / `clear` / `input` 事件类型，新增 `onStep`、`onClear`、`onPressEnter`，实例新增 `focus()` / `blur()` / `nativeElement`
+- Button、Checkbox、Select、CopyColor、Eyedropper、Tooltip 的文案与选项支持传入 `HTMLElement`，并统一提供 `html` / `*Html` 选项按 HTML 解析字符串（存在 XSS 风险，仅限可信内容）
+- 新增聚合样式入口 `@ew-color-picker/style/dist/all.css`，可一次性引入核心与全部插件/组件样式
+
+### 修复
+
+- `@ew-color-picker/input-number` 清除按钮未垂直居中（受根节点 `align-items: stretch` 影响贴顶）
+- `@ew-color-picker/input-number` 拨轮模式不再渲染步进/清除按钮，并修正初始滚动与吸附算法，避免初始值与选中项错位；选中项增加高亮
+- `@ew-color-picker/input-number` `precision` 改为按候选值推断，避免输入过程中被提前截断
+
+### 文档
+
+- 中英文 InputNumber 文档补齐全部新参数、方法与示例，并新增示例 `examples/25-input-number-full.html`
+- 更新中英文更新日志与 README 版本号
 
 ## 2.0.13
 
@@ -7071,6 +7273,12 @@ import '@ew-color-picker/style/dist/input-number.css'
 ```
 
 > `index.css` 是核心样式，`input-number.css` 是数字输入框组件的独立样式入口，**两者都需要引入**，否则 RGB / HSL 模式下的数字框会失去样式。使用 Select 或 Gradient 组件时，再额外引入 `select.css` 与 `tooltip.css`。
+>
+> 不想逐项确认依赖时，可以直接引入聚合样式 `all.css`（核心 + 全部插件/组件，gzip 后约 8KB），代价是包含用不到的样式：
+>
+> ```ts
+> import '@ew-color-picker/style/dist/all.css'
+> ```
 
 如果希望沿用 v1 的包名，也可以直接安装无 scope 的聚合入口包，二者等价：
 
@@ -7732,8 +7940,8 @@ const button = picker.plugins.ewColorPickerButton
 | `enableSure` | `(enable = true) => void` | 显示/隐藏确定按钮 |
 | `enableButtons` | `(enable = true) => void` | 同时控制两个按钮 |
 | `hasClear` / `hasSure` | `boolean`（getter/setter） | setter 会重新渲染 |
-| `setClearText` | `(text: string) => void` | 修改清空文案 |
-| `setSureText` | `(text: string) => void` | 修改确定文案 |
+| `setClearText` | `(text: string \| HTMLElement) => void` | 修改清空文案 |
+| `setSureText` | `(text: string \| HTMLElement) => void` | 修改确定文案 |
 | `setDisabled` | `(disabled: boolean) => void` | 设置按钮 `disabled` 属性 |
 | `updateOptions` | `() => void` | 重新读取配置并重绘（延后一帧以避开 ColorMode） |
 | `onClearColor` | `() => void` | 执行清空逻辑（防抖 100ms） |
@@ -7833,7 +8041,8 @@ button.destroy()
 
 | 选项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| text | string | `''` | 按钮文案 |
+| text | `string \| HTMLElement` | `''` | 按钮文案；传节点可插入图标 |
+| html | boolean | `false` | `text` 为字符串时是否按 HTML 解析（XSS 风险，见下） |
 | type | `default \| primary \| danger \| text` | `default` | 类型 |
 | size | `small \| default \| large` | `default` | 尺寸 |
 | disabled | boolean | `false` | 是否禁用 |
@@ -7843,6 +8052,18 @@ button.destroy()
 | onClick | `(event) => void` | - | 点击回调 |
 
 方法：`setText()`、`setDisabled()`、`setType()`、`isDisabled()`、`getElement()`、`destroy()`。
+
+::: tip 图标与 HTML
+推荐传入 `HTMLElement`，样式与事件都可控：
+
+```ts
+const icon = document.createElement('span')
+icon.className = 'my-icon'
+new Button.Button({ text: icon })
+```
+
+`html: true` 时字符串会走 `innerHTML`，**只适用于可信内容**；内容来自用户输入或接口时存在 XSS 风险，务必先做转义或过滤。
+:::
 
 完整示例见 [examples/23-button.html](https://github.com/eveningwater/ew-color-picker/blob/master/examples/23-button.html)。
 
@@ -7921,11 +8142,16 @@ import { Checkbox } from '@ew-color-picker/checkbox'
 | 配置 | 类型 | 默认值 |
 | --- | --- | --- |
 | `checked` | `boolean` | `false` |
-| `label` | `string` | `''` |
+| `label` | `string \| HTMLElement` | `''` |
+| `html` | `boolean` | `false` |
 | `disabled` | `boolean` | `false` |
 | `size` | `'small' \| 'default' \| 'large'` | `'default'` |
 | `prefix` | `string` | `'ew-'` |
 | `onChange` | `(checked: boolean) => void` | - |
+
+::: tip 图标与 HTML
+`label` 传 `HTMLElement` 可插入图标等节点；传字符串时默认按纯文本渲染。只有显式设置 `html: true` 才会按 HTML 解析，该模式**仅限可信内容**，否则存在 XSS 风险。
+:::
 
 ### 方法
 
@@ -8196,7 +8422,8 @@ Source: https://eveningwater.github.io/ew-color-picker/zh/plugins/copy-color
 | --- | --- | --- | --- |
 | `showCopyColor` | `boolean` | `true` | `false` 时隐藏复制按钮 |
 | `copyColorText` | `string` | `'复制颜色到剪贴板'` | 按钮的 `title` / `aria-label` |
-| `copiedText` | `string` | `'已复制'` | 复制成功后提示气泡的文案，显示 1.5 秒 |
+| `copiedText` | `string \| HTMLElement` | `'已复制'` | 复制成功后提示气泡的文案，显示 1.5 秒；传节点可插入图标 |
+| `copiedTextHtml` | `boolean` | `false` | `copiedText` 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容） |
 | `onCopyColor` | `(color: string) => void` | - | 复制成功回调，参数为复制的颜色值 |
 
 ```ts
@@ -8276,7 +8503,8 @@ EyeDropper API 目前在 Chromium 系浏览器（Chrome / Edge 等）中可用�
 | 配置 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `showEyedropper` | `boolean` | `true` | `false` 时隐藏按钮；浏览器不支持时始终不渲染 |
-| `eyedropperText` | `string` | `undefined` | 按钮的 `title` / `aria-label`（缺省为 `'取色'`）；设置后同时作为可见文本显示 |
+| `eyedropperText` | `string \| HTMLElement` | `undefined` | 按钮的 `title` / `aria-label`（缺省为 `'取色'`）；设置后同时作为可见文本显示，传节点可插入图标 |
+| `eyedropperTextHtml` | `boolean` | `false` | `eyedropperText` 为字符串时是否按 HTML 解析可见文本（XSS 风险，仅限可信内容；`title` / `aria-label` 始终取纯文本） |
 | `onEyedropperPick` | `(color: string) => void` | - | 取色成功回调，参数为 `sRGBHex` 颜色值 |
 
 ```ts
@@ -8787,25 +9015,58 @@ import { InputNumber } from '@ew-color-picker/input-number'
 
 | 配置 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `value` | `number` | `0` | 初始值 |
+| `value` | `number \| null` | `null` | 初始值，`null` 表示空值 |
+| `defaultValue` | `number \| null` | `null` | 非受控初始值，`value` 未传时生效 |
 | `min` | `number` | `-Infinity` | 最小值 |
 | `max` | `number` | `Infinity` | 最大值 |
-| `step` | `number` | `1` | 步进值 |
-| `precision` | `number` | `0` | 小数位数 |
+| `step` | `number \| string` | `1` | 步进值 |
+| `precision` | `number` | 自动推断 | 小数位数，不传时按 `step` 与当前值推断 |
+| `formatter` | `(value, info) => string` | — | 展示格式化，`info.userTyping` 区分输入中与提交后 |
+| `parser` | `(display: string) => number` | — | 把格式化文本解析回数字，与 `formatter` 搭配 |
+| `decimalSeparator` | `string` | `'.'` | 小数点符号，如 `','` 显示 `1,5` |
+| `stringMode` | `boolean` | `false` | 字符值模式：内部保留字符串，`onChange` / `getValue` 返回 `string`，步进用字符串加法保证高精度 |
+| `mode` | `'input' \| 'spinner'` | `'input'` | `spinner` 渲染滚动拨轮选择器 |
+| `classNames` | `对象 \| (info) => 对象` | — | 语义化结构类名 |
+| `styles` | `对象 \| (info) => 对象` | — | 语义化结构行内样式 |
 | `disabled` | `boolean` | `false` | 禁用 |
+| `readOnly` | `boolean` | `false` | 只读（可聚焦、可复制，不可修改） |
 | `placeholder` | `string` | `''` | 占位符 |
-| `size` | `'small' \| 'default' \| 'large'` | `'default'` | 尺寸 |
-| `onChange` | `(value: number) => void` | — | 值变化回调（防抖 300ms） |
-| `onBlur` | `(value: number) => void` | — | 失焦回调 |
+| `size` | `'small' \| 'medium' \| 'default' \| 'large'` | `'default'` | 尺寸，`medium` 等价于 `default` |
+| `allowClear` | `boolean \| { clearIcon, disabled, label, tabIndex }` | `false` | 悬停/聚焦显示清除按钮，清空后值为 `null` |
+| `prefixContent` | `string \| HTMLElement` | — | 输入框内前缀（单位、图标） |
+| `suffixContent` | `string \| HTMLElement` | — | 输入框内后缀 |
+| `addonBefore` | `string \| HTMLElement` | — | 输入框外前置内容 |
+| `addonAfter` | `string \| HTMLElement` | — | 输入框外后置内容 |
+| `controls` | `boolean \| { upIcon, downIcon }` | `true` | `false` 隐藏步进按钮，也可自定义图标 |
+| `controlsPosition` | `'right' \| 'horizontal'` | `'right'` | 步进按钮布局；`horizontal` 为 `− 值 ＋` 单行，聚焦时蓝色描边 |
+| `keyboard` | `boolean` | `true` | 是否响应上下方向键 |
+| `changeOnBlur` | `boolean` | `true` | 失焦时是否提交并回写格式 |
+| `changeOnWheel` | `boolean` | `false` | 是否响应滚轮（聚焦时生效） |
+| `status` | `'error' \| 'warning'` | — | 校验状态配色 |
+| `variant` | `'outlined' \| 'borderless' \| 'filled' \| 'underlined'` | `'outlined'` | 外观变体 |
+| `id` / `name` / `autoFocus` | `string` / `string` / `boolean` | — | 原生属性透传 |
+| `onChange` | `(value: number \| string \| null, info) => void` | — | 提交值变化回调，`info.type` 为 `up` / `down` / `blur` / `clear` / `input` |
+| `onStep` | `(value: number \| string, info) => void` | — | 步进回调，`info` 含 `type`、`offset`、`emitter`（`handler` / `keydown` / `wheel`） |
+| `onClear` | `() => void` | — | 点击清除按钮的回调 |
+| `onPressEnter` | `(event: KeyboardEvent) => void` | — | 回车回调；不传时回车等同失焦 |
+| `onBlur` | `(value: number \| null, event) => void` | — | 失焦回调 |
 | `onFocus` | `(event: FocusEvent) => void` | — | 聚焦回调 |
+
+::: tip 输入过程中不打断
+输入时只校验字符（数字、小数点、负号），**不做边界与精度处理**；越界值在失焦或步进时才收敛到 `[min, max]`，与 antd 行为一致。
+:::
 
 ### 组件方法
 
 | 方法 | 签名 | 说明 |
 | --- | --- | --- |
-| `getValue` | `() => number` | 读取当前值 |
-| `setValue` | `(value: number) => void` | 设置值（会按 `min`/`max`/`precision` 规整） |
+| `getValue` | `() => number \| string \| null` | 读取当前值，`stringMode` 下返回字符串 |
+| `setValue` | `(value: number \| string \| null, triggerChange = true) => void` | 设置值并规整 |
 | `setDisabled` | `(disabled: boolean) => void` | 切换禁用态 |
+| `setReadOnly` | `(readOnly: boolean) => void` | 切换只读态 |
+| `focus` | `(option?: { preventScroll?: boolean }) => void` | 聚焦输入框 |
+| `blur` | `() => void` | 移除焦点（会走失焦提交逻辑） |
+| `nativeElement` | `HTMLInputElement \| null` | 原生 input 元素 |
 | `getElement` | `() => HTMLElement` | 获取根 DOM，便于自行挂载 |
 | `destroy` | `() => void` | 解绑事件并移除 DOM |
 
@@ -8822,21 +9083,86 @@ const num = new InputNumber({
   step: 1,
   precision: 0,
   placeholder: '饱和度',
-  onChange: (v) => console.log('新值', v),
+  allowClear: true,
+  suffixContent: '%',
+  onChange: (v, info) => console.log('新值', v, info.type),
 })
 
 document.body.appendChild(num.getElement())
 ```
 
 ::: tip 初始化不触发 onChange
-构造时会直接同步显示值，但**不会**调用 `onChange`，避免实例创建阶段误改颜色。只有用户交互才会触发。
+构造时会直接同步显示值，但**不会**调用 `onChange`，避免实例创建阶段误改颜色。只有用户交互（步进、提交、清空）才会触发。
 :::
+
+### 格式化与小数分隔符
+
+```ts
+// 货币展示：formatter 负责显示，parser 负责解析回数字
+const currency = new InputNumber({
+  value: 1000,
+  precision: 0,
+  formatter: (v) => `$ ${String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`,
+  parser: (text) => Number(text.replace(/[^\d.-]/g, '')),
+  allowClear: { label: '清空金额', clearIcon: '<i class="my-clear-icon"></i>' },
+})
+
+// 欧洲写法：1,5
+const decimal = new InputNumber({
+  value: 1.5,
+  step: 0.1,
+  decimalSeparator: ',',
+})
+```
+
+### 高精度、拨轮与语义化样式
+
+```ts
+// stringMode：值全程以字符串保存，1e-18 级步进不丢精度
+const precise = new InputNumber({
+  value: '1.000000000000000001',
+  step: '0.000000000000000001',
+  stringMode: true,
+  onChange: (v) => console.log(typeof v, v), // string
+})
+
+// 拨轮模式：min..max 之间枚举候选值，滚动吸附即选中
+const wheel = new InputNumber({
+  value: 5,
+  min: 0,
+  max: 10,
+  mode: 'spinner',
+})
+
+// 语义化结构：root / prefix / input / suffix / actions / action / clear
+const styled = new InputNumber({
+  value: 1,
+  prefixContent: '¥',
+  classNames: (info) => ({ root: `my-input-${info.props.size}` }),
+  styles: { input: { fontWeight: '600' } },
+})
+
+// 横向步进：− 值 ＋ 单行，聚焦时蓝色描边
+const stepper = new InputNumber({
+  value: 1,
+  min: 0,
+  max: 100,
+  suffixContent: 'kg',
+  allowClear: true,
+  controlsPosition: 'horizontal',
+})
+```
+
+> 拨轮模式的候选值最多枚举 1000 个；`min` / `max` 未设置时按 `0 ~ 100 × step` 生成。
 
 ## DOM 结构
 
 ```html
 <div class="ew-input-number ew-input-number--default">
+  <span class="ew-input-number__prefix"></span>
   <input class="ew-input-number__input" type="text" inputmode="decimal" />
+  <button class="ew-input-number__clear"></button>
+  <span class="ew-input-number__suffix"></span>
   <div class="ew-input-number__buttons">
     <button class="ew-input-number__button ew-input-number__button--up"></button>
     <button class="ew-input-number__button ew-input-number__button--down"></button>
@@ -8850,7 +9176,13 @@ document.body.appendChild(num.getElement())
 | `.ew-input-number--small` / `--default` / `--large` | 尺寸 |
 | `.ew-input-number--focused` | 聚焦态 |
 | `.ew-input-number--disabled` | 禁用态 |
+| `.ew-input-number--readonly` | 只读态 |
+| `.ew-input-number--outlined` / `--filled` / `--borderless` | 外观变体 |
+| `.ew-input-number--error` / `--warning` | 校验状态 |
 | `.ew-input-number__input` | 输入框 |
+| `.ew-input-number__prefix` / `__suffix` | 内前缀 / 内后缀 |
+| `.ew-input-number__addon` | 外置附加块 |
+| `.ew-input-number__clear` | 清除按钮 |
 | `.ew-input-number__buttons` | 上下步进按钮容器 |
 | `.ew-input-number__button--up` / `--down` | 步进按钮 |
 
@@ -9396,9 +9728,38 @@ import '@ew-color-picker/style/dist/select.css'
 import '@ew-color-picker/style/dist/tooltip.css'
 ```
 未引入第一个文件时下拉框没有样式；未引入第二个文件时，截断文字的悬浮提示不可见。
+
+这两个文件漏引都不会报错，只会表现为样式缺失。不想逐项确认时，可以直接引入聚合样式 `all.css`。
 :::
 
 `selectTooltip` 的悬浮提示由独立的 [`@ew-color-picker/tooltip`](./tooltip) 包渲染，你也可以在自己的组件里直接使用它。
+
+## 选项内容
+
+`SelectOption.label` 的类型是 `string | HTMLElement`：传节点即可在选项里放色块、图标等内容，下拉项与触发器会各自展示一份（触发器使用克隆节点）。
+
+```ts
+const dot = document.createElement('span')
+dot.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#ef4444'
+
+new Select.Select({
+  items: [{ label: dot, value: '#ef4444' }],
+})
+```
+
+如果内容必须以字符串形式书写，可以给该选项加 `html: true`，此时 `label` 会走 `innerHTML`：
+
+```ts
+new Select.Select({
+  items: [{ label: '<span class="dot"></span>红色', value: '#ef4444', html: true }],
+})
+```
+
+::: warning XSS 风险
+`html: true` 会解析字符串中的 HTML，**只适用于可信内容**。数据来自用户输入、URL 参数或后端接口时，请先转义或过滤，否则会引入 XSS 风险。推荐优先使用 `HTMLElement` 方式，样式与事件都可控，也不会解析任何字符串。
+:::
+
+> `value` 始终是绑定的数据（用于比较与回传），不参与渲染，因此不要把 HTML 放进 `value`。
 
 ## 配置项
 
@@ -9575,8 +9936,9 @@ tooltip.destroy()
 | --- | --- | --- | --- |
 | `prefix` | `string` | `'ew-'` | 类名前缀，需与选择器前缀保持一致 |
 | `target` | `HTMLElement \| string` | — | 触发元素（或选择器），自动绑定触发事件 |
-| `content` | `string \| HTMLElement` | — | 提示内容；`rawContent` 开启时字符串按 HTML 解析 |
-| `rawContent` | `boolean` | `false` | 是否把字符串内容按 HTML 渲染 |
+| `content` | `string \| HTMLElement` | — | 提示内容；`html` 开启时字符串按 HTML 解析 |
+| `html` | `boolean` | `false` | 是否把字符串内容按 HTML 渲染（推荐，与 Button / Checkbox / Select 一致） |
+| `rawContent` | `boolean` | `false` | `html` 的旧名称，等价，保留兼容 |
 | `effect` | `'dark' \| 'light'` | `'dark'` | 主题 |
 | `placement` | `TooltipPlacement` | `'bottom'` | 首选方位，支持 12 种（`top`、`top-start`、`left-end` 等） |
 | `fallbackPlacements` | `TooltipPlacement[]` | `[]` | 首选方位放不下时的候选方位，默认取反方向 |
@@ -9657,7 +10019,7 @@ tooltip.on('visibleChange', (visible) => console.log(visible))
 
 - `el-tooltip` 的插槽在原生 DOM 中由 `content`（字符串 / `HTMLElement`）和真实触发元素（`target`）替代，默认插槽没有直接对应物。
 - `transition` 只是额外类名，需要你自己提供对应 CSS；默认淡入淡出已内置。
-- `rawContent` 会原样渲染 HTML，请自行对不可信内容做转义。
+- `html`（或旧名称 `rawContent`）会原样渲染 HTML，请自行对不可信内容做转义。
 
 ## 示例
 
