@@ -1455,6 +1455,18 @@ Source: https://eveningwater.github.io/ew-color-picker/guide/changelog
 
 # Changelog
 
+## 2.0.17
+
+### Fixes
+
+- `@ew-color-picker/utils` now ships an `exports` field, so Node ESM / SSR can use named imports (`import { on } from '@ew-color-picker/utils'`) without “Named export not found”
+- The `@ew-color-picker/utils` ESM bundle now uses the `.esm.mjs` extension, preventing Node from parsing it as CommonJS (`Unexpected token 'export'`)
+- Added `"sideEffects": false` to `@ew-color-picker/utils` for better tree-shaking
+
+### Build
+
+- Rollup config now allows per-package ESM extension overrides; `utils` emits `.esm.mjs`
+
 ## 2.0.16
 
 ### Features
@@ -6675,6 +6687,18 @@ const { iframe, destroy } = createEditor({
 Source: https://eveningwater.github.io/ew-color-picker/zh/guide/changelog
 
 # 更新日志
+
+## 2.0.17
+
+### 修复
+
+- `@ew-color-picker/utils` 补齐 `exports` 字段，Node ESM / SSR 环境可直接具名导入（`import { on } from '@ew-color-picker/utils'`），不再报 “Named export not found”
+- `@ew-color-picker/utils` 的 ESM 产物改用 `.esm.mjs` 扩展名，避免在 CommonJS 包中被 Node 按 CJS 解析而出现 `Unexpected token 'export'`
+- `@ew-color-picker/utils` 增加 `"sideEffects": false`，便于打包工具做 tree-shaking
+
+### 构建
+
+- Rollup 配置支持按包覆盖 ESM 产物扩展名，`utils` 单独输出 `.esm.mjs`
 
 ## 2.0.16
 
