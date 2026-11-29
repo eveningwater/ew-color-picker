@@ -15,6 +15,9 @@ import {
   getRect,
   getOffset,
   isTextTruncated,
+  isNode,
+  isRemoveNode,
+  isDom,
   on,
   off
 } from '../src/dom';
@@ -213,6 +216,39 @@ describe('DOM Utils', () => {
       element.click();
       expect(clicked).toBe(false);
     });
+
+    it('should forward AbortSignal to addEventListener', () => {
+      const element = create('div');
+      const controller = new AbortController();
+      const handler = vi.fn();
+      const addSpy = vi.spyOn(element, 'addEventListener');
+
+      on(element, 'click', handler, {
+        signal: controller.signal,
+        once: true,
+      });
+
+      expect(addSpy).toHaveBeenCalledWith(
+        'click',
+        handler,
+        expect.objectContaining({
+          signal: controller.signal,
+          once: true,
+          passive: false,
+        })
+      );
+    });
+
+    it('should forward capture options so off can remove capture listeners', () => {
+      const element = create('div');
+      const handler = vi.fn();
+
+      on(element, 'click', handler, { capture: true });
+      off(element, 'click', handler, { capture: true });
+
+      element.click();
+      expect(handler).not.toHaveBeenCalled();
+    });
   });
 });
 
@@ -294,5 +330,89 @@ describe('isTextTruncated', () => {
     } as unknown as CSSStyleDeclaration);
 
     expect(isTextTruncated(createTextElement(100, 50))).toBe(false);
+  });
+
+  describe('class operations with arrays', () => {
+    it('should add multiple classes from array', () => {
+      const element = create('div');
+      addClass(element, ['class-a', 'class-b']);
+      expect(element.classList.contains('class-a')).toBe(true);
+      expect(element.classList.contains('class-b')).toBe(true);
+    });
+
+    it('should add space separated classes', () => {
+      const element = create('div');
+      addClass(element, 'class-a class-b');
+      expect(element.classList.contains('class-a')).toBe(true);
+      expect(element.classList.contains('class-b')).toBe(true);
+    });
+
+    it('should remove multiple classes from array without leaving blank spaces', () => {
+      const element = create('div');
+      element.className = 'class-a class-b class-c';
+      removeClass(element, ['class-a', 'class-c']);
+      expect(element.className).toBe('class-b');
+    });
+  });
+
+  describe('isRemoveNode', () => {
+    it('should detect node removable through parent', () => {
+      const parent = create('div');
+      const child = create('div');
+      parent.appendChild(child);
+
+      expect(isRemoveNode(child)).toBe(true);
+      expect(isRemoveNode(parent)).toBe(false);
+    });
+  });
+
+  describe('isNode', () => {
+    it('should detect DOM nodes', () => {
+      expect(isNode(document.createElement('div'))).toBe(true);
+      expect(isNode(document.createTextNode('text'))).toBe(true);
+      expect(isNode({})).toBe(false);
+      expect(isNode(null)).toBe(false);
+    });
+  });
+
+  describe('isDom', () => {
+    it('should detect dom types', () => {
+      const wrapper = document.createElement('div');
+      const element = create('div');
+      element.className = 'dom-item';
+      wrapper.appendChild(element);
+      document.body.appendChild(wrapper);
+
+      expect(isDom(element)).toBe(true);
+      expect(isDom(wrapper.getElementsByClassName('dom-item'))).toBe(true);
+      expect(isDom(wrapper.querySelectorAll('.dom-item'))).toBe(true);
+      expect(isDom(null)).toBe(false);
+      expect(isDom(1)).toBe(false);
+
+      document.body.removeChild(wrapper);
+    });
+
+    it('should return false when window is unavailable', () => {
+      const originWindow = globalThis.window;
+      // @ts-expect-error 模拟 SSR 环境
+      delete globalThis.window;
+      try {
+        expect(isDom(document.createElement('div'))).toBe(false);
+      } finally {
+        globalThis.window = originWindow;
+      }
+    });
+
+    it('should not throw when HTMLCollection / NodeList are unavailable', () => {
+      vi.stubGlobal('HTMLCollection', undefined);
+      vi.stubGlobal('NodeList', undefined);
+
+      try {
+        expect(isDom({ nodeType: 1 })).toBe(true);
+        expect(isDom({})).toBe(false);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
   });
 });

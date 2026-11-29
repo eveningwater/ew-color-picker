@@ -5,6 +5,26 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.16
+
+### Features
+
+- `addClass()` / `removeClass()` now accept `string | string[]`, adding or removing multiple classes at once; `removeClass()` also cleans up redundant whitespace
+- Added `isNode()` and `isRemoveNode()` for safe DOM node checks and parent-removable detection
+- Added `hasOwn()` and `wrapperArrayValue()` for own-property checks and single-value / array wrapping
+- Added `isValidNumber()`, a number check that excludes `NaN`
+- Added `isDev()`, which safely returns `false` when `__DEV__` is undefined
+- `toArray()` now has TypeScript overloads so single values, array-likes and iterables keep precise return types
+
+### Fixes
+
+- `on()` / `off()` now forward listener options such as `signal`, `once` and `capture` instead of coercing the fourth argument to a boolean; boolean arguments remain supported
+- `isDom()` now checks `HTMLElement` / `HTMLCollection` / `NodeList` existence individually, preventing `ReferenceError` in Node / SSR environments where those globals are missing; the no-`window` early return and the `nodeType === 1` fallback are preserved
+
+### Tests
+
+- Added regression tests for multi-class operations, `isNode` / `isRemoveNode`, listener option forwarding (`AbortSignal` / `once` / `capture`), missing DOM constructors, and `hasOwn` / `wrapperArrayValue`
+
 ## 2.0.15
 
 ### Features

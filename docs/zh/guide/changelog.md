@@ -5,6 +5,26 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.16
+
+### 新增
+
+- `addClass()` / `removeClass()` 支持 `string | string[]`，可一次增删多个类名；`removeClass()` 会清理替换后多余空格
+- 新增 `isNode()`、`isRemoveNode()`，用于安全判断 DOM 节点及可经父节点移除的元素
+- 新增 `hasOwn()`、`wrapperArrayValue()`，分别用于自身属性判断与单值/数组包装
+- 新增 `isValidNumber()`，排除 `NaN` 的数值判断，便于参与运算的场景
+- 新增 `isDev()`，在 `__DEV__` 未定义时安全返回 `false`
+- `toArray()` 增加 TypeScript 重载，单值、类数组与可迭代对象都能得到正确的返回类型
+
+### 修复
+
+- `on()` / `off()` 现在会透传 `signal` / `once` / `capture` 等事件监听选项，不再把第 4 个参数强制当作布尔值；布尔入参保持兼容
+- `isDom()` 重写为逐项判断 `HTMLElement` / `HTMLCollection` / `NodeList` 是否存在，避免在缺少这些全局对象的 Node / SSR 环境抛出 `ReferenceError`；保留无 `window` 时返回 `false` 以及 `nodeType === 1` 的兜底判断
+
+### 测试
+
+- 新增多类名增删、`isNode` / `isRemoveNode`、事件选项（`AbortSignal` / `once` / `capture`）转发、缺失 DOM 构造函数、`hasOwn` / `wrapperArrayValue` 的回归测试
+
 ## 2.0.15
 
 ### 新增

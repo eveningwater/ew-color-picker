@@ -1,5 +1,6 @@
 import {
   isArray,
+  isFunction,
   isNull,
   isNumber,
   isShallowObject,
@@ -27,10 +28,9 @@ export const hasClass = (el: HTMLElement, className: string) => {
   return reg.test(el.className);
 };
 
-export const addClass = (el: HTMLElement, className: string) => {
-  // 支持多个类名，用空格分隔
-  const classNames = className.trim().split(/\s+/);
-  
+export const addClass = (el: HTMLElement, className: string | string[]) => {
+  const classNames = normalizeClassName(className);
+
   for (const cls of classNames) {
     if (cls && !hasClass(el, cls)) {
       let newClass = el.className.split(" ").filter(Boolean);
@@ -40,25 +40,42 @@ export const addClass = (el: HTMLElement, className: string) => {
   }
 };
 
-export const removeClass = (el: HTMLElement, className: string) => {
-  if (!hasClass(el, className)) {
+export const removeClass = (el: HTMLElement, className: string | string[]) => {
+  const classNames = normalizeClassName(className).filter((cls) => hasClass(el, cls));
+  if (classNames.length === 0) {
     return;
   }
 
-  let reg = new RegExp("(^|\\s)" + className + "(\\s|$)", "g");
-  el.className = el.className.replace(reg, " ");
+  const reg = new RegExp("(^|\\s)(" + classNames.join("|") + ")(\\s|$)", "g");
+  el.className = el.className.replace(reg, " ").replace(/\s+/g, " ").trim();
 };
 
 export const isHTMLElement = (el: any): el is HTMLElement => el instanceof HTMLElement;
-export const isDom = <T extends HTMLElement>(el: T) =>
-  isShallowObject(HTMLElement)
-    ? isHTMLElement(el)
-    : (el &&
-      isShallowObject(el) &&
-      el.nodeType === 1 &&
-      isString(el.nodeName)) ||
-    el instanceof HTMLCollection ||
-    el instanceof NodeList;
+export const isDom = (
+  el: any
+): el is HTMLElement | HTMLCollection | NodeList => {
+  // SSR 环境下没有 window/HTMLElement，直接返回 false
+  if (typeof window === "undefined") {
+    return false;
+  }
+  if (!el) {
+    return false;
+  }
+  // 逐个判断构造函数是否存在：部分 Node/SSR 环境有 window 但没有
+  // HTMLCollection / NodeList 等 DOM 构造函数，直接 instanceof 会抛 ReferenceError
+  if (typeof HTMLElement !== "undefined" && el instanceof HTMLElement) {
+    return true;
+  }
+  if (typeof HTMLCollection !== "undefined" && el instanceof HTMLCollection) {
+    return true;
+  }
+  if (typeof NodeList !== "undefined" && el instanceof NodeList) {
+    return true;
+  }
+  return typeof el === "object" && el.nodeType === 1;
+};
+export const isNode = (v: unknown): v is Node =>
+  typeof Node !== "undefined" && v instanceof Node;
 
 export const baseSetStyle = (el: HTMLElement, property: string, value: string) => {
   const prop = property.startsWith('--') ? property : property.replace(/([A-Z])/g, '-$1').toLowerCase();
@@ -174,6 +191,11 @@ export const removeElement = (el: HTMLElement) => {
     el?.remove();
   }
 };
+// 是否可以通过父节点移除该元素
+export const isRemoveNode = (el: HTMLElement) =>
+  isDom(el) &&
+  isDom(el.parentElement) &&
+  isFunction(el.parentElement.removeChild);
 export const insertNode = (el: HTMLElement, node: Node | null | undefined, oldNode?: Node | null, beforeNode?: Node | null) => {
   // 组件可能尚未挂载或已销毁，此时没有可插入节点
   if (!node) return;
@@ -350,26 +372,40 @@ export const on = (
   el: HTMLElement | Document | Window,
   type: string,
   fn: EventListenerOrEventListenerObject,
-  capture?: AddEventListenerOptions
+  options?: boolean | AddEventListenerOptions
 ) => {
-  const useCapture = supportsPassive
-    ? {
-      passive: false,
-      capture: !!capture,
-    }
-    : !!capture;
-  el.addEventListener(type, fn, useCapture);
+  // 元素、事件名、回调缺失时直接忽略，避免抛错
+  if (!el || !type || !fn) {
+    return;
+  }
+
+  // 传入选项对象时原样转发 signal / once / capture，仅对 passive 做显式默认。
+  // 能传选项对象的运行环境必然支持 options 形态，不需要再走 supportsPassive 降级。
+  if (typeof options === "object" && options !== null) {
+    el.addEventListener(type, fn, { passive: false, ...options });
+    return;
+  }
+
+  // 布尔值（或不传）保持旧行为；不支持 passive 的旧环境退化为 capture 布尔值
+  if (!supportsPassive) {
+    el.addEventListener(type, fn, !!options);
+    return;
+  }
+
+  el.addEventListener(type, fn, { passive: false, capture: !!options });
 };
 
 export const off = (
   el: HTMLElement | Document | Window,
   type: string,
   fn: EventListenerOrEventListenerObject,
-  capture?: EventListenerOptions
+  options?: boolean | EventListenerOptions
 ) => {
-  el.removeEventListener(type, fn, {
-    capture: !!capture,
-  });
+  if (!el || !type || !fn) {
+    return;
+  }
+  // removeEventListener 只关心 capture，布尔值与选项对象都原样转发
+  el.removeEventListener(type, fn, options);
 };
 
 /**

@@ -11,6 +11,8 @@ import {
   JSONClone,
   isPromise,
   handleClassName,
+  hasOwn,
+  wrapperArrayValue,
   clamp
 } from '../src/base';
 import {
@@ -196,6 +198,26 @@ describe('Base Utils', () => {
 
     it('should support equal bounds', () => {
       expect(clamp(3, 5, 5)).toBe(5);
+    });
+  });
+
+  describe('hasOwn', () => {
+    it('should detect own properties only', () => {
+      const obj = { name: 'eveningwater' };
+      expect(hasOwn(obj, 'name')).toBe(true);
+      expect(hasOwn(obj, 'age')).toBe(false);
+      expect(hasOwn(obj, 'toString')).toBe(false);
+    });
+  });
+
+  describe('wrapperArrayValue', () => {
+    it('should wrap single value into array', () => {
+      expect(wrapperArrayValue('a')).toEqual(['a']);
+    });
+
+    it('should keep array as is', () => {
+      const list = ['a', 'b'];
+      expect(wrapperArrayValue(list)).toBe(list);
     });
   });
 }); 

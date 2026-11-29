@@ -1455,6 +1455,17 @@ Source: https://eveningwater.github.io/ew-color-picker/guide/changelog
 
 # Changelog
 
+## 2.0.16
+
+### Fixes
+
+- `on()` / `off()` now forward listener options such as `signal`, `once` and `capture` instead of coercing the fourth argument to a boolean; boolean arguments remain supported
+- `isDom()` now guards `HTMLCollection` / `NodeList` constructor access, preventing `ReferenceError` in Node / SSR environments where those globals are missing
+
+### Tests
+
+- Added regression tests for listener option forwarding (`AbortSignal` / `once` / `capture`) and for missing DOM constructors
+
 ## 2.0.15
 
 ### Features
@@ -6655,6 +6666,17 @@ const { iframe, destroy } = createEditor({
 Source: https://eveningwater.github.io/ew-color-picker/zh/guide/changelog
 
 # 更新日志
+
+## 2.0.16
+
+### 修复
+
+- `on()` / `off()` 现在会透传 `signal` / `once` / `capture` 等事件监听选项，不再把第 4 个参数强制当作布尔值；布尔入参保持兼容
+- `isDom()` 对 `HTMLCollection` / `NodeList` 等构造函数增加存在性判断，避免在缺少这些全局对象的 Node / SSR 环境抛出 `ReferenceError`
+
+### 测试
+
+- 新增事件选项（`AbortSignal` / `once` / `capture`）转发与缺失 DOM 构造函数场景的回归测试
 
 ## 2.0.15
 

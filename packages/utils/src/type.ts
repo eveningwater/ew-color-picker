@@ -10,6 +10,10 @@ export const isString = (v: any): v is string => typeof v === 'string';
 
 export const isNumber = (v: any): v is number => typeof v === 'number';
 
+// 排除 NaN 的数值判断，用于需要参与运算的场景
+export const isValidNumber = (v: any): v is number =>
+  typeof v === 'number' && !Number.isNaN(v);
+
 export const isBoolean = (v: any): v is boolean => typeof v === 'boolean';
 
 export const isFunction = (v: any): v is Function => typeof v === 'function';

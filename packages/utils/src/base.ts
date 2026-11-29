@@ -33,7 +33,9 @@ export const extend = <T extends object, U extends object[]>(t: T, ...o: U): T &
  * @param v 
  * @returns 
  */
-export const toArray = <T>(v: Iterable<T> | ArrayLike<T> | any) => {
+export function toArray<T>(v: ArrayLike<T> | Iterable<T>): T[];
+export function toArray<T>(v: T): T;
+export function toArray(v: any) {
     if (!isShallowObject(v)) {
         return v;
     }
@@ -43,6 +45,22 @@ export const toArray = <T>(v: Iterable<T> | ArrayLike<T> | any) => {
         return _arrSlice.call(v)
     }
 }
+
+/**
+ * 判断对象自身是否拥有某个属性
+ * @param v 目标对象
+ * @param prop 属性名
+ * @returns
+ */
+export const hasOwn = <T extends object>(v: T, prop: string | number | symbol) =>
+    _hasOwn.call(v, prop);
+
+/**
+ * 把值包装成数组（数组原样返回）
+ * @param v 任意值
+ * @returns
+ */
+export const wrapperArrayValue = <T>(v: T | T[]) => (isArray(v) ? v : [v]) as T[];
 /**
  * 深度复制，受限于JSON的功能
  * @param v 
