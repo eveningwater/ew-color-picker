@@ -432,4 +432,52 @@ document.getElementById('toggle').onclick = function () {
 <p class="out" id="out">checked: false</p>`,
     }
   ),
+  createPreset(
+    'input-number-full',
+    '26 InputNumber 全能力',
+    `var stepper = new InputNumber.InputNumber({
+  value: 1,
+  min: 0,
+  max: 100,
+  suffixContent: 'kg',
+  allowClear: true,
+  controlsPosition: 'horizontal',
+  onChange: function (value, info) { out('横向步进: ' + value + '（' + info.type + '）'); }
+});
+document.getElementById('app').appendChild(stepper.getElement());
+
+var amount = new InputNumber.InputNumber({
+  value: 1000,
+  precision: 0,
+  allowClear: true,
+  formatter: function (value) { return '¥ ' + Number(value).toLocaleString('en-US'); },
+  parser: function (text) { return Number(String(text).replace(/[^0-9.-]/g, '')); },
+  onChange: function (value) { out('货币格式: ' + value); }
+});
+document.getElementById('amount').appendChild(amount.getElement());
+
+var wheel = new InputNumber.InputNumber({
+  value: 5,
+  min: 0,
+  max: 10,
+  mode: 'spinner',
+  onChange: function (value) { out('拨轮: ' + value); }
+});
+document.getElementById('wheel').appendChild(wheel.getElement());`,
+    {
+      packages: ['@ew-color-picker/utils', '@ew-color-picker/input-number'],
+      html: `<div class="row">
+  <div id="app"></div>
+  <div id="amount"></div>
+</div>
+<div id="wheel" class="wheel"></div>
+<p class="out" id="out">试试清除、横向步进、货币格式化与拨轮</p>`,
+      css: `.wheel {
+  width: 120px;
+  height: 84px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}`,
+    }
+  ),
 ]
