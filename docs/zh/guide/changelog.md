@@ -5,6 +5,19 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.21
+
+### 新增
+
+- 聚合包 `ew-color-picker` 新增完整的子路径导出：`./core`、`./utils`、`./alpha`、`./box`、`./button`、`./checkbox`、`./color-mode`、`./copy-color`、`./eyedropper`、`./gradient`、`./hue`、`./input`、`./input-number`、`./panel`、`./predefine`、`./select`、`./tooltip` 以及 `./style`，可直接按需引入单个插件或样式
+- 子路径的 `exports` 目标全部改为包内相对文件，修正原来直接写 `"@ew-color-picker/utils"` 这类裸包名导致 Node 抛出 `ERR_INVALID_PACKAGE_TARGET` 的问题
+- 子路径同时提供 ESM / CJS / 类型三种入口，并统一拍平各子包不同的导出形态（直接导出类、`{ default }` 包装、纯具名导出）
+
+### 修复
+
+- Panel 插件的 `destroy()` 现在会卸载自己创建的 `.ew-color-picker-top-row` 与 `.ew-color-picker-bottom-row`，此前只解绑事件和清空引用，宿主反复关闭/重开后会残留面板 DOM，重新实例化时出现重复面板与定位错乱
+- Panel 首帧定位的 `setTimeout` 会在 `destroy()` 时清理，并在回调中增加实例状态守卫，避免销毁后仍操作已卸载的 DOM
+
 ## 2.0.20
 
 ### 新增

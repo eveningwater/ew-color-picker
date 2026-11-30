@@ -366,12 +366,63 @@ importers:
 
   packages/ew-color-picker-compat:
     dependencies:
+      '@ew-color-picker/alpha':
+        specifier: workspace:^
+        version: link:../alpha
+      '@ew-color-picker/box':
+        specifier: workspace:^
+        version: link:../box
+      '@ew-color-picker/button':
+        specifier: workspace:^
+        version: link:../button
+      '@ew-color-picker/checkbox':
+        specifier: workspace:^
+        version: link:../checkbox
+      '@ew-color-picker/color-mode':
+        specifier: workspace:^
+        version: link:../color-mode
+      '@ew-color-picker/copy-color':
+        specifier: workspace:^
+        version: link:../copy-color
+      '@ew-color-picker/core':
+        specifier: workspace:^
+        version: link:../core
       '@ew-color-picker/ew-color-picker':
         specifier: workspace:^
         version: link:../ew-color-picker
+      '@ew-color-picker/eyedropper':
+        specifier: workspace:^
+        version: link:../eyedropper
+      '@ew-color-picker/gradient':
+        specifier: workspace:^
+        version: link:../gradient
+      '@ew-color-picker/hue':
+        specifier: workspace:^
+        version: link:../hue
+      '@ew-color-picker/input':
+        specifier: workspace:^
+        version: link:../input
+      '@ew-color-picker/input-number':
+        specifier: workspace:^
+        version: link:../input-number
+      '@ew-color-picker/panel':
+        specifier: workspace:^
+        version: link:../panel
+      '@ew-color-picker/predefine':
+        specifier: workspace:^
+        version: link:../predefine
+      '@ew-color-picker/select':
+        specifier: workspace:^
+        version: link:../select
       '@ew-color-picker/style':
         specifier: workspace:^
         version: link:../style
+      '@ew-color-picker/tooltip':
+        specifier: workspace:^
+        version: link:../tooltip
+      '@ew-color-picker/utils':
+        specifier: workspace:^
+        version: link:../utils
 
   packages/eyedropper:
     dependencies:

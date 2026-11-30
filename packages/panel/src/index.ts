@@ -13,6 +13,7 @@ import {
   create,
   addClass,
   insertNode,
+  removeElement,
   isObject,
   isString,
   isHTMLElement,
@@ -51,6 +52,11 @@ export default class ewColorPickerPanelPlugin {
 
   // DOM 元素
   panel: HTMLElement | null = null;
+  // 顶部行与底部行容器的引用，销毁时需要一并从 DOM 移除
+  private topRow: HTMLElement | null = null;
+  private bottomRow: HTMLElement | null = null;
+  // 首帧定位的定时器，销毁时需要清理，避免销毁后回调再操作 DOM
+  private initTimer: ReturnType<typeof setTimeout> | null = null;
   cursor: HTMLElement | null = null;
   whitePanel: HTMLElement | null = null;
   blackPanel: HTMLElement | null = null;
@@ -239,6 +245,7 @@ export default class ewColorPickerPanelPlugin {
     // 此时 panel.parentNode 就是这个 wrapper，vertical slider 会自动插进 wrapper 里
     const topRowWrapper = create("div");
     addClass(topRowWrapper, `${this.prefix}color-picker-top-row`);
+    this.topRow = topRowWrapper;
 
     // 颜色面板本体，加 panelMode 类让 CSS 变量覆盖生效
     this.panel = create("div");
@@ -276,9 +283,13 @@ export default class ewColorPickerPanelPlugin {
     const bottomRow = create("div");
     addClass(bottomRow, `${this.prefix}color-picker-bottom-row`);
     insertNode(panelContainer, bottomRow);
+    this.bottomRow = bottomRow;
 
     // 使用 setTimeout 确保容器完全渲染后再计算尺寸
-    setTimeout(() => {
+    this.initTimer = setTimeout(() => {
+      this.initTimer = null;
+      // 销毁后不再执行定位，避免操作已卸载的 DOM
+      if (!this.panel) return;
       this.calculateContainerSize();
       // 确保 ewColorPicker 实例存在且已完全初始化
       if (isFunction(this.ewColorPicker?.getMountPoint)) {
@@ -888,6 +899,12 @@ export default class ewColorPickerPanelPlugin {
   }
 
   destroy() {
+    // 清理首帧定位定时器
+    if (this.initTimer) {
+      clearTimeout(this.initTimer);
+      this.initTimer = null;
+    }
+
     // 清理事件监听器
     if (this.panel) {
       off(this.panel, "click", this.handlePanelClick as EventListener);
@@ -899,8 +916,18 @@ export default class ewColorPickerPanelPlugin {
       this.ewColorPicker.off("toggle", this.handleToggle);
     }
 
+    // 卸载插件自己创建的 DOM，避免容器被移动（appendTo）或实例复用后残留
+    if (this.topRow) {
+      removeElement(this.topRow);
+    }
+    if (this.bottomRow) {
+      removeElement(this.bottomRow);
+    }
+
     // 清理DOM引用
     this.panel = null;
+    this.topRow = null;
+    this.bottomRow = null;
     this.cursor = null;
     this.whitePanel = null;
     this.blackPanel = null;
@@ -909,6 +936,7 @@ export default class ewColorPickerPanelPlugin {
     this.alphaBar = null;
     this.alphaThumb = null;
     this.hueBg = null;
+    this.isPanelAppended = false;
   }
 
   // 新增 install 方法，便于测试

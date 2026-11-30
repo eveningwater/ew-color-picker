@@ -5,6 +5,19 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.21
+
+### Features
+
+- The aggregate package `ew-color-picker` now exposes subpath exports for every plugin: `./core`, `./utils`, `./alpha`, `./box`, `./button`, `./checkbox`, `./color-mode`, `./copy-color`, `./eyedropper`, `./gradient`, `./hue`, `./input`, `./input-number`, `./panel`, `./predefine`, `./select`, `./tooltip`, plus `./style`
+- Subpath `exports` targets are now relative files inside the package, fixing the `ERR_INVALID_PACKAGE_TARGET` thrown when a bare package specifier such as `"@ew-color-picker/utils"` was used as a target
+- Every subpath ships ESM / CJS / type entries and normalizes the different export shapes of the sub-packages (class as `module.exports`, `{ default }` wrappers, named-only modules)
+
+### Fixes
+
+- `Panel` plugin `destroy()` now removes the `.ew-color-picker-top-row` and `.ew-color-picker-bottom-row` nodes it created. Previously it only unbound events and nulled references, so hosts that closed and reopened the picker kept leftover panel DOM and ended up with duplicated panels and broken positioning after re-instantiation
+- The first-frame positioning `setTimeout` of `Panel` is now cleared in `destroy()`, and the callback guards on the instance state so it no longer touches detached DOM after destruction
+
 ## 2.0.20
 
 ### Features

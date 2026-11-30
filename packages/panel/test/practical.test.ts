@@ -286,6 +286,29 @@ describe('Panel Plugin 实用功能测试', () => {
       // 销毁后插件实例应该被清理
       expect(plugin.panel).toBeNull();
     });
+
+    it('销毁后应该从 DOM 中卸载自己创建的行容器', () => {
+      plugin = new PanelPlugin(mockCore);
+      expect(container.querySelector('.ew-color-picker-top-row')).toBeTruthy();
+      expect(container.querySelector('.ew-color-picker-bottom-row')).toBeTruthy();
+
+      plugin.destroy();
+
+      expect(container.querySelector('.ew-color-picker-top-row')).toBeNull();
+      expect(container.querySelector('.ew-color-picker-bottom-row')).toBeNull();
+      expect(container.querySelector('.ew-color-picker-panel')).toBeNull();
+    });
+
+    it('销毁后重建插件不会出现重复面板', () => {
+      plugin = new PanelPlugin(mockCore);
+      plugin.destroy();
+
+      plugin = new PanelPlugin(mockCore);
+
+      expect(container.querySelectorAll('.ew-color-picker-panel').length).toBe(1);
+      expect(container.querySelectorAll('.ew-color-picker-top-row').length).toBe(1);
+      expect(container.querySelectorAll('.ew-color-picker-bottom-row').length).toBe(1);
+    });
   });
 
   describe('边界情况测试', () => {

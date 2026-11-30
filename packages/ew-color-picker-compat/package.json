@@ -1,16 +1,112 @@
 {
   "name": "ew-color-picker",
-  "version": "2.0.20",
+  "version": "2.0.21",
   "description": "EW Color Picker 聚合入口，内部指向 @ew-color-picker/ew-color-picker",
   "main": "index.cjs",
   "module": "index.mjs",
   "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.cjs"
+    },
+    "./core": {
+      "types": "./entries/core.d.ts",
+      "import": "./entries/core.mjs",
+      "require": "./entries/core.cjs"
+    },
+    "./utils": {
+      "types": "./entries/utils.d.ts",
+      "import": "./entries/utils.mjs",
+      "require": "./entries/utils.cjs"
+    },
+    "./alpha": {
+      "types": "./entries/alpha.d.ts",
+      "import": "./entries/alpha.mjs",
+      "require": "./entries/alpha.cjs"
+    },
+    "./box": {
+      "types": "./entries/box.d.ts",
+      "import": "./entries/box.mjs",
+      "require": "./entries/box.cjs"
+    },
+    "./button": {
+      "types": "./entries/button.d.ts",
+      "import": "./entries/button.mjs",
+      "require": "./entries/button.cjs"
+    },
+    "./checkbox": {
+      "types": "./entries/checkbox.d.ts",
+      "import": "./entries/checkbox.mjs",
+      "require": "./entries/checkbox.cjs"
+    },
+    "./color-mode": {
+      "types": "./entries/color-mode.d.ts",
+      "import": "./entries/color-mode.mjs",
+      "require": "./entries/color-mode.cjs"
+    },
+    "./copy-color": {
+      "types": "./entries/copy-color.d.ts",
+      "import": "./entries/copy-color.mjs",
+      "require": "./entries/copy-color.cjs"
+    },
+    "./eyedropper": {
+      "types": "./entries/eyedropper.d.ts",
+      "import": "./entries/eyedropper.mjs",
+      "require": "./entries/eyedropper.cjs"
+    },
+    "./gradient": {
+      "types": "./entries/gradient.d.ts",
+      "import": "./entries/gradient.mjs",
+      "require": "./entries/gradient.cjs"
+    },
+    "./hue": {
+      "types": "./entries/hue.d.ts",
+      "import": "./entries/hue.mjs",
+      "require": "./entries/hue.cjs"
+    },
+    "./input": {
+      "types": "./entries/input.d.ts",
+      "import": "./entries/input.mjs",
+      "require": "./entries/input.cjs"
+    },
+    "./input-number": {
+      "types": "./entries/input-number.d.ts",
+      "import": "./entries/input-number.mjs",
+      "require": "./entries/input-number.cjs"
+    },
+    "./panel": {
+      "types": "./entries/panel.d.ts",
+      "import": "./entries/panel.mjs",
+      "require": "./entries/panel.cjs"
+    },
+    "./predefine": {
+      "types": "./entries/predefine.d.ts",
+      "import": "./entries/predefine.mjs",
+      "require": "./entries/predefine.cjs"
+    },
+    "./select": {
+      "types": "./entries/select.d.ts",
+      "import": "./entries/select.mjs",
+      "require": "./entries/select.cjs"
+    },
+    "./tooltip": {
+      "types": "./entries/tooltip.d.ts",
+      "import": "./entries/tooltip.mjs",
+      "require": "./entries/tooltip.cjs"
+    },
+    "./style": "./style.css",
+    "./package.json": "./package.json"
+  },
   "unpkg": "dist/index.min.js",
   "jsdelivr": "dist/index.min.js",
   "files": [
     "index.cjs",
     "index.mjs",
     "index.d.ts",
+    "entries",
+    "style.css",
     "dist"
   ],
   "keywords": [
@@ -33,8 +129,25 @@
   "author": "eveningwater(854806732@qq.com)",
   "license": "MIT",
   "dependencies": {
+    "@ew-color-picker/alpha": "workspace:^",
+    "@ew-color-picker/box": "workspace:^",
+    "@ew-color-picker/button": "workspace:^",
+    "@ew-color-picker/checkbox": "workspace:^",
+    "@ew-color-picker/color-mode": "workspace:^",
+    "@ew-color-picker/copy-color": "workspace:^",
+    "@ew-color-picker/core": "workspace:^",
     "@ew-color-picker/ew-color-picker": "workspace:^",
-    "@ew-color-picker/style": "workspace:^"
+    "@ew-color-picker/eyedropper": "workspace:^",
+    "@ew-color-picker/gradient": "workspace:^",
+    "@ew-color-picker/hue": "workspace:^",
+    "@ew-color-picker/input": "workspace:^",
+    "@ew-color-picker/input-number": "workspace:^",
+    "@ew-color-picker/panel": "workspace:^",
+    "@ew-color-picker/predefine": "workspace:^",
+    "@ew-color-picker/select": "workspace:^",
+    "@ew-color-picker/style": "workspace:^",
+    "@ew-color-picker/tooltip": "workspace:^",
+    "@ew-color-picker/utils": "workspace:^"
   },
   "publishConfig": {
     "access": "public"
@@ -49,8 +162,8 @@
   },
   "homepage": "https://eveningwater.github.io/ew-color-picker/",
   "scripts": {
-    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && rollup -c ../../scripts/rollup.config.mjs",
-    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "node ../../scripts/gen-compat-entries.mjs && node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && rollup -c ../../scripts/rollup.config.mjs",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true});require('fs').rmSync('entries',{recursive:true,force:true})\"",
     "prepublishOnly": "npm run build"
   }
 }

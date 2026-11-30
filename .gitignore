@@ -1,5 +1,8 @@
 node_modules
 dist
+# 聚合包构建时生成的子路径转发文件与样式副本
+packages/ew-color-picker-compat/entries
+packages/ew-color-picker-compat/style.css
 gh-pages
 .vitepress/cache
 .vitepress/dist
