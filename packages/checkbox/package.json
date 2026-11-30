@@ -1,10 +1,18 @@
 {
   "name": "@ew-color-picker/checkbox",
-  "version": "2.0.21",
+  "version": "2.0.22",
   "description": "EW Color Picker Checkbox Plugin",
   "main": "dist/checkbox.min.js",
-  "module": "dist/checkbox.esm.js",
+  "module": "dist/checkbox.esm.mjs",
   "types": "dist/packages/checkbox/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/checkbox/src/index.d.ts",
+      "import": "./dist/checkbox.esm.mjs",
+      "require": "./dist/checkbox.min.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist"
   ],

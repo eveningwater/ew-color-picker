@@ -1,10 +1,18 @@
 {
   "name": "@ew-color-picker/copy-color",
-  "version": "2.0.21",
+  "version": "2.0.22",
   "description": "EW Color Picker Copy Color Plugin",
   "main": "dist/copy-color.min.js",
-  "module": "dist/copy-color.esm.js",
+  "module": "dist/copy-color.esm.mjs",
   "types": "dist/packages/copy-color/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/copy-color/src/index.d.ts",
+      "import": "./dist/copy-color.esm.mjs",
+      "require": "./dist/copy-color.min.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist"
   ],

@@ -1,10 +1,18 @@
 {
   "name": "@ew-color-picker/button",
-  "version": "2.0.21",
+  "version": "2.0.22",
   "description": "EW Color Picker Button Plugin",
   "main": "dist/button.min.js",
-  "module": "dist/button.esm.js",
+  "module": "dist/button.esm.mjs",
   "types": "dist/packages/button/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/button/src/index.d.ts",
+      "import": "./dist/button.esm.mjs",
+      "require": "./dist/button.min.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist"
   ],

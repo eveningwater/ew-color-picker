@@ -1,10 +1,18 @@
 {
   "name": "@ew-color-picker/input",
-  "version": "2.0.21",
+  "version": "2.0.22",
   "description": "EW Color Picker Input Plugin",
   "main": "dist/input.min.js",
-  "module": "dist/input.esm.js",
+  "module": "dist/input.esm.mjs",
   "types": "dist/packages/input/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/input/src/index.d.ts",
+      "import": "./dist/input.esm.mjs",
+      "require": "./dist/input.min.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist"
   ],

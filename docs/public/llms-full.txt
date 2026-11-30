@@ -1455,6 +1455,23 @@ Source: https://eveningwater.github.io/ew-color-picker/guide/changelog
 
 # Changelog
 
+## 2.0.22
+
+### Fixes
+
+- Every sub-package now declares an `exports` field with `types` / `import` / `require` entries. This fixes `default is not a constructor` when calling `import EWColorPicker from 'ew-color-picker'` under Node ESM and SSR: without `exports`, Node could only resolve the UMD bundle, so `export { default }` forwarded the CJS namespace wrapper instead of the constructor
+- Added the missing `types` field to `@ew-color-picker/box`
+- `@ew-color-picker/style` now declares `exports` while still allowing `./dist/*`, so existing references such as `@ew-color-picker/style/dist/index.css` keep working
+
+### Changed
+
+- ESM output of every JS sub-package is now emitted as `.esm.mjs` instead of `.esm.js`. Inside a `"type": "commonjs"` package Node parses `.js` as CJS, which made the `exports.import` target unloadable; the `module` field and `exports.import` were updated accordingly
+- Deep path imports into sub-packages are no longer allowed (except `style`'s `dist/*`); import from the package root or from the aggregate `ew-color-picker` subpaths instead
+
+### Tests
+
+- Added an `exports` consistency test: every package must provide `types` / `import` / `require` entries, the target files must exist, and the `import` target must end with `.mjs`
+
 ## 2.0.21
 
 ### Features
@@ -6747,6 +6764,23 @@ const { iframe, destroy } = createEditor({
 Source: https://eveningwater.github.io/ew-color-picker/zh/guide/changelog
 
 # 更新日志
+
+## 2.0.22
+
+### 修复
+
+- 全部子包补齐 `exports` 字段（`types` / `import` / `require` 三入口），修复 Node ESM 与 SSR 场景下 `import EWColorPicker from 'ew-color-picker'` 报 `default is not a constructor` 的问题：此前子包缺少 `exports`，Node 只能解析到 UMD 产物，`export { default }` 转发到的是 CJS 命名空间包装对象而不是构造函数
+- `@ew-color-picker/box` 补上缺失的 `types` 字段，类型入口不再依赖包外推断
+- `@ew-color-picker/style` 增加 `exports`，同时放行 `./dist/*` 深层路径，保证 `@ew-color-picker/style/dist/index.css` 等既有引用方式继续可用
+
+### 调整
+
+- 所有 JS 子包的 ESM 产物扩展名由 `.esm.js` 改为 `.esm.mjs`。在 `"type": "commonjs"` 的包里 `.js` 会被 Node 当作 CJS 解析，导致 `exports.import` 指向的 ESM 文件无法加载；`module` 字段与 `exports.import` 已同步更新
+- 子包不再允许任意深层路径导入（`style` 包的 `dist/*` 除外），请统一从包根路径或聚合包 `ew-color-picker` 的子路径引入
+
+### 测试
+
+- 新增子包 `exports` 一致性用例：校验每个包都提供 `types` / `import` / `require` 三个入口、入口文件真实存在、`import` 目标必须为 `.mjs`
 
 ## 2.0.21
 

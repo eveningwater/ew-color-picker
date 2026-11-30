@@ -5,6 +5,23 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.22
+
+### Fixes
+
+- Every sub-package now declares an `exports` field with `types` / `import` / `require` entries. This fixes `default is not a constructor` when calling `import EWColorPicker from 'ew-color-picker'` under Node ESM and SSR: without `exports`, Node could only resolve the UMD bundle, so `export { default }` forwarded the CJS namespace wrapper instead of the constructor
+- Added the missing `types` field to `@ew-color-picker/box`
+- `@ew-color-picker/style` now declares `exports` while still allowing `./dist/*`, so existing references such as `@ew-color-picker/style/dist/index.css` keep working
+
+### Changed
+
+- ESM output of every JS sub-package is now emitted as `.esm.mjs` instead of `.esm.js`. Inside a `"type": "commonjs"` package Node parses `.js` as CJS, which made the `exports.import` target unloadable; the `module` field and `exports.import` were updated accordingly
+- Deep path imports into sub-packages are no longer allowed (except `style`'s `dist/*`); import from the package root or from the aggregate `ew-color-picker` subpaths instead
+
+### Tests
+
+- Added an `exports` consistency test: every package must provide `types` / `import` / `require` entries, the target files must exist, and the `import` target must end with `.mjs`
+
 ## 2.0.21
 
 ### Features

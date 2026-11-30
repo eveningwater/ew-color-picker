@@ -1,10 +1,18 @@
 {
   "name": "@ew-color-picker/ew-color-picker",
-  "version": "2.0.21",
+  "version": "2.0.22",
   "description": "EW Color Picker - A modern color picker component with plugin architecture",
   "main": "dist/index.min.js",
-  "module": "dist/index.esm.js",
+  "module": "dist/index.esm.mjs",
   "types": "dist/ew-color-picker/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/ew-color-picker/src/index.d.ts",
+      "import": "./dist/index.esm.mjs",
+      "require": "./dist/index.min.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist"
   ],

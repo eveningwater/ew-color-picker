@@ -1,9 +1,18 @@
 {
   "name": "@ew-color-picker/box",
-  "version": "2.0.21",
+  "version": "2.0.22",
   "description": "box for ew-color-picker",
   "main": "dist/box.min.js",
-  "module": "dist/box.esm.js",
+  "module": "dist/box.esm.mjs",
+  "types": "dist/packages/box/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/box/src/index.d.ts",
+      "import": "./dist/box.esm.mjs",
+      "require": "./dist/box.min.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist"
   ],
@@ -38,6 +47,5 @@
   "dependencies": {
     "@ew-color-picker/core": "workspace:^",
     "@ew-color-picker/utils": "workspace:^"
-  },
-  "types": "dist/packages/box/src/index.d.ts"
+  }
 }

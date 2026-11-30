@@ -1,10 +1,18 @@
 {
   "name": "@ew-color-picker/core",
-  "version": "2.0.21",
+  "version": "2.0.22",
   "description": "core for ew-color-picker",
   "main": "dist/core.min.js",
-  "module": "dist/core.esm.js",
+  "module": "dist/core.esm.mjs",
   "types": "dist/packages/core/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/core/src/index.d.ts",
+      "import": "./dist/core.esm.mjs",
+      "require": "./dist/core.min.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist"
   ],

@@ -5,6 +5,23 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.22
+
+### 修复
+
+- 全部子包补齐 `exports` 字段（`types` / `import` / `require` 三入口），修复 Node ESM 与 SSR 场景下 `import EWColorPicker from 'ew-color-picker'` 报 `default is not a constructor` 的问题：此前子包缺少 `exports`，Node 只能解析到 UMD 产物，`export { default }` 转发到的是 CJS 命名空间包装对象而不是构造函数
+- `@ew-color-picker/box` 补上缺失的 `types` 字段，类型入口不再依赖包外推断
+- `@ew-color-picker/style` 增加 `exports`，同时放行 `./dist/*` 深层路径，保证 `@ew-color-picker/style/dist/index.css` 等既有引用方式继续可用
+
+### 调整
+
+- 所有 JS 子包的 ESM 产物扩展名由 `.esm.js` 改为 `.esm.mjs`。在 `"type": "commonjs"` 的包里 `.js` 会被 Node 当作 CJS 解析，导致 `exports.import` 指向的 ESM 文件无法加载；`module` 字段与 `exports.import` 已同步更新
+- 子包不再允许任意深层路径导入（`style` 包的 `dist/*` 除外），请统一从包根路径或聚合包 `ew-color-picker` 的子路径引入
+
+### 测试
+
+- 新增子包 `exports` 一致性用例：校验每个包都提供 `types` / `import` / `require` 三个入口、入口文件真实存在、`import` 目标必须为 `.mjs`
+
 ## 2.0.21
 
 ### 新增

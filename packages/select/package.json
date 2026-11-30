@@ -1,10 +1,18 @@
 {
   "name": "@ew-color-picker/select",
-  "version": "2.0.21",
+  "version": "2.0.22",
   "description": "EW Color Picker Select Plugin",
   "main": "dist/select.min.js",
-  "module": "dist/select.esm.js",
+  "module": "dist/select.esm.mjs",
   "types": "dist/packages/select/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/select/src/index.d.ts",
+      "import": "./dist/select.esm.mjs",
+      "require": "./dist/select.min.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist"
   ],

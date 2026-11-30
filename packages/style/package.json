@@ -1,9 +1,15 @@
 {
   "name": "@ew-color-picker/style",
-  "version": "2.0.21",
+  "version": "2.0.22",
   "description": "EW Color Picker Styles",
   "main": "dist/index.css",
   "style": "dist/index.css",
+  "exports": {
+    ".": "./dist/index.css",
+    "./index.css": "./dist/index.css",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
     "src/*.scss"

@@ -1,10 +1,18 @@
 {
   "name": "@ew-color-picker/vue",
-  "version": "2.0.21",
+  "version": "2.0.22",
   "description": "Vue 3 component wrapper for ew-color-picker",
   "main": "dist/vue.min.js",
-  "module": "dist/vue.esm.js",
+  "module": "dist/vue.esm.mjs",
   "types": "dist/packages/vue/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/vue/src/index.d.ts",
+      "import": "./dist/vue.esm.mjs",
+      "require": "./dist/vue.min.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist"
   ],

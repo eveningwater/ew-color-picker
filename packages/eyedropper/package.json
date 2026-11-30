@@ -1,10 +1,18 @@
 {
   "name": "@ew-color-picker/eyedropper",
-  "version": "2.0.21",
+  "version": "2.0.22",
   "description": "EW Color Picker Eyedropper Plugin",
   "main": "dist/eyedropper.min.js",
-  "module": "dist/eyedropper.esm.js",
+  "module": "dist/eyedropper.esm.mjs",
   "types": "dist/packages/eyedropper/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/eyedropper/src/index.d.ts",
+      "import": "./dist/eyedropper.esm.mjs",
+      "require": "./dist/eyedropper.min.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist"
   ],

@@ -120,10 +120,11 @@ export const PACKAGES = {
   },
 };
 
-// 产出两份：UMD（压缩，供 script 标签/CDN）与 ESM（供打包工具）
+// 产出两份：UMD（压缩，供 script 标签/CDN）与 ESM（供打包工具 / Node ESM）
+// ESM 统一使用 .mjs 扩展名，否则在 "type": "commonjs" 的包里会被 Node 当成 CJS 解析
 const BUILD_TYPES = [
   { format: 'umd', ext: '.min.js', minify: true },
-  { format: 'es', ext: '.esm.js', minify: false },
+  { format: 'es', ext: '.esm.mjs', minify: false },
 ];
 
 // rollup-plugin-typescript2 会把整个 monorepo 源码的声明文件都写进 dist，

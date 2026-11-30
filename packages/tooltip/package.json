@@ -1,10 +1,18 @@
 {
   "name": "@ew-color-picker/tooltip",
-  "version": "2.0.21",
+  "version": "2.0.22",
   "description": "Standalone tooltip utility used by ew-color-picker plugins",
   "main": "dist/tooltip.min.js",
-  "module": "dist/tooltip.esm.js",
+  "module": "dist/tooltip.esm.mjs",
   "types": "dist/packages/tooltip/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/tooltip/src/index.d.ts",
+      "import": "./dist/tooltip.esm.mjs",
+      "require": "./dist/tooltip.min.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist"
   ],
