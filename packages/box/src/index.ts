@@ -216,11 +216,36 @@ export default class ewColorPickerBoxPlugin {
     
     const { onClick, onMouseEnter, onMouseLeave, disabled, readonly, togglePickerAnimation, pickerAnimationTime } = this.options;
     
+    // 宿主（Select / Dropdown 等）常在 mousedown 阶段就关闭浮层，
+    // 随后落在盒子上的 click 不会派发；所以打开面板要提前到 mousedown
+    let openedByMousedown = false;
+    const mouseDownHandler = (event: Event) => {
+      const mouseEvent = event as MouseEvent;
+      if (disabled || readonly || mouseEvent.button !== 0) return;
+      // 面板已打开时本次 click 负责切换关闭，不需要跳过
+      if (this.ewColorPicker.pickerFlag) {
+        openedByMousedown = false;
+        return;
+      }
+      this.ewColorPicker.showPanel(togglePickerAnimation, pickerAnimationTime);
+      openedByMousedown = true;
+    };
+    on(this.box, "mousedown", mouseDownHandler);
+    this._handlers.push(() => off(this.box!, "mousedown", mouseDownHandler));
+    
     // 绑定点击事件
     const clickHandler = (e: Event) => {
       if (disabled || readonly) {
         e.preventDefault();
         e.stopPropagation();
+        return;
+      }
+      
+      // 同一次交互已在 mousedown 打开面板（键盘触发的 click 不受影响）
+      const openedOnMouseDown = openedByMousedown;
+      openedByMousedown = false;
+      if (openedOnMouseDown) {
+        onClick?.(this);
         return;
       }
       

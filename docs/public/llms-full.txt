@@ -1455,6 +1455,41 @@ Source: https://eveningwater.github.io/ew-color-picker/guide/changelog
 
 # Changelog
 
+## 2.0.20
+
+### Features
+
+- Added `onClickOutside()` to `@ew-color-picker/utils`, a single outside-click implementation shared by core / select / tooltip: DOM ownership is checked first via `composedPath()` and `contains()`, with an optional `rectFallback` that compares click coordinates for `appendTo` / teleport / Shadow DOM cases; it returns an unbind function
+- Added `getEventPath()` to `@ew-color-picker/utils`, falling back to `event.target` when `composedPath` is unavailable
+- `getRect()` now accepts `Element`, matching the `getBoundingClientRect` definition
+
+### Fixes
+
+- The color box now opens the panel on `mousedown`: when a host (Select / Dropdown, etc.) hides its overlay on mousedown, the following `click` never reaches the box, which previously left the panel closed; the subsequent `click` of the same interaction no longer toggles twice, and keyboard activation still works
+- The picker now treats the whole `wrapper` as inside for outside-click detection, so custom trigger elements placed inside the wrapper are no longer misjudged as outside clicks and close the panel
+- Select and Tooltip now use the shared `onClickOutside()`, removing their duplicated document event handling so the `appendTo` overlay case is maintained in one place
+
+### Tests
+
+- Added `onClickOutside()` tests: inside clicks, teleported nodes, outside clicks, the `rectFallback` switch, unbinding and custom event names
+- Added panel open timing regression tests: opening on mousedown, no double toggle on mousedown + click, non-primary button ignored, custom elements inside the wrapper kept open, outside clicks still closing
+
+## 2.0.19
+
+### Fixes
+
+- With `appendTo` enabled, clicking an option inside the teleported dropdown was treated as an outside click and closed the panel; clicks inside both the container and the dropdown no longer close it
+
+### Refactor
+
+- `open()` / `close()` in `@ew-color-picker/utils` now share a single expression → animation-name dispatch table instead of two duplicated `switch` blocks; signatures and behavior are unchanged, leaving room for a CSS class based implementation later
+
+### Tests
+
+- Added a regression test for Select `appendTo`: clicking inside the dropdown keeps it open
+- Cleaned up nullable `getElement()` type errors in the Button / Input / Checkbox / Select tests by introducing non-null helpers such as `getButtonElement()`, `getInputElement()` and `getContainer()`
+- Added a `test/vitest-axe.d.ts` module augmentation so `toHaveNoViolations()` is typed correctly under Vitest 3
+
 ## 2.0.18
 
 ### Features
@@ -6699,6 +6734,41 @@ const { iframe, destroy } = createEditor({
 Source: https://eveningwater.github.io/ew-color-picker/zh/guide/changelog
 
 # 更新日志
+
+## 2.0.20
+
+### 新增
+
+- `@ew-color-picker/utils` 新增 `onClickOutside()`，统一 core / select / tooltip 的外部点击判定：优先用 `composedPath()` 与 `contains()` 判断 DOM 归属，`rectFallback` 开启时再用点击坐标兜底，适配 `appendTo` / teleport / Shadow DOM，返回解绑函数便于统一生命周期
+- `@ew-color-picker/utils` 新增 `getEventPath()`，`composedPath` 不可用时回退到 `event.target`
+- `getRect()` 参数放宽为 `Element`，与 `getBoundingClientRect` 的定义保持一致
+
+### 修复
+
+- 颜色盒子改为在 `mousedown` 阶段打开面板：宿主（Select / Dropdown 等）在 mousedown 关闭浮层时，落在盒子上的 `click` 不再派发，之前会导致面板始终打不开；同一次交互的后续 `click` 不会重复切换，键盘触发不受影响
+- 颜色选择器的外部点击判定改为把整个 `wrapper` 视为内部，宿主放进 wrapper 的自定义触发元素不再被误判为外部点击而关闭面板
+- Select、Tooltip 迁移到统一的 `onClickOutside()`，删除各自重复的 document 事件处理逻辑，`appendTo` 后浮层内部点击的判定只维护一处
+
+### 测试
+
+- 新增 `onClickOutside()` 用例：内部点击、teleport 节点、外部点击、`rectFallback` 开关、解绑与自定义事件名
+- 新增面板打开时序回归用例：mousedown 打开、mousedown + click 不双触发、非左键不打开、wrapper 内自定义元素不关闭、wrapper 外仍关闭
+
+## 2.0.19
+
+### 修复
+
+- Select 在启用 `appendTo` 后，点击 teleport 出去的浮层里的选项会被误判为“点击外部”而关闭面板；现在 `container` 与 `dropdown` 内部的点击都不会触发关闭
+
+### 重构
+
+- `@ew-color-picker/utils` 的 `open()` / `close()` 合并为同一套“表达式 → 动画名”的映射分发，去掉两份重复的 `switch`，函数签名与行为保持不变，为后续改成 CSS 类名动画留出实现空间
+
+### 测试
+
+- 补充 Select `appendTo` 点击浮层不关闭的回归用例
+- 清理 Button / Input / Checkbox / Select 测试中 `getElement()` 可空导致的类型报错，统一改用 `getButtonElement()` / `getInputElement()` / `getContainer()` 等非空 helper
+- 新增 `test/vitest-axe.d.ts` 模块增强，让 `toHaveNoViolations()` 在 Vitest 3 下获得正确类型
 
 ## 2.0.18
 

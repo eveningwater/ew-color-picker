@@ -5,6 +5,25 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.20
+
+### 新增
+
+- `@ew-color-picker/utils` 新增 `onClickOutside()`，统一 core / select / tooltip 的外部点击判定：优先用 `composedPath()` 与 `contains()` 判断 DOM 归属，`rectFallback` 开启时再用点击坐标兜底，适配 `appendTo` / teleport / Shadow DOM，返回解绑函数便于统一生命周期
+- `@ew-color-picker/utils` 新增 `getEventPath()`，`composedPath` 不可用时回退到 `event.target`
+- `getRect()` 参数放宽为 `Element`，与 `getBoundingClientRect` 的定义保持一致
+
+### 修复
+
+- 颜色盒子改为在 `mousedown` 阶段打开面板：宿主（Select / Dropdown 等）在 mousedown 关闭浮层时，落在盒子上的 `click` 不再派发，之前会导致面板始终打不开；同一次交互的后续 `click` 不会重复切换，键盘触发不受影响
+- 颜色选择器的外部点击判定改为把整个 `wrapper` 视为内部，宿主放进 wrapper 的自定义触发元素不再被误判为外部点击而关闭面板
+- Select、Tooltip 迁移到统一的 `onClickOutside()`，删除各自重复的 document 事件处理逻辑，`appendTo` 后浮层内部点击的判定只维护一处
+
+### 测试
+
+- 新增 `onClickOutside()` 用例：内部点击、teleport 节点、外部点击、`rectFallback` 开关、解绑与自定义事件名
+- 新增面板打开时序回归用例：mousedown 打开、mousedown + click 不双触发、非左键不打开、wrapper 内自定义元素不关闭、wrapper 外仍关闭
+
 ## 2.0.19
 
 ### 修复

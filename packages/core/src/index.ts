@@ -13,8 +13,6 @@ import {
   setStyle,
   removeElement,
   insertNode,
-  on,
-  off,
   tryErrorHandler,
   extend,
   addClass,
@@ -28,7 +26,7 @@ import {
   isArray,
   isHTMLElement,
   DEFAULT_PREFIX,
-  $,
+  onClickOutside,
 } from "@ew-color-picker/utils";
 import ewColorPickerMergeOptions from "./mergeOptions";
 import type {
@@ -246,6 +244,9 @@ export default class ewColorPicker extends EventEmitter {
 
   // 事件处理状态
   private isDestroyed: boolean = false;
+
+  // 外部点击监听的解绑函数
+  private clickOutsideUnbind: (() => void) | null = null;
 
   private shouldAutoMount: boolean = false;
 
@@ -524,7 +525,7 @@ export default class ewColorPicker extends EventEmitter {
           if (panelPlugin && isFunction(panelPlugin.handleAutoPosition)) {
             panelPlugin.handleAutoPosition.call(panelPlugin);
           }
-          on(document, "mousedown", this._onDocumentClick, { capture: true });
+          this.bindClickOutside();
         }, 0);
       })
       .catch((error) => {
@@ -603,38 +604,31 @@ export default class ewColorPicker extends EventEmitter {
           togglePicker(false);
         }
 
-        off(document, "mousedown", this._onDocumentClick, { capture: true });
+        this.unbindClickOutside();
       })
       .catch((error) => {
         warn(`[ewColorPicker error]: Failed to hide panel: ${error}`);
       });
   }
 
-  // 点击外部关闭面板
-  private _onDocumentClick = (e: Event): void => {
-    if (this.isDestroyed || !this.options.isClickOutside) return;
+  // 绑定外部点击关闭：wrapper / 面板都算内部，teleport 出去的面板再按坐标兜底
+  private bindClickOutside(): void {
+    if (this.clickOutsideUnbind) return;
+    this.clickOutsideUnbind = onClickOutside({
+      targets: () => [this.wrapper, this.mountPoints.get("panelContainer")],
+      handler: () => {
+        if (this.isDestroyed || !this.options.isClickOutside) return;
+        const { togglePickerAnimation, pickerAnimationTime } = this.options;
+        this.hidePanel(togglePickerAnimation, pickerAnimationTime);
+      },
+      rectFallback: true,
+    });
+  }
 
-    const panelContainer = this.mountPoints.get("panelContainer");
-    const rootElement = this.mountPoints.get("root");
-
-    // 检查点击目标
-    const target = e.target as Node;
-
-    // 如果点击的是面板内部，不关闭
-    if (panelContainer && panelContainer.contains(target)) return;
-
-    // 如果点击的是颜色盒子，不关闭（避免与盒子切换逻辑冲突）
-    const prefix = this.options.prefix || DEFAULT_PREFIX;
-    const colorBox = rootElement
-      ? $(`.${prefix}color-picker-box`, rootElement)
-      : null;
-    if (colorBox && colorBox.contains(target)) return;
-
-    // 点击面板和盒子之外的区域，关闭面板
-    // 使用配置中的动画类型和动画时间
-    const { togglePickerAnimation, pickerAnimationTime } = this.options;
-    this.hidePanel(togglePickerAnimation, pickerAnimationTime);
-  };
+  private unbindClickOutside(): void {
+    this.clickOutsideUnbind?.();
+    this.clickOutsideUnbind = null;
+  }
 
   private generateUID(): string {
     return `ew-color-picker-${Date.now()}-${Math.random()
@@ -887,7 +881,7 @@ export default class ewColorPicker extends EventEmitter {
     this.isDestroyed = true;
 
     // 解绑外部点击事件
-    off(document, "mousedown", this._onDocumentClick, { capture: true });
+    this.unbindClickOutside();
 
     // 销毁所有插件
     if (this.plugins) {

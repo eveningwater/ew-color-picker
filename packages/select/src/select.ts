@@ -17,6 +17,7 @@ import {
   applyExtraAttrs,
   normalizeClassName,
   type AttrRecord,
+  onClickOutside,
 } from "@ew-color-picker/utils";
 import Tooltip, { isTextTruncated } from "@ew-color-picker/tooltip";
 
@@ -84,6 +85,8 @@ export default class Select {
   private currentValue: string | number | undefined;
   private isOpen: boolean = false;
   private activeIndex: number = -1;
+  // 外部点击监听的解绑函数
+  private clickOutsideUnbind: (() => void) | null = null;
   private tooltip: Tooltip | null = null;
   // 记录上一次由 attrs 写入的属性，便于 setAttrs 时做差异清理
   private appliedAttrs: AttrRecord = {};
@@ -607,16 +610,20 @@ export default class Select {
     }
   }
 
-  private handleDocumentMousedown = (event: Event) => {
-    const target = event.target as HTMLElement | null;
-    if (!target || !this.container) return;
-    // appendTo 后 dropdown 已移出 container，点击浮层内部不应关闭
-    const isInside =
-      this.container.contains(target) || !!this.dropdown?.contains(target);
-    if (!isInside) {
-      this.close();
-    }
-  };
+  // 外部点击关闭：容器与浮层都算内部；appendTo 后浮层可能移出容器，用坐标兜底
+  private bindClickOutside() {
+    if (this.clickOutsideUnbind) return;
+    this.clickOutsideUnbind = onClickOutside({
+      targets: () => [this.container, this.dropdown],
+      handler: () => this.close(),
+      rectFallback: true,
+    });
+  }
+
+  private unbindClickOutside() {
+    this.clickOutsideUnbind?.();
+    this.clickOutsideUnbind = null;
+  }
 
   private moveActive(step: number) {
     if (this.items.length === 0) return;
@@ -658,7 +665,7 @@ export default class Select {
     this.updateOptionStates();
     this.positionDropdown();
 
-    on(document, "mousedown", this.handleDocumentMousedown);
+    this.bindClickOutside();
     if (isFunction(this.options.onOpen)) this.options.onOpen();
     if (isFunction(this.options.onOpenChange)) {
       this.options.onOpenChange(true);
@@ -678,7 +685,7 @@ export default class Select {
     }
     if (this.trigger) setAttr(this.trigger, { "aria-expanded": "false" });
     this.updateOptionStates();
-    off(document, "mousedown", this.handleDocumentMousedown);
+    this.unbindClickOutside();
     if (isFunction(this.options.onClose)) this.options.onClose();
     if (isFunction(this.options.onOpenChange)) {
       this.options.onOpenChange(false);
@@ -853,6 +860,7 @@ export default class Select {
 
   public destroy() {
     this.close();
+    this.unbindClickOutside();
     if (this.typeaheadTimer) {
       clearTimeout(this.typeaheadTimer);
       this.typeaheadTimer = null;

@@ -1,6 +1,6 @@
 {
   "name": "@ew-color-picker/eyedropper",
-  "version": "2.0.19",
+  "version": "2.0.20",
   "description": "EW Color Picker Eyedropper Plugin",
   "main": "dist/eyedropper.min.js",
   "module": "dist/eyedropper.esm.js",

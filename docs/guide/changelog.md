@@ -5,6 +5,25 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.20
+
+### Features
+
+- Added `onClickOutside()` to `@ew-color-picker/utils`, a single outside-click implementation shared by core / select / tooltip: DOM ownership is checked first via `composedPath()` and `contains()`, with an optional `rectFallback` that compares click coordinates for `appendTo` / teleport / Shadow DOM cases; it returns an unbind function
+- Added `getEventPath()` to `@ew-color-picker/utils`, falling back to `event.target` when `composedPath` is unavailable
+- `getRect()` now accepts `Element`, matching the `getBoundingClientRect` definition
+
+### Fixes
+
+- The color box now opens the panel on `mousedown`: when a host (Select / Dropdown, etc.) hides its overlay on mousedown, the following `click` never reaches the box, which previously left the panel closed; the subsequent `click` of the same interaction no longer toggles twice, and keyboard activation still works
+- The picker now treats the whole `wrapper` as inside for outside-click detection, so custom trigger elements placed inside the wrapper are no longer misjudged as outside clicks and close the panel
+- Select and Tooltip now use the shared `onClickOutside()`, removing their duplicated document event handling so the `appendTo` overlay case is maintained in one place
+
+### Tests
+
+- Added `onClickOutside()` tests: inside clicks, teleported nodes, outside clicks, the `rectFallback` switch, unbinding and custom event names
+- Added panel open timing regression tests: opening on mousedown, no double toggle on mousedown + click, non-primary button ignored, custom elements inside the wrapper kept open, outside clicks still closing
+
 ## 2.0.19
 
 ### Fixes

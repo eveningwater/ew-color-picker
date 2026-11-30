@@ -238,7 +238,15 @@ export function getElementSize(el: HTMLElement) {
   };
 }
 
-export const getRect = (el: HTMLElement) => el.getBoundingClientRect();
+export const getRect = (el: Element) => el.getBoundingClientRect();
+
+// 取事件的完整传播路径；Shadow DOM 下 event.target 会被重定向，只能靠 composedPath 拿到真实节点
+export const getEventPath = (event: Event): EventTarget[] => {
+  if (typeof event.composedPath === "function") {
+    return event.composedPath();
+  }
+  return event.target ? [event.target] : [];
+};
 
 export const getOffset = (el: HTMLElement | null) => {
   let left = 0;

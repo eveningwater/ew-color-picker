@@ -28,6 +28,7 @@ import {
   type AttrRecord,
   type Placement,
   type PlacementSide,
+  onClickOutside,
 } from "@ew-color-picker/utils";
 
 // 主题
@@ -799,14 +800,24 @@ export default class Tooltip {
     }
   };
 
-  private handleDocumentClick = (event: Event) => {
-    const target = event.target as Node | null;
-    if (!target) return;
-    if (this.node && this.node.contains(target)) return;
-    const anchor = this.getAnchorElement();
-    if (anchor && anchor.contains(target)) return;
-    this.hide();
-  };
+  // 外部点击关闭：浮层与触发元素都算内部，位置不可靠时按坐标兜底
+  private clickOutsideUnbind: (() => void) | null = null;
+
+  private bindClickOutside() {
+    if (this.clickOutsideUnbind) return;
+    this.clickOutsideUnbind = onClickOutside({
+      targets: () => [this.node, this.getAnchorElement()],
+      handler: () => this.hide(),
+      eventName: "click",
+      capture: true,
+      rectFallback: true,
+    });
+  }
+
+  private unbindClickOutside() {
+    this.clickOutsideUnbind?.();
+    this.clickOutsideUnbind = null;
+  }
 
   private bindGlobalEvents() {
     if (this.globalBound) return;
@@ -814,7 +825,7 @@ export default class Tooltip {
     on(window, "resize", this.scheduleUpdate);
     on(document, "keydown", this.handleDocumentKeydown);
     if (this.triggerList.indexOf("click") > -1) {
-      on(document, "click", this.handleDocumentClick, { capture: true });
+      this.bindClickOutside();
     }
     this.globalBound = true;
   }
@@ -824,9 +835,7 @@ export default class Tooltip {
     off(window, "scroll", this.scheduleUpdate, { capture: true });
     off(window, "resize", this.scheduleUpdate);
     off(document, "keydown", this.handleDocumentKeydown);
-    if (this.triggerList.indexOf("click") > -1) {
-      off(document, "click", this.handleDocumentClick, { capture: true });
-    }
+    this.unbindClickOutside();
     this.globalBound = false;
     if (this.positionFrame !== null) {
       if (typeof cancelAnimationFrame === "function") {
