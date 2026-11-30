@@ -83,7 +83,7 @@ describe('Button Plugin', () => {
       
       // Trigger color change event
       const colorChangeHandler = mockCore.on.mock.calls.find(
-        call => call[0] === 'change'
+        (call: any[]) => call[0] === 'change'
       )?.[1];
       
       if (colorChangeHandler) {

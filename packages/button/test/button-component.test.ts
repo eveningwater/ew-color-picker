@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Button from '../src/button';
 
+// 用例中的实例不会提前销毁，getElement() 不会返回 null
+function getButtonElement(instance: Button): HTMLButtonElement {
+  return instance.getElement() as HTMLButtonElement;
+}
+
 describe('Button 组件', () => {
   let container: HTMLDivElement;
 
@@ -15,7 +20,7 @@ describe('Button 组件', () => {
 
   it('should render text, type and size classes', () => {
     const button = new Button({ text: '确定', type: 'primary', size: 'large' });
-    container.appendChild(button.getElement());
+    container.appendChild(getButtonElement(button));
 
     const el = container.querySelector('button') as HTMLButtonElement;
     expect(el.textContent).toBe('确定');
@@ -28,50 +33,50 @@ describe('Button 组件', () => {
   it('should trigger onClick when clicked', () => {
     const onClick = vi.fn();
     const button = new Button({ text: '点击', onClick });
-    container.appendChild(button.getElement());
+    container.appendChild(getButtonElement(button));
 
-    button.getElement().click();
+    getButtonElement(button).click();
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
   it('should not trigger onClick when disabled', () => {
     const onClick = vi.fn();
     const button = new Button({ text: '禁用', disabled: true, onClick });
-    container.appendChild(button.getElement());
+    container.appendChild(getButtonElement(button));
 
-    button.getElement().click();
+    getButtonElement(button).click();
     expect(onClick).not.toHaveBeenCalled();
   });
 
   it('should support block and nativeType', () => {
     const button = new Button({ text: '提交', block: true, nativeType: 'submit' });
-    container.appendChild(button.getElement());
+    container.appendChild(getButtonElement(button));
 
-    const el = button.getElement();
+    const el = getButtonElement(button);
     expect(el.classList.contains('ew-button--block')).toBe(true);
     expect(el.type).toBe('submit');
   });
 
   it('should update text, type and disabled state', () => {
     const button = new Button({ text: '之前' });
-    container.appendChild(button.getElement());
+    container.appendChild(getButtonElement(button));
 
     button.setText('之后');
-    expect(button.getElement().textContent).toBe('之后');
+    expect(getButtonElement(button).textContent).toBe('之后');
 
     button.setType('danger');
-    expect(button.getElement().classList.contains('ew-button--danger')).toBe(true);
-    expect(button.getElement().classList.contains('ew-button--default')).toBe(false);
+    expect(getButtonElement(button).classList.contains('ew-button--danger')).toBe(true);
+    expect(getButtonElement(button).classList.contains('ew-button--default')).toBe(false);
 
     button.setDisabled(true);
     expect(button.isDisabled()).toBe(true);
-    expect(button.getElement().disabled).toBe(true);
+    expect(getButtonElement(button).disabled).toBe(true);
   });
 
   it('should remove element and unbind events on destroy', () => {
     const onClick = vi.fn();
     const button = new Button({ text: '销毁', onClick });
-    const el = button.getElement();
+    const el = getButtonElement(button);
     container.appendChild(el);
 
     button.destroy();

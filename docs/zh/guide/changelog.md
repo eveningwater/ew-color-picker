@@ -5,6 +5,22 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.19
+
+### 修复
+
+- Select 在启用 `appendTo` 后，点击 teleport 出去的浮层里的选项会被误判为“点击外部”而关闭面板；现在 `container` 与 `dropdown` 内部的点击都不会触发关闭
+
+### 重构
+
+- `@ew-color-picker/utils` 的 `open()` / `close()` 合并为同一套“表达式 → 动画名”的映射分发，去掉两份重复的 `switch`，函数签名与行为保持不变，为后续改成 CSS 类名动画留出实现空间
+
+### 测试
+
+- 补充 Select `appendTo` 点击浮层不关闭的回归用例
+- 清理 Button / Input / Checkbox / Select 测试中 `getElement()` 可空导致的类型报错，统一改用 `getButtonElement()` / `getInputElement()` / `getContainer()` 等非空 helper
+- 新增 `test/vitest-axe.d.ts` 模块增强，让 `toHaveNoViolations()` 在 Vitest 3 下获得正确类型
+
 ## 2.0.18
 
 ### 新增

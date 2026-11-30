@@ -1,3 +1,4 @@
+/// <reference path="../../../test/vitest-axe.d.ts" />
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { axe } from "vitest-axe";
 import Select from "../src/select";
@@ -15,7 +16,7 @@ describe("Select 无障碍与键盘", () => {
       ],
       value: "red",
     });
-    el = select.getElement();
+    el = select.getElement()!;
     document.body.appendChild(el);
   });
 

@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Input from '../src/input';
 
+// 用例中的实例不会提前销毁，getElement() 不会返回 null
+function getInputElement(instance: Input): HTMLInputElement {
+  return instance.getElement() as HTMLInputElement;
+}
+
 describe('Input 组件', () => {
   let container: HTMLDivElement;
 
@@ -15,7 +20,7 @@ describe('Input 组件', () => {
 
   it('should render input with value, placeholder and size class', () => {
     const input = new Input({ value: 'hello', placeholder: '请输入', size: 'large' });
-    container.appendChild(input.getElement());
+    container.appendChild(getInputElement(input));
 
     const el = container.querySelector('input') as HTMLInputElement;
     expect(el.value).toBe('hello');
@@ -27,9 +32,9 @@ describe('Input 组件', () => {
   it('should trigger onChange when typing', () => {
     const onChange = vi.fn();
     const input = new Input({ onChange });
-    container.appendChild(input.getElement());
+    container.appendChild(getInputElement(input));
 
-    const el = input.getElement();
+    const el = getInputElement(input);
     el.value = 'abc';
     el.dispatchEvent(new Event('input'));
 
@@ -40,9 +45,9 @@ describe('Input 组件', () => {
   it('should trigger onEnter when pressing Enter', () => {
     const onEnter = vi.fn();
     const input = new Input({ onEnter });
-    container.appendChild(input.getElement());
+    container.appendChild(getInputElement(input));
 
-    input.getElement().dispatchEvent(
+    getInputElement(input).dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
     );
 
@@ -52,7 +57,7 @@ describe('Input 组件', () => {
   it('should update value via setValue and optionally trigger onChange', () => {
     const onChange = vi.fn();
     const input = new Input({ onChange });
-    container.appendChild(input.getElement());
+    container.appendChild(getInputElement(input));
 
     input.setValue('first');
     expect(input.getValue()).toBe('first');
@@ -65,24 +70,24 @@ describe('Input 组件', () => {
 
   it('should toggle disabled and readonly state', () => {
     const input = new Input();
-    container.appendChild(input.getElement());
+    container.appendChild(getInputElement(input));
 
     input.setDisabled(true);
-    expect(input.getElement().disabled).toBe(true);
-    expect(input.getElement().classList.contains('ew-input--disabled')).toBe(true);
+    expect(getInputElement(input).disabled).toBe(true);
+    expect(getInputElement(input).classList.contains('ew-input--disabled')).toBe(true);
 
     input.setDisabled(false);
-    expect(input.getElement().disabled).toBe(false);
+    expect(getInputElement(input).disabled).toBe(false);
 
     input.setReadonly(true);
-    expect(input.getElement().readOnly).toBe(true);
-    expect(input.getElement().classList.contains('ew-input--readonly')).toBe(true);
+    expect(getInputElement(input).readOnly).toBe(true);
+    expect(getInputElement(input).classList.contains('ew-input--readonly')).toBe(true);
   });
 
   it('should remove element and unbind events on destroy', () => {
     const onChange = vi.fn();
     const input = new Input({ onChange });
-    const el = input.getElement();
+    const el = getInputElement(input);
     container.appendChild(el);
 
     input.destroy();

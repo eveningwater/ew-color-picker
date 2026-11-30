@@ -10,14 +10,19 @@ const ITEMS = [
   { label: "锥形渐变", value: "conic", disabled: true },
 ];
 
+// 用例中的实例不会提前销毁，getElement() 不会返回 null
+function getContainer(instance: Select): HTMLDivElement {
+  return instance.getElement()!;
+}
+
 function createSelect(options: Record<string, any> = {}): Select {
   const select = new Select({ items: ITEMS, prefix: "ew-", ...options });
-  document.body.appendChild(select.getElement());
+  document.body.appendChild(getContainer(select));
   return select;
 }
 
 function getTrigger(select: Select): HTMLButtonElement {
-  return select.getElement().querySelector(
+  return getContainer(select).querySelector(
     ".ew-select__trigger"
   ) as HTMLButtonElement;
 }
@@ -34,7 +39,7 @@ describe("Select component", () => {
 
     expect(getTrigger(select).getAttribute("aria-expanded")).toBe("false");
     expect(
-      select.getElement().querySelector(".ew-select__value")!.textContent
+      getContainer(select).querySelector(".ew-select__value")!.textContent
     ).toBe("请选择渐变类型");
     expect(select.isDropdownOpen()).toBe(false);
   });
@@ -46,7 +51,7 @@ describe("Select component", () => {
 
     expect(select.isDropdownOpen()).toBe(true);
     expect(
-      select.getElement().classList.contains("ew-select--open")
+      getContainer(select).classList.contains("ew-select--open")
     ).toBe(true);
     expect(getTrigger(select).getAttribute("aria-expanded")).toBe("true");
   });
@@ -56,12 +61,12 @@ describe("Select component", () => {
     select = createSelect({ onChange });
 
     getTrigger(select).click();
-    const options = select.getElement().querySelectorAll(".ew-select__option");
+    const options = getContainer(select).querySelectorAll(".ew-select__option");
     (options[1] as HTMLElement).click();
 
     expect(select.getValue()).toBe("radial");
     expect(
-      select.getElement().querySelector(".ew-select__value")!.textContent
+      getContainer(select).querySelector(".ew-select__value")!.textContent
     ).toBe("径向渐变");
     expect(onChange).toHaveBeenCalledWith("radial", ITEMS[1]);
     expect(select.isDropdownOpen()).toBe(false);
@@ -72,7 +77,7 @@ describe("Select component", () => {
     select = createSelect({ onChange });
 
     getTrigger(select).click();
-    const options = select.getElement().querySelectorAll(".ew-select__option");
+    const options = getContainer(select).querySelectorAll(".ew-select__option");
     (options[2] as HTMLElement).click();
 
     expect(select.getValue()).toBeUndefined();
@@ -109,6 +114,33 @@ describe("Select component", () => {
     expect(select.isDropdownOpen()).toBe(false);
   });
 
+  it("keeps an appendTo dropdown open on mousedown and closes after selecting", () => {
+    const onChange = vi.fn();
+    select = createSelect({ appendTo: document.body, onChange });
+
+    getTrigger(select).click();
+    const dropdown = document.querySelector(
+      ".ew-select__dropdown"
+    ) as HTMLElement;
+
+    // appendTo 后浮层已移出组件根节点
+    expect(dropdown).not.toBeNull();
+    expect(getContainer(select)!.contains(dropdown)).toBe(false);
+    expect(select.isDropdownOpen()).toBe(true);
+
+    const option = dropdown.querySelectorAll(".ew-select__option")[1] as HTMLElement;
+    option.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+
+    // 点击浮层内部不应被 document 的 mousedown 关闭
+    expect(select.isDropdownOpen()).toBe(true);
+
+    option.click();
+
+    expect(select.getValue()).toBe("radial");
+    expect(onChange).toHaveBeenCalledWith("radial", ITEMS[1]);
+    expect(select.isDropdownOpen()).toBe(false);
+  });
+
   it("setValue can skip onChange", () => {
     const onChange = vi.fn();
     select = createSelect({ onChange });
@@ -126,7 +158,7 @@ describe("Select component", () => {
     select.setItems([{ label: "仅一项", value: "only" }]);
 
     expect(
-      select.getElement().querySelectorAll(".ew-select__option").length
+      getContainer(select).querySelectorAll(".ew-select__option").length
     ).toBe(1);
   });
 
@@ -137,13 +169,13 @@ describe("Select component", () => {
 
     expect(select.isDropdownOpen()).toBe(false);
     expect(
-      select.getElement().classList.contains("ew-select--disabled")
+      getContainer(select).classList.contains("ew-select--disabled")
     ).toBe(true);
   });
 
   it("removes the DOM node on destroy", () => {
     select = createSelect();
-    const element = select.getElement();
+    const element = getContainer(select);
 
     select.destroy();
 
@@ -154,7 +186,7 @@ describe("Select component", () => {
     const onClear = vi.fn();
     select = createSelect({ value: "linear", placeholder: "请选择", onClear });
 
-    const clearNode = select.getElement().querySelector(
+    const clearNode = getContainer(select).querySelector(
       ".ew-select__clear"
     ) as HTMLElement;
     expect(clearNode.classList.contains("ew-select__clear--hidden")).toBe(false);
@@ -163,7 +195,7 @@ describe("Select component", () => {
 
     expect(select.getValue()).toBeUndefined();
     expect(
-      select.getElement().querySelector(".ew-select__value")!.textContent
+      getContainer(select).querySelector(".ew-select__value")!.textContent
     ).toBe("请选择");
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(select.isDropdownOpen()).toBe(false);
@@ -171,7 +203,7 @@ describe("Select component", () => {
 
   it("keeps the clear icon hidden when there is no value or clearable is false", () => {
     select = createSelect({ placeholder: "请选择" });
-    let clearNode = select.getElement().querySelector(
+    let clearNode = getContainer(select).querySelector(
       ".ew-select__clear"
     ) as HTMLElement;
     expect(clearNode.classList.contains("ew-select__clear--hidden")).toBe(true);
@@ -179,7 +211,7 @@ describe("Select component", () => {
     select.destroy();
 
     select = createSelect({ value: "linear", clearable: false });
-    clearNode = select.getElement().querySelector(
+    clearNode = getContainer(select).querySelector(
       ".ew-select__clear"
     ) as HTMLElement;
     expect(clearNode.classList.contains("ew-select__clear--hidden")).toBe(true);
@@ -190,7 +222,7 @@ describe("Select component", () => {
     getTrigger(select).click();
     expect(select.isDropdownOpen()).toBe(true);
 
-    const clearNode = select.getElement().querySelector(
+    const clearNode = getContainer(select).querySelector(
       ".ew-select__clear"
     ) as HTMLElement;
     clearNode.click();

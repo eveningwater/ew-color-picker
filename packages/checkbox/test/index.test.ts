@@ -6,12 +6,17 @@ import { createMockCore } from "../../../test/mockCore";
 
 function createCheckbox(options: Record<string, any> = {}): Checkbox {
   const checkbox = new Checkbox({ label: "Repeating", prefix: "ew-", ...options });
-  document.body.appendChild(checkbox.getElement());
+  document.body.appendChild(getContainer(checkbox));
   return checkbox;
 }
 
+// 用例中的实例不会提前销毁，getElement() 不会返回 null
+function getContainer(instance: Checkbox): HTMLLabelElement {
+  return instance.getElement()!;
+}
+
 function getInput(checkbox: Checkbox): HTMLInputElement {
-  return checkbox.getElement().querySelector(
+  return getContainer(checkbox).querySelector(
     ".ew-checkbox__input"
   ) as HTMLInputElement;
 }
@@ -27,11 +32,11 @@ describe("Checkbox component", () => {
     checkbox = createCheckbox();
 
     expect(
-      checkbox.getElement().querySelector(".ew-checkbox__label")!.textContent
+      getContainer(checkbox).querySelector(".ew-checkbox__label")!.textContent
     ).toBe("Repeating");
     expect(checkbox.isChecked()).toBe(false);
     expect(getInput(checkbox).checked).toBe(false);
-    expect(checkbox.getElement().classList.contains("ew-checkbox--checked")).toBe(
+    expect(getContainer(checkbox).classList.contains("ew-checkbox--checked")).toBe(
       false
     );
   });
@@ -42,7 +47,7 @@ describe("Checkbox component", () => {
     expect(checkbox.isChecked()).toBe(true);
     expect(getInput(checkbox).checked).toBe(true);
     expect(
-      checkbox.getElement().classList.contains("ew-checkbox--checked")
+      getContainer(checkbox).classList.contains("ew-checkbox--checked")
     ).toBe(true);
   });
 
@@ -54,7 +59,7 @@ describe("Checkbox component", () => {
 
     expect(checkbox.isChecked()).toBe(true);
     expect(
-      checkbox.getElement().classList.contains("ew-checkbox--checked")
+      getContainer(checkbox).classList.contains("ew-checkbox--checked")
     ).toBe(true);
     expect(onChange).toHaveBeenCalledWith(true);
   });
@@ -77,25 +82,25 @@ describe("Checkbox component", () => {
 
     checkbox.setLabel("Repeat");
     expect(
-      checkbox.getElement().querySelector(".ew-checkbox__label")!.textContent
+      getContainer(checkbox).querySelector(".ew-checkbox__label")!.textContent
     ).toBe("Repeat");
 
     checkbox.setDisabled(true);
     expect(getInput(checkbox).disabled).toBe(true);
     expect(
-      checkbox.getElement().classList.contains("ew-checkbox--disabled")
+      getContainer(checkbox).classList.contains("ew-checkbox--disabled")
     ).toBe(true);
 
     checkbox.setDisabled(false);
     expect(getInput(checkbox).disabled).toBe(false);
     expect(
-      checkbox.getElement().classList.contains("ew-checkbox--disabled")
+      getContainer(checkbox).classList.contains("ew-checkbox--disabled")
     ).toBe(false);
   });
 
   it("removes the DOM node on destroy", () => {
     checkbox = createCheckbox();
-    const element = checkbox.getElement();
+    const element = getContainer(checkbox);
 
     checkbox.destroy();
 

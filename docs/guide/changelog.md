@@ -5,6 +5,22 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.19
+
+### Fixes
+
+- With `appendTo` enabled, clicking an option inside the teleported dropdown was treated as an outside click and closed the panel; clicks inside both the container and the dropdown no longer close it
+
+### Refactor
+
+- `open()` / `close()` in `@ew-color-picker/utils` now share a single expression → animation-name dispatch table instead of two duplicated `switch` blocks; signatures and behavior are unchanged, leaving room for a CSS class based implementation later
+
+### Tests
+
+- Added a regression test for Select `appendTo`: clicking inside the dropdown keeps it open
+- Cleaned up nullable `getElement()` type errors in the Button / Input / Checkbox / Select tests by introducing non-null helpers such as `getButtonElement()`, `getInputElement()` and `getContainer()`
+- Added a `test/vitest-axe.d.ts` module augmentation so `toHaveNoViolations()` is typed correctly under Vitest 3
+
 ## 2.0.18
 
 ### Features

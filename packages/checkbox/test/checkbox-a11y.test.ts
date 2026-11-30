@@ -1,3 +1,4 @@
+/// <reference path="../../../test/vitest-axe.d.ts" />
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { axe } from "vitest-axe";
 import Checkbox from "../src/checkbox";
@@ -14,7 +15,7 @@ describe("Checkbox 三态与无障碍", () => {
       indeterminate: true,
       onChange: changeSpy,
     });
-    el = checkbox.getElement();
+    el = checkbox.getElement()!;
     document.body.appendChild(el);
   });
 

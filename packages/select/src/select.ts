@@ -610,7 +610,10 @@ export default class Select {
   private handleDocumentMousedown = (event: Event) => {
     const target = event.target as HTMLElement | null;
     if (!target || !this.container) return;
-    if (!this.container.contains(target)) {
+    // appendTo 后 dropdown 已移出 container，点击浮层内部不应关闭
+    const isInside =
+      this.container.contains(target) || !!this.dropdown?.contains(target);
+    if (!isInside) {
       this.close();
     }
   };

@@ -267,42 +267,41 @@ export function getAnimationType(scope: ewColorPicker): string {
   return scope.options?.togglePickerAnimation || 'default';
 }
 
+type AnimationAction = 'open' | 'close';
+type AnimationName = keyof typeof ani;
+
+// 表达式与动画名映射，open / close 共用同一套分发逻辑
+const EXPRESSION_ANIMATION_MAP: Record<AnimationAction, Record<string, AnimationName>> = {
+  open: { height: 'slideDown', opacity: 'fadeIn' },
+  close: { height: 'slideUp', opacity: 'fadeOut' }
+};
+
+// 未匹配到表达式时使用的默认动画
+const DEFAULT_ANIMATION: Record<AnimationAction, AnimationName> = {
+  open: 'show',
+  close: 'hide'
+};
+
+function runAnimation(
+  action: AnimationAction,
+  expression: string,
+  picker: HTMLElement,
+  time: number
+): Promise<void> {
+  // Cap the duration at 10s to avoid hanging on invalid configuration
+  const duration = time > 10000 ? 10000 : time;
+  const animation = EXPRESSION_ANIMATION_MAP[action][expression] || DEFAULT_ANIMATION[action];
+  return ani[animation](picker, duration);
+}
+
 // 打开动画
 export function open(expression: string, picker: HTMLElement, time: number = 300): Promise<void> {
-  time = time > 10000 ? 10000 : time;
-  let animation = '';
-  
-  switch(expression) {
-    case 'height':
-      animation = 'slideDown';
-      break;
-    case 'opacity':
-      animation = 'fadeIn';
-      break;
-    default:
-      animation = 'show';
-  }
-  
-  return ani[animation as keyof typeof ani](picker, time);
+  return runAnimation('open', expression, picker, time);
 }
 
 // 关闭动画
 export function close(expression: string, picker: HTMLElement, time: number = 300): Promise<void> {
-  time = time > 10000 ? 10000 : time;
-  let animation = '';
-  
-  switch(expression) {
-    case 'height':
-      animation = 'slideUp';
-      break;
-    case 'opacity':
-      animation = 'fadeOut';
-      break;
-    default:
-      animation = 'hide';
-  }
-  
-  return ani[animation as keyof typeof ani](picker, time);
+  return runAnimation('close', expression, picker, time);
 } 
 
 // 防抖函数
