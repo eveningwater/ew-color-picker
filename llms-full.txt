@@ -1455,6 +1455,19 @@ Source: https://eveningwater.github.io/ew-color-picker/guide/changelog
 
 # Changelog
 
+## 2.0.21
+
+### Features
+
+- The aggregate package `ew-color-picker` now exposes subpath exports for every plugin: `./core`, `./utils`, `./alpha`, `./box`, `./button`, `./checkbox`, `./color-mode`, `./copy-color`, `./eyedropper`, `./gradient`, `./hue`, `./input`, `./input-number`, `./panel`, `./predefine`, `./select`, `./tooltip`, plus `./style`
+- Subpath `exports` targets are now relative files inside the package, fixing the `ERR_INVALID_PACKAGE_TARGET` thrown when a bare package specifier such as `"@ew-color-picker/utils"` was used as a target
+- Every subpath ships ESM / CJS / type entries and normalizes the different export shapes of the sub-packages (class as `module.exports`, `{ default }` wrappers, named-only modules)
+
+### Fixes
+
+- `Panel` plugin `destroy()` now removes the `.ew-color-picker-top-row` and `.ew-color-picker-bottom-row` nodes it created. Previously it only unbound events and nulled references, so hosts that closed and reopened the picker kept leftover panel DOM and ended up with duplicated panels and broken positioning after re-instantiation
+- The first-frame positioning `setTimeout` of `Panel` is now cleared in `destroy()`, and the callback guards on the instance state so it no longer touches detached DOM after destruction
+
 ## 2.0.20
 
 ### Features
@@ -6734,6 +6747,19 @@ const { iframe, destroy } = createEditor({
 Source: https://eveningwater.github.io/ew-color-picker/zh/guide/changelog
 
 # 更新日志
+
+## 2.0.21
+
+### 新增
+
+- 聚合包 `ew-color-picker` 新增完整的子路径导出：`./core`、`./utils`、`./alpha`、`./box`、`./button`、`./checkbox`、`./color-mode`、`./copy-color`、`./eyedropper`、`./gradient`、`./hue`、`./input`、`./input-number`、`./panel`、`./predefine`、`./select`、`./tooltip` 以及 `./style`，可直接按需引入单个插件或样式
+- 子路径的 `exports` 目标全部改为包内相对文件，修正原来直接写 `"@ew-color-picker/utils"` 这类裸包名导致 Node 抛出 `ERR_INVALID_PACKAGE_TARGET` 的问题
+- 子路径同时提供 ESM / CJS / 类型三种入口，并统一拍平各子包不同的导出形态（直接导出类、`{ default }` 包装、纯具名导出）
+
+### 修复
+
+- Panel 插件的 `destroy()` 现在会卸载自己创建的 `.ew-color-picker-top-row` 与 `.ew-color-picker-bottom-row`，此前只解绑事件和清空引用，宿主反复关闭/重开后会残留面板 DOM，重新实例化时出现重复面板与定位错乱
+- Panel 首帧定位的 `setTimeout` 会在 `destroy()` 时清理，并在回调中增加实例状态守卫，避免销毁后仍操作已卸载的 DOM
 
 ## 2.0.20
 
