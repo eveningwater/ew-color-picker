@@ -1400,7 +1400,7 @@ Source: https://eveningwater.github.io/ew-color-picker/examples/playground
 
 # Online Playground
 
-26 presets cover the basics, layout and orientation, events, panel placement, plugins, and the standalone Input / Button / Select / InputNumber / Checkbox / Tooltip components. The playground runs in its own window: pick a preset, edit the HTML / CSS / JS, and check the preview on the right.
+27 presets cover the basics, layout and orientation, events, panel placement, plugins, and the standalone Input / Button / Select / InputNumber / Checkbox / Tooltip components. The playground runs in its own window: pick a preset, edit the HTML / CSS / JS, and check the preview on the right.
 
 <PlaygroundEntry label="Open the Playground" />
 
@@ -1454,6 +1454,29 @@ const { iframe, destroy } = createEditor({
 Source: https://eveningwater.github.io/ew-color-picker/guide/changelog
 
 # Changelog
+
+## 2.0.24
+
+### Features
+
+- `Select` now supports search: with `filterable` the search box goes into the trigger's value area by default (`searchPosition: 'trigger'`) — focus opens, typing filters, closing restores the label; pass `searchPosition: 'dropdown'` for a search box at the top of the dropdown
+- Local filtering matches option text case-insensitively by default, `filterMethod` allows custom matching; `filterMethod` receives the raw keyword, so normalisation is up to the caller, and a whitespace-only keyword counts as "no search"
+- New `searchPosition: 'all'`: renders the search box both in the trigger and at the top of the dropdown, with the keyword mirrored between them
+- `Select` now supports remote search: with `remote` there is no local filtering, `onSearch` is debounced by `searchDelay` (300ms by default) and data is fed back through `setItems`; `setLoading` / `loadingText` show the loading state
+- `Select` now supports keyboard search: in the `trigger` position the input handles characters natively; in the `dropdown` position typing on the trigger opens the dropdown and fills the keyword. ↑/↓ move, Enter selects and Esc closes
+- `Select` adds `noMatchText` for the no-match state, kept separate from `emptyText`; new `setQuery` / `getQuery` / `isLoading` methods
+- `Button`, `Input`, `InputNumber`, `Select` and `Checkbox` add `renderStatic(options)`: environments without `document` can output markup matching the instance DOM, which enables server-side rendering of the first screen
+- `utils` adds `escapeHTML`, `serializeAttrs` and `readClassName`
+
+### Fixes
+
+- `@ew-color-picker/utils` now exports `classnames`: previously it was only reachable through a deep import of `@ew-color-picker/utils/src/classnames`, so downstream packages could not use it from the package entry
+- ESM bundles no longer fold `__DEV__` into a constant at build time; the host bundler decides at runtime via `process.env.NODE_ENV`, fixing debug logs leaking into production builds. UMD bundles keep folding at build time
+
+### Tests
+
+- Added static markup consistency tests: the structure parsed from `renderStatic` is compared layer by layer with the real instance DOM, covering default, disabled, rich content and pass-through attributes
+- Added `Select` search tests: local filtering, custom filtering, no-match text, keyboard search, reset on close, remote debounce and loading state
 
 ## 2.0.23
 
@@ -2098,6 +2121,29 @@ import ewColorPicker from '@ew-color-picker/ew-color-picker'
 import '@ew-color-picker/style/dist/index.css'
 import '@ew-color-picker/style/dist/input-number.css'
 ```
+
+## SSR static markup
+
+Besides deferring the mount, the five standalone components `Button`, `Input`, `InputNumber`, `Select` and `Checkbox` expose `renderStatic(options)`: without `document` they still return markup identical to the real instance DOM, so the server can render the first screen.
+
+```ts
+import Button from '@ew-color-picker/button'
+import Input from '@ew-color-picker/input'
+import Select from '@ew-color-picker/select'
+
+// Server: build the string directly
+const html = [
+  Button.renderStatic({ text: 'OK', type: 'primary' }),
+  Input.renderStatic({ value: 'abc', clearable: true }),
+  Select.renderStatic({ items: [{ label: 'Linear', value: 'linear' }], value: 'linear' }),
+].join('')
+
+// Browser: swap the server node for a real instance while hydrating
+const instance = new Select({ items })
+container.replaceChildren(instance.getElement()!)
+```
+
+`renderStatic` shares the class-name logic with the instance and emits the full ARIA semantics; text is escaped by default, and only rich labels declared with `html: true` are rendered as HTML.
 
 ## Official packages
 
@@ -4598,6 +4644,42 @@ new Select.Select({
 
 > `value` is always the bound data (used for comparison and callbacks) and is never rendered, so do not put HTML in `value`.
 
+## Search
+
+`filterable: true` puts the search box right into the trigger's value area by default (same as antd / element-plus): focus opens the dropdown, typing filters, and closing restores the selected label. The trigger then becomes a `div` + `input` pair — a `button` cannot legally contain an `input`.
+
+Use `searchPosition: 'dropdown'` if you want the search box at the top of the dropdown instead, or `searchPosition: 'all'` to render both — they share one keyword and mirror each other.
+
+Options are filtered by `label` with a case-insensitive contains match. Pass `filterMethod` for custom matching; it receives the **raw keyword** (leading / trailing spaces preserved), so normalisation is up to you. A keyword made of whitespace only counts as "no search" and shows every option:
+
+```ts
+new Select.Select({
+  filterable: true,
+  items,
+  // Return true when the option matches
+  filterMethod: (query, option) => String(option.value).startsWith(query),
+})
+```
+
+For API-backed data use remote search: with `remote: true` nothing is filtered locally, `onSearch` is debounced by `searchDelay` (300ms by default), and results are fed back with `setItems()`. Call `setLoading(true)` while the request is in flight:
+
+```ts
+const select = new Select.Select({
+  filterable: true,
+  remote: true,
+  loadingText: 'Searching…',
+  noMatchText: 'No matching option',
+  onSearch: async (query) => {
+    select.setLoading(true)
+    const list = await fetchOptions(query)
+    select.setItems(list)
+    select.setLoading(false)
+  },
+})
+```
+
+The search box reuses the dropdown keyboard handling: <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> move, <kbd>Enter</kbd> selects, <kbd>Escape</kbd> closes and returns focus to the trigger. Closing the dropdown clears the keyword, so the next open shows every option again.
+
 ## Plugin options
 
 | Option | Type | Default | Description |
@@ -4662,6 +4744,14 @@ import { Select } from '@ew-color-picker/select'
 | `open` | `boolean` | — |
 | `emptyText` | `string` | `'暂无数据'` |
 | `loading` | `boolean` | `false` |
+| `loadingText` | `string` | `'加载中...'` |
+| `noMatchText` | `string` | `'无匹配项'` |
+| `filterable` | `boolean` | `false` |
+| `filterMethod` | `(query, option) => boolean` | — |
+| `remote` | `boolean` | `false` |
+| `onSearch` | `(query: string) => void` | — |
+| `searchDelay` | `number` | `300` |
+| `searchPosition` | `'trigger' \| 'dropdown' \| 'all'` | `'trigger'` |
 | `className` | `string \| string[]` | — |
 | `attrs` | `Record<string, string \| null>` | — |
 | `onChange` | `(value, option) => void` | — |
@@ -4688,13 +4778,17 @@ The clear icon only appears when `clearable` is `true` and a value is selected. 
 | `setPlaceholder` | `(text) => void` | Update the placeholder |
 | `setClearable` | `(value) => void` | Toggle the clear button |
 | `setAttrs` | `(attrs) => void` | Replace passthrough attributes |
+| `setLoading` | `(loading) => void` | Toggle the loading state, reflected in an open dropdown |
+| `isLoading` | `() => boolean` | Whether the dropdown is loading |
+| `setQuery` | `(query) => void` | Set the search keyword and filter accordingly |
+| `getQuery` | `() => string` | Current search keyword |
 | `open` / `close` | `() => void` | Control the dropdown |
 | `setOpen` | `(open) => void` | Controlled open/close alias |
 | `isDropdownOpen` | `() => boolean` | Whether the dropdown is open |
-
-Keyboard support: <kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd> move the active option, <kbd>Home</kbd> / <kbd>End</kbd> jump to the first/last enabled option, <kbd>Enter</kbd> selects, <kbd>Escape</kbd> closes, <kbd>Tab</kbd> closes, and typing letters jumps to the first matching option. The active option is exposed through `aria-activedescendant`; the trigger references the listbox with `aria-controls` and the listbox options have stable ids.
 | `getElement` | `() => HTMLElement` | Root node |
 | `destroy` | `() => void` | Unbind events and remove the node |
+
+Static rendering: `Select.renderStatic(options)` returns markup equivalent to the instance DOM, so environments without `document` can render the first screen; replace the node with a real instance while hydrating.
 
 ## Keyboard and accessibility
 
@@ -4702,6 +4796,8 @@ Keyboard support: <kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd> move the active opti
 | --- | --- |
 | <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | Open the dropdown or move the active option |
 | <kbd>Enter</kbd> | Select the active option |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Jump to the first / last enabled option |
+| Letter keys | Jump to the first matching option; with `searchPosition: 'dropdown'` they open the dropdown and fill the search keyword instead (the `trigger` position types natively) |
 | <kbd>Escape</kbd> | Close the dropdown |
 | <kbd>Tab</kbd> | Close and move focus away |
 
@@ -6725,7 +6821,7 @@ Source: https://eveningwater.github.io/ew-color-picker/zh/examples/playground
 
 # 在线 Playground
 
-内置 26 个示例，覆盖基础用法、布局与朝向、事件、面板定位、插件以及 Input / Button / Select / InputNumber / Checkbox / Tooltip 等独立组件。Playground 在独立窗口中运行，选择示例后可直接修改 HTML / CSS / JS，并在右侧查看预览。
+内置 27 个示例，覆盖基础用法、布局与朝向、事件、面板定位、插件以及 Input / Button / Select / InputNumber / Checkbox / Tooltip 等独立组件。Playground 在独立窗口中运行，选择示例后可直接修改 HTML / CSS / JS，并在右侧查看预览。
 
 <PlaygroundEntry label="打开在线 Playground" />
 
@@ -6779,6 +6875,29 @@ const { iframe, destroy } = createEditor({
 Source: https://eveningwater.github.io/ew-color-picker/zh/guide/changelog
 
 # 更新日志
+
+## 2.0.24
+
+### 新增
+
+- `Select` 支持搜索：`filterable` 为真时默认把搜索框放进触发器的值区域（`searchPosition: 'trigger'`），聚焦即展开、直接键入过滤，关闭后回显选中项；需要下拉顶部单独搜索框时传 `searchPosition: 'dropdown'`
+- `Select` 本地过滤默认按选项文字不区分大小写包含匹配，可用 `filterMethod` 自定义匹配规则；`filterMethod` 收到原始关键词，去空白等归一化由调用方决定，纯空白关键词视为未搜索
+- `Select` 新增 `searchPosition: 'all'`：触发器值区域与下拉顶部同时渲染搜索框，关键词双向同步
+- `Select` 支持远程搜索：`remote` 为真时不做本地过滤，只按 `searchDelay`（默认 300ms）防抖触发 `onSearch`，数据由宿主 `setItems` 回填；配合 `setLoading` / `loadingText` 展示加载态
+- `Select` 支持键盘搜索：`trigger` 位置由输入框原生接收字符，`dropdown` 位置在触发器上直接键入字符即展开并写入关键词；↑/↓ 移动、Enter 选中、Esc 关闭
+- `Select` 新增 `noMatchText` 无匹配文案，与空数据文案 `emptyText` 分开；新增 `setQuery` / `getQuery` / `isLoading` 方法
+- `Button`、`Input`、`InputNumber`、`Select`、`Checkbox` 新增 `renderStatic(options)`：没有 `document` 的环境也能输出与实例 DOM 等价的静态标记，用于服务端渲染首屏
+- `utils` 新增 `escapeHTML`、`serializeAttrs`、`readClassName`
+
+### 修复
+
+- `@ew-color-picker/utils` 补上漏掉的 `classnames` 导出：此前只能深层引入 `@ew-color-picker/utils/src/classnames`，下游包无法从包入口使用
+- ESM 产物不再在构建期把 `__DEV__` 折叠为常量，改由宿主打包器的 `process.env.NODE_ENV` 在运行期判断，修复生产构建下仍输出调试日志的问题；UMD 产物保持构建期折叠
+
+### 测试
+
+- 新增静态标记一致性用例：`renderStatic` 解析后的结构与真实实例 DOM 逐层比对，覆盖默认态、禁用态、富内容与透传属性
+- 新增 `Select` 搜索用例：本地过滤、自定义过滤、无匹配文案、键盘搜索、关闭重置、远程防抖、加载态
 
 ## 2.0.23
 
@@ -7417,6 +7536,29 @@ import ewColorPicker from '@ew-color-picker/ew-color-picker'
 import '@ew-color-picker/style/dist/index.css'
 import '@ew-color-picker/style/dist/input-number.css'
 ```
+
+## SSR 首屏静态标记
+
+除了延迟挂载，`Button`、`Input`、`InputNumber`、`Select`、`Checkbox` 五个独立组件还提供 `renderStatic(options)`：没有 `document` 时也能输出与真实实例 DOM 一致的静态标记，用于服务端拼首屏 HTML。
+
+```ts
+import Button from '@ew-color-picker/button'
+import Input from '@ew-color-picker/input'
+import Select from '@ew-color-picker/select'
+
+// 服务端：直接拼接字符串
+const html = [
+  Button.renderStatic({ text: '确定', type: 'primary' }),
+  Input.renderStatic({ value: 'abc', clearable: true }),
+  Select.renderStatic({ items: [{ label: '线性', value: 'linear' }], value: 'linear' }),
+].join('')
+
+// 浏览器：水合时用真实实例替换服务端节点，避免重复绑定事件
+const instance = new Select({ items })
+container.replaceChildren(instance.getElement()!)
+```
+
+`renderStatic` 与实例共用同一份类名计算逻辑，输出包含完整的 ARIA 语义；文本默认转义，只有显式 `html: true` 的富内容才按 HTML 原样输出。
 
 ## 官方封装包
 
@@ -10402,6 +10544,50 @@ new Select.Select({
 
 > `value` 始终是绑定的数据（用于比较与回传），不参与渲染，因此不要把 HTML 放进 `value`。
 
+## 搜索
+
+`filterable: true` 默认把搜索框直接放进触发器的值区域（与 antd / element-plus 一致）：聚焦即展开、直接键入过滤，关闭后输入框回显选中项文案。此时触发器由 `div` + `input` 组成——`button` 里嵌套 `input` 属于非法交互嵌套。
+
+需要用「下拉层顶部单独搜索框」的老形态时传 `searchPosition: 'dropdown'`；传 `'all'` 则两处同时出现，并共用同一个关键词（在任意一处输入，另一处同步）。
+
+默认按 `label` 文本做不区分大小写包含匹配；需要别的匹配方式时传 `filterMethod`。`filterMethod` 收到的是**原始关键词**（保留首尾空白），归一化由调用方决定；只含空白的关键词视为未搜索，直接展示全量：
+
+```ts
+new Select.Select({
+  filterable: true,
+  items,
+  // 返回 true 表示命中
+  filterMethod: (query, option) => String(option.value).startsWith(query),
+})
+```
+
+数据来自接口时用远程搜索：`remote: true` 时组件不做本地过滤，只在关键词变化后按 `searchDelay`（默认 300ms）防抖回调 `onSearch`，拿到结果后用 `setItems()` 回填，请求期间用 `setLoading(true)` 展示加载态。
+
+```ts
+const select = new Select.Select({
+  filterable: true,
+  remote: true,
+  loadingText: '正在搜索…',
+  noMatchText: '没有匹配的选项',
+  onSearch: async (query) => {
+    select.setLoading(true)
+    const list = await fetchOptions(query)
+    select.setItems(list)
+    select.setLoading(false)
+  },
+})
+```
+
+搜索框复用了下拉层的键盘操作：<kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> 移动、<kbd>Enter</kbd> 选中、<kbd>Escape</kbd> 关闭并把焦点退回触发器。关闭下拉层时关键词会被清空，下次打开回到全量数据。
+
+两种位置的选择：
+
+| `searchPosition` | 交互 | 适用 |
+| --- | --- | --- |
+| `'trigger'`（默认） | 在值区域直接输入，下拉只剩选项 | 选项多、以搜索为主的场景 |
+| `'dropdown'` | 下拉顶部单独搜索框，触发器仍是 `button` | 需要保留纯展示型触发器，或已有样式强依赖 `button` |
+| `'all'` | 两处都有，关键词双向同步 | 既要值区域可搜，又希望下拉里能再次聚焦输入 |
+
 ## 配置项
 
 | 配置 | 类型 | 默认值 | 说明 |
@@ -10466,6 +10652,14 @@ import { Select } from '@ew-color-picker/select'
 | `open` | `boolean` | - |
 | `emptyText` | `string` | `'暂无数据'` |
 | `loading` | `boolean` | `false` |
+| `loadingText` | `string` | `'加载中...'` |
+| `noMatchText` | `string` | `'无匹配项'` |
+| `filterable` | `boolean` | `false` |
+| `filterMethod` | `(query, option) => boolean` | - |
+| `remote` | `boolean` | `false` |
+| `onSearch` | `(query: string) => void` | - |
+| `searchDelay` | `number` | `300` |
+| `searchPosition` | `'trigger' \| 'dropdown' \| 'all'` | `'trigger'` |
 | `className` | `string \| string[]` | - |
 | `attrs` | `Record<string, string \| null>` | - |
 | `onChange` | `(value, option) => void` | - |
@@ -10492,11 +10686,17 @@ import { Select } from '@ew-color-picker/select'
 | `setPlaceholder` | `(text) => void` | 更新占位文案 |
 | `setClearable` | `(value) => void` | 切换清空按钮 |
 | `setAttrs` | `(attrs) => void` | 全量替换透传属性 |
+| `setLoading` | `(loading) => void` | 切换加载态，展开时立即反映在浮层里 |
+| `isLoading` | `() => boolean` | 当前是否处于加载态 |
+| `setQuery` | `(query) => void` | 设置搜索关键词并按规则过滤 |
+| `getQuery` | `() => string` | 当前搜索关键词 |
 | `open` / `close` | `() => void` | 打开 / 关闭下拉层 |
 | `setOpen` | `(open) => void` | 受控开关别名 |
 | `isDropdownOpen` | `() => boolean` | 下拉层是否打开 |
 | `getElement` | `() => HTMLElement` | 根节点 |
 | `destroy` | `() => void` | 解绑事件并移除节点 |
+
+静态渲染：`Select.renderStatic(options)` 返回与实例 DOM 等价的字符串，可在没有 `document` 的环境里拼首屏 HTML，水合时用真实实例替换该节点即可。
 
 ## 键盘与无障碍
 
@@ -10504,7 +10704,7 @@ import { Select } from '@ew-color-picker/select'
 | --- | --- |
 | <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | 打开下拉层，或在选项间移动 |
 | <kbd>Home</kbd> / <kbd>End</kbd> | 跳到第一个 / 最后一个可用选项 |
-| 字母键 | 跳转到首个匹配文本的选项 |
+| 字母键 | 未开启 `filterable` 时跳转到首个匹配文本的选项；`searchPosition: 'dropdown'` 时改为展开并写入搜索关键词，`trigger` 位置则由输入框原生接收 |
 | <kbd>Enter</kbd> | 选中当前高亮项 |
 | <kbd>Escape</kbd> | 关闭下拉层 |
 | <kbd>Tab</kbd> | 关闭并移出焦点 |
