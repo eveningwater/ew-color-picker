@@ -16,6 +16,9 @@ import {
   downArrowIcon,
   applyExtraAttrs,
   normalizeClassName,
+  readClassName,
+  escapeHTML,
+  serializeAttrs,
   type AttrRecord,
   onClickOutside,
 } from "@ew-color-picker/utils";
@@ -55,9 +58,26 @@ export interface SelectOptions {
   required?: boolean;
   // 受控展开状态
   open?: boolean;
-  // 空数据与加载态文案
+  // 空数据文案，同时作为加载态文案的兜底
   emptyText?: string;
+  // 加载态文案，缺省回退 emptyText
+  loadingText?: string;
+  // 搜索无匹配时的文案
+  noMatchText?: string;
   loading?: boolean;
+  // 启用搜索：下拉顶部渲染搜索框，默认按选项文字本地过滤
+  filterable?: boolean;
+  // 自定义本地过滤规则，返回 true 表示命中
+  filterMethod?: (query: string, option: SelectOption) => boolean;
+  // 远程搜索：输入时只触发 onSearch，不做本地过滤，数据由宿主 setItems 回填
+  remote?: boolean;
+  // 关键词变化回调；remote 为真时按 searchDelay 防抖
+  onSearch?: (query: string) => void;
+  // remote 模式的防抖间隔，默认 300ms
+  searchDelay?: number;
+  // 搜索框位置：trigger 直接在值区域输入（默认，与 antd / element-plus 一致）；
+  // dropdown 在浮层顶部单独渲染搜索框；all 两处同时渲染并保持内容同步
+  searchPosition?: "trigger" | "dropdown" | "all";
   onChange?: (value: string | number, option: SelectOption) => void;
   onClear?: () => void;
   onOpen?: () => void;
@@ -68,6 +88,33 @@ export interface SelectOptions {
 // listbox / option 的稳定 id 需要全局唯一
 let selectUid = 0;
 
+// 是否为富内容标签（节点或 HTML 字符串）
+const isRichOption = (item: SelectOption): boolean =>
+  typeof item.label !== "string" || Boolean(item.html);
+
+// 选项 / 选中值的内容：html 为真时原样输出，节点输出自身标记，其余转义
+const renderOptionContent = (
+  label: SelectOption["label"] | string | number | undefined,
+  html?: boolean
+): string => {
+  if (label === undefined || label === null) return "";
+  if (typeof label === "string") return html ? label : escapeHTML(label);
+  if (typeof HTMLElement !== "undefined" && label instanceof HTMLElement) {
+    return label.outerHTML;
+  }
+  return escapeHTML(label);
+};
+
+// 输入框只能承载纯文本，富内容标签退化成 textContent / 去标签字符串
+const toPlainLabel = (
+  label: SelectOption["label"] | string | number | undefined
+): string => {
+  if (label === undefined || label === null) return "";
+  if (typeof label === "string") return label.replace(/<[^>]*>/g, "");
+  if (typeof label === "number") return String(label);
+  return label.textContent || "";
+};
+
 export default class Select {
   private options: SelectOptions;
   private listboxId: string = "";
@@ -76,11 +123,25 @@ export default class Select {
   private typeaheadTimer: ReturnType<typeof setTimeout> | null = null;
   private appendContainer: HTMLElement | null = null;
   private container: HTMLDivElement | null = null;
-  private trigger: HTMLButtonElement | null = null;
+  // 触发器容器：输入框模式下是 div，否则与 trigger 同一个 button
+  private wrapper: HTMLElement | null = null;
+  private trigger: HTMLElement | null = null;
+  // 输入框模式下的搜索输入框，同时也是 focusable 的触发器
+  private input: HTMLInputElement | null = null;
   private valueText: HTMLSpanElement | null = null;
   private clearNode: HTMLSpanElement | null = null;
   private dropdown: HTMLDivElement | null = null;
   private optionNodes: HTMLDivElement[] = [];
+  // 搜索框（filterable 时创建）
+  private searchInput: HTMLInputElement | null = null;
+  // 加载态 / 空态 / 无匹配状态节点
+  private stateNode: HTMLElement | null = null;
+  // 远程搜索防抖计时器
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
+  // 当前搜索关键词
+  private query: string = "";
+  // 全量选项，items 是过滤后的可见选项
+  private allItems: SelectOption[] = [];
   private items: SelectOption[] = [];
   private currentValue: string | number | undefined;
   private isOpen: boolean = false;
@@ -95,6 +156,22 @@ export default class Select {
     return this.options.prefix || DEFAULT_PREFIX;
   }
 
+  // 是否把搜索框放进触发器：输入框直接占住值区域
+  private get hasTriggerInput(): boolean {
+    return (
+      Boolean(this.options.filterable) &&
+      (this.options.searchPosition || "trigger") !== "dropdown"
+    );
+  }
+
+  // 是否在浮层顶部再单独渲染一个搜索框
+  private get hasDropdownSearch(): boolean {
+    return (
+      Boolean(this.options.filterable) &&
+      (this.options.searchPosition || "trigger") !== "trigger"
+    );
+  }
+
   constructor(options: SelectOptions = {}) {
     this.options = extend(
       {
@@ -106,6 +183,10 @@ export default class Select {
         prefix: DEFAULT_PREFIX,
         clearable: true,
         tooltip: true,
+        filterable: false,
+        remote: false,
+        searchDelay: 300,
+        searchPosition: "trigger",
         onChange: () => {},
         onClear: () => {},
         onOpen: () => {},
@@ -114,7 +195,8 @@ export default class Select {
       options
     ) as SelectOptions;
 
-    this.items = this.options.items || [];
+    this.allItems = this.options.items || [];
+    this.items = this.allItems;
     this.currentValue = this.options.value;
 
     // SSR 环境只保存配置，不触碰 document
@@ -160,24 +242,58 @@ export default class Select {
       addClass(this.container!, className);
     });
 
-    this.trigger = create<HTMLButtonElement>("button");
-    addClass(this.trigger, `${p}select__trigger`);
-    setAttr(this.trigger, {
-      type: "button",
-      // combobox 语义才允许 aria-activedescendant 表达当前高亮项
-      role: "combobox",
-      "aria-haspopup": "listbox",
-      "aria-expanded": "false",
-      "aria-controls": this.listboxId,
-      // 提供默认可访问名称，宿主可通过 attrs['aria-label'] 覆盖
-      "aria-label": this.options.placeholder || "Select",
-    });
-    if (this.options.required) {
-      setAttr(this.trigger, { "aria-required": "true" });
-    }
+    // 搜索框在触发器内时，触发器由 div + input 组成：
+    // button 不能嵌套 input（非法交互嵌套，点击与键盘语义都会乱）
+    if (this.hasTriggerInput) {
+      this.wrapper = create<HTMLDivElement>("div");
+      addClass(this.wrapper, `${p}select__trigger`);
+      addClass(this.wrapper, `${p}select__trigger--input`);
 
-    this.valueText = create<HTMLSpanElement>("span");
-    addClass(this.valueText, `${p}select__value`);
+      this.input = create<HTMLInputElement>("input");
+      addClass(this.input, `${p}select__input`);
+      const inputAttrs: Record<string, string> = {
+        type: "text",
+        // 可编辑 combobox：输入框自身就是 combobox，才允许 aria-activedescendant
+        role: "combobox",
+        autocomplete: "off",
+        "aria-haspopup": "listbox",
+        "aria-expanded": "false",
+        "aria-controls": this.listboxId,
+        "aria-autocomplete": "list",
+        // 提供默认可访问名称，宿主可通过 attrs['aria-label'] 覆盖
+        "aria-label": this.options.placeholder || "Select",
+      };
+      // 空占位不写属性，保持与静态标记一致
+      if (this.options.placeholder) {
+        inputAttrs.placeholder = this.options.placeholder;
+      }
+      setAttr(this.input, inputAttrs);
+      if (this.options.required) {
+        setAttr(this.input, { "aria-required": "true" });
+      }
+      this.trigger = this.input;
+      insertNode(this.wrapper, this.input);
+    } else {
+      this.trigger = create<HTMLButtonElement>("button");
+      addClass(this.trigger, `${p}select__trigger`);
+      setAttr(this.trigger, {
+        type: "button",
+        // combobox 语义才允许 aria-activedescendant 表达当前高亮项
+        role: "combobox",
+        "aria-haspopup": "listbox",
+        "aria-expanded": "false",
+        "aria-controls": this.listboxId,
+        // 提供默认可访问名称，宿主可通过 attrs['aria-label'] 覆盖
+        "aria-label": this.options.placeholder || "Select",
+      });
+      if (this.options.required) {
+        setAttr(this.trigger, { "aria-required": "true" });
+      }
+
+      this.valueText = create<HTMLSpanElement>("span");
+      addClass(this.valueText, `${p}select__value`);
+      insertNode(this.trigger, this.valueText);
+    }
 
     this.clearNode = create<HTMLSpanElement>("span");
     addClass(this.clearNode, `${p}select__clear`);
@@ -193,9 +309,9 @@ export default class Select {
     addClass(arrow, `${p}select__arrow`);
     arrow.innerHTML = downArrowIcon(`${p}select__arrow-icon`, 12, p);
 
-    insertNode(this.trigger, this.valueText);
-    insertNode(this.trigger, this.clearNode);
-    insertNode(this.trigger, arrow);
+    const triggerRoot: HTMLElement = this.wrapper || (this.trigger as HTMLElement);
+    insertNode(triggerRoot, this.clearNode);
+    insertNode(triggerRoot, arrow);
 
     this.dropdown = create<HTMLDivElement>("div");
     addClass(this.dropdown, `${p}select__dropdown`);
@@ -212,6 +328,11 @@ export default class Select {
       addClass(this.dropdown, this.options.dropdownClass);
     }
 
+    // 搜索框在浮层顶部时单独创建；放在触发器里的话已经随触发器一起创建好了
+    if (this.hasDropdownSearch) {
+      this.createSearchBox();
+    }
+
     // 表单提交用的隐藏 input，值变化时同步
     if (this.options.name) {
       this.hiddenInput = create<HTMLInputElement>("input");
@@ -219,7 +340,7 @@ export default class Select {
       insertNode(this.container, this.hiddenInput);
     }
 
-    insertNode(this.container, this.trigger);
+    insertNode(this.container, this.wrapper || this.trigger);
     insertNode(this.container, this.dropdown);
 
     this.applyAttrs();
@@ -261,31 +382,68 @@ export default class Select {
     });
   }
 
+  // 下拉内部的搜索框；包一层 div 便于样式定位
+  private createSearchBox() {
+    if (!this.dropdown) return;
+    const p = this.prefix;
+
+    const wrap = create<HTMLDivElement>("div");
+    addClass(wrap, `${p}select__search`);
+    // 搜索框不是选项，容器上用 presentation 降级其语义
+    setAttr(wrap, { role: "presentation" });
+
+    this.searchInput = create<HTMLInputElement>("input");
+    addClass(this.searchInput, `${p}select__search-input`);
+    const searchAttrs: Record<string, string> = {
+      type: "text",
+      // 搜索用 combobox 语义，与触发器指向同一个 listbox
+      role: "combobox",
+      autocomplete: "off",
+      "aria-autocomplete": "list",
+      "aria-expanded": "true",
+      "aria-controls": this.listboxId,
+      "aria-label": "Search options",
+    };
+    // 空占位不写属性，保持与静态标记一致
+    if (this.options.placeholder) {
+      searchAttrs.placeholder = this.options.placeholder;
+    }
+    setAttr(this.searchInput, searchAttrs);
+
+    insertNode(wrap, this.searchInput);
+    insertNode(this.dropdown, wrap);
+  }
+
   private renderOptions() {
     if (!this.dropdown) return;
-    this.dropdown.textContent = "";
+    // 只清理选项与状态节点，保留顶部搜索框
+    this.optionNodes.forEach((node) => removeElement(node));
     this.optionNodes = [];
+    if (this.stateNode) {
+      removeElement(this.stateNode);
+      this.stateNode = null;
+    }
 
     const p = this.prefix;
 
-    // 加载态优先于空态
+    // 加载态优先于空态与无匹配
     if (this.options.loading) {
-      const loading = create<HTMLDivElement>("div");
-      addClass(loading, `${p}select__loading`);
-      setAttr(loading, { role: "presentation" });
-      setContent(loading, this.options.emptyText || "加载中...");
-      insertNode(this.dropdown, loading);
-      this.updateOptionStates();
+      this.renderState(
+        `${p}select__loading`,
+        this.options.loadingText || this.options.emptyText || "加载中..."
+      );
       return;
     }
 
     if (this.items.length === 0) {
-      const empty = create<HTMLDivElement>("div");
-      addClass(empty, `${p}select__empty`);
-      setAttr(empty, { role: "presentation" });
-      setContent(empty, this.options.emptyText || "暂无数据");
-      insertNode(this.dropdown, empty);
-      this.updateOptionStates();
+      // 有数据但被关键词过滤光时提示无匹配，与空数据区分
+      const isNoMatch = this.allItems.length > 0 && this.query.trim() !== "";
+      this.renderState(
+        `${p}select__empty`,
+        isNoMatch
+          ? this.options.noMatchText || "无匹配项"
+          : this.options.emptyText || "暂无数据"
+      );
       return;
     }
 
@@ -309,6 +467,18 @@ export default class Select {
       this.optionNodes.push(option);
     });
 
+    this.updateOptionStates();
+  }
+
+  // 加载态 / 空态 / 无匹配共用一个状态节点
+  private renderState(className: string, text: string) {
+    if (!this.dropdown) return;
+    const node = create<HTMLDivElement>("div");
+    addClass(node, className);
+    setAttr(node, { role: "presentation" });
+    setContent(node, text);
+    insertNode(this.dropdown, node);
+    this.stateNode = node;
     this.updateOptionStates();
   }
 
@@ -345,15 +515,41 @@ export default class Select {
 
   // 富内容（节点或 HTML 字符串）改用 flex 排版，纯文本仍保留省略号截断
   private isRichLabel(item: SelectOption): boolean {
-    return typeof item.label !== "string" || Boolean(item.html);
+    return isRichOption(item);
   }
 
   private updateDisplayValue() {
     const p = this.prefix;
-    const matched = this.items.find(
+    // 过滤后选项可能不在可见列表中，展示值始终从全量数据里找
+    const matched = this.allItems.find(
       (item) => item.value === this.currentValue
     );
     const isEmpty = this.currentValue === undefined || this.currentValue === "";
+
+    // 输入框模式：没有关键词时回显选中项文案，保留用户正在输入的关键词
+    if (this.input) {
+      if (this.query === "") {
+        const text = isEmpty
+          ? ""
+          : matched
+            ? this.getOptionText(matched)
+            : String(this.currentValue);
+        this.input.value = text;
+        // value 属性同步一份，静态标记与水合结果才能逐字比对
+        if (text) {
+          setAttr(this.input, { value: text });
+        } else {
+          this.input.removeAttribute("value");
+        }
+      }
+      this.updateClearVisibility(isEmpty);
+      this.syncHiddenValue();
+      if (this.options.required) {
+        setAttr(this.trigger!, { "aria-invalid": String(isEmpty) });
+      }
+      this.hideTooltip();
+      return;
+    }
 
     if (this.valueText) {
       removeClass(this.valueText, `${p}select__value--rich`);
@@ -405,15 +601,154 @@ export default class Select {
 
   private bindEvents() {
     if (!this.trigger || !this.dropdown) return;
-    on(this.trigger, "click", this.handleTriggerClick);
+    // 点击一律挂在触发器容器上，输入框模式才能同时响应清除图标与箭头
+    on(this.wrapper || this.trigger, "click", this.handleTriggerClick);
+    on(this.wrapper || this.trigger, "mouseenter", this.handleTriggerMouseEnter);
+    on(this.wrapper || this.trigger, "mouseleave", this.handleTriggerMouseLeave);
     on(this.trigger, "keydown", this.handleKeydown as EventListener);
-    on(this.trigger, "mouseenter", this.handleTriggerMouseEnter);
-    on(this.trigger, "mouseleave", this.handleTriggerMouseLeave);
     on(this.trigger, "focus", this.handleTriggerFocus);
     on(this.trigger, "blur", this.handleTriggerBlur);
     on(this.dropdown, "click", this.handleDropdownClick);
     on(this.dropdown, "mouseover", this.handleDropdownMouseOver);
     on(this.dropdown, "mouseout", this.handleDropdownMouseOut);
+    if (this.searchInput) {
+      on(this.searchInput, "input", this.handleSearchInput);
+      on(
+        this.searchInput,
+        "keydown",
+        this.handleSearchKeydown as EventListener
+      );
+    }
+    if (this.input) {
+      // 触发器输入框直接承担搜索输入
+      on(this.input, "input", this.handleSearchInput);
+    }
+  }
+
+  private handleSearchInput = (event: Event) => {
+    const target = event.target as HTMLInputElement;
+    this.handleQueryChange(target.value);
+  };
+
+  // 搜索框内沿用同一套键盘操作：上下移动、Enter 选中、Esc 关闭
+  private handleSearchKeydown = (event: KeyboardEvent) => {
+    if (this.options.disabled) return;
+
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        this.moveActive(1);
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        this.moveActive(-1);
+        break;
+      case "Enter":
+        event.preventDefault();
+        if (this.activeIndex >= 0) {
+          this.selectIndex(this.activeIndex);
+        }
+        break;
+      case "Home":
+        event.preventDefault();
+        this.moveToBoundary("start");
+        break;
+      case "End":
+        event.preventDefault();
+        this.moveToBoundary("end");
+        break;
+      case "Escape":
+        event.preventDefault();
+        // all 模式下触发器就是输入框，先收焦再关闭，避免聚焦重新展开
+        if (this.input) {
+          this.input.focus();
+          this.close();
+        } else {
+          this.close();
+          this.trigger?.focus();
+        }
+        break;
+      case "Tab":
+        this.close();
+        break;
+    }
+  };
+
+  // 选项用于搜索的纯文本
+  private getOptionText(item: SelectOption): string {
+    return typeof item.label === "string"
+      ? item.label
+      : item.label?.textContent || "";
+  }
+
+  // 按关键词过滤：远程模式由宿主控制数据，本地不做过滤
+  private applyFilter() {
+    const raw = this.query;
+    const keyword = raw.trim();
+    // 关键词为空（或全是空白）时不过滤，直接展示全量
+    if (!keyword || this.options.remote) {
+      this.items = this.allItems;
+    } else {
+      const matcher = this.options.filterMethod;
+      const lower = keyword.toLowerCase();
+      // filterMethod 拿到原始关键词，去空白等归一化交给调用方决定
+      this.items = this.allItems.filter((item) =>
+        matcher
+          ? matcher(raw, item)
+          : this.getOptionText(item).toLowerCase().includes(lower)
+      );
+    }
+    // 过滤后旧的高亮下标已失效，重置到第一个可用项
+    this.activeIndex = this.items.findIndex((item) => !item.disabled);
+  }
+
+  // 关键词变化：本地立即过滤，远程按 searchDelay 防抖回调
+  private handleQueryChange(query: string) {
+    this.query = query;
+    // all 模式下两处输入共用同一个关键词，互相回写
+    if (this.input && this.input.value !== query) {
+      this.input.value = query;
+    }
+    if (this.searchInput && this.searchInput.value !== query) {
+      this.searchInput.value = query;
+    }
+
+    if (this.options.remote) {
+      if (this.searchTimer) clearTimeout(this.searchTimer);
+      this.searchTimer = setTimeout(() => {
+        this.searchTimer = null;
+        if (isFunction(this.options.onSearch)) {
+          this.options.onSearch(query);
+        }
+      }, this.options.searchDelay ?? 300);
+      return;
+    }
+
+    this.applyFilter();
+    this.renderOptions();
+    if (isFunction(this.options.onSearch)) {
+      this.options.onSearch(query);
+    }
+  }
+
+  // 关闭下拉时清空关键词，下次打开回到全量数据
+  private resetQuery() {
+    if (this.searchTimer) {
+      clearTimeout(this.searchTimer);
+      this.searchTimer = null;
+    }
+    this.query = "";
+    if (this.searchInput) {
+      this.searchInput.value = "";
+    }
+    if (!this.options.remote && this.items !== this.allItems) {
+      this.items = this.allItems;
+      this.renderOptions();
+    }
+    // 输入框模式要把关键词换回选中项文案
+    if (this.input) {
+      this.updateDisplayValue();
+    }
   }
 
   private handleTriggerMouseEnter = () => {
@@ -426,10 +761,18 @@ export default class Select {
 
   private handleTriggerFocus = () => {
     this.maybeShowTooltip(this.valueText, this.trigger);
+    if (!this.input || this.isOpen) return;
+    this.open();
+    // 选中已回显的文案，键入时直接覆盖，避免把旧标签拼进关键词
+    this.input.select();
   };
 
   private handleTriggerBlur = () => {
     this.hideTooltip();
+    // 用户把输入框内容删空后失焦，回显选中项而不是留一个空框
+    if (this.input && this.query === "") {
+      this.updateDisplayValue();
+    }
   };
 
   private handleDropdownMouseOver = (event: Event) => {
@@ -489,6 +832,11 @@ export default class Select {
     ) {
       event.stopPropagation();
       this.clear();
+      return;
+    }
+    // 输入框内的点击只负责聚焦与展开，不再收起，否则没法把光标放进输入框
+    if (this.input && target === this.input) {
+      if (!this.isOpen) this.open();
       return;
     }
     if (this.isOpen) {
@@ -555,14 +903,26 @@ export default class Select {
         if (this.isOpen) this.close();
         break;
       default:
-        // 首字母跳转：单字符按键
+        // 输入框模式下字符由输入框原生处理，交给 input 事件，避免重复计数
+        if (this.input) break;
+        // 单字符按键：可搜索时直接进入搜索，否则做首字母跳转
         if (
           event.key.length === 1 &&
           !event.ctrlKey &&
           !event.metaKey &&
           !event.altKey
         ) {
-          this.handleTypeahead(event.key);
+          if (this.options.filterable) {
+            if (!this.isOpen) this.open();
+            const nextQuery = this.query + event.key;
+            if (this.searchInput) {
+              this.searchInput.focus();
+              this.searchInput.value = nextQuery;
+            }
+            this.handleQueryChange(nextQuery);
+          } else {
+            this.handleTypeahead(event.key);
+          }
         }
         break;
     }
@@ -665,6 +1025,9 @@ export default class Select {
     this.updateOptionStates();
     this.positionDropdown();
 
+    // 可搜索时展开即聚焦搜索框；触发器内已有输入框时优先聚焦它（all 模式两处都在）
+    (this.input || this.searchInput)?.focus();
+
     this.bindClickOutside();
     if (isFunction(this.options.onOpen)) this.options.onOpen();
     if (isFunction(this.options.onOpenChange)) {
@@ -684,6 +1047,7 @@ export default class Select {
       removeClass(this.dropdown, `${this.prefix}select__dropdown--open`);
     }
     if (this.trigger) setAttr(this.trigger, { "aria-expanded": "false" });
+    this.resetQuery();
     this.updateOptionStates();
     this.unbindClickOutside();
     if (isFunction(this.options.onClose)) this.options.onClose();
@@ -747,7 +1111,7 @@ export default class Select {
     this.updateOptionStates();
 
     if (triggerChange && isFunction(this.options.onChange)) {
-      const matched = this.items.find((item) => item.value === value);
+      const matched = this.allItems.find((item) => item.value === value);
       if (matched) {
         this.options.onChange(value!, matched);
       }
@@ -770,50 +1134,94 @@ export default class Select {
   }
 
   public setItems(items: SelectOption[]) {
-    this.items = items || [];
-    this.activeIndex = -1;
+    this.allItems = items || [];
+    // 远程搜索会分批回填数据，保留当前关键词，继续按关键词过滤
+    this.applyFilter();
     this.renderOptions();
     this.updateDisplayValue();
   }
 
   // 局部更新某个选项：展开时只改对应节点，不重建、不丢高亮与滚动位置
   public updateOption(value: string | number, patch: Partial<SelectOption>) {
-    const index = this.items.findIndex((item) => item.value === value);
+    const index = this.allItems.findIndex((item) => item.value === value);
     if (index < 0) return;
 
-    this.items[index] = { ...this.items[index], ...patch };
-    const item = this.items[index];
-    const node = this.optionNodes[index];
-    if (!node) {
+    const item = { ...this.allItems[index], ...patch };
+    this.allItems[index] = item;
+
+    const visibleIndex = this.items.findIndex((entry) => entry.value === value);
+    if (visibleIndex >= 0) this.items[visibleIndex] = item;
+
+    const node = this.optionNodes[visibleIndex];
+    // 过滤状态下可见集合可能变化，整体重渲染更稳妥
+    if (visibleIndex < 0 || !node) {
+      this.applyFilter();
       this.renderOptions();
-      return;
+    } else {
+      const p = this.prefix;
+      if ("label" in patch || "html" in patch) {
+        setContent(node, item.label, { html: item.html });
+      }
+      if (this.isRichLabel(item)) {
+        addClass(node, `${p}select__option--rich`);
+      } else {
+        removeClass(node, `${p}select__option--rich`);
+      }
+      if (item.disabled) {
+        addClass(node, `${p}select__option--disabled`);
+        setAttr(node, { "aria-disabled": "true" });
+      } else {
+        removeClass(node, `${p}select__option--disabled`);
+        node.removeAttribute("aria-disabled");
+      }
+      this.updateOptionStates();
     }
 
-    const p = this.prefix;
-    if ("label" in patch || "html" in patch) {
-      setContent(node, item.label, { html: item.html });
-    }
-    if (this.isRichLabel(item)) {
-      addClass(node, `${p}select__option--rich`);
-    } else {
-      removeClass(node, `${p}select__option--rich`);
-    }
-    if (item.disabled) {
-      addClass(node, `${p}select__option--disabled`);
-      setAttr(node, { "aria-disabled": "true" });
-    } else {
-      removeClass(node, `${p}select__option--disabled`);
-      node.removeAttribute("aria-disabled");
-    }
-
-    this.updateOptionStates();
     if (item.value === this.currentValue) {
       this.updateDisplayValue();
     }
   }
 
+  // 切换加载态：远程搜索请求中由宿主调用，展开时立即反映在浮层里
+  public setLoading(loading: boolean) {
+    this.options.loading = loading;
+    if (!this.dropdown) return;
+    this.renderOptions();
+  }
+
+  public isLoading(): boolean {
+    return Boolean(this.options.loading);
+  }
+
+  // 切换搜索关键词，供宿主清空或预填搜索框
+  public setQuery(query: string) {
+    this.query = query;
+    if (this.searchInput) this.searchInput.value = query;
+    if (!this.options.filterable) return;
+    this.handleQueryChange(query);
+  }
+
+  public getQuery(): string {
+    return this.query;
+  }
+
   public setPlaceholder(placeholder: string) {
     this.options.placeholder = placeholder;
+    if (this.input) {
+      // 输入框模式的占位文案走原生 placeholder
+      if (placeholder) {
+        setAttr(this.input, { placeholder });
+      } else {
+        this.input.removeAttribute("placeholder");
+      }
+    }
+    if (this.searchInput) {
+      if (placeholder) {
+        setAttr(this.searchInput, { placeholder });
+      } else {
+        this.searchInput.removeAttribute("placeholder");
+      }
+    }
     this.updateDisplayValue();
   }
 
@@ -839,7 +1247,8 @@ export default class Select {
       this.close();
     } else {
       removeClass(this.container, `${this.prefix}select--disabled`);
-      setAttr(this.trigger, { disabled: "false" });
+      // disabled 是布尔属性，写 "false" 依然是禁用态，必须移除
+      this.trigger.removeAttribute("disabled");
     }
     this.updateDisplayValue();
   }
@@ -858,6 +1267,226 @@ export default class Select {
     return this.container;
   }
 
+  /**
+   * 输出与实例 DOM 等价的静态标记，供 SSR / 静态站点首屏渲染使用。
+   * 宿主拿到字符串后可直接插入页面，水合时用真实实例替换该节点即可。
+   */
+  static renderStatic(options: SelectOptions = {}): string {
+    const opts = {
+      value: undefined,
+      items: [],
+      placeholder: "",
+      disabled: false,
+      size: "default",
+      prefix: DEFAULT_PREFIX,
+      clearable: true,
+      tooltip: true,
+      filterable: false,
+      remote: false,
+      ...options,
+    } as SelectOptions;
+
+    const p = opts.prefix || DEFAULT_PREFIX;
+    const items = opts.items || [];
+    const currentValue = opts.value;
+    const isEmpty = currentValue === undefined || currentValue === "";
+    const disabled = Boolean(opts.disabled || opts.attrs?.disabled);
+    const isOpen = opts.open === true;
+    // 展开态下高亮项与 open() 的取值规则保持一致
+    const selectedIndex = items.findIndex(
+      (item) => item.value === currentValue && !item.disabled
+    );
+    const activeIndex = isOpen && items.length > 0
+      ? selectedIndex >= 0
+        ? selectedIndex
+        : 0
+      : -1;
+    const listboxId = `${p}select-listbox-${++selectUid}`;
+
+    // 容器
+    const containerClasses = [
+      `${p}select`,
+      `${p}select--${opts.size || "default"}`,
+      ...normalizeClassName(opts.className),
+      ...readClassName(opts.attrs?.class),
+      ...readClassName(opts.attrs?.className),
+    ];
+    if (disabled) containerClasses.push(`${p}select--disabled`);
+    if (isOpen) containerClasses.push(`${p}select--open`);
+    const rootAttrs: Record<string, unknown> = {
+      class: Array.from(new Set(containerClasses)).join(" "),
+    };
+
+    const matched = items.find((item) => item.value === currentValue);
+    const position = opts.searchPosition || "trigger";
+    // 搜索框在触发器内时，触发器是 div + input（button 不能嵌套 input）
+    const triggerSearch = Boolean(opts.filterable) && position !== "dropdown";
+    // all 模式在浮层顶部再渲染一个搜索框
+    const dropdownSearch = Boolean(opts.filterable) && position !== "trigger";
+
+    // 触发器
+    const triggerAttrs: Record<string, unknown> = {
+      class: triggerSearch ? `${p}select__input` : `${p}select__trigger`,
+      role: "combobox",
+      "aria-haspopup": "listbox",
+      "aria-expanded": String(isOpen),
+      "aria-controls": listboxId,
+      "aria-label": opts.placeholder || "Select",
+    };
+    if (triggerSearch) {
+      // 输入框即搜索框：属性直接落在 input 上
+      triggerAttrs.type = "text";
+      triggerAttrs.autocomplete = "off";
+      triggerAttrs["aria-autocomplete"] = "list";
+      triggerAttrs.placeholder = opts.placeholder || "";
+      triggerAttrs.value = isEmpty
+        ? ""
+        : toPlainLabel(matched ? matched.label : currentValue);
+    } else {
+      triggerAttrs.type = "button";
+    }
+    if (opts.required) {
+      triggerAttrs["aria-required"] = "true";
+      triggerAttrs["aria-invalid"] = String(isEmpty);
+    }
+    if (isOpen && activeIndex >= 0) {
+      triggerAttrs["aria-activedescendant"] = `${listboxId}-option-${activeIndex}`;
+    }
+    if (disabled) triggerAttrs.disabled = "true";
+
+    Object.entries(opts.attrs || {}).forEach(([key, value]) => {
+      if (key === "class" || key === "className" || key === "disabled") return;
+      triggerAttrs[key] = value;
+      // aria-* 同时镜像到根节点，与运行时一致
+      if (key.startsWith("aria-")) rootAttrs[key] = value;
+    });
+
+    const valueClasses = [`${p}select__value`];
+    if (isEmpty) {
+      valueClasses.push(`${p}select__value--placeholder`);
+    } else if (matched && isRichOption(matched)) {
+      valueClasses.push(`${p}select__value--rich`);
+    }
+    const valueHTML = isEmpty
+      ? escapeHTML(opts.placeholder || "")
+      : renderOptionContent(
+          matched ? matched.label : currentValue,
+          matched?.html
+        );
+
+    const clearHidden = !opts.clearable || isEmpty || disabled;
+    const clearHTML = `<span class="${p}select__clear${
+      clearHidden ? ` ${p}select__clear--hidden` : ""
+    }" aria-hidden="true">${closeIcon(`${p}select__clear-icon`, 12, p)}</span>`;
+    const arrowHTML = `<span class="${p}select__arrow">${downArrowIcon(
+      `${p}select__arrow-icon`,
+      12,
+      p
+    )}</span>`;
+
+    const triggerHTML = triggerSearch
+      ? `<div class="${p}select__trigger ${p}select__trigger--input"><input ${serializeAttrs(
+          triggerAttrs
+        )} />${clearHTML}${arrowHTML}</div>`
+      : `<button ${serializeAttrs(
+          triggerAttrs
+        )}><span class="${valueClasses.join(
+          " "
+        )}">${valueHTML}</span>${clearHTML}${arrowHTML}</button>`;
+
+    // 下拉
+    const dropdownClasses = [`${p}select__dropdown`];
+    if (isOpen) dropdownClasses.push(`${p}select__dropdown--open`);
+    if (opts.popperClass) dropdownClasses.push(opts.popperClass);
+    if (opts.dropdownClass) dropdownClasses.push(opts.dropdownClass);
+    const dropdownAttrs: Record<string, unknown> = {
+      class: Array.from(new Set(dropdownClasses)).join(" "),
+      role: "listbox",
+      id: listboxId,
+      "aria-label": opts.placeholder || "Options",
+    };
+
+    const dropdownParts: string[] = [];
+
+    // 搜索框固定在浮层顶部（只放在触发器里时不需要）
+    if (dropdownSearch) {
+      const searchAttrs: Record<string, unknown> = {
+        class: `${p}select__search-input`,
+        type: "text",
+        role: "combobox",
+        autocomplete: "off",
+        "aria-autocomplete": "list",
+        "aria-expanded": "true",
+        "aria-controls": listboxId,
+        "aria-label": "Search options",
+        placeholder: opts.placeholder || "",
+      };
+      dropdownParts.push(
+        `<div class="${p}select__search" role="presentation"><input ${serializeAttrs(
+          searchAttrs
+        )} /></div>`
+      );
+    }
+
+    if (opts.loading) {
+      dropdownParts.push(
+        `<div class="${p}select__loading" role="presentation">${escapeHTML(
+          opts.loadingText || opts.emptyText || "加载中..."
+        )}</div>`
+      );
+    } else if (items.length === 0) {
+      dropdownParts.push(
+        `<div class="${p}select__empty" role="presentation">${escapeHTML(
+          opts.emptyText || "暂无数据"
+        )}</div>`
+      );
+    } else {
+      dropdownParts.push(
+        ...items.map((item, index) => {
+          const optionClasses = [`${p}select__option`];
+          if (isRichOption(item)) optionClasses.push(`${p}select__option--rich`);
+          if (item.value === currentValue && !item.disabled) {
+            optionClasses.push(`${p}select__option--selected`);
+          }
+          if (item.disabled) optionClasses.push(`${p}select__option--disabled`);
+          if (index === activeIndex) {
+            optionClasses.push(`${p}select__option--active`);
+          }
+          const optionAttrs: Record<string, unknown> = {
+            class: optionClasses.join(" "),
+            role: "option",
+            id: `${listboxId}-option-${index}`,
+            "data-select-index": String(index),
+            "aria-selected": String(
+              item.value === currentValue && !item.disabled
+            ),
+          };
+          if (item.disabled) optionAttrs["aria-disabled"] = "true";
+          return `<div ${serializeAttrs(
+            optionAttrs
+          )}>${renderOptionContent(item.label, item.html)}</div>`;
+        })
+      );
+    }
+
+    const dropdownHTML = `<div ${serializeAttrs(
+      dropdownAttrs
+    )}>${dropdownParts.join("")}</div>`;
+
+    // 表单提交用的隐藏 input
+    const hiddenHTML = opts.name
+      ? `<input ${serializeAttrs({
+          type: "hidden",
+          name: opts.name,
+          value: isEmpty ? "" : String(currentValue),
+        })} />`
+      : "";
+
+    return `<div ${serializeAttrs(
+      rootAttrs
+    )}>${hiddenHTML}${triggerHTML}${dropdownHTML}</div>`;
+  }
+
   public destroy() {
     this.close();
     this.unbindClickOutside();
@@ -865,11 +1494,35 @@ export default class Select {
       clearTimeout(this.typeaheadTimer);
       this.typeaheadTimer = null;
     }
+    if (this.searchTimer) {
+      clearTimeout(this.searchTimer);
+      this.searchTimer = null;
+    }
+    if (this.searchInput) {
+      off(this.searchInput, "input", this.handleSearchInput);
+      off(
+        this.searchInput,
+        "keydown",
+        this.handleSearchKeydown as EventListener
+      );
+    }
+    if (this.input) {
+      // 触发器输入框同时挂了搜索输入监听
+      off(this.input, "input", this.handleSearchInput);
+    }
     if (this.trigger) {
-      off(this.trigger, "click", this.handleTriggerClick);
+      off(this.wrapper || this.trigger, "click", this.handleTriggerClick);
+      off(
+        this.wrapper || this.trigger,
+        "mouseenter",
+        this.handleTriggerMouseEnter
+      );
+      off(
+        this.wrapper || this.trigger,
+        "mouseleave",
+        this.handleTriggerMouseLeave
+      );
       off(this.trigger, "keydown", this.handleKeydown as EventListener);
-      off(this.trigger, "mouseenter", this.handleTriggerMouseEnter);
-      off(this.trigger, "mouseleave", this.handleTriggerMouseLeave);
       off(this.trigger, "focus", this.handleTriggerFocus);
       off(this.trigger, "blur", this.handleTriggerBlur);
     }
@@ -896,11 +1549,18 @@ export default class Select {
     this.hiddenInput = null;
     this.appendContainer = null;
     this.container = null;
+    this.wrapper = null;
     this.trigger = null;
+    this.input = null;
     this.valueText = null;
     this.clearNode = null;
     this.dropdown = null;
     this.optionNodes = [];
     this.appliedAttrs = {};
+    this.searchInput = null;
+    this.stateNode = null;
+    this.query = "";
+    this.allItems = [];
+    this.items = [];
   }
 }

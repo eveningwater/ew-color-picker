@@ -14,6 +14,9 @@ import {
   checkIcon,
   applyExtraAttrs,
   normalizeClassName,
+  readClassName,
+  escapeHTML,
+  serializeAttrs,
   type AttrRecord,
 } from "@ew-color-picker/utils";
 
@@ -44,6 +47,40 @@ export interface CheckboxOptions {
 // 默认半选图标：一条横杠
 const createIndeterminateIcon = (prefix: string) =>
   `<svg class="${prefix}checkbox__indeterminate-icon" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+
+// 根节点类名：DOM 渲染与 renderStatic 共用，避免两边不一致
+const resolveCheckboxClasses = (
+  options: CheckboxOptions,
+  state: { checked: boolean; indeterminate: boolean }
+): string[] => {
+  const p = options.prefix || DEFAULT_PREFIX;
+  const classes = [`${p}checkbox`, `${p}checkbox--${options.size || "default"}`];
+  classes.push(
+    ...normalizeClassName(options.className),
+    ...readClassName(options.attrs?.class),
+    ...readClassName(options.attrs?.className)
+  );
+  if (state.checked) classes.push(`${p}checkbox--checked`);
+  if (state.indeterminate) classes.push(`${p}checkbox--indeterminate`);
+  if (options.disabled) classes.push(`${p}checkbox--disabled`);
+  return Array.from(new Set(classes));
+};
+
+// 勾选 / 半选图标，静态输出用于 SSR 首屏
+const resolveCheckboxIcon = (
+  options: CheckboxOptions,
+  state: { indeterminate: boolean }
+): string => {
+  const p = options.prefix || DEFAULT_PREFIX;
+  if (!state.indeterminate) return checkIcon(`${p}checkbox__check-icon`, 10, p);
+
+  const custom = options.indeterminateIcon;
+  if (typeof custom === "string") return custom;
+  if (typeof HTMLElement !== "undefined" && custom instanceof HTMLElement) {
+    return custom.outerHTML;
+  }
+  return createIndeterminateIcon(p);
+};
 
 export default class Checkbox {
   private options: CheckboxOptions;
@@ -103,11 +140,13 @@ export default class Checkbox {
     const p = this.prefix;
 
     this.container = create<HTMLLabelElement>("label");
-    addClass(this.container, `${p}checkbox`);
-    addClass(this.container, `${p}checkbox--${this.options.size}`);
-    normalizeClassName(this.options.className).forEach((className) => {
-      addClass(this.container!, className);
-    });
+    addClass(
+      this.container,
+      resolveCheckboxClasses(this.options, {
+        checked: this.currentChecked,
+        indeterminate: this.currentIndeterminate,
+      })
+    );
 
     // 保留原生 input 语义与键盘操作，仅隐藏其外观
     this.input = create<HTMLInputElement>("input");
@@ -294,6 +333,67 @@ export default class Checkbox {
 
   public getElement(): HTMLLabelElement | null {
     return this.container;
+  }
+
+  /**
+   * 输出与实例 DOM 等价的静态标记，供 SSR / 静态站点首屏渲染使用。
+   * 宿主拿到字符串后可直接插入页面，水合时用真实实例替换该节点即可。
+   */
+  static renderStatic(options: CheckboxOptions = {}): string {
+    const opts = {
+      checked: false,
+      indeterminate: false,
+      label: "",
+      disabled: false,
+      size: "default",
+      prefix: DEFAULT_PREFIX,
+      ...options,
+    } as CheckboxOptions;
+
+    const p = opts.prefix || DEFAULT_PREFIX;
+    const checked = Boolean(opts.checked);
+    const indeterminate = Boolean(opts.indeterminate);
+
+    const inputAttrs: Record<string, unknown> = {
+      class: `${p}checkbox__input`,
+      type: "checkbox",
+      // 原生 input 无法表达半选，用 aria-checked 输出 mixed
+      "aria-checked": indeterminate ? "mixed" : String(checked),
+    };
+    if (opts.name) inputAttrs.name = opts.name;
+    if (opts.value !== undefined) inputAttrs.value = opts.value;
+    if (opts.required) inputAttrs.required = "true";
+    if (checked) inputAttrs.checked = true;
+    if (opts.disabled) inputAttrs.disabled = true;
+
+    // 透传属性写到 input，aria-* / data-* 同时镜像到根节点
+    const rootAttrs: Record<string, unknown> = {
+      class: resolveCheckboxClasses(opts, { checked, indeterminate }).join(" "),
+    };
+    Object.entries(opts.attrs || {}).forEach(([key, value]) => {
+      if (key === "class" || key === "className" || key === "disabled") return;
+      inputAttrs[key] = value;
+      if (key.startsWith("aria-") || key.startsWith("data-")) {
+        rootAttrs[key] = value;
+      }
+    });
+
+    const label = opts.label;
+    const labelHTML =
+      typeof label === "string"
+        ? opts.html
+          ? label
+          : escapeHTML(label)
+        : typeof HTMLElement !== "undefined" && label instanceof HTMLElement
+          ? label.outerHTML
+          : escapeHTML(label ?? "");
+
+    return `<label ${serializeAttrs(
+      rootAttrs
+    )}><input ${serializeAttrs(inputAttrs)} /><span class="${p}checkbox__box">${resolveCheckboxIcon(
+      opts,
+      { indeterminate }
+    )}</span><span class="${p}checkbox__label">${labelHTML}</span></label>`;
   }
 
   public destroy() {

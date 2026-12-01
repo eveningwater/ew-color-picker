@@ -23,6 +23,29 @@ import '@ew-color-picker/style/dist/index.css'
 import '@ew-color-picker/style/dist/input-number.css'
 ```
 
+## SSR 首屏静态标记
+
+除了延迟挂载，`Button`、`Input`、`InputNumber`、`Select`、`Checkbox` 五个独立组件还提供 `renderStatic(options)`：没有 `document` 时也能输出与真实实例 DOM 一致的静态标记，用于服务端拼首屏 HTML。
+
+```ts
+import Button from '@ew-color-picker/button'
+import Input from '@ew-color-picker/input'
+import Select from '@ew-color-picker/select'
+
+// 服务端：直接拼接字符串
+const html = [
+  Button.renderStatic({ text: '确定', type: 'primary' }),
+  Input.renderStatic({ value: 'abc', clearable: true }),
+  Select.renderStatic({ items: [{ label: '线性', value: 'linear' }], value: 'linear' }),
+].join('')
+
+// 浏览器：水合时用真实实例替换服务端节点，避免重复绑定事件
+const instance = new Select({ items })
+container.replaceChildren(instance.getElement()!)
+```
+
+`renderStatic` 与实例共用同一份类名计算逻辑，输出包含完整的 ARIA 语义；文本默认转义，只有显式 `html: true` 的富内容才按 HTML 原样输出。
+
 ## 官方封装包
 
 ```bash

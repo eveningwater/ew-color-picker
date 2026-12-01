@@ -57,6 +57,50 @@ new Select.Select({
 
 > `value` 始终是绑定的数据（用于比较与回传），不参与渲染，因此不要把 HTML 放进 `value`。
 
+## 搜索
+
+`filterable: true` 默认把搜索框直接放进触发器的值区域（与 antd / element-plus 一致）：聚焦即展开、直接键入过滤，关闭后输入框回显选中项文案。此时触发器由 `div` + `input` 组成——`button` 里嵌套 `input` 属于非法交互嵌套。
+
+需要用「下拉层顶部单独搜索框」的老形态时传 `searchPosition: 'dropdown'`；传 `'all'` 则两处同时出现，并共用同一个关键词（在任意一处输入，另一处同步）。
+
+默认按 `label` 文本做不区分大小写包含匹配；需要别的匹配方式时传 `filterMethod`。`filterMethod` 收到的是**原始关键词**（保留首尾空白），归一化由调用方决定；只含空白的关键词视为未搜索，直接展示全量：
+
+```ts
+new Select.Select({
+  filterable: true,
+  items,
+  // 返回 true 表示命中
+  filterMethod: (query, option) => String(option.value).startsWith(query),
+})
+```
+
+数据来自接口时用远程搜索：`remote: true` 时组件不做本地过滤，只在关键词变化后按 `searchDelay`（默认 300ms）防抖回调 `onSearch`，拿到结果后用 `setItems()` 回填，请求期间用 `setLoading(true)` 展示加载态。
+
+```ts
+const select = new Select.Select({
+  filterable: true,
+  remote: true,
+  loadingText: '正在搜索…',
+  noMatchText: '没有匹配的选项',
+  onSearch: async (query) => {
+    select.setLoading(true)
+    const list = await fetchOptions(query)
+    select.setItems(list)
+    select.setLoading(false)
+  },
+})
+```
+
+搜索框复用了下拉层的键盘操作：<kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> 移动、<kbd>Enter</kbd> 选中、<kbd>Escape</kbd> 关闭并把焦点退回触发器。关闭下拉层时关键词会被清空，下次打开回到全量数据。
+
+两种位置的选择：
+
+| `searchPosition` | 交互 | 适用 |
+| --- | --- | --- |
+| `'trigger'`（默认） | 在值区域直接输入，下拉只剩选项 | 选项多、以搜索为主的场景 |
+| `'dropdown'` | 下拉顶部单独搜索框，触发器仍是 `button` | 需要保留纯展示型触发器，或已有样式强依赖 `button` |
+| `'all'` | 两处都有，关键词双向同步 | 既要值区域可搜，又希望下拉里能再次聚焦输入 |
+
 ## 配置项
 
 | 配置 | 类型 | 默认值 | 说明 |
@@ -121,6 +165,14 @@ import { Select } from '@ew-color-picker/select'
 | `open` | `boolean` | - |
 | `emptyText` | `string` | `'暂无数据'` |
 | `loading` | `boolean` | `false` |
+| `loadingText` | `string` | `'加载中...'` |
+| `noMatchText` | `string` | `'无匹配项'` |
+| `filterable` | `boolean` | `false` |
+| `filterMethod` | `(query, option) => boolean` | - |
+| `remote` | `boolean` | `false` |
+| `onSearch` | `(query: string) => void` | - |
+| `searchDelay` | `number` | `300` |
+| `searchPosition` | `'trigger' \| 'dropdown' \| 'all'` | `'trigger'` |
 | `className` | `string \| string[]` | - |
 | `attrs` | `Record<string, string \| null>` | - |
 | `onChange` | `(value, option) => void` | - |
@@ -147,11 +199,17 @@ import { Select } from '@ew-color-picker/select'
 | `setPlaceholder` | `(text) => void` | 更新占位文案 |
 | `setClearable` | `(value) => void` | 切换清空按钮 |
 | `setAttrs` | `(attrs) => void` | 全量替换透传属性 |
+| `setLoading` | `(loading) => void` | 切换加载态，展开时立即反映在浮层里 |
+| `isLoading` | `() => boolean` | 当前是否处于加载态 |
+| `setQuery` | `(query) => void` | 设置搜索关键词并按规则过滤 |
+| `getQuery` | `() => string` | 当前搜索关键词 |
 | `open` / `close` | `() => void` | 打开 / 关闭下拉层 |
 | `setOpen` | `(open) => void` | 受控开关别名 |
 | `isDropdownOpen` | `() => boolean` | 下拉层是否打开 |
 | `getElement` | `() => HTMLElement` | 根节点 |
 | `destroy` | `() => void` | 解绑事件并移除节点 |
+
+静态渲染：`Select.renderStatic(options)` 返回与实例 DOM 等价的字符串，可在没有 `document` 的环境里拼首屏 HTML，水合时用真实实例替换该节点即可。
 
 ## 键盘与无障碍
 
@@ -159,7 +217,7 @@ import { Select } from '@ew-color-picker/select'
 | --- | --- |
 | <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | 打开下拉层，或在选项间移动 |
 | <kbd>Home</kbd> / <kbd>End</kbd> | 跳到第一个 / 最后一个可用选项 |
-| 字母键 | 跳转到首个匹配文本的选项 |
+| 字母键 | 未开启 `filterable` 时跳转到首个匹配文本的选项；`searchPosition: 'dropdown'` 时改为展开并写入搜索关键词，`trigger` 位置则由输入框原生接收 |
 | <kbd>Enter</kbd> | 选中当前高亮项 |
 | <kbd>Escape</kbd> | 关闭下拉层 |
 | <kbd>Tab</kbd> | 关闭并移出焦点 |

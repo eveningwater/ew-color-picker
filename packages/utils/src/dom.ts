@@ -180,6 +180,12 @@ export const normalizeClassName = (
   if (!className) return [];
   return (isArray(className) ? className : [className]).filter(Boolean);
 };
+
+// 宽松读取 className 选项：attrs.class 可能是任意类型，非字符串 / 数组一律忽略
+export const readClassName = (value: unknown): string[] =>
+  typeof value === "string" || isArray(value)
+    ? normalizeClassName(value as string | string[])
+    : [];
 export const $ = <T extends HTMLElement>(selector: string, el: HTMLElement | Document = document) =>
   el.querySelector<T>(selector);
 export const $$ = <T extends HTMLElement>(selector: string, el: HTMLElement | Document = document) =>

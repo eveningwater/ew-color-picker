@@ -3,6 +3,7 @@ import { isString } from "./type";
 export * from "./assert";
 export * from "./type";
 export * from "./dom";
+export * from "./classnames";
 export * from "./clickOutside";
 export * from "./placement";
 export * from "./drag";

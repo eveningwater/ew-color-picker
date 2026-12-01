@@ -212,9 +212,13 @@ export function createPackageConfigs(pkgDir) {
         ...(spec.declaration === false ? { declaration: false } : {}),
       }),
       replace({
-        __DEV__: !minify,
+        // 只有 UMD 产物在构建期把环境判断折叠成常量（isDev 恒为 false）；
+        // ESM 产物保留 process.env.NODE_ENV 原文，交给宿主打包器替换成 production，
+        // 否则 ESM 使用者（Vite / webpack 生产构建）拿到的是恒为 true 的 __DEV__
+        ...(minify
+          ? { __DEV__: false, 'process.env.NODE_ENV': 'production' }
+          : {}),
         __EW_VERSION__: JSON.stringify(pkgVersion),
-        'process.env.NODE_ENV': minify ? 'production' : 'development',
         preventAssignment: true,
       }),
       pruneForeignDeclarations(pkgDir),

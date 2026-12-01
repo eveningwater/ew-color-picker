@@ -12,6 +12,9 @@ import {
   DEFAULT_PREFIX,
   applyExtraAttrs,
   normalizeClassName,
+  readClassName,
+  escapeHTML,
+  serializeAttrs,
   type AttrRecord,
 } from "@ew-color-picker/utils";
 
@@ -37,6 +40,43 @@ const SIZE_ALIAS: Record<string, string> = {
   md: "default",
   medium: "default",
   lg: "large",
+};
+
+// 归一化尺寸，别名统一映射成标准尺寸
+const normalizeButtonSize = (size?: ButtonSize): string =>
+  SIZE_ALIAS[size || "default"] || size || "default";
+
+// 根节点类名：DOM 渲染与 renderStatic 共用同一份，避免两边不一致
+const resolveButtonClasses = (options: ButtonComponentOptions): string[] => {
+  const p = options.prefix || DEFAULT_PREFIX;
+  const classes = [
+    `${p}button`,
+    `${p}button--${options.type || "default"}`,
+    `${p}button--${normalizeButtonSize(options.size)}`,
+  ];
+  if (options.block) classes.push(`${p}button--block`);
+  classes.push(...normalizeClassName(options.className));
+  classes.push(
+    ...readClassName(options.attrs?.class),
+    ...readClassName(options.attrs?.className)
+  );
+  if (options.disabled) classes.push(`${p}button--disabled`);
+  // 不同来源可能产生重复类名，去重后统一输出
+  return Array.from(new Set(classes));
+};
+
+// 文本内容：html 为真时原样输出，否则转义
+const resolveButtonContent = (options: ButtonComponentOptions): string => {
+  const text = options.text;
+  if (text === undefined || text === null) return "";
+  if (typeof text === "string") {
+    return options.html ? text : escapeHTML(text);
+  }
+  // 服务端没有 HTMLElement，此时退化成字符串输出
+  if (typeof HTMLElement !== "undefined" && text instanceof HTMLElement) {
+    return text.outerHTML;
+  }
+  return escapeHTML(text);
 };
 
 export interface ButtonComponentOptions {
@@ -116,25 +156,11 @@ export default class Button {
     return this;
   }
 
-  private normalizeSize(size?: ButtonSize): string {
-    return SIZE_ALIAS[size || "default"] || size || "default";
-  }
-
   private createElements() {
-    const p = this.prefix;
-
     this.button = this.options.href
       ? create<HTMLAnchorElement>("a")
       : create<HTMLButtonElement>("button");
-    addClass(this.button, `${p}button`);
-    addClass(this.button, `${p}button--${this.options.type}`);
-    addClass(this.button, `${p}button--${this.normalizeSize(this.options.size)}`);
-    if (this.options.block) {
-      addClass(this.button, `${p}button--block`);
-    }
-    normalizeClassName(this.options.className).forEach((className) => {
-      addClass(this.button!, className);
-    });
+    addClass(this.button, resolveButtonClasses(this.options));
 
     if (this.isLink) {
       setAttr(this.button, { href: this.options.href });
@@ -249,10 +275,10 @@ export default class Button {
     if (!this.button) return;
     removeClass(
       this.button,
-      `${this.prefix}button--${this.normalizeSize(this.options.size)}`
+      `${this.prefix}button--${normalizeButtonSize(this.options.size)}`
     );
     this.options.size = size;
-    addClass(this.button, `${this.prefix}button--${this.normalizeSize(size)}`);
+    addClass(this.button, `${this.prefix}button--${normalizeButtonSize(size)}`);
   }
 
   public setBlock(block: boolean) {
@@ -280,6 +306,59 @@ export default class Button {
 
   public isDisabled(): boolean {
     return Boolean(this.options.disabled);
+  }
+
+  /**
+   * 输出与实例 DOM 等价的静态标记，供 SSR / 静态站点首屏渲染使用。
+   * 宿主拿到字符串后可直接插入页面，水合时用真实实例替换该节点即可。
+   */
+  static renderStatic(options: ButtonComponentOptions = {}): string {
+    const opts = {
+      text: "",
+      type: "default",
+      size: "default",
+      disabled: false,
+      block: false,
+      nativeType: "button",
+      prefix: DEFAULT_PREFIX,
+      ...options,
+    } as ButtonComponentOptions;
+    const isLink = Boolean(opts.href);
+
+    const attrs: Record<string, unknown> = {
+      class: resolveButtonClasses(opts).join(" "),
+    };
+
+    if (isLink) {
+      attrs.href = opts.href;
+      if (opts.target) attrs.target = opts.target;
+      if (opts.rel) attrs.rel = opts.rel;
+      // 链接没有原生 disabled，与运行时保持一致用 aria-disabled 表达
+      if (opts.disabled) {
+        attrs["aria-disabled"] = "true";
+        attrs.tabindex = "-1";
+      }
+    } else {
+      attrs.type = opts.nativeType || "button";
+      if (opts.disabled) attrs.disabled = true;
+    }
+
+    // 透传属性，class / disabled 已由上面的逻辑处理
+    Object.entries(opts.attrs || {}).forEach(([key, value]) => {
+      if (key === "class" || key === "className" || key === "disabled") return;
+      if (key === "style") {
+        if (value !== null && value !== undefined && value !== "") {
+          attrs.style = value;
+        }
+        return;
+      }
+      attrs[key] = value;
+    });
+
+    const tag = isLink ? "a" : "button";
+    return `<${tag} ${serializeAttrs(attrs)}>${resolveButtonContent(
+      opts
+    )}</${tag}>`;
   }
 
   public getElement(): HTMLElement | null {

@@ -5,6 +5,29 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.24
+
+### Features
+
+- `Select` now supports search: with `filterable` the search box goes into the trigger's value area by default (`searchPosition: 'trigger'`) — focus opens, typing filters, closing restores the label; pass `searchPosition: 'dropdown'` for a search box at the top of the dropdown
+- Local filtering matches option text case-insensitively by default, `filterMethod` allows custom matching; `filterMethod` receives the raw keyword, so normalisation is up to the caller, and a whitespace-only keyword counts as "no search"
+- New `searchPosition: 'all'`: renders the search box both in the trigger and at the top of the dropdown, with the keyword mirrored between them
+- `Select` now supports remote search: with `remote` there is no local filtering, `onSearch` is debounced by `searchDelay` (300ms by default) and data is fed back through `setItems`; `setLoading` / `loadingText` show the loading state
+- `Select` now supports keyboard search: in the `trigger` position the input handles characters natively; in the `dropdown` position typing on the trigger opens the dropdown and fills the keyword. ↑/↓ move, Enter selects and Esc closes
+- `Select` adds `noMatchText` for the no-match state, kept separate from `emptyText`; new `setQuery` / `getQuery` / `isLoading` methods
+- `Button`, `Input`, `InputNumber`, `Select` and `Checkbox` add `renderStatic(options)`: environments without `document` can output markup matching the instance DOM, which enables server-side rendering of the first screen
+- `utils` adds `escapeHTML`, `serializeAttrs` and `readClassName`
+
+### Fixes
+
+- `@ew-color-picker/utils` now exports `classnames`: previously it was only reachable through a deep import of `@ew-color-picker/utils/src/classnames`, so downstream packages could not use it from the package entry
+- ESM bundles no longer fold `__DEV__` into a constant at build time; the host bundler decides at runtime via `process.env.NODE_ENV`, fixing debug logs leaking into production builds. UMD bundles keep folding at build time
+
+### Tests
+
+- Added static markup consistency tests: the structure parsed from `renderStatic` is compared layer by layer with the real instance DOM, covering default, disabled, rich content and pass-through attributes
+- Added `Select` search tests: local filtering, custom filtering, no-match text, keyboard search, reset on close, remote debounce and loading state
+
 ## 2.0.23
 
 ### Fixes

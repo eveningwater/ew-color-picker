@@ -12,6 +12,9 @@ import {
   DEFAULT_PREFIX,
   applyExtraAttrs,
   normalizeClassName,
+  readClassName,
+  escapeHTML,
+  serializeAttrs,
   type AttrRecord,
 } from "@ew-color-picker/utils";
 import { upArrowIcon, downArrowIcon } from "@ew-color-picker/utils";
@@ -277,6 +280,171 @@ function padDecimal(text: string, precision: number): string {
   return `${int}.${frac.padEnd(precision, "0")}`;
 }
 
+// 默认清除图标，与运行时保持一致
+const DEFAULT_CLEAR_ICON = `<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+
+// 是否为横向步进布局：− 值 ＋ 单行排布，拨轮模式不适用
+const isHorizontalControls = (options: InputNumberOptions): boolean =>
+  options.controlsPosition === "horizontal" &&
+  options.controls !== false &&
+  options.mode !== "spinner";
+
+// 根节点类名：DOM 渲染与 renderStatic 共用，避免两边不一致
+const resolveInputNumberClasses = (options: InputNumberOptions): string[] => {
+  const p = options.prefix || DEFAULT_PREFIX;
+  // antd v6 的 medium 与默认尺寸等价
+  const size = options.size === "medium" ? "default" : options.size || "default";
+  const classes = [
+    `${p}input-number`,
+    `${p}input-number--${size}`,
+    `${p}input-number--${options.variant || "outlined"}`,
+  ];
+  if (options.mode === "spinner") classes.push(`${p}input-number--spinner`);
+  if (options.status) classes.push(`${p}input-number--${options.status}`);
+  if (isHorizontalControls(options)) {
+    classes.push(`${p}input-number--horizontal`);
+  }
+  classes.push(
+    ...normalizeClassName(options.className),
+    ...readClassName(options.attrs?.class),
+    ...readClassName(options.attrs?.className)
+  );
+  if (options.disabled) classes.push(`${p}input-number--disabled`);
+  if (options.readOnly) classes.push(`${p}input-number--readonly`);
+  return Array.from(new Set(classes));
+};
+
+// 步进按钮图标：横向布局用极简 − / ＋，右侧竖排用箭头
+const controlIconHTML = (
+  direction: "up" | "down",
+  horizontal: boolean,
+  iconClass: string,
+  prefix: string
+): string => {
+  if (horizontal) {
+    const path =
+      direction === "up"
+        ? `<path d="M2.5 6h7M6 2.5v7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>`
+        : `<path d="M2.5 6h7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>`;
+    return `<svg class="${iconClass}" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">${path}</svg>`;
+  }
+  return direction === "up"
+    ? upArrowIcon(iconClass, undefined, prefix)
+    : downArrowIcon(iconClass, undefined, prefix);
+};
+
+// allowClear 支持布尔与配置对象，DOM 与静态输出共用
+const resolveClearConfig = (
+  allowClear: InputNumberOptions["allowClear"]
+): Required<Pick<InputNumberAllowClearConfig, "disabled" | "label" | "tabIndex">> &
+  Pick<InputNumberAllowClearConfig, "clearIcon"> => {
+  if (!allowClear) {
+    return { disabled: true, label: "Clear", tabIndex: -1, clearIcon: undefined };
+  }
+  if (allowClear === true) {
+    return { disabled: false, label: "Clear", tabIndex: 0, clearIcon: undefined };
+  }
+  return {
+    disabled: Boolean(allowClear.disabled),
+    label: allowClear.label || "Clear",
+    tabIndex:
+      typeof allowClear.tabIndex === "number" ? allowClear.tabIndex : 0,
+    clearIcon: allowClear.clearIcon,
+  };
+};
+
+// 内容片段：字符串按纯文本输出，节点输出自身标记
+const resolveStaticContent = (content?: string | HTMLElement): string => {
+  if (content === undefined || content === null) return "";
+  if (typeof content === "string") return escapeHTML(content);
+  if (typeof HTMLElement !== "undefined" && content instanceof HTMLElement) {
+    return content.outerHTML;
+  }
+  return escapeHTML(content);
+};
+
+// 按运行时的归一化规则推算初始值，供静态输出使用
+const resolveStaticNumberValue = (
+  options: InputNumberOptions
+): { value: number | null; text: string | null; precision: number } => {
+  const raw =
+    options.value !== undefined && options.value !== null
+      ? options.value
+      : options.defaultValue !== undefined && options.defaultValue !== null
+        ? options.defaultValue
+        : null;
+
+  const step = Number(options.step);
+  const stepValue = Number.isFinite(step) && step !== 0 ? step : 1;
+
+  if (raw === null || raw === "") {
+    return {
+      value: null,
+      text: null,
+      precision:
+        typeof options.precision === "number"
+          ? options.precision
+          : decimalPlaces(stepValue),
+    };
+  }
+
+  if (options.stringMode) {
+    const text = String(raw);
+    return {
+      value: Number(text),
+      text,
+      precision:
+        typeof options.precision === "number"
+          ? options.precision
+          : Math.max(decimalPlaces(stepValue), decimalPlaces(Number(text))),
+    };
+  }
+
+  let num = Number(raw);
+  if (Number.isNaN(num)) return { value: null, text: null, precision: decimalPlaces(stepValue) };
+
+  const min = options.min ?? -Infinity;
+  const max = options.max ?? Infinity;
+  num = Math.min(Math.max(num, min), max);
+  const precision =
+    typeof options.precision === "number"
+      ? options.precision
+      : Math.max(decimalPlaces(stepValue), decimalPlaces(num));
+  return { value: roundTo(num, precision), text: null, precision };
+};
+
+// 展示值：formatter 优先，其次按 precision 格式化，最后套用小数分隔符
+const formatStaticNumberValue = (
+  options: InputNumberOptions,
+  state: { value: number | null; text: string | null; precision: number }
+): string => {
+  const separator = options.decimalSeparator || ".";
+  const applySeparator = (text: string) =>
+    separator === "." ? text : text.split(".").join(separator);
+
+  if (options.stringMode) {
+    if (state.text === null) return "";
+    if (options.formatter) {
+      const formatted = options.formatter(state.text, {
+        userTyping: false,
+        input: "",
+      });
+      return typeof formatted === "string" ? formatted : state.text;
+    }
+    return applySeparator(state.text);
+  }
+
+  if (state.value === null) return "";
+  if (options.formatter) {
+    const formatted = options.formatter(state.value, {
+      userTyping: false,
+      input: "",
+    });
+    return typeof formatted === "string" ? formatted : String(state.value);
+  }
+  return applySeparator(state.value.toFixed(state.precision));
+};
+
 export default class InputNumber {
   private options: InputNumberOptions;
   private container: HTMLElement | null = null;
@@ -349,23 +517,8 @@ export default class InputNumber {
   }
 
   // allowClear 支持布尔与配置对象
-  private get clearConfig(): Required<
-    Pick<InputNumberAllowClearConfig, "disabled" | "label" | "tabIndex">
-  > &
-    Pick<InputNumberAllowClearConfig, "clearIcon"> {
-    const allowClear = this.options.allowClear;
-    if (!allowClear) {
-      return { disabled: true, label: "Clear", tabIndex: -1 };
-    }
-    if (allowClear === true) {
-      return { disabled: false, label: "Clear", tabIndex: 0 };
-    }
-    return {
-      disabled: Boolean(allowClear.disabled),
-      label: allowClear.label || "Clear",
-      tabIndex: typeof allowClear.tabIndex === "number" ? allowClear.tabIndex : 0,
-      clearIcon: allowClear.clearIcon,
-    };
+  private get clearConfig() {
+    return resolveClearConfig(this.options.allowClear);
   }
 
   constructor(options: InputNumberOptions = {}) {
@@ -412,29 +565,10 @@ export default class InputNumber {
     const p = this.prefix;
 
     this.container = create<HTMLDivElement>("div");
-    addClass(this.container, `${p}input-number`);
-    // antd v6 的 medium 与默认尺寸等价
-    const size = this.options.size === "medium" ? "default" : this.options.size;
-    addClass(this.container, `${p}input-number--${size}`);
-    addClass(
-      this.container,
-      `${p}input-number--${this.options.variant || "outlined"}`
-    );
-    if (this.options.mode === "spinner") {
-      addClass(this.container, `${p}input-number--spinner`);
-    }
-    if (this.options.status) {
-      addClass(this.container, `${p}input-number--${this.options.status}`);
-    }
+    addClass(this.container, resolveInputNumberClasses(this.options));
 
     // 横向步进：− 值 ＋ 单行排布，无输入框的拨轮模式不适用
-    const horizontalControls =
-      this.options.controlsPosition === "horizontal" &&
-      this.options.controls !== false &&
-      this.options.mode !== "spinner";
-    if (horizontalControls) {
-      addClass(this.container, `${p}input-number--horizontal`);
-    }
+    const horizontalControls = isHorizontalControls(this.options);
 
     if (this.options.addonBefore) {
       const addon = create<HTMLSpanElement>("span");
@@ -470,9 +604,6 @@ export default class InputNumber {
     if (this.options.name) setAttr(this.input, { name: this.options.name });
     insertNode(this.container, this.input);
 
-    normalizeClassName(this.options.className).forEach((className) => {
-      addClass(this.container!, className);
-    });
     this.applyAttrs();
 
     // 拨轮模式：隐藏输入框，用滚动列表承载取值
@@ -501,7 +632,7 @@ export default class InputNumber {
           html: typeof clearConfig.clearIcon === "string",
         });
       } else {
-        this.clearButton.innerHTML = `<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+        this.clearButton.innerHTML = DEFAULT_CLEAR_ICON;
       }
       insertNode(this.container, this.clearButton);
     }
@@ -701,19 +832,13 @@ export default class InputNumber {
 
     if (custom) {
       setContent(button, custom, { html: typeof custom === "string" });
-    } else if (this.options.controlsPosition === "horizontal") {
-      // 横向步进用极简 − / ＋ 线条图标
-      const iconClass = `${p}input-number__icon`;
-      const path =
-        direction === "up"
-          ? `<path d="M2.5 6h7M6 2.5v7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>`
-          : `<path d="M2.5 6h7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>`;
-      button.innerHTML = `<svg class="${iconClass}" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">${path}</svg>`;
     } else {
-      button.innerHTML =
-        direction === "up"
-          ? upArrowIcon(`${p}input-number__icon`, undefined, p)
-          : downArrowIcon(`${p}input-number__icon`, undefined, p);
+      button.innerHTML = controlIconHTML(
+        direction,
+        isHorizontalControls(this.options),
+        `${p}input-number__icon`,
+        p
+      );
     }
     return button;
   }
@@ -1317,6 +1442,154 @@ export default class InputNumber {
 
   public getElement(): HTMLElement | null {
     return this.container;
+  }
+
+  /**
+   * 输出与实例 DOM 等价的静态标记，供 SSR / 静态站点首屏渲染使用。
+   * 拨轮模式依赖运行时的滚动布局，静态输出只保留输入框结构。
+   */
+  static renderStatic(options: InputNumberOptions = {}): string {
+    const opts = { ...DEFAULT_OPTIONS, ...options } as InputNumberOptions;
+    const p = opts.prefix || DEFAULT_PREFIX;
+    const state = resolveStaticNumberValue(opts);
+    const display = formatStaticNumberValue(opts, state);
+    const horizontalControls = isHorizontalControls(opts);
+    const interactiveDisabled = Boolean(opts.disabled || opts.readOnly);
+    const min = opts.min ?? -Infinity;
+    const max = opts.max ?? Infinity;
+
+    const inputAttrs: Record<string, unknown> = {
+      class: `${p}input-number__input${
+        opts.mode === "spinner" ? ` ${p}input-number__input--hidden` : ""
+      }`,
+      type: "text",
+      inputmode: "decimal",
+      placeholder: opts.placeholder ?? "",
+      role: "spinbutton",
+    };
+    if (display) inputAttrs.value = display;
+    if (opts.id) inputAttrs.id = opts.id;
+    if (opts.name) inputAttrs.name = opts.name;
+
+    // 透传属性，class / disabled 已由组件能力处理
+    Object.entries(opts.attrs || {}).forEach(([key, value]) => {
+      if (key === "class" || key === "className" || key === "disabled") return;
+      inputAttrs[key] = value;
+    });
+
+    // aria 状态在透传之后写入，与运行时的覆盖顺序保持一致
+    const ariaValue = opts.stringMode ? state.text : state.value;
+    if (ariaValue !== null && ariaValue !== undefined && !Number.isNaN(ariaValue)) {
+      inputAttrs["aria-valuenow"] = String(ariaValue);
+    }
+    if (Number.isFinite(min)) inputAttrs["aria-valuemin"] = String(min);
+    if (Number.isFinite(max)) inputAttrs["aria-valuemax"] = String(max);
+    inputAttrs["aria-disabled"] = String(Boolean(opts.disabled));
+    inputAttrs["aria-readonly"] = String(Boolean(opts.readOnly));
+    inputAttrs["aria-invalid"] = String(opts.status === "error");
+    if (opts.disabled) inputAttrs.disabled = true;
+    if (opts.readOnly) inputAttrs.readonly = true;
+
+    const controlButtonHTML = (direction: "up" | "down") => {
+      const config = opts.controls;
+      const custom =
+        config && typeof config === "object"
+          ? direction === "up"
+            ? config.upIcon
+            : config.downIcon
+          : undefined;
+      const icon =
+        typeof custom === "string"
+          ? custom
+          : controlIconHTML(
+              direction,
+              horizontalControls,
+              `${p}input-number__icon`,
+              p
+            );
+      const reached =
+        state.value !== null &&
+        (direction === "up" ? state.value >= max : state.value <= min);
+      return `<button ${serializeAttrs({
+        class: `${p}input-number__button ${p}input-number__button--${direction}`,
+        type: "button",
+        tabindex: "-1",
+        disabled: interactiveDisabled || reached,
+      })}>${icon}</button>`;
+    };
+
+    const parts: string[] = [];
+
+    if (opts.addonBefore) {
+      parts.push(
+        `<span class="${p}input-number__addon ${p}input-number__addon--before">${resolveStaticContent(
+          opts.addonBefore
+        )}</span>`
+      );
+    }
+    if (horizontalControls) parts.push(controlButtonHTML("down"));
+    if (opts.prefixContent) {
+      parts.push(
+        `<span class="${p}input-number__prefix">${resolveStaticContent(
+          opts.prefixContent
+        )}</span>`
+      );
+    }
+
+    parts.push(`<input ${serializeAttrs(inputAttrs)} />`);
+
+    const clearConfig = resolveClearConfig(opts.allowClear);
+    if (opts.allowClear && !clearConfig.disabled && opts.mode !== "spinner") {
+      const isEmpty = opts.stringMode
+        ? state.text === null
+        : state.value === null;
+      const hidden = isEmpty || interactiveDisabled;
+      const icon = clearConfig.clearIcon
+        ? resolveStaticContent(clearConfig.clearIcon)
+        : DEFAULT_CLEAR_ICON;
+      parts.push(
+        `<button ${serializeAttrs({
+          class: `${p}input-number__clear${
+            hidden ? ` ${p}input-number__clear--hidden` : ""
+          }`,
+          type: "button",
+          tabindex: String(clearConfig.tabIndex),
+          "aria-label": clearConfig.label,
+        })}>${icon}</button>`
+      );
+    }
+
+    if (opts.suffixContent) {
+      parts.push(
+        `<span class="${p}input-number__suffix">${resolveStaticContent(
+          opts.suffixContent
+        )}</span>`
+      );
+    }
+
+    if (opts.controls !== false && opts.mode !== "spinner") {
+      if (horizontalControls) {
+        parts.push(controlButtonHTML("up"));
+      } else {
+        parts.push(
+          `<div class="${p}input-number__buttons">${controlButtonHTML(
+            "up"
+          )}${controlButtonHTML("down")}</div>`
+        );
+      }
+    }
+
+    if (opts.addonAfter) {
+      parts.push(
+        `<span class="${p}input-number__addon ${p}input-number__addon--after">${resolveStaticContent(
+          opts.addonAfter
+        )}</span>`
+      );
+    }
+
+    return `<div class="${resolveInputNumberClasses(opts).join(
+      " "
+    )}">${parts.join("")}</div>`;
   }
 
   public destroy() {

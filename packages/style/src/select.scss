@@ -53,6 +53,33 @@ $prefix: "ew-" !default;
   color: var(--ewcp-color-text-tertiary, #999);
 }
 
+/* 搜索框放进触发器：div 容器 + input 直接占用值区域 */
+.#{$prefix}select__trigger--input {
+  cursor: text;
+}
+
+.#{$prefix}select__input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: inherit;
+}
+
+.#{$prefix}select__input::placeholder {
+  color: var(--ewcp-color-text-tertiary, #999);
+}
+
+.#{$prefix}select--disabled .#{$prefix}select__input {
+  cursor: not-allowed;
+}
+
 /* 富内容（节点 / HTML）：图标与文字水平居中对齐 */
 .#{$prefix}select__value--rich {
   display: inline-flex;
@@ -134,6 +161,34 @@ $prefix: "ew-" !default;
 // appendTo 到外部容器后，靠自身类名控制显隐
 .#{$prefix}select__dropdown--open {
   display: block;
+}
+
+// 搜索框：内容滚动时固定在浮层顶部
+.#{$prefix}select__search {
+  position: sticky;
+  top: -4px;
+  z-index: 1;
+  padding: 2px 2px 6px;
+  background: var(--ewcp-color-bg, #fff);
+}
+
+.#{$prefix}select__search-input {
+  width: 100%;
+  height: var(--select-search-height, 26px);
+  padding: 0 8px;
+  border: 1px solid var(--ewcp-color-border-light, #e5e6eb);
+  border-radius: 6px;
+  background: var(--ewcp-color-bg, #fff);
+  color: var(--ewcp-color-text, #222);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+.#{$prefix}select__search-input:focus {
+  outline: none;
+  border-color: var(--ewcp-color-primary, #4096ef);
 }
 
 .#{$prefix}select__empty,

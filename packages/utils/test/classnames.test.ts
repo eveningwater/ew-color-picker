@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { classnames } from '../src/classnames';
+// 从包入口导入，确保 classnames 被 index.ts 导出给下游使用
+import { classnames } from '../src';
 
 describe('Classnames Utils', () => {
   describe('classnames', () => {

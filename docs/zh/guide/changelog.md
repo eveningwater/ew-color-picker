@@ -5,6 +5,29 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.24
+
+### 新增
+
+- `Select` 支持搜索：`filterable` 为真时默认把搜索框放进触发器的值区域（`searchPosition: 'trigger'`），聚焦即展开、直接键入过滤，关闭后回显选中项；需要下拉顶部单独搜索框时传 `searchPosition: 'dropdown'`
+- `Select` 本地过滤默认按选项文字不区分大小写包含匹配，可用 `filterMethod` 自定义匹配规则；`filterMethod` 收到原始关键词，去空白等归一化由调用方决定，纯空白关键词视为未搜索
+- `Select` 新增 `searchPosition: 'all'`：触发器值区域与下拉顶部同时渲染搜索框，关键词双向同步
+- `Select` 支持远程搜索：`remote` 为真时不做本地过滤，只按 `searchDelay`（默认 300ms）防抖触发 `onSearch`，数据由宿主 `setItems` 回填；配合 `setLoading` / `loadingText` 展示加载态
+- `Select` 支持键盘搜索：`trigger` 位置由输入框原生接收字符，`dropdown` 位置在触发器上直接键入字符即展开并写入关键词；↑/↓ 移动、Enter 选中、Esc 关闭
+- `Select` 新增 `noMatchText` 无匹配文案，与空数据文案 `emptyText` 分开；新增 `setQuery` / `getQuery` / `isLoading` 方法
+- `Button`、`Input`、`InputNumber`、`Select`、`Checkbox` 新增 `renderStatic(options)`：没有 `document` 的环境也能输出与实例 DOM 等价的静态标记，用于服务端渲染首屏
+- `utils` 新增 `escapeHTML`、`serializeAttrs`、`readClassName`
+
+### 修复
+
+- `@ew-color-picker/utils` 补上漏掉的 `classnames` 导出：此前只能深层引入 `@ew-color-picker/utils/src/classnames`，下游包无法从包入口使用
+- ESM 产物不再在构建期把 `__DEV__` 折叠为常量，改由宿主打包器的 `process.env.NODE_ENV` 在运行期判断，修复生产构建下仍输出调试日志的问题；UMD 产物保持构建期折叠
+
+### 测试
+
+- 新增静态标记一致性用例：`renderStatic` 解析后的结构与真实实例 DOM 逐层比对，覆盖默认态、禁用态、富内容与透传属性
+- 新增 `Select` 搜索用例：本地过滤、自定义过滤、无匹配文案、键盘搜索、关闭重置、远程防抖、加载态
+
 ## 2.0.23
 
 ### 修复

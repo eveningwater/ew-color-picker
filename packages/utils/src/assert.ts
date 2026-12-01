@@ -3,9 +3,6 @@ const assertLists: ConsoleKey[] = ['warn', 'error', 'log'];
 
 import { isDev } from './env';
 
-// 声明 __DEV__ 变量（由 rollup 插件替换）
-declare const __DEV__: boolean;
-
 // 样式配置
 const STYLES = {
   log: {
@@ -70,7 +67,7 @@ const assertObj: AssertRes = {
 // 为每个方法添加样式，只在开发环境中启用
 assertLists.forEach(key => {
   assertObj[key] = <T>(...v: T[]) => {
-    if (__DEV__) {
+    if (isDev()) {
       const formattedArgs = formatMessage(key, ...v);
       console[key](...formattedArgs);
     }

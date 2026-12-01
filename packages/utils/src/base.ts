@@ -109,6 +109,38 @@ export const isPromise = (value: any): value is Promise<unknown> => {
 export const handleClassName = (c?: string) => (c ? ` ${c}` : "");
 
 /**
+ * 转义 HTML 文本，避免用户内容被解析成标签
+ * @param value 任意值，null / undefined 视为空串
+ * @returns 转义后的字符串
+ */
+export const escapeHTML = (value: unknown): string => {
+  const text = value === null || value === undefined ? "" : String(value);
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+};
+
+/**
+ * 把属性对象序列化成 HTML 属性串
+ * 布尔 true 只输出属性名，false / null / undefined / 空串直接跳过
+ * @param attrs 属性集合
+ * @returns 形如 `type="button" disabled` 的字符串
+ */
+export const serializeAttrs = (attrs: Record<string, unknown> = {}): string =>
+  Object.entries(attrs)
+    .filter(
+      ([, value]) =>
+        value !== false && value !== null && value !== undefined && value !== ""
+    )
+    .map(([key, value]) =>
+      value === true ? key : `${key}="${escapeHTML(value)}"`
+    )
+    .join(" ");
+
+/**
  * 把数值限制在 [min, max] 区间内
  * @param value
  * @param min

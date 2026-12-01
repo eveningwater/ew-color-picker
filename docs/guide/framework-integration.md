@@ -23,6 +23,29 @@ import '@ew-color-picker/style/dist/index.css'
 import '@ew-color-picker/style/dist/input-number.css'
 ```
 
+## SSR static markup
+
+Besides deferring the mount, the five standalone components `Button`, `Input`, `InputNumber`, `Select` and `Checkbox` expose `renderStatic(options)`: without `document` they still return markup identical to the real instance DOM, so the server can render the first screen.
+
+```ts
+import Button from '@ew-color-picker/button'
+import Input from '@ew-color-picker/input'
+import Select from '@ew-color-picker/select'
+
+// Server: build the string directly
+const html = [
+  Button.renderStatic({ text: 'OK', type: 'primary' }),
+  Input.renderStatic({ value: 'abc', clearable: true }),
+  Select.renderStatic({ items: [{ label: 'Linear', value: 'linear' }], value: 'linear' }),
+].join('')
+
+// Browser: swap the server node for a real instance while hydrating
+const instance = new Select({ items })
+container.replaceChildren(instance.getElement()!)
+```
+
+`renderStatic` shares the class-name logic with the instance and emits the full ARIA semantics; text is escaped by default, and only rich labels declared with `html: true` are rendered as HTML.
+
 ## Official packages
 
 ```bash

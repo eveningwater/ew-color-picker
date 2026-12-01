@@ -480,4 +480,62 @@ document.getElementById('wheel').appendChild(wheel.getElement());`,
 }`,
     }
   ),
+  createPreset(
+    'select-search',
+    '27 Select 搜索（本地 / 远程 / 空态）',
+    `var colors = [
+  { label: '红色', value: 'red' },
+  { label: '绿色', value: 'green' },
+  { label: '蓝色', value: 'blue' },
+  { label: '青色', value: 'cyan' },
+  { label: '洋红', value: 'crimson' }
+];
+
+// 本地搜索：默认按 label 包含匹配
+var local = new Select.Select({
+  items: colors,
+  placeholder: '搜索颜色',
+  filterable: true,
+  onChange: function (value) { out('本地选中: ' + value); }
+});
+document.getElementById('local').appendChild(local.getElement());
+
+// 远程搜索：remote 下不做本地过滤，onSearch 防抖 300ms 后回调
+var remoteItems = [];
+for (var i = 1; i <= 40; i++) {
+  remoteItems.push({ label: '城市 ' + i + ' 号', value: 'city-' + i });
+}
+
+var requestId = 0;
+var remote = new Select.Select({
+  items: [],
+  placeholder: '搜索城市',
+  filterable: true,
+  remote: true,
+  loadingText: '正在搜索…',
+  noMatchText: '没有匹配的城市',
+  onSearch: function (query) {
+    var current = ++requestId;
+    if (!query) { remote.setItems([]); return; }
+    remote.setLoading(true);
+    setTimeout(function () {
+      if (current !== requestId) return;
+      remote.setItems(remoteItems.filter(function (item) {
+        return item.label.indexOf(query) > -1;
+      }));
+      remote.setLoading(false);
+    }, 600);
+  }
+});
+document.getElementById('remote').appendChild(remote.getElement());`,
+    {
+      packages: ['@ew-color-picker/utils', '@ew-color-picker/select'],
+      styles: ['select.css', 'tooltip.css'],
+      html: `<div class="row">
+  <div id="local"></div>
+  <div id="remote"></div>
+</div>
+<p class="out" id="out">本地搜索立即过滤，远程搜索 600ms 后回填</p>`,
+    }
+  ),
 ]

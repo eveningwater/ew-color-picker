@@ -57,6 +57,42 @@ new Select.Select({
 
 > `value` is always the bound data (used for comparison and callbacks) and is never rendered, so do not put HTML in `value`.
 
+## Search
+
+`filterable: true` puts the search box right into the trigger's value area by default (same as antd / element-plus): focus opens the dropdown, typing filters, and closing restores the selected label. The trigger then becomes a `div` + `input` pair — a `button` cannot legally contain an `input`.
+
+Use `searchPosition: 'dropdown'` if you want the search box at the top of the dropdown instead, or `searchPosition: 'all'` to render both — they share one keyword and mirror each other.
+
+Options are filtered by `label` with a case-insensitive contains match. Pass `filterMethod` for custom matching; it receives the **raw keyword** (leading / trailing spaces preserved), so normalisation is up to you. A keyword made of whitespace only counts as "no search" and shows every option:
+
+```ts
+new Select.Select({
+  filterable: true,
+  items,
+  // Return true when the option matches
+  filterMethod: (query, option) => String(option.value).startsWith(query),
+})
+```
+
+For API-backed data use remote search: with `remote: true` nothing is filtered locally, `onSearch` is debounced by `searchDelay` (300ms by default), and results are fed back with `setItems()`. Call `setLoading(true)` while the request is in flight:
+
+```ts
+const select = new Select.Select({
+  filterable: true,
+  remote: true,
+  loadingText: 'Searching…',
+  noMatchText: 'No matching option',
+  onSearch: async (query) => {
+    select.setLoading(true)
+    const list = await fetchOptions(query)
+    select.setItems(list)
+    select.setLoading(false)
+  },
+})
+```
+
+The search box reuses the dropdown keyboard handling: <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> move, <kbd>Enter</kbd> selects, <kbd>Escape</kbd> closes and returns focus to the trigger. Closing the dropdown clears the keyword, so the next open shows every option again.
+
 ## Plugin options
 
 | Option | Type | Default | Description |
@@ -121,6 +157,14 @@ import { Select } from '@ew-color-picker/select'
 | `open` | `boolean` | — |
 | `emptyText` | `string` | `'暂无数据'` |
 | `loading` | `boolean` | `false` |
+| `loadingText` | `string` | `'加载中...'` |
+| `noMatchText` | `string` | `'无匹配项'` |
+| `filterable` | `boolean` | `false` |
+| `filterMethod` | `(query, option) => boolean` | — |
+| `remote` | `boolean` | `false` |
+| `onSearch` | `(query: string) => void` | — |
+| `searchDelay` | `number` | `300` |
+| `searchPosition` | `'trigger' \| 'dropdown' \| 'all'` | `'trigger'` |
 | `className` | `string \| string[]` | — |
 | `attrs` | `Record<string, string \| null>` | — |
 | `onChange` | `(value, option) => void` | — |
@@ -147,13 +191,17 @@ The clear icon only appears when `clearable` is `true` and a value is selected. 
 | `setPlaceholder` | `(text) => void` | Update the placeholder |
 | `setClearable` | `(value) => void` | Toggle the clear button |
 | `setAttrs` | `(attrs) => void` | Replace passthrough attributes |
+| `setLoading` | `(loading) => void` | Toggle the loading state, reflected in an open dropdown |
+| `isLoading` | `() => boolean` | Whether the dropdown is loading |
+| `setQuery` | `(query) => void` | Set the search keyword and filter accordingly |
+| `getQuery` | `() => string` | Current search keyword |
 | `open` / `close` | `() => void` | Control the dropdown |
 | `setOpen` | `(open) => void` | Controlled open/close alias |
 | `isDropdownOpen` | `() => boolean` | Whether the dropdown is open |
-
-Keyboard support: <kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd> move the active option, <kbd>Home</kbd> / <kbd>End</kbd> jump to the first/last enabled option, <kbd>Enter</kbd> selects, <kbd>Escape</kbd> closes, <kbd>Tab</kbd> closes, and typing letters jumps to the first matching option. The active option is exposed through `aria-activedescendant`; the trigger references the listbox with `aria-controls` and the listbox options have stable ids.
 | `getElement` | `() => HTMLElement` | Root node |
 | `destroy` | `() => void` | Unbind events and remove the node |
+
+Static rendering: `Select.renderStatic(options)` returns markup equivalent to the instance DOM, so environments without `document` can render the first screen; replace the node with a real instance while hydrating.
 
 ## Keyboard and accessibility
 
@@ -161,6 +209,8 @@ Keyboard support: <kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd> move the active opti
 | --- | --- |
 | <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | Open the dropdown or move the active option |
 | <kbd>Enter</kbd> | Select the active option |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Jump to the first / last enabled option |
+| Letter keys | Jump to the first matching option; with `searchPosition: 'dropdown'` they open the dropdown and fill the search keyword instead (the `trigger` position types natively) |
 | <kbd>Escape</kbd> | Close the dropdown |
 | <kbd>Tab</kbd> | Close and move focus away |
 

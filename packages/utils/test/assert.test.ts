@@ -1,6 +1,20 @@
 import { describe, it, expect, vi } from 'vitest';
 import { warn, error, assert, createConsoleLogger } from '../src/assert';
 
+// test/setup.ts 会给测试注入全局 __DEV__ = true，
+// 这里临时移除它，用来验证 ESM 产物所走的运行期 NODE_ENV 分支
+const withoutDevFlag = (fn: () => void) => {
+  const global = globalThis as any;
+  const had = '__DEV__' in global;
+  const prev = global.__DEV__;
+  delete global.__DEV__;
+  try {
+    fn();
+  } finally {
+    if (had) global.__DEV__ = prev;
+  }
+};
+
 describe('Assert Utils', () => {
   describe('createConsoleLogger', () => {
     it('默认不带前缀，只保留图标、级别与时间戳，并携带样式', () => {
@@ -39,15 +53,22 @@ describe('Assert Utils', () => {
       console.error = originalError;
     });
 
-    it('dev 为 true 时受 __DEV__ 控制', () => {
+    it('dev 为 true 时按运行期 NODE_ENV 决定是否输出', () => {
       const originalLog = console.log;
       const mockLog = vi.fn();
       console.log = mockLog;
 
-      createConsoleLogger().log('dev only');
-      // @ts-ignore 测试环境下由测试注入
-      const devEnabled = typeof __DEV__ !== 'undefined' && !!__DEV__;
-      expect(mockLog).toHaveBeenCalledTimes(devEnabled ? 1 : 0);
+      // 没有 __DEV__ 时按运行期 NODE_ENV 判断：非 production 输出，production 静默
+      withoutDevFlag(() => {
+        createConsoleLogger().log('dev only');
+
+        vi.stubEnv('NODE_ENV', 'production');
+        createConsoleLogger().log('prod only');
+        vi.unstubAllEnvs();
+      });
+
+      expect(mockLog).toHaveBeenCalledTimes(1);
+      expect(mockLog.mock.calls[0][0]).toContain('LOG');
 
       console.log = originalLog;
     });
@@ -66,6 +87,23 @@ describe('Assert Utils', () => {
       expect(callArgs[0]).toContain('⚠️ [ewColorPicker WARN]');
       expect(callArgs[1]).toContain('color: #FF9800');
       expect(callArgs[2]).toBe('Test warning message');
+
+      console.warn = originalWarn;
+    });
+
+    it('生产环境下静默', () => {
+      const originalWarn = console.warn;
+      const mockWarn = vi.fn();
+      console.warn = mockWarn;
+
+      // 打包后的 ESM 产物依赖宿主打包器把 process.env.NODE_ENV 替换为 production
+      withoutDevFlag(() => {
+        vi.stubEnv('NODE_ENV', 'production');
+        warn('should be silent');
+        vi.unstubAllEnvs();
+      });
+
+      expect(mockWarn).not.toHaveBeenCalled();
 
       console.warn = originalWarn;
     });

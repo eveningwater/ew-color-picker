@@ -14,8 +14,34 @@ import {
   closeIcon,
   applyExtraAttrs,
   normalizeClassName,
+  readClassName,
+  serializeAttrs,
   type AttrRecord,
 } from "@ew-color-picker/utils";
+
+// 内部 input 的类名：DOM 渲染与 renderStatic 共用
+const resolveInputClasses = (options: InputComponentOptions): string[] => {
+  const p = options.prefix || DEFAULT_PREFIX;
+  const classes = [`${p}input`, `${p}input--${options.size || "default"}`];
+  if (options.disabled) classes.push(`${p}input--disabled`);
+  if (options.readonly) classes.push(`${p}input--readonly`);
+  return Array.from(new Set(classes));
+};
+
+// clearable 时根节点的容器类名
+const resolveInputWrapperClasses = (
+  options: InputComponentOptions
+): string[] => {
+  const p = options.prefix || DEFAULT_PREFIX;
+  return Array.from(
+    new Set([
+      `${p}input-wrapper`,
+      ...normalizeClassName(options.className),
+      ...readClassName(options.attrs?.class),
+      ...readClassName(options.attrs?.className),
+    ])
+  );
+};
 
 export interface InputComponentOptions {
   value?: string;
@@ -106,8 +132,7 @@ export default class Input {
     const p = this.prefix;
 
     this.input = create<HTMLInputElement>("input");
-    addClass(this.input, `${p}input`);
-    addClass(this.input, `${p}input--${this.options.size}`);
+    addClass(this.input, resolveInputClasses(this.options));
 
     setAttr(this.input, {
       type: this.options.type,
@@ -330,6 +355,72 @@ export default class Input {
 
   public getElement(): HTMLElement | null {
     return this.getContainer();
+  }
+
+  /**
+   * 输出与实例 DOM 等价的静态标记，供 SSR / 静态站点首屏渲染使用。
+   * 宿主拿到字符串后可直接插入页面，水合时用真实实例替换该节点即可。
+   */
+  static renderStatic(options: InputComponentOptions = {}): string {
+    const opts = {
+      value: "",
+      placeholder: "",
+      disabled: false,
+      readonly: false,
+      size: "default",
+      type: "text",
+      clearable: false,
+      prefix: DEFAULT_PREFIX,
+      ...options,
+    } as InputComponentOptions;
+
+    const p = opts.prefix || DEFAULT_PREFIX;
+    const value = opts.value || "";
+
+    const attrs: Record<string, unknown> = {
+      class: resolveInputClasses(opts).join(" "),
+      type: opts.type || "text",
+      placeholder: opts.placeholder ?? "",
+    };
+
+    if (opts.name) attrs.name = opts.name;
+    if (opts.required) {
+      attrs.required = "true";
+      attrs["aria-required"] = "true";
+      attrs["aria-invalid"] = String(!value);
+    }
+    if (opts.autocomplete) attrs.autocomplete = opts.autocomplete;
+    if (opts.maxLength !== undefined) attrs.maxlength = opts.maxLength;
+    if (opts.minLength !== undefined) attrs.minlength = opts.minLength;
+    if (opts.pattern) attrs.pattern = opts.pattern;
+    if (value) attrs.value = value;
+    if (opts.disabled) attrs.disabled = true;
+    if (opts.readonly) attrs.readonly = true;
+
+    // 透传属性，class / disabled 已由上面的逻辑处理
+    Object.entries(opts.attrs || {}).forEach(([key, attrValue]) => {
+      if (key === "class" || key === "className" || key === "disabled") return;
+      attrs[key] = attrValue;
+    });
+
+    const inputHTML = `<input ${serializeAttrs(attrs)} />`;
+    if (!opts.clearable) return inputHTML;
+
+    // 清除按钮仅在悬停/聚焦且内容非空时可见，首屏按当前值决定是否隐藏
+    const clearHidden = !value || opts.disabled || opts.readonly;
+    const clearAttrs = {
+      class: `${p}input__clear${clearHidden ? ` ${p}input__clear--hidden` : ""}`,
+      type: "button",
+      tabindex: "-1",
+      "aria-label": "Clear input",
+    };
+    return `<span class="${resolveInputWrapperClasses(opts).join(
+      " "
+    )}">${inputHTML}<button ${serializeAttrs(clearAttrs)}>${closeIcon(
+      `${p}input__clear-icon`,
+      12,
+      p
+    )}</button></span>`;
   }
 
   public destroy() {

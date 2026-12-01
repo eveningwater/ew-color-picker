@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { ApplyOrder } from "@ew-color-picker/utils";
-import Select from "../src/select";
+import Select, {
+  type SelectOption,
+  type SelectOptions,
+} from "../src/select";
 import SelectPlugin, { ewColorPickerSelectPlugin } from "../src/index";
 import { createMockCore } from "../../../test/mockCore";
 
@@ -15,7 +18,7 @@ function getContainer(instance: Select): HTMLDivElement {
   return instance.getElement()!;
 }
 
-function createSelect(options: Record<string, any> = {}): Select {
+function createSelect(options: Partial<SelectOptions> = {}): Select {
   const select = new Select({ items: ITEMS, prefix: "ew-", ...options });
   document.body.appendChild(getContainer(select));
   return select;
@@ -239,6 +242,268 @@ describe("Select component", () => {
 
     expect(select.getValue()).toBeUndefined();
     expect(onClear).not.toHaveBeenCalled();
+  });
+});
+
+describe("Select search", () => {
+  let select: Select;
+
+  afterEach(() => {
+    select?.destroy();
+    vi.useRealTimers();
+  });
+
+  // 两种位置共用：trigger 模式是触发器内的输入框，dropdown 模式是浮层顶部搜索框
+  function getSearchInput(): HTMLInputElement {
+    return getContainer(select).querySelector(
+      ".ew-select__input, .ew-select__search-input"
+    ) as HTMLInputElement;
+  }
+
+  function typeQuery(query: string) {
+    const input = getSearchInput();
+    input.value = query;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  it("renders a search box only when filterable is enabled", () => {
+    select = createSelect();
+    expect(
+      getContainer(select).querySelector(".ew-select__input")
+    ).toBeNull();
+
+    select.destroy();
+    select = createSelect({ filterable: true });
+    expect(getSearchInput()).not.toBeNull();
+  });
+
+  it("puts the search input in the trigger by default", () => {
+    select = createSelect({ filterable: true });
+    const input = getSearchInput();
+    expect(input.classList.contains("ew-select__input")).toBe(true);
+    // 触发器改成 div 容器，避免 button 里嵌套 input
+    const wrapper = getContainer(select).querySelector(".ew-select__trigger");
+    expect(wrapper!.tagName).toBe("DIV");
+    expect(wrapper!.classList.contains("ew-select__trigger--input")).toBe(true);
+    expect(
+      getContainer(select).querySelector(".ew-select__search-input")
+    ).toBeNull();
+  });
+
+  it("keeps the search box in the dropdown when searchPosition is dropdown", () => {
+    select = createSelect({ filterable: true, searchPosition: "dropdown" });
+    expect(getContainer(select).querySelector(".ew-select__input")).toBeNull();
+    expect(
+      getContainer(select).querySelector(".ew-select__search-input")
+    ).not.toBeNull();
+    expect(getTrigger(select).tagName).toBe("BUTTON");
+
+    getTrigger(select).click();
+    typeQuery("径");
+    expect(
+      getContainer(select).querySelectorAll(".ew-select__option").length
+    ).toBe(1);
+  });
+
+  it("renders both search boxes and keeps them in sync when searchPosition is all", () => {
+    select = createSelect({ filterable: true, searchPosition: "all" });
+    const input = getContainer(select).querySelector(
+      ".ew-select__input"
+    ) as HTMLInputElement;
+    const searchInput = getContainer(select).querySelector(
+      ".ew-select__search-input"
+    ) as HTMLInputElement;
+    expect(input).not.toBeNull();
+    expect(searchInput).not.toBeNull();
+
+    // 在触发器输入框里输入，浮层顶部的搜索框同步
+    input.dispatchEvent(new Event("focus"));
+    typeQuery("径");
+    expect(searchInput.value).toBe("径");
+    expect(
+      getContainer(select).querySelectorAll(".ew-select__option").length
+    ).toBe(1);
+
+    // 反过来在浮层搜索框里输入，触发器同步
+    searchInput.value = "线";
+    searchInput.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(input.value).toBe("线");
+    expect(
+      getContainer(select).querySelectorAll(".ew-select__option").length
+    ).toBe(1);
+  });
+
+  it("passes the raw keyword to filterMethod and skips blank queries", () => {
+    const filterMethod = vi.fn(() => true);
+    select = createSelect({ filterable: true, filterMethod });
+    getSearchInput().dispatchEvent(new Event("focus"));
+
+    typeQuery("  径  ");
+    // 去空白等归一化交给调用方，组件只传原始关键词
+    expect(filterMethod).toHaveBeenCalledWith("  径  ", expect.anything());
+
+    filterMethod.mockClear();
+    typeQuery("   ");
+    // 全空白视为没有关键词，不做过滤
+    expect(filterMethod).not.toHaveBeenCalled();
+    expect(
+      getContainer(select).querySelectorAll(".ew-select__option").length
+    ).toBe(3);
+  });
+
+  it("opens and filters when typing directly in the trigger input", () => {
+    select = createSelect({ filterable: true });
+    const input = getSearchInput();
+    input.dispatchEvent(new Event("focus"));
+
+    expect(select.isDropdownOpen()).toBe(true);
+    typeQuery("径");
+    expect(
+      getContainer(select).querySelectorAll(".ew-select__option").length
+    ).toBe(1);
+  });
+
+  it("restores the selected label in the trigger input after closing", () => {
+    select = createSelect({ filterable: true, value: "radial" });
+    const input = getSearchInput();
+    expect(input.value).toBe("径向渐变");
+
+    input.dispatchEvent(new Event("focus"));
+    typeQuery("线");
+    expect(input.value).toBe("线");
+
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+    expect(select.isDropdownOpen()).toBe(false);
+    expect(input.value).toBe("径向渐变");
+  });
+
+  it("shows the chosen label in the trigger input after selecting", () => {
+    select = createSelect({ filterable: true });
+    const input = getSearchInput();
+    input.dispatchEvent(new Event("focus"));
+    typeQuery("径");
+    (
+      getContainer(select).querySelector(".ew-select__option") as HTMLElement
+    ).click();
+
+    expect(select.getValue()).toBe("radial");
+    expect(input.value).toBe("径向渐变");
+  });
+
+  it("filters options by the typed keyword", () => {
+    select = createSelect({ filterable: true });
+    getTrigger(select).click();
+    typeQuery("径");
+
+    const options = getContainer(select).querySelectorAll(".ew-select__option");
+    expect(options.length).toBe(1);
+    expect(options[0].textContent).toBe("径向渐变");
+  });
+
+  it("supports a custom filterMethod", () => {
+    select = createSelect({
+      filterable: true,
+      // 显式标注参数类型，避免 createSelect 的宽松 options 类型导致隐式 any
+      filterMethod: (query: string, option: SelectOption) =>
+        String(option.value).startsWith(query.trim()),
+    });
+    getTrigger(select).click();
+    typeQuery("con");
+
+    expect(
+      getContainer(select).querySelectorAll(".ew-select__option").length
+    ).toBe(1);
+  });
+
+  it("shows the noMatchText when nothing matches", () => {
+    select = createSelect({ filterable: true, noMatchText: "没有匹配项" });
+    getTrigger(select).click();
+    typeQuery("不存在");
+
+    expect(
+      getContainer(select).querySelector(".ew-select__empty")!.textContent
+    ).toBe("没有匹配项");
+  });
+
+  it("supports keyboard search from the trigger", () => {
+    select = createSelect({ filterable: true, searchPosition: "dropdown" });
+    getTrigger(select).dispatchEvent(
+      new KeyboardEvent("keydown", { key: "径", bubbles: true })
+    );
+
+    expect(select.isDropdownOpen()).toBe(true);
+    expect(getSearchInput().value).toBe("径");
+    expect(
+      getContainer(select).querySelectorAll(".ew-select__option").length
+    ).toBe(1);
+  });
+
+  it("selects a filtered option and keeps showing its label", () => {
+    select = createSelect({ filterable: true, searchPosition: "dropdown" });
+    getTrigger(select).click();
+    typeQuery("径");
+    (
+      getContainer(select).querySelector(".ew-select__option") as HTMLElement
+    ).click();
+
+    expect(select.getValue()).toBe("radial");
+    expect(
+      getContainer(select).querySelector(".ew-select__value")!.textContent
+    ).toBe("径向渐变");
+  });
+
+  it("resets the keyword after closing", () => {
+    select = createSelect({ filterable: true });
+    getTrigger(select).click();
+    typeQuery("径");
+    expect(
+      getContainer(select).querySelectorAll(".ew-select__option").length
+    ).toBe(1);
+
+    getSearchInput().dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+
+    expect(select.isDropdownOpen()).toBe(false);
+    expect(select.getQuery()).toBe("");
+    expect(
+      getContainer(select).querySelectorAll(".ew-select__option").length
+    ).toBe(3);
+  });
+
+  it("debounces onSearch and skips local filtering in remote mode", () => {
+    vi.useFakeTimers();
+    const onSearch = vi.fn();
+    select = createSelect({ filterable: true, remote: true, onSearch });
+    getTrigger(select).click();
+    typeQuery("线");
+
+    expect(onSearch).not.toHaveBeenCalled();
+    // 远程模式不做本地过滤
+    expect(
+      getContainer(select).querySelectorAll(".ew-select__option").length
+    ).toBe(3);
+
+    vi.advanceTimersByTime(300);
+    expect(onSearch).toHaveBeenCalledWith("线");
+  });
+
+  it("renders the loading and empty text and can toggle loading", () => {
+    select = createSelect({ loadingText: "正在加载" });
+    select.setLoading(true);
+    expect(
+      getContainer(select).querySelector(".ew-select__loading")!.textContent
+    ).toBe("正在加载");
+
+    select.setLoading(false);
+    expect(
+      getContainer(select).querySelector(".ew-select__loading")
+    ).toBeNull();
+    expect(
+      getContainer(select).querySelectorAll(".ew-select__option").length
+    ).toBe(3);
   });
 });
 
