@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>26. 按需引入与插件注册顺序</title>
+    <link rel="stylesheet" href="../packages/style/dist/index.css">
+    <link rel="stylesheet" href="../packages/style/dist/input-number.css">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; background: #f5f5f5; }
+        .demo { max-width: 860px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; }
+        .item { margin-bottom: 24px; padding: 15px; border: 1px solid #e8e8e8; border-radius: 6px; }
+        .title { font-weight: 600; margin-bottom: 6px; }
+        .desc { color: #666; font-size: 13px; margin-bottom: 12px; line-height: 1.6; }
+        code { background: #f3f3f3; padding: 1px 4px; border-radius: 3px; }
+        .row { display: flex; gap: 40px; flex-wrap: wrap; }
+    </style>
+</head>
+<body>
+    <div class="demo">
+        <h2>26. 按需引入与插件注册顺序</h2>
+        <div class="item">
+            <div class="title">1. 不注册 Box，且故意把 Panel 放到最后注册</div>
+            <div class="desc">
+                注册顺序：<code>Hue → Alpha → Input → Button → Panel</code>，没有 Box。<br />
+                预期：垂直的 hue / alpha 滑块位于面板<strong>右侧同一行</strong>内。修复前 Panel 会被排到最后初始化，
+                两个竖条会掉到面板<strong>上方</strong>并上下堆叠。
+            </div>
+            <div class="row">
+                <button id="open1" type="button">打开面板</button>
+                <div id="picker1"></div>
+            </div>
+        </div>
+        <div class="item">
+            <div class="title">2. 补充注册 Box 后再创建实例（等价于聚合包形态）</div>
+            <div class="desc">
+                在上一组插件之上追加 <code>Box</code>，盒子出现在左侧，面板与竖条布局应与示例 1 一致。
+            </div>
+            <div class="row">
+                <button id="open2" type="button">打开面板</button>
+                <div id="picker2"></div>
+            </div>
+        </div>
+        <div class="item">
+            <div class="title">3. 横向布局（hueDirection / alphaDirection 均为 horizontal）</div>
+            <div class="desc">
+                同样是 Panel 最后注册的场景。预期：两条横向滑块位于面板<strong>下方</strong>、
+                <code>bottom-row</code> 之上；顺序必须是 面板 → 横条 → 底部行。修复前横条会被追加到末尾，跑到面板上方。
+            </div>
+            <div class="row">
+                <button id="open3" type="button">打开面板</button>
+                <div id="picker3"></div>
+            </div>
+        </div>
+    </div>
+    <script type="module">
+        import Core from '../packages/core/src/index.ts';
+        import Panel from '../packages/panel/src/index.ts';
+        import Hue from '../packages/hue/src/index.ts';
+        import Alpha from '../packages/alpha/src/index.ts';
+        import InputPlugin from '../packages/input/src/index.ts';
+        import ButtonPlugin from '../packages/button/src/index.ts';
+        import Box from '../packages/box/src/index.ts';
+
+        // 示例 1：不注册 Box，且把 Panel 放最后，验证初始化顺序不再依赖注册顺序
+        Core.use(Hue);
+        Core.use(Alpha);
+        Core.use(InputPlugin);
+        Core.use(ButtonPlugin);
+        Core.use(Panel);
+
+        const picker1 = new Core({
+            el: '#picker1',
+            defaultColor: '#1890ff',
+            hueDirection: 'vertical',
+            alphaDirection: 'vertical',
+        });
+
+        // 示例 2：再注册 Box，新建实例作为对照
+        Core.use(Box);
+
+        const picker2 = new Core({
+            el: '#picker2',
+            defaultColor: '#52c41a',
+            hueDirection: 'vertical',
+            alphaDirection: 'vertical',
+        });
+
+        // 示例 1 没有 Box，页面上没有可点击的触发元素，用按钮手动打开面板
+        document.getElementById('open1').addEventListener('click', () => picker1.showPanel());
+        document.getElementById('open2').addEventListener('click', () => picker2.showPanel());
+
+        // 示例 3：横向 hue / alpha，验证横条位于面板下方、bottom-row 之上
+        const picker3 = new Core({
+            el: '#picker3',
+            defaultColor: '#faad14',
+            hueDirection: 'horizontal',
+            alphaDirection: 'horizontal',
+        });
+        document.getElementById('open3').addEventListener('click', () => picker3.showPanel());
+    </script>
+</body>
+</html>

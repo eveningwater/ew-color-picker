@@ -5,6 +5,21 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.23
+
+### Fixes
+
+- Fixed plugin initialization order when plugins are registered on demand. The sort used `mountOrderMap[name] || 999` to look up the mount index, but the first registered plugin has index `0`, and `0 || 999` degrades to `999`, so the **first registered plugin was initialized last**. Without `Box`, `Panel` ended up last and `Hue` / `Alpha` could not find the panel skeleton: vertical sliders fell out of `top-row` and stacked above the panel, horizontal sliders were appended at the end and moved above the panel
+- Plugin sorting now has a structural priority: `Box(0) → Panel(1) → everything else(2)`. The box and panel skeleton are prerequisites for other plugins to insert content, so the result no longer depends on registration order — any order of `Box`, `Panel`, `Hue`, `Alpha`, `Input` produces the correct layout
+
+### Examples
+
+- Added `examples/26-on-demand.html` with three comparison cases: no `Box` + `Panel` registered last, `Box` appended, and horizontal layout
+
+### Tests
+
+- Added plugin initialization order tests: without `Box` the vertical sliders must live inside `top-row`; the same with `Box`; for horizontal layout the sliders must be direct children of `panel-container` and placed before `bottom-row`
+
 ## 2.0.22
 
 ### Fixes

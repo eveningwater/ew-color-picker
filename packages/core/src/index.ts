@@ -109,6 +109,15 @@ const APPLY_ORDER_MAP = {
   [ApplyOrder.Post]: 1,
 } as const;
 
+// 同档位内的结构优先级：Box 负责创建盒子，Panel 负责创建面板骨架
+// （top-row / bottom-row），其余插件都要往这两层骨架里插入内容，
+// 因此它们必须排在其他插件之前，且与注册顺序无关。
+const PLUGIN_STRUCTURE_PRIORITY: Record<string, number> = {
+  ewColorPickerBox: 0,
+  ewColorPickerPanel: 1,
+};
+const DEFAULT_STRUCTURE_PRIORITY = 2;
+
 // 事件类型
 const EVENT_TYPES = [
   "destroy",
@@ -647,10 +656,22 @@ export default class ewColorPicker extends EventEmitter {
         return aOrder - bOrder;
       }
 
-      // 然后按挂载点顺序排序
+      // 同档位内先按内置插件的结构优先级排序：盒子先建、面板骨架次之，
+      // 其余插件都要往这两个骨架里插内容，因此必须排在它们之后，
+      // 不能依赖注册顺序（按需引入时注册顺序由使用者决定）
+      const aPriority = PLUGIN_STRUCTURE_PRIORITY[a.name] ?? DEFAULT_STRUCTURE_PRIORITY;
+      const bPriority = PLUGIN_STRUCTURE_PRIORITY[b.name] ?? DEFAULT_STRUCTURE_PRIORITY;
+
+      if (aPriority !== bPriority) {
+        return aPriority - bPriority;
+      }
+
+      // 最后按挂载点顺序（注册顺序）排序
+      // 注意：第一个注册的插件挂载序号是 0，必须用 ?? 而不是 ||，
+      // 否则 0 会被当成缺失退化为 999，导致第一个注册的插件反而最后初始化
       const mountOrderMap = getMountOrderMap();
-      const aMountOrder = mountOrderMap[a.name] || 999;
-      const bMountOrder = mountOrderMap[b.name] || 999;
+      const aMountOrder = mountOrderMap[a.name] ?? Number.MAX_SAFE_INTEGER;
+      const bMountOrder = mountOrderMap[b.name] ?? Number.MAX_SAFE_INTEGER;
 
       return aMountOrder - bMountOrder;
     });
