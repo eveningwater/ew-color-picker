@@ -84,6 +84,7 @@ const zhNav = [
     text: '更多',
     items: [
       { text: '国内访问', link: `${CN_MIRROR}zh/`, target: '_blank', rel: 'noopener' },
+      { text: 'ew-solid-ui', link: 'https://eveningwater.github.io/ew-solid-ui/#/zh/home', target: '_blank', rel: 'noopener' },
       { text: '其他项目', link: 'https://www.eveningwater.com', target: '_blank', rel: 'noopener' },
     ],
   },
@@ -132,6 +133,7 @@ const enNav = [
     text: 'More',
     items: [
       { text: 'China Site', link: `${CN_MIRROR}`, target: '_blank', rel: 'noopener' },
+      { text: 'ew-solid-ui', link: 'https://eveningwater.github.io/ew-solid-ui/#/en/home', target: '_blank', rel: 'noopener' },
       { text: 'More Projects', link: 'https://www.eveningwater.com', target: '_blank', rel: 'noopener' },
     ],
   },
