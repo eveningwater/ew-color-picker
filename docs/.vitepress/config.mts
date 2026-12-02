@@ -42,18 +42,45 @@ const zhFriendLinksHtml = renderFriendLinks(zhFriendLinks)
 const enFriendLinksHtml = renderFriendLinks(enFriendLinks)
 
 const zhNav = [
-  { text: '指南', link: '/zh/guide/', activeMatch: '/zh/guide/' },
-  { text: 'API', link: '/zh/api/options', activeMatch: '/zh/api/' },
+  {
+    // 指南、API、示例各自收成下拉：顶层从 10 项降到 6 项，窄屏不再挤压
+    text: '指南',
+    activeMatch: '/zh/guide/',
+    items: [
+      { text: '项目介绍', link: '/zh/guide/' },
+      { text: '安装', link: '/zh/guide/installation' },
+      { text: '快速开始', link: '/zh/guide/getting-started' },
+      { text: '核心概念', link: '/zh/guide/concepts' },
+      { text: '编写自定义插件', link: '/zh/guide/plugin-dev' },
+      { text: '框架集成', link: '/zh/guide/framework-integration' },
+      { text: '更新日志', link: '/zh/guide/changelog' },
+    ],
+  },
+  {
+    text: 'API',
+    activeMatch: '/zh/api/',
+    items: [
+      { text: '配置项', link: '/zh/api/options' },
+      { text: '实例方法', link: '/zh/api/methods' },
+      { text: '事件', link: '/zh/api/events' },
+      { text: '回调', link: '/zh/api/callbacks' },
+      { text: '样式与类名', link: '/zh/api/styles' },
+    ],
+  },
   { text: '插件', link: '/zh/plugins/', activeMatch: '/zh/plugins/' },
-  { text: '示例', link: '/zh/examples/', activeMatch: '/zh/examples/' },
-  { text: '更新日志', link: '/zh/guide/changelog', activeMatch: '/zh/guide/changelog' },
-  { text: '框架集成', link: '/zh/guide/framework-integration', activeMatch: '/zh/guide/framework-integration' },
-  { text: '在线演示', link: '/zh/examples/demo', activeMatch: '/zh/examples/demo' },
-  { text: '在线 Playground', link: '/zh/examples/playground', activeMatch: '/zh/examples/playground' },
+  {
+    text: '示例',
+    activeMatch: '/zh/examples/',
+    items: [
+      { text: '全部示例', link: '/zh/examples/' },
+      { text: '在线演示', link: '/zh/examples/demo' },
+      { text: 'Playground', link: '/zh/examples/playground' },
+    ],
+  },
   // 源码入口放在导航里：VitePress 在 1280px 以下会隐藏右下角的 GitHub 图标
   { text: 'GitHub', link: GITHUB, target: '_blank', rel: 'noopener' },
   {
-    // 站外链接收进下拉，避免导航条在 1024~1280px 宽度溢出
+    // 站外链接收进下拉，与站内文档区分开
     text: '更多',
     items: [
       { text: '国内访问', link: `${CN_MIRROR}zh/`, target: '_blank', rel: 'noopener' },
@@ -63,18 +90,45 @@ const zhNav = [
 ]
 
 const enNav = [
-  { text: 'Guide', link: '/guide/', activeMatch: '/guide/' },
-  { text: 'API', link: '/api/options', activeMatch: '/api/' },
+  {
+    // Guide / API / Examples are grouped: six top-level entries instead of ten
+    text: 'Guide',
+    activeMatch: '/guide/',
+    items: [
+      { text: 'Introduction', link: '/guide/' },
+      { text: 'Installation', link: '/guide/installation' },
+      { text: 'Getting Started', link: '/guide/getting-started' },
+      { text: 'Core Concepts', link: '/guide/concepts' },
+      { text: 'Writing a Plugin', link: '/guide/plugin-dev' },
+      { text: 'Frameworks', link: '/guide/framework-integration' },
+      { text: 'Changelog', link: '/guide/changelog' },
+    ],
+  },
+  {
+    text: 'API',
+    activeMatch: '/api/',
+    items: [
+      { text: 'Options', link: '/api/options' },
+      { text: 'Methods', link: '/api/methods' },
+      { text: 'Events', link: '/api/events' },
+      { text: 'Callbacks', link: '/api/callbacks' },
+      { text: 'Styles', link: '/api/styles' },
+    ],
+  },
   { text: 'Plugins', link: '/plugins/', activeMatch: '/plugins/' },
-  { text: 'Examples', link: '/examples/', activeMatch: '/examples/' },
-  { text: 'Changelog', link: '/guide/changelog', activeMatch: '/guide/changelog' },
-  { text: 'Frameworks', link: '/guide/framework-integration', activeMatch: '/guide/framework-integration' },
-  { text: 'Live Demo', link: '/examples/demo', activeMatch: '/examples/demo' },
-  { text: 'Playground', link: '/examples/playground', activeMatch: '/examples/playground' },
+  {
+    text: 'Examples',
+    activeMatch: '/examples/',
+    items: [
+      { text: 'All Examples', link: '/examples/' },
+      { text: 'Live Demo', link: '/examples/demo' },
+      { text: 'Playground', link: '/examples/playground' },
+    ],
+  },
   // Source link lives in the navbar: VitePress hides the GitHub icon below 1280px
   { text: 'GitHub', link: GITHUB, target: '_blank', rel: 'noopener' },
   {
-    // Group external links so the navbar doesn't overflow at 1024~1280px
+    // External links grouped, kept apart from the in-site docs entries
     text: 'More',
     items: [
       { text: 'China Site', link: `${CN_MIRROR}`, target: '_blank', rel: 'noopener' },
