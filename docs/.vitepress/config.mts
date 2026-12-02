@@ -50,8 +50,16 @@ const zhNav = [
   { text: '框架集成', link: '/zh/guide/framework-integration', activeMatch: '/zh/guide/framework-integration' },
   { text: '在线演示', link: '/zh/examples/demo', activeMatch: '/zh/examples/demo' },
   { text: '在线 Playground', link: '/zh/examples/playground', activeMatch: '/zh/examples/playground' },
-  { text: '国内访问', link: `${CN_MIRROR}zh/`, target: '_blank', rel: 'noopener' },
-  { text: '其他项目', link: 'https://www.eveningwater.com', target: '_blank', rel: 'noopener' },
+  // 源码入口放在导航里：VitePress 在 1280px 以下会隐藏右下角的 GitHub 图标
+  { text: 'GitHub', link: GITHUB, target: '_blank', rel: 'noopener' },
+  {
+    // 站外链接收进下拉，避免导航条在 1024~1280px 宽度溢出
+    text: '更多',
+    items: [
+      { text: '国内访问', link: `${CN_MIRROR}zh/`, target: '_blank', rel: 'noopener' },
+      { text: '其他项目', link: 'https://www.eveningwater.com', target: '_blank', rel: 'noopener' },
+    ],
+  },
 ]
 
 const enNav = [
@@ -63,8 +71,16 @@ const enNav = [
   { text: 'Frameworks', link: '/guide/framework-integration', activeMatch: '/guide/framework-integration' },
   { text: 'Live Demo', link: '/examples/demo', activeMatch: '/examples/demo' },
   { text: 'Playground', link: '/examples/playground', activeMatch: '/examples/playground' },
-  { text: 'China Site', link: `${CN_MIRROR}`, target: '_blank', rel: 'noopener' },
-  { text: 'More Projects', link: 'https://www.eveningwater.com', target: '_blank', rel: 'noopener' },
+  // Source link lives in the navbar: VitePress hides the GitHub icon below 1280px
+  { text: 'GitHub', link: GITHUB, target: '_blank', rel: 'noopener' },
+  {
+    // Group external links so the navbar doesn't overflow at 1024~1280px
+    text: 'More',
+    items: [
+      { text: 'China Site', link: `${CN_MIRROR}`, target: '_blank', rel: 'noopener' },
+      { text: 'More Projects', link: 'https://www.eveningwater.com', target: '_blank', rel: 'noopener' },
+    ],
+  },
 ]
 
 const zhSidebar = {
@@ -341,7 +357,7 @@ export default defineConfig({
         docFooter: { prev: 'Previous page', next: 'Next page' },
         lastUpdated: { text: 'Last updated' },
         search: enSearch,
-        socialLinks: [{ icon: 'github', link: GITHUB }],
+        // GitHub 已放进主导航（窄屏下 VitePress 会隐藏右下角的社交图标），这里不再重复
         footer: {
           message: `Released under the MIT License · <a href="${BASE}llms.txt">llms.txt</a> · <a href="${CN_MIRROR}" target="_blank" rel="noopener">China site</a><br>Friendly links: ${enFriendLinksHtml}`,
           copyright: 'Copyright © 2024-present eveningwater',
@@ -363,7 +379,7 @@ export default defineConfig({
         docFooter: { prev: '上一篇', next: '下一篇' },
         lastUpdated: { text: '最后更新' },
         search: zhSearch,
-        socialLinks: [{ icon: 'github', link: GITHUB }],
+        // GitHub 已放进主导航（窄屏下 VitePress 会隐藏右下角的社交图标），这里不再重复
         footer: {
           message: `基于 MIT 许可发布 · <a href="${BASE}llms.txt">llms.txt</a> · <a href="${CN_MIRROR}zh/" target="_blank" rel="noopener">国内访问</a><br>友情链接：${zhFriendLinksHtml}`,
           copyright: 'Copyright © 2024-present eveningwater',
