@@ -72,8 +72,8 @@ importers:
   docs-solid:
     devDependencies:
       ew-solid-press:
-        specifier: 0.0.4-beta.6
-        version: 0.0.4-beta.6(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0))
+        specifier: 0.0.4-beta.12
+        version: 0.0.4-beta.12(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0))
       solid-js:
         specifier: ^1.9.5
         version: 1.9.18
@@ -2244,8 +2244,8 @@ packages:
   estree-walker@3.0.3:
     resolution: {integrity: sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g==}
 
-  ew-solid-press@0.0.4-beta.6:
-    resolution: {integrity: sha512-VeFO1iyGfZZ06hVNMCVi1TyctnTzQbxQCdePuAcvza4oyB8ZfvbJi/8WVK0sfR6cdcphOG65JkVqBGS8q5GPiQ==}
+  ew-solid-press@0.0.4-beta.12:
+    resolution: {integrity: sha512-TCrx3mbj5hk7ka8igufstqC6KGX7pmXwRWZj+DjpFUgDM9BXsTFoHZOxxqvvm+wArZipg5Ndpfs+lvZj36C/YA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -4819,7 +4819,7 @@ snapshots:
     dependencies:
       '@types/estree': 1.0.8
 
-  ew-solid-press@0.0.4-beta.6(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)):
+  ew-solid-press@0.0.4-beta.12(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)):
     dependencies:
       '@types/markdown-it': 14.2.0
       gray-matter: 4.0.3
