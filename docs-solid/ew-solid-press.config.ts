@@ -1,0 +1,336 @@
+import { defineDocsConfig } from 'ew-solid-press'
+import type { DocsConfig } from 'ew-solid-press'
+import { createContentPlugin } from './plugins/content'
+
+const BASE = (process.env.DOCS_SOLID_BASE || '/ew-color-picker/').replace(/\/?$/, '/')
+const SITE = process.env.DOCS_SITE || 'https://eveningwater.github.io'
+// 旧版 VitePress 文档迁移到子路径，新版 ew-solid-press 站点占用根路径
+const OLD_DOCS = process.env.DOCS_OLD_URL || 'https://eveningwater.github.io/ew-color-picker/vitepress/'
+const CN_MIRROR = 'https://ew-color-picker.eveningwater.com/'
+const GITHUB = 'https://github.com/eveningwater/ew-color-picker'
+
+const DEFAULT_DESCRIPTION =
+  'Event-driven, plugin-based modern color picker with Hex / RGB / HSL support and alpha adjustment.'
+
+interface NavItem {
+  text: string
+  link?: string
+  items?: NavItem[]
+  target?: string
+  rel?: string
+}
+
+interface FriendLink {
+  text: string
+  link: string
+}
+
+const enFriendLinks: FriendLink[] = [
+  { text: 'Canxiaoman (ordering system for small restaurants)', link: 'https://www.eveningwater.com/canxiaoman/website/#/' },
+  { text: 'Xishui Literature (clean classical poetry site)', link: 'https://aspoem.eveningwater.com' },
+  { text: 'Original poems by Xishui', link: 'https://article.eveningwater.com/public' },
+  { text: 'Wholesale snack ordering, one app is enough', link: 'https://www.eveningwater.com/snack-convenient/website/#/' },
+  { text: "Eveningwater's personal site", link: 'https://www.eveningwater.com' },
+]
+
+const zhFriendLinks: FriendLink[] = [
+  { text: '餐小满（小微餐饮点餐系统）', link: 'https://www.eveningwater.com/canxiaoman/website/#/' },
+  { text: '夕水文学网（纯净古诗词站）', link: 'https://aspoem.eveningwater.com' },
+  { text: '夕水原创诗词作品', link: 'https://article.eveningwater.com/public' },
+  { text: '零食批发订货，一个应用就够了', link: 'https://www.eveningwater.com/snack-convenient/website/#/' },
+  { text: '夕水的个人主页', link: 'https://www.eveningwater.com' },
+]
+
+const enNav: NavItem[] = [
+  {
+    text: 'Guide',
+    items: [
+      { text: 'Introduction', link: '/guide/' },
+      { text: 'Installation', link: '/guide/installation' },
+      { text: 'Getting Started', link: '/guide/getting-started' },
+      { text: 'Core Concepts', link: '/guide/concepts' },
+      { text: 'Writing a Plugin', link: '/guide/plugin-dev' },
+      { text: 'Frameworks', link: '/guide/framework-integration' },
+      { text: 'Changelog', link: '/guide/changelog' },
+    ],
+  },
+  {
+    text: 'API',
+    items: [
+      { text: 'Options', link: '/api/options' },
+      { text: 'Methods', link: '/api/methods' },
+      { text: 'Events', link: '/api/events' },
+      { text: 'Callbacks', link: '/api/callbacks' },
+      { text: 'Styles', link: '/api/styles' },
+    ],
+  },
+  { text: 'Plugins', link: '/plugins/' },
+  {
+    text: 'Examples',
+    items: [
+      { text: 'All Examples', link: '/examples/' },
+      { text: 'Live Demo', link: '/examples/demo' },
+      { text: 'Playground', link: '/examples/playground' },
+    ],
+  },
+  { text: 'GitHub', link: GITHUB, target: '_blank', rel: 'noopener' },
+  {
+    text: 'More',
+    items: [
+      { text: 'VitePress Docs (legacy)', link: OLD_DOCS, target: '_blank', rel: 'noopener' },
+      { text: 'China Site', link: CN_MIRROR, target: '_blank', rel: 'noopener' },
+      { text: 'ew-solid-ui', link: 'https://eveningwater.github.io/ew-solid-ui/#/en/home', target: '_blank', rel: 'noopener' },
+      { text: 'More Projects', link: 'https://www.eveningwater.com', target: '_blank', rel: 'noopener' },
+    ],
+  },
+]
+
+const zhNav: NavItem[] = [
+  {
+    text: '指南',
+    items: [
+      { text: '项目介绍', link: '/zh/guide/' },
+      { text: '安装', link: '/zh/guide/installation' },
+      { text: '快速开始', link: '/zh/guide/getting-started' },
+      { text: '核心概念', link: '/zh/guide/concepts' },
+      { text: '编写自定义插件', link: '/zh/guide/plugin-dev' },
+      { text: '框架集成', link: '/zh/guide/framework-integration' },
+      { text: '更新日志', link: '/zh/guide/changelog' },
+    ],
+  },
+  {
+    text: 'API',
+    items: [
+      { text: '配置项', link: '/zh/api/options' },
+      { text: '实例方法', link: '/zh/api/methods' },
+      { text: '事件', link: '/zh/api/events' },
+      { text: '回调', link: '/zh/api/callbacks' },
+      { text: '样式与类名', link: '/zh/api/styles' },
+    ],
+  },
+  { text: '插件', link: '/zh/plugins/' },
+  {
+    text: '示例',
+    items: [
+      { text: '全部示例', link: '/zh/examples/' },
+      { text: '在线演示', link: '/zh/examples/demo' },
+      { text: 'Playground', link: '/zh/examples/playground' },
+    ],
+  },
+  { text: 'GitHub', link: GITHUB, target: '_blank', rel: 'noopener' },
+  {
+    text: '更多',
+    items: [
+      { text: '旧版文档（VitePress）', link: `${OLD_DOCS}zh/`, target: '_blank', rel: 'noopener' },
+      { text: '国内访问', link: `${CN_MIRROR}zh/`, target: '_blank', rel: 'noopener' },
+      { text: 'ew-solid-ui', link: 'https://eveningwater.github.io/ew-solid-ui/#/zh/home', target: '_blank', rel: 'noopener' },
+      { text: '其他项目', link: 'https://www.eveningwater.com', target: '_blank', rel: 'noopener' },
+    ],
+  },
+]
+
+const enSidebar = {
+  '/guide/': [
+    {
+      text: 'Getting Started',
+      items: [
+        { text: 'Introduction', link: '/guide/' },
+        { text: 'Comparison & Positioning', link: '/guide/comparison' },
+        { text: 'Installation', link: '/guide/installation' },
+        { text: 'Quick Start', link: '/guide/getting-started' },
+        { text: 'Core Concepts', link: '/guide/concepts' },
+        { text: 'Writing a Plugin', link: '/guide/plugin-dev' },
+        { text: 'Framework Integration', link: '/guide/framework-integration' },
+        { text: 'AI Usage Best Practices', link: '/guide/ai-best-practices' },
+        { text: 'Changelog', link: '/guide/changelog' },
+      ],
+    },
+  ],
+  '/api/': [
+    {
+      text: 'API Reference',
+      items: [
+        { text: 'Options', link: '/api/options' },
+        { text: 'Methods', link: '/api/methods' },
+        { text: 'Events', link: '/api/events' },
+        { text: 'Callbacks', link: '/api/callbacks' },
+        { text: 'Styles & Classes', link: '/api/styles' },
+      ],
+    },
+  ],
+  '/plugins/': [
+    {
+      text: 'Plugins',
+      items: [
+        { text: 'Overview', link: '/plugins/' },
+        { text: 'Box', link: '/plugins/box' },
+        { text: 'Panel', link: '/plugins/panel' },
+        { text: 'Hue', link: '/plugins/hue' },
+        { text: 'Alpha', link: '/plugins/alpha' },
+        { text: 'Input', link: '/plugins/input' },
+        { text: 'InputNumber', link: '/plugins/input-number' },
+        { text: 'Select', link: '/plugins/select' },
+        { text: 'Checkbox', link: '/plugins/checkbox' },
+        { text: 'Tooltip', link: '/plugins/tooltip' },
+        { text: 'Gradient', link: '/plugins/gradient' },
+        { text: 'Button', link: '/plugins/button' },
+        { text: 'Predefine', link: '/plugins/predefine' },
+        { text: 'ColorMode', link: '/plugins/color-mode' },
+        { text: 'Eyedropper', link: '/plugins/eyedropper' },
+        { text: 'CopyColor', link: '/plugins/copy-color' },
+        { text: 'Console', link: '/plugins/console' },
+      ],
+    },
+  ],
+  '/examples/': [
+    {
+      text: 'Examples',
+      items: [
+        { text: 'Index', link: '/examples/' },
+        { text: 'Playground', link: '/examples/playground' },
+        { text: 'Live Demo', link: '/examples/demo' },
+      ],
+    },
+  ],
+}
+
+// ew-solid-press 的 sidebar key 相对语言前缀，中文站与英文站共用同一组 key。
+const zhSidebar = {
+  '/guide/': [
+    {
+      text: '开始',
+      items: [
+        { text: '项目介绍', link: '/zh/guide/' },
+        { text: '竞品对比与定位', link: '/zh/guide/comparison' },
+        { text: '安装', link: '/zh/guide/installation' },
+        { text: '快速开始', link: '/zh/guide/getting-started' },
+        { text: '核心概念', link: '/zh/guide/concepts' },
+        { text: '编写自定义插件', link: '/zh/guide/plugin-dev' },
+        { text: '框架集成', link: '/zh/guide/framework-integration' },
+        { text: 'AI 使用最佳实践', link: '/zh/guide/ai-best-practices' },
+        { text: '更新日志', link: '/zh/guide/changelog' },
+      ],
+    },
+  ],
+  '/api/': [
+    {
+      text: 'API 参考',
+      items: [
+        { text: '配置项', link: '/zh/api/options' },
+        { text: '实例方法', link: '/zh/api/methods' },
+        { text: '事件', link: '/zh/api/events' },
+        { text: '回调', link: '/zh/api/callbacks' },
+        { text: '样式与类名', link: '/zh/api/styles' },
+      ],
+    },
+  ],
+  '/plugins/': [
+    {
+      text: '插件',
+      items: [
+        { text: '插件总览', link: '/zh/plugins/' },
+        { text: 'Box 颜色盒', link: '/zh/plugins/box' },
+        { text: 'Panel 颜色面板', link: '/zh/plugins/panel' },
+        { text: 'Hue 色相滑块', link: '/zh/plugins/hue' },
+        { text: 'Alpha 透明度滑块', link: '/zh/plugins/alpha' },
+        { text: 'Input 输入框', link: '/zh/plugins/input' },
+        { text: 'InputNumber 数字输入框', link: '/zh/plugins/input-number' },
+        { text: 'Select 下拉选择', link: '/zh/plugins/select' },
+        { text: 'Checkbox 复选框', link: '/zh/plugins/checkbox' },
+        { text: 'Tooltip 悬浮提示', link: '/zh/plugins/tooltip' },
+        { text: 'Gradient 渐变', link: '/zh/plugins/gradient' },
+        { text: 'Button 按钮', link: '/zh/plugins/button' },
+        { text: 'Predefine 预定义颜色', link: '/zh/plugins/predefine' },
+        { text: 'ColorMode 颜色模式', link: '/zh/plugins/color-mode' },
+        { text: 'Eyedropper 吸管', link: '/zh/plugins/eyedropper' },
+        { text: 'CopyColor 复制颜色', link: '/zh/plugins/copy-color' },
+        { text: 'Console 控制台', link: '/zh/plugins/console' },
+      ],
+    },
+  ],
+  '/examples/': [
+    {
+      text: '示例',
+      items: [
+        { text: '示例索引', link: '/zh/examples/' },
+        { text: '在线 Playground', link: '/zh/examples/playground' },
+        { text: '在线演示', link: '/zh/examples/demo' },
+      ],
+    },
+  ],
+}
+
+const enFooter = {
+  message: `Released under the MIT License · <a href="${BASE}llms.txt">llms.txt</a> · <a href="${CN_MIRROR}" target="_blank" rel="noopener">China site</a>`,
+  copyright: 'Copyright © 2024-present eveningwater',
+  links: enFriendLinks,
+}
+
+const zhFooter = {
+  message: `基于 MIT 许可发布 · <a href="${BASE}llms.txt">llms.txt</a> · <a href="${CN_MIRROR}zh/" target="_blank" rel="noopener">国内访问</a>`,
+  copyright: 'Copyright © 2024-present eveningwater',
+  links: zhFriendLinks,
+}
+
+const config = {
+  title: 'ew-color-picker',
+  description: DEFAULT_DESCRIPTION,
+  base: BASE,
+  siteUrl: SITE,
+  srcDir: 'content',
+  outDir: process.env.DOCS_SOLID_OUT || '../gh-pages',
+  cleanUrls: true,
+  theme: { entry: './theme/index.tsx' },
+  markdown: {
+    theme: { light: 'github-light', dark: 'github-dark' },
+  },
+  head: [
+    '<meta name="theme-color" content="#6366f1">',
+    '<meta name="author" content="eveningwater">',
+    `<link rel="icon" href="${BASE}logo.svg" type="image/svg+xml">`,
+    `<link rel="apple-touch-icon" href="${BASE}logo.svg">`,
+    '<meta name="robots" content="index, follow">',
+  ],
+  plugins: [createContentPlugin()],
+  // 显式声明解析条件：避免 vite-plugin-solid 在混合 Vite 版本的工作区里读取默认条件失败
+  vite: {
+    resolve: { conditions: ['module', 'browser', 'development|production'] },
+    // 运行时以源码发布并引用 virtual 模块，不能交给 esbuild 预构建
+    optimizeDeps: { exclude: ['ew-solid-press'] },
+    ssr: { resolve: { conditions: ['module', 'node', 'development|production'] } },
+  },
+  themeConfig: {
+    logo: '/logo.svg',
+    search: {},
+    outline: { level: [2, 3], label: 'On this page' },
+    footer: enFooter,
+  },
+  locales: {
+    root: {
+      label: 'English',
+      lang: 'en-US',
+      dir: 'en',
+      base: '/',
+      themeConfig: {
+        nav: enNav,
+        sidebar: enSidebar,
+        outline: { level: [2, 3], label: 'On this page' },
+        footer: enFooter,
+      },
+    },
+    zh: {
+      label: '简体中文',
+      lang: 'zh-CN',
+      dir: 'zh',
+      base: '/zh/',
+      themeConfig: {
+        nav: zhNav,
+        sidebar: zhSidebar,
+        outline: { level: [2, 3], label: '本页目录' },
+        footer: zhFooter,
+      },
+    },
+  },
+} as unknown as DocsConfig
+
+export default defineDocsConfig(config)

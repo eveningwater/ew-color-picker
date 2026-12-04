@@ -11,7 +11,8 @@ import { fileURLToPath } from 'node:url'
 
 const DOCS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..')
 const PUBLIC_DIR = join(DOCS_DIR, 'public')
-const SITE = process.env.DOCS_SITE || 'https://eveningwater.github.io/ew-color-picker/'
+// llms.txt 始终指向当前主站（ew-solid-press 根站点），不随旧版 VitePress 子路径变化
+const SITE = process.env.DOCS_LLMS_SITE || 'https://eveningwater.github.io/ew-color-picker/'
 const CLEAN = process.env.DOCS_CLEAN_URLS !== 'false'
 
 const EXCLUDED_DIRS = new Set(['.vitepress', 'node_modules', 'public', 'scripts'])

@@ -1,0 +1,6 @@
+node_modules
+dist
+.ew-solid-press
+# 由 scripts/sync-content.mjs 从 ../docs 同步生成
+content
+public

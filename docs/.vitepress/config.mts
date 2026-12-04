@@ -1,10 +1,10 @@
 import { defineConfig } from 'vitepress'
 
 
-const SITE = process.env.DOCS_SITE || 'https://eveningwater.github.io/ew-color-picker/'
+const SITE = process.env.DOCS_SITE || 'https://eveningwater.github.io/ew-color-picker/vitepress/'
 const CLEAN = process.env.DOCS_CLEAN_URLS !== 'false'
 
-const BASE = process.env.DOCS_BASE || '/'
+const BASE = process.env.DOCS_BASE || '/ew-color-picker/vitepress/'
 
 const GITHUB = 'https://github.com/eveningwater/ew-color-picker'
 
@@ -14,6 +14,9 @@ const pageUrl = (path: string) =>
   joinUrl(!CLEAN && path && !path.endsWith('/') ? `${path}.html` : path)
 
 const CN_MIRROR = 'https://ew-color-picker.eveningwater.com/'
+
+// ew-solid-press 新版文档已成为根站点，旧版 VitePress 文档迁移到 /vitepress/ 子路径
+const SOLID_DOCS = process.env.DOCS_SOLID_URL || 'https://eveningwater.github.io/ew-color-picker/'
 
 type FriendLink = { text: string; link: string }
 
@@ -83,6 +86,7 @@ const zhNav = [
     // 站外链接收进下拉，与站内文档区分开
     text: '更多',
     items: [
+      { text: '新版文档（ew-solid-press）', link: `${SOLID_DOCS}zh/`, target: '_blank', rel: 'noopener' },
       { text: '国内访问', link: `${CN_MIRROR}zh/`, target: '_blank', rel: 'noopener' },
       { text: 'ew-solid-ui', link: 'https://eveningwater.github.io/ew-solid-ui/#/zh/home', target: '_blank', rel: 'noopener' },
       { text: '其他项目', link: 'https://www.eveningwater.com', target: '_blank', rel: 'noopener' },
@@ -132,6 +136,7 @@ const enNav = [
     // External links grouped, kept apart from the in-site docs entries
     text: 'More',
     items: [
+      { text: 'New Docs (ew-solid-press)', link: SOLID_DOCS, target: '_blank', rel: 'noopener' },
       { text: 'China Site', link: `${CN_MIRROR}`, target: '_blank', rel: 'noopener' },
       { text: 'ew-solid-ui', link: 'https://eveningwater.github.io/ew-solid-ui/#/en/home', target: '_blank', rel: 'noopener' },
       { text: 'More Projects', link: 'https://www.eveningwater.com', target: '_blank', rel: 'noopener' },
@@ -375,7 +380,7 @@ export default defineConfig({
     'Event-driven, plugin-based modern color picker with Hex / RGB / HSL support and alpha adjustment.',
   base: BASE,
   cleanUrls: CLEAN,
-  outDir: '../gh-pages',
+  outDir: process.env.DOCS_OUT_DIR || '../gh-pages/vitepress',
   sitemap: {
     hostname: SITE,
   },

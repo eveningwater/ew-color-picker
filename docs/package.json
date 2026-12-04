@@ -6,7 +6,7 @@
   "description": "ew-color-picker 官方文档",
   "scripts": {
     "predev": "node scripts/prepare-demo.mjs && node scripts/generate-llms.mjs",
-    "dev": "vitepress dev",
+    "dev": "DOCS_BASE=/ vitepress dev",
     "prebuild": "node scripts/prepare-demo.mjs && node scripts/generate-llms.mjs",
     "build": "vitepress build",
     "preview": "vitepress preview --port 4277"
