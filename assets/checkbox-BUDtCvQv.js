@@ -1,4 +1,4 @@
-const t=[{id:"配置项",level:2,text:"配置项"},{id:"插件方法",level:2,text:"插件方法"},{id:"checkbox-组件",level:2,text:"Checkbox 组件"},{id:"配置项",level:3,text:"配置项"},{id:"方法",level:3,text:"方法"},{id:"无障碍",level:2,text:"无障碍"},{id:"dom",level:2,text:"DOM"},{id:"相关链接",level:2,text:"相关链接"}],e=[{type:"html",html:`<h1 id="checkbox-复选框">Checkbox 复选框</h1>
+const t=[{id:"配置项",level:2,text:"配置项"},{id:"插件方法",level:2,text:"插件方法"},{id:"checkbox-组件",level:2,text:"Checkbox 组件"},{id:"配置项-1",level:3,text:"配置项"},{id:"方法",level:3,text:"方法"},{id:"无障碍",level:2,text:"无障碍"},{id:"dom",level:2,text:"DOM"},{id:"相关链接",level:2,text:"相关链接"}],e=[{type:"html",html:`<h1 id="checkbox-复选框">Checkbox 复选框</h1>
 `},{type:"html",html:`<p><code>@ew-color-picker/checkbox</code> 包含两部分：</p>
 `},{type:"html",html:`<ol>
 <li><strong>插件</strong> <code>ewColorPickerCheckbox</code> —— 在提供 <code>checkboxLabel</code> 时，于底部行渲染一个复选框；</li>
@@ -144,7 +144,7 @@ const t=[{id:"配置项",level:2,text:"配置项"},{id:"插件方法",level:2,te
 </table>
 `},{type:"html",html:`<h2 id="checkbox-组件">Checkbox 组件</h2>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { Checkbox } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/checkbox'</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<h3 id="配置项">配置项</h3>
+<span class="line"></span></code></pre>`},{type:"html",html:`<h3 id="配置项-1">配置项</h3>
 `},{type:"html",html:`<table>
 <thead>
 <tr>

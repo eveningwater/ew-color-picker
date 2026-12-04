@@ -1,4 +1,4 @@
-const s=[{id:"选项内容",level:2,text:"选项内容"},{id:"搜索",level:2,text:"搜索"},{id:"配置项",level:2,text:"配置项"},{id:"插件方法",level:2,text:"插件方法"},{id:"select-组件",level:2,text:"Select 组件"},{id:"配置项",level:3,text:"配置项"},{id:"方法",level:3,text:"方法"},{id:"键盘与无障碍",level:2,text:"键盘与无障碍"},{id:"dom",level:2,text:"DOM"},{id:"相关链接",level:2,text:"相关链接"}],t=[{type:"html",html:`<h1 id="select-下拉选择">Select 下拉选择</h1>
+const s=[{id:"选项内容",level:2,text:"选项内容"},{id:"搜索",level:2,text:"搜索"},{id:"配置项",level:2,text:"配置项"},{id:"插件方法",level:2,text:"插件方法"},{id:"select-组件",level:2,text:"Select 组件"},{id:"配置项-1",level:3,text:"配置项"},{id:"方法",level:3,text:"方法"},{id:"键盘与无障碍",level:2,text:"键盘与无障碍"},{id:"dom",level:2,text:"DOM"},{id:"相关链接",level:2,text:"相关链接"}],t=[{type:"html",html:`<h1 id="select-下拉选择">Select 下拉选择</h1>
 `},{type:"html",html:`<p><code>@ew-color-picker/select</code> 包含两部分：</p>
 `},{type:"html",html:`<ol>
 <li><strong>插件</strong> <code>ewColorPickerSelect</code> —— 在提供 <code>selectItems</code> 时，于底部行渲染一个下拉选择框；</li>
@@ -220,7 +220,7 @@ import '@ew-color-picker/style/dist/tooltip.css'
 </table>
 `},{type:"html",html:`<h2 id="select-组件">Select 组件</h2>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { Select } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/select'</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<h3 id="配置项">配置项</h3>
+<span class="line"></span></code></pre>`},{type:"html",html:`<h3 id="配置项-1">配置项</h3>
 `},{type:"html",html:`<table>
 <thead>
 <tr>

@@ -1,4 +1,4 @@
-const t=[{id:"options",level:2,text:"Options"},{id:"plugin-methods",level:2,text:"Plugin methods"},{id:"checkbox-component",level:2,text:"Checkbox component"},{id:"options",level:3,text:"Options"},{id:"methods",level:3,text:"Methods"},{id:"accessibility",level:2,text:"Accessibility"},{id:"dom",level:2,text:"DOM"},{id:"related",level:2,text:"Related"}],e=[{type:"html",html:`<h1 id="checkbox">Checkbox</h1>
+const t=[{id:"options",level:2,text:"Options"},{id:"plugin-methods",level:2,text:"Plugin methods"},{id:"checkbox-component",level:2,text:"Checkbox component"},{id:"options-1",level:3,text:"Options"},{id:"methods",level:3,text:"Methods"},{id:"accessibility",level:2,text:"Accessibility"},{id:"dom",level:2,text:"DOM"},{id:"related",level:2,text:"Related"}],e=[{type:"html",html:`<h1 id="checkbox">Checkbox</h1>
 `},{type:"html",html:`<p><code>@ew-color-picker/checkbox</code> has two parts:</p>
 `},{type:"html",html:`<ol>
 <li><strong>Plugin</strong> <code>ewColorPickerCheckbox</code> — renders a checkbox in the bottom row when <code>checkboxLabel</code> is provided;</li>
@@ -144,7 +144,7 @@ const t=[{id:"options",level:2,text:"Options"},{id:"plugin-methods",level:2,text
 </table>
 `},{type:"html",html:`<h2 id="checkbox-component">Checkbox component</h2>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { Checkbox } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/checkbox'</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<h3 id="options">Options</h3>
+<span class="line"></span></code></pre>`},{type:"html",html:`<h3 id="options-1">Options</h3>
 `},{type:"html",html:`<table>
 <thead>
 <tr>
