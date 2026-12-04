@@ -34,6 +34,7 @@
     "bump": "node scripts/bump-version.js",
     "clean": "pnpm -r clean",
     "build:docs": "node scripts/build-docs.js && cd docs && node scripts/prepare-demo.mjs && node scripts/generate-llms.mjs && cd ../docs-solid && DOCS_SOLID_BASE=/ew-color-picker/ pnpm build && cd ../docs && DOCS_BASE=/ew-color-picker/vitepress/ DOCS_SITE=https://eveningwater.github.io/ew-color-picker/vitepress/ DOCS_OUT_DIR=../gh-pages/vitepress npm run build",
+    "build:docs:mirror": "pnpm run build:all && node scripts/build-docs.js && cd docs && node scripts/prepare-demo.mjs && node scripts/generate-llms.mjs && cd ../docs-solid && DOCS_SOLID_BASE=/ pnpm build && cd ../docs && DOCS_BASE=/vitepress/ DOCS_SITE=https://ew-color-picker.eveningwater.com/vitepress/ DOCS_OUT_DIR=../gh-pages/vitepress npm run build",
     "docs:dev": "cd docs && npm run dev",
     "docs:build": "npm run build:docs",
     "docs:preview": "cd docs && DOCS_BASE=/ew-color-picker/vitepress/ npm run preview",

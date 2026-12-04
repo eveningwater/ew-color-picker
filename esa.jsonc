@@ -1,7 +1,7 @@
 {
   "name": "ew-color-picker-docs",
   "installCommand": "pnpm install --no-frozen-lockfile",
-  "buildCommand": "pnpm run build:all && cd docs && pnpm run build",
+  "buildCommand": "pnpm run build:docs:mirror",
   "assets": {
     "directory": "./gh-pages",
     "notFoundStrategy": "404Page"
