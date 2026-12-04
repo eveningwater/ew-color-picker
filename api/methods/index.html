@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <meta name="description" content="Full reference for ewColorPicker instance methods: mount, setColor, getColor, updateOptions, showPanel, events and destroy.">
+    <link rel="canonical" href="https://eveningwater.github.io/ew-color-picker/api/methods">
+    <meta property="og:title" content="Methods · ew-color-picker">
+    <meta property="og:description" content="Full reference for ewColorPicker instance methods: mount, setColor, getColor, updateOptions, showPanel, events and destroy.">
+    <script>(function(){try{var n="dark";var s=localStorage.getItem('ew-solid-press-theme');var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||s===n||(!s&&d)){document.documentElement.dataset.theme=n}}catch(e){}})()</script>
+    <script>(function(){var m={};var base="/ew-color-picker/";var h=location.hash;if(!h)return;if(m[h]){location.replace(base+m[h].replace(/^\/+/, ''));return}var r=h.match(/^#\/(en|zh)\/([\w-]+)/);if(!r)return;location.replace(base+(r[1]==='zh'?'zh/':'')+r[2]+'/')})()</script>
+    <meta name="theme-color" content="#6366f1">
+    <meta name="author" content="eveningwater">
+    <link rel="icon" href="/ew-color-picker/logo.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/ew-color-picker/logo.svg">
+    <meta name="robots" content="index, follow">
+    <title>Methods · ew-color-picker</title>
+    <meta name="description" content="Full reference for ewColorPicker instance methods: mount, setColor, getColor, updateOptions, showPanel, events and destroy.">
+    <link rel="stylesheet" href="/ew-color-picker/assets/app-DmykluYa.css">
+    
+      <link rel="alternate" hreflang="zh-CN" href="https://eveningwater.github.io/ew-color-picker/zh/api/methods">
+    <link rel="alternate" hreflang="en" href="https://eveningwater.github.io/ew-color-picker/api/methods">
+    <link rel="alternate" hreflang="x-default" href="https://eveningwater.github.io/ew-color-picker/api/methods">
+  </head>
+  <body>
+    <script>window._$HY||(e=>{let t=e=>e&&e.hasAttribute&&(e.hasAttribute("data-hk")?e:t(e.host&&e.host.nodeType?e.host:e.parentNode));["click", "input"].forEach((o=>document.addEventListener(o,(o=>{if(!e.events)return;let s=t(o.composedPath&&o.composedPath()[0]||o.target);s&&!e.completed.has(s)&&e.events.push([s,o])}))))})(_$HY={events:[],completed:new WeakSet,r:{},fe(){}});</script><!--xs-->
+    <div id="app"><div data-hk="0000000" class="ew-doc-shell"><!--$--><header data-hk="00000010" class="ew-doc-nav"><div class="ew-doc-nav__inner"><button type="button" class="ew-doc-iconbtn ew-doc-nav__menu" aria-label="Menu"><svg data-hk="000000110" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button><a class="ew-doc-nav__brand" href="/ew-color-picker/"><!--$--><img data-hk="000000120" src="/ew-color-picker/logo.svg" alt><!--/--><span>ew-color-picker</span></a><nav class="ew-doc-nav__links"><div data-hk="0000001300" class="ew-doc-nav__group"><button type="button" class="ew-doc-nav__trigger" aria-haspopup="true"><!--$-->Guide<!--/--><!--$--><svg data-hk="00000013010" class="ew-doc-nav__chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg><!--/--></button><div class="ew-doc-nav__dropdown"><a data-hk="00000013020" href="/ew-color-picker/guide/">Introduction</a><a data-hk="00000013021" href="/ew-color-picker/guide/installation">Installation</a><a data-hk="00000013022" href="/ew-color-picker/guide/getting-started">Getting Started</a><a data-hk="00000013023" href="/ew-color-picker/guide/concepts">Core Concepts</a><a data-hk="00000013024" href="/ew-color-picker/guide/plugin-dev">Writing a Plugin</a><a data-hk="00000013025" href="/ew-color-picker/guide/framework-integration">Frameworks</a><a data-hk="00000013026" href="/ew-color-picker/guide/changelog">Changelog</a></div></div><div data-hk="0000001310" class="ew-doc-nav__group"><button type="button" class="ew-doc-nav__trigger" aria-haspopup="true"><!--$-->API<!--/--><!--$--><svg data-hk="00000013110" class="ew-doc-nav__chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg><!--/--></button><div class="ew-doc-nav__dropdown"><a data-hk="00000013120" href="/ew-color-picker/api/options">Options</a><a data-hk="00000013121" href="/ew-color-picker/api/methods">Methods</a><a data-hk="00000013122" href="/ew-color-picker/api/events">Events</a><a data-hk="00000013123" href="/ew-color-picker/api/callbacks">Callbacks</a><a data-hk="00000013124" href="/ew-color-picker/api/styles">Styles</a></div></div><a data-hk="0000001320" href="/ew-color-picker/plugins/">Plugins</a><div data-hk="0000001330" class="ew-doc-nav__group"><button type="button" class="ew-doc-nav__trigger" aria-haspopup="true"><!--$-->Examples<!--/--><!--$--><svg data-hk="00000013310" class="ew-doc-nav__chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg><!--/--></button><div class="ew-doc-nav__dropdown"><a data-hk="00000013320" href="/ew-color-picker/examples/">All Examples</a><a data-hk="00000013321" href="/ew-color-picker/examples/demo">Live Demo</a><a data-hk="00000013322" href="/ew-color-picker/examples/playground">Playground</a></div></div><a data-hk="0000001340" href="https://github.com/eveningwater/ew-color-picker" target="_blank" rel="noopener">GitHub</a><div data-hk="0000001350" class="ew-doc-nav__group"><button type="button" class="ew-doc-nav__trigger" aria-haspopup="true"><!--$-->More<!--/--><!--$--><svg data-hk="00000013510" class="ew-doc-nav__chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg><!--/--></button><div class="ew-doc-nav__dropdown"><a data-hk="00000013520" href="https://eveningwater.github.io/ew-color-picker/vitepress/" target="_blank" rel="noopener">VitePress Docs (legacy)</a><a data-hk="00000013521" href="https://ew-color-picker.eveningwater.com/" target="_blank" rel="noopener">China Site</a><a data-hk="00000013522" href="https://eveningwater.github.io/ew-solid-ui/#/en/home" target="_blank" rel="noopener">ew-solid-ui</a><a data-hk="00000013523" href="https://www.eveningwater.com" target="_blank" rel="noopener">More Projects</a></div></div></nav><div class="ew-doc-nav__actions"><!--$--><a data-hk="0000001410" class="ew-doc-nav__locale" href="/ew-color-picker/zh/api/methods">简体中文</a><!--/--><button type="button" class="ew-doc-iconbtn" aria-label="Search"><svg data-hk="000000150" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button><!--$--><!--/--><button type="button" class="ew-doc-iconbtn" aria-label="Toggle theme"><svg data-hk="000000170" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button></div></div></header><!--/--><div class="ew-doc-body   "><!--$--><aside data-hk="000000200" class="ew-doc-sidebar"><nav aria-label="Sidebar"><ul class="ew-doc-navlist"><li data-hk="0000002010" class="ew-doc-navitem "><!--$--><span data-hk="00000020110" class="ew-doc-navitem__group">API Reference</span><!--/--><!--$--><ul data-hk="00000020120" class="ew-doc-navlist ew-doc-navlist--nested"><li data-hk="000000201210" class="ew-doc-navitem ew-doc-navitem--depth-1"><!--$--><a data-hk="0000002012110" class="ew-doc-navitem__link " href="/ew-color-picker/api/options">Options</a><!--/--><!--$--><!--/--></li><li data-hk="000000201213" class="ew-doc-navitem ew-doc-navitem--depth-1"><!--$--><a data-hk="0000002012140" class="ew-doc-navitem__link is-active" href="/ew-color-picker/api/methods">Methods</a><!--/--><!--$--><!--/--></li><li data-hk="000000201216" class="ew-doc-navitem ew-doc-navitem--depth-1"><!--$--><a data-hk="0000002012170" class="ew-doc-navitem__link " href="/ew-color-picker/api/events">Events</a><!--/--><!--$--><!--/--></li><li data-hk="000000201219" class="ew-doc-navitem ew-doc-navitem--depth-1"><!--$--><a data-hk="00000020121a100" class="ew-doc-navitem__link " href="/ew-color-picker/api/callbacks">Callbacks</a><!--/--><!--$--><!--/--></li><li data-hk="00000020121a12" class="ew-doc-navitem ew-doc-navitem--depth-1"><!--$--><a data-hk="00000020121a130" class="ew-doc-navitem__link " href="/ew-color-picker/api/styles">Styles &amp; Classes</a><!--/--><!--$--><!--/--></li></ul><!--/--></li></ul></nav></aside><!--/--><main class="ew-doc-main"><!--!$--><!--!$--><article data-hk="00000030300" class="ew-doc-page"><!--$--><!--/--><!--$--><h1 data-hk="000000303020" class="ew-doc-page__title">Methods</h1><!--/--><!--$--><div data-hk="0000003030300" class="ew-doc-content"><div data-hk="000000303030100" class="ew-doc-block"><h1 id="methods">Methods</h1>
+</div><div data-hk="000000303030110" class="ew-doc-block"><h2 id="constructor">Constructor</h2>
+</div><div data-hk="000000303030120" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(options)</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(el)</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(el, options)</span></span>
+<span class="line"></span></code></pre></div><div data-hk="000000303030130" class="ew-doc-block"><table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Options object</td>
+<td><code>new ewColorPicker({ el: '#app', defaultColor: '#f00' })</code></td>
+</tr>
+<tr>
+<td>Selector + options</td>
+<td><code>new ewColorPicker('#app', { size: 'large' })</code></td>
+</tr>
+<tr>
+<td>Element + options</td>
+<td><code>new ewColorPicker(document.querySelector('#app')!, { size: 'large' })</code></td>
+</tr>
+</tbody>
+</table>
+</div><div data-hk="000000303030140" class="ew-doc-block"><p>If <code>el</code> (or the first argument) is provided, <code>mount()</code> is called automatically.</p>
+</div><div data-hk="000000303030150" class="ew-doc-block"><h2 id="createewcolorpicker">createEwColorPicker</h2>
+</div><div data-hk="000000303030160" class="ew-doc-block"><p>The aggregate package <code>@ew-color-picker/ew-color-picker</code> and the unscoped <code>ew-color-picker</code> entry also export a factory. It is exactly <code>new ewColorPicker(options)</code> without the <code>new</code> keyword:</p>
+</div><div data-hk="000000303030170" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { createEwColorPicker } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'ew-color-picker'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> picker</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> createEwColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  el: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#picker'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  defaultColor: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#6366f1'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">picker.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setColor</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#f00'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span></code></pre></div><div data-hk="000000303030180" class="ew-doc-block"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>options</code></td>
+<td><code>string | HTMLElement | ewColorPickerOptions</code></td>
+<td>Same as the first constructor argument</td>
+</tr>
+<tr>
+<td>Returns</td>
+<td><code>ewColorPicker</code></td>
+<td>A mounted instance ready for instance methods</td>
+</tr>
+</tbody>
+</table>
+</div><div data-hk="000000303030190" class="ew-doc-block"><p>When using the on-demand core package (<code>@ew-color-picker/core</code>), call <code>new ewColorPicker(options)</code> directly — the factory is only shipped by the aggregate package.</p>
+</div><div data-hk="0000003030301a100" class="ew-doc-block"><h2 id="static-methods">Static methods</h2>
+</div><div data-hk="0000003030301a110" class="ew-doc-block"><h3 id="use">use</h3>
+</div><div data-hk="0000003030301a120" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">static </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">use</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(ctor: ewColorPickerPluginCtor): </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">typeof</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> ewColorPicker</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a130" class="ew-doc-block"><p>Registers a plugin class. Requires <code>static pluginName</code>. Idempotent and chainable.</p>
+</div><div data-hk="0000003030301a140" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">ewColorPicker.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">use</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(MyPlugin).</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">use</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(AnotherPlugin)</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a150" class="ew-doc-block"><h2 id="mounting">Mounting</h2>
+</div><div data-hk="0000003030301a160" class="ew-doc-block"><h3 id="mount">mount</h3>
+</div><div data-hk="0000003030301a170" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">mount</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(el</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">?:</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> string </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">|</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> HTMLElement): ewColorPicker</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a180" class="ew-doc-block"><p>Creates <code>root</code> and <code>panelContainer</code>, then applies plugins. If <code>el</code> is omitted, uses <code>options.el</code> or <code>document.body</code>. Returns <code>this</code>.</p>
+</div><div data-hk="0000003030301a190" class="ew-doc-block"><h3 id="getmountpoint">getMountPoint</h3>
+</div><div data-hk="0000003030301a200" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">getMountPoint</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(name: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'root'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'panelContainer'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">): HTMLElement </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">|</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> undefined</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a210" class="ew-doc-block"><p>Returns <code>undefined</code> after destruction.</p>
+</div><div data-hk="0000003030301a220" class="ew-doc-block"><h3 id="getcontainer">getContainer</h3>
+</div><div data-hk="0000003030301a230" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">getContainer</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(): HTMLElement</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a240" class="ew-doc-block"><p>Returns the current mount container.</p>
+</div><div data-hk="0000003030301a250" class="ew-doc-block"><h2 id="panel-control">Panel control</h2>
+</div><div data-hk="0000003030301a260" class="ew-doc-block"><h3 id="showpanel">showPanel</h3>
+</div><div data-hk="0000003030301a270" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">showPanel</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(animationType</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">?:</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> string, duration</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">?:</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> number): </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">void</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a280" class="ew-doc-block"><ul>
+<li>If there is no current color, uses <code>defaultColor</code> or falls back to red and syncs plugins.</li>
+<li>Resolves animation, then sets <code>pickerFlag = true</code>, emits <code>toggle(true)</code>, calls <code>options.togglePicker(true)</code>, calls <code>syncAllPlugins</code>, then auto-positions the panel and binds the outside-click handler.</li>
+</ul>
+</div><div data-hk="0000003030301a290" class="ew-doc-block"><h3 id="hidepanel">hidePanel</h3>
+</div><div data-hk="0000003030301a300" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">hidePanel</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(animationType</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">?:</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> string, duration</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">?:</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> number): </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">void</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a310" class="ew-doc-block"><p>Resolves animation, resets auto-placement styles, sets <code>pickerFlag = false</code>, emits <code>toggle(false)</code>, calls <code>options.togglePicker(false)</code>, and unbinds the outside-click handler.</p>
+</div><div data-hk="0000003030301a320" class="ew-doc-block"><h3 id="openpicker-closepicker">openPicker / closePicker</h3>
+</div><div data-hk="0000003030301a330" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">openPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(): </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">void</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">   // alias of showPanel()</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">closePicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(): </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">void</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  // alias of hidePanel()</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a340" class="ew-doc-block"><h2 id="color">Color</h2>
+</div><div data-hk="0000003030301a350" class="ew-doc-block"><h3 id="setcolor">setColor</h3>
+</div><div data-hk="0000003030301a360" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setColor</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(color: string): </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">void</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a370" class="ew-doc-block"><p>The only supported way to change color:</p>
+</div><div data-hk="0000003030301a380" class="ew-doc-block"><ol>
+<li>Stores <code>currentColor</code>;</li>
+<li>Converts to rgba → hsva and updates <code>hsvaColor</code> (invalid color falls back to <code>{h:0,s:100,v:100,a:1}</code>);</li>
+<li>Emits <code>change(color)</code>;</li>
+<li>Calls <code>options.changeColor(color)</code>.</li>
+</ol>
+</div><div data-hk="0000003030301a390" class="ew-doc-block"><p>Does nothing special for empty strings: <code>setColor('')</code> clears <code>currentColor</code> and emits <code>change('')</code>.</p>
+</div><div data-hk="0000003030301a400" class="ew-doc-block"><h3 id="getcolor">getColor</h3>
+</div><div data-hk="0000003030301a410" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">getColor</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(): string</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a420" class="ew-doc-block"><p>Returns <code>currentColor</code> (may be <code>''</code> when no color is selected).</p>
+</div><div data-hk="0000003030301a430" class="ew-doc-block"><h3 id="gethsvacolor-sethsvacolor">getHsvaColor / setHsvaColor</h3>
+</div><div data-hk="0000003030301a440" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">getHsvaColor</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(): HsvaColor           </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// copy</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setHsvaColor</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(hsva: HsvaColor): </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">void</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> // does NOT emit change</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a450" class="ew-doc-block"><p><code>setHsvaColor</code> only mutates internal state; call <code>setColor()</code> afterwards if the UI must update.</p>
+</div><div data-hk="0000003030301a460" class="ew-doc-block"><h2 id="options">Options</h2>
+</div><div data-hk="0000003030301a470" class="ew-doc-block"><h3 id="getoptions">getOptions</h3>
+</div><div data-hk="0000003030301a480" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">getOptions</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(): ewColorPickerMergeOptionsData</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a490" class="ew-doc-block"><p>Returns the live options object.</p>
+</div><div data-hk="0000003030301a500" class="ew-doc-block"><h3 id="updateoptions">updateOptions</h3>
+</div><div data-hk="0000003030301a510" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">updateOptions</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(newOptions: ewColorPickerUpdateOptions): </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">void</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a520" class="ew-doc-block"><p><code>ewColorPickerUpdateOptions</code> is <code>Partial&lt;ewColorPickerOptions&gt; &amp; Record&lt;string, any&gt;</code>, so boolean flags (<code>disabled</code>, <code>showAlpha</code>, <code>showCopyColor</code>), objects (<code>panelMode</code>, <code>predefineColor</code>) and plugin options can all be updated at runtime.</p>
+</div><div data-hk="0000003030301a530" class="ew-doc-block"><ol>
+<li>Merges new options. Top-level plain objects are shallow-merged (existing child keys are kept, e.g. <code>allowClear.clearIcon</code>); arrays, functions and primitives replace the old value; <code>undefined</code> leaves the key untouched.</li>
+<li>If <code>defaultColor</code> changed and is valid, updates the internal color and syncs plugin views <strong>without</strong> emitting <code>change</code> / <code>changeColor</code>; invalid values warn and keep the current color.</li>
+<li>Applies only the plugins related to the changed keys. Plugins with <code>updateOptions(changedKeys)</code> update incrementally (no destroy/rebuild, so input focus, panel scroll and open state survive); otherwise the plugin <code>run()</code> is used.</li>
+<li>Emits <code>options-update(options)</code> exactly once.</li>
+</ol>
+</div><div data-hk="0000003030301a540" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">picker.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">updateOptions</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({ size: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'small'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, disabled: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> })</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">picker.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">updateOptions</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({ allowClear: { clearIcon: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">false</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> } })</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a550" class="ew-doc-block"><p><code>prefix</code> still requires <code>destroy()</code> + re-create because it changes every class name.</p>
+</div><div data-hk="0000003030301a560" class="ew-doc-block"><h3 id="syncallplugins">syncAllPlugins</h3>
+</div><div data-hk="0000003030301a570" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">syncAllPlugins</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(color: string): </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">void</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a580" class="ew-doc-block"><p>Calls each plugin's <code>syncColor(color)</code> when it exists. Useful after external state changes.</p>
+</div><div data-hk="0000003030301a590" class="ew-doc-block"><h2 id="events">Events</h2>
+</div><div data-hk="0000003030301a600" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">on</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(type, fn, context</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">?</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> this</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">once</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(type, fn, context</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">?</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> this</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">off</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(type</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">?</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, fn</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">?</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> this</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> undefined</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">trigger</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(type, </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">...</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">args)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> void</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">emit</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(type, </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">...</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">args): </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">void</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a610" class="ew-doc-block"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>on</code></td>
+<td>Add listener</td>
+</tr>
+<tr>
+<td><code>once</code></td>
+<td>One-shot listener</td>
+</tr>
+<tr>
+<td><code>off</code></td>
+<td>Remove a specific listener, all of a type, or all</td>
+</tr>
+<tr>
+<td><code>trigger</code></td>
+<td>Runs listeners only; returning <code>true</code> from one stops the rest</td>
+</tr>
+<tr>
+<td><code>emit</code></td>
+<td>Runs listeners <strong>and</strong> invokes <code>options.clear</code> / <code>options.sure</code> / <code>options.togglePicker</code></td>
+</tr>
+</tbody>
+</table>
+</div><div data-hk="0000003030301a620" class="ew-doc-block"><h2 id="instance-plugin-use">Instance plugin use</h2>
+</div><div data-hk="0000003030301a630" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">use</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(plugin: ewColorPickerPlugin): ewColorPicker</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a640" class="ew-doc-block"><p>Calls <code>plugin.install(this)</code> if present and returns <code>this</code>.</p>
+</div><div data-hk="0000003030301a650" class="ew-doc-block"><h2 id="lifecycle">Lifecycle</h2>
+</div><div data-hk="0000003030301a660" class="ew-doc-block"><h3 id="destroy">destroy</h3>
+</div><div data-hk="0000003030301a670" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">destroy</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(): </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">void</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a680" class="ew-doc-block"><ol>
+<li>Marks the instance destroyed;</li>
+<li>Unbinds the document <code>mousedown</code> listener;</li>
+<li>Calls <code>destroy()</code> on every plugin instance;</li>
+<li>Removes all mount points and the wrapper;</li>
+<li>Clears plugin references;</li>
+<li>Emits <code>destroy</code>.</li>
+</ol>
+</div><div data-hk="0000003030301a690" class="ew-doc-block"><p>Subsequent calls are no-ops.</p>
+</div><div data-hk="0000003030301a700" class="ew-doc-block"><h3 id="getdestroyedstatus">getDestroyedStatus</h3>
+</div><div data-hk="0000003030301a710" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">getDestroyedStatus</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(): boolean</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a720" class="ew-doc-block"><h2 id="instance-properties">Instance properties</h2>
+</div><div data-hk="0000003030301a730" class="ew-doc-block"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>options</code></td>
+<td><code>ewColorPickerMergeOptionsData</code></td>
+<td>Merged options</td>
+</tr>
+<tr>
+<td><code>wrapper</code></td>
+<td><code>HTMLElement</code></td>
+<td>Root <code>.ew-color-picker</code> element</td>
+</tr>
+<tr>
+<td><code>plugins</code></td>
+<td><code>Record&lt;string, plugin&gt;</code></td>
+<td>Plugin instances</td>
+</tr>
+<tr>
+<td><code>currentColor</code></td>
+<td><code>string</code></td>
+<td>Current color</td>
+</tr>
+<tr>
+<td><code>hsvaColor</code></td>
+<td><code>HsvaColor</code></td>
+<td>Current HSVA</td>
+</tr>
+<tr>
+<td><code>currentMode</code></td>
+<td><code>'Hex' | 'RGB' | 'HSV'</code></td>
+<td>Core mode field</td>
+</tr>
+<tr>
+<td><code>pickerFlag</code></td>
+<td><code>boolean</code></td>
+<td>Panel open state</td>
+</tr>
+<tr>
+<td><code>panelWidth</code> / <code>panelHeight</code></td>
+<td><code>number</code></td>
+<td>Panel size</td>
+</tr>
+<tr>
+<td><code>panelLeft</code> / <code>panelTop</code></td>
+<td><code>number</code></td>
+<td>Panel position</td>
+</tr>
+</tbody>
+</table>
+</div><div data-hk="0000003030301a740" class="ew-doc-block"><h2 id="standalone-component-lifecycle">Standalone component lifecycle</h2>
+</div><div data-hk="0000003030301a750" class="ew-doc-block"><p><code>Button</code>, <code>Checkbox</code>, <code>Select</code>, <code>Input</code> and <code>InputNumber</code> share the same contract:</p>
+</div><div data-hk="0000003030301a760" class="ew-doc-block"><table>
+<thead>
+<tr>
+<th>API</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mount(el?: string | HTMLElement): this</code></td>
+<td>Creates the DOM if needed and appends the root node to <code>el</code>; repeated calls do not duplicate the node</td>
+</tr>
+<tr>
+<td><code>getElement(): HTMLElement | null</code></td>
+<td>Returns <code>null</code> after <code>destroy()</code>, and in SSR before <code>mount()</code></td>
+</tr>
+<tr>
+<td><code>destroy()</code></td>
+<td>Idempotent; calling it twice, or calling setters / getters afterwards, is a safe no-op</td>
+</tr>
+</tbody>
+</table>
+</div><div data-hk="0000003030301a770" class="ew-doc-block"><p>In the browser the constructor still creates the DOM eagerly, so existing code that appends <code>getElement()</code> directly keeps working. In SSR (<code>typeof document === 'undefined'</code>) the constructor only stores options; call <code>mount(el)</code> after hydration.</p>
+</div><div data-hk="0000003030301a780" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// SSR-safe</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> button</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> Button</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({ text: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'OK'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }) </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// no DOM access</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">button.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">mount</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#app'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">button.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">destroy</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">button.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">destroy</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()          </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// safe</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">button.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">getElement</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()       </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// null</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">button.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setDisabled</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// no-op, no throw</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a790" class="ew-doc-block"><h2 id="next-steps">Next steps</h2>
+</div><div data-hk="0000003030301a800" class="ew-doc-block"><ul>
+<li><a href="/ew-color-picker/api/events">Events</a></li>
+<li><a href="/ew-color-picker/api/callbacks">Callbacks</a></li>
+<li><a href="/ew-color-picker/api/options">Options</a></li>
+</ul>
+</div></div><!--/--><!--$--><!--/--><nav class="ew-doc-prevnext"><!--$--><a data-hk="000000303050" class="ew-doc-prevnext__link ew-doc-prevnext__link--prev" href="/ew-color-picker/api/options"><span class="ew-doc-prevnext__label">Previous</span><span class="ew-doc-prevnext__title">Options</span></a><!--/--><!--$--><a data-hk="000000303060" class="ew-doc-prevnext__link ew-doc-prevnext__link--next" href="/ew-color-picker/api/events"><span class="ew-doc-prevnext__label">Next</span><span class="ew-doc-prevnext__title">Events</span></a><!--/--></nav></article></main><!--$--><aside data-hk="000000400" class="ew-doc-aside"><!--$--><p data-hk="0000004010" class="ew-doc-aside__title">On this page</p><!--/--><ul class="ew-doc-toc"><li data-hk="0000004020" class=""><a href="#constructor">Constructor</a></li><li data-hk="0000004021" class=""><a href="#createewcolorpicker">createEwColorPicker</a></li><li data-hk="0000004022" class=""><a href="#static-methods">Static methods</a></li><li data-hk="0000004023" class="ew-doc-toc__item--3"><a href="#use">use</a></li><li data-hk="0000004024" class=""><a href="#mounting">Mounting</a></li><li data-hk="0000004025" class="ew-doc-toc__item--3"><a href="#mount">mount</a></li><li data-hk="0000004026" class="ew-doc-toc__item--3"><a href="#getmountpoint">getMountPoint</a></li><li data-hk="0000004027" class="ew-doc-toc__item--3"><a href="#getcontainer">getContainer</a></li><li data-hk="0000004028" class=""><a href="#panel-control">Panel control</a></li><li data-hk="0000004029" class="ew-doc-toc__item--3"><a href="#showpanel">showPanel</a></li><li data-hk="000000402a10" class="ew-doc-toc__item--3"><a href="#hidepanel">hidePanel</a></li><li data-hk="000000402a11" class="ew-doc-toc__item--3"><a href="#openpicker-closepicker">openPicker / closePicker</a></li><li data-hk="000000402a12" class=""><a href="#color">Color</a></li><li data-hk="000000402a13" class="ew-doc-toc__item--3"><a href="#setcolor">setColor</a></li><li data-hk="000000402a14" class="ew-doc-toc__item--3"><a href="#getcolor">getColor</a></li><li data-hk="000000402a15" class="ew-doc-toc__item--3"><a href="#gethsvacolor-sethsvacolor">getHsvaColor / setHsvaColor</a></li><li data-hk="000000402a16" class=""><a href="#options">Options</a></li><li data-hk="000000402a17" class="ew-doc-toc__item--3"><a href="#getoptions">getOptions</a></li><li data-hk="000000402a18" class="ew-doc-toc__item--3"><a href="#updateoptions">updateOptions</a></li><li data-hk="000000402a19" class="ew-doc-toc__item--3"><a href="#syncallplugins">syncAllPlugins</a></li><li data-hk="000000402a20" class=""><a href="#events">Events</a></li><li data-hk="000000402a21" class=""><a href="#instance-plugin-use">Instance plugin use</a></li><li data-hk="000000402a22" class=""><a href="#lifecycle">Lifecycle</a></li><li data-hk="000000402a23" class="ew-doc-toc__item--3"><a href="#destroy">destroy</a></li><li data-hk="000000402a24" class="ew-doc-toc__item--3"><a href="#getdestroyedstatus">getDestroyedStatus</a></li><li data-hk="000000402a25" class=""><a href="#instance-properties">Instance properties</a></li><li data-hk="000000402a26" class=""><a href="#standalone-component-lifecycle">Standalone component lifecycle</a></li><li data-hk="000000402a27" class=""><a href="#next-steps">Next steps</a></li></ul></aside><!--/--></div><!--$--><footer data-hk="00000050" class="ew-doc-footer"><div class="ew-doc-footer__inner"><p>Released under the MIT License · <a href="/ew-color-picker/llms.txt">llms.txt</a> · <a href="https://ew-color-picker.eveningwater.com/" target="_blank" rel="noopener">China site</a></p><!--$--><p data-hk="000000510" class="ew-doc-footer__copy">Copyright © 2024-present eveningwater</p><!--/--><!--$--><div data-hk="000000520" class="ew-doc-footer__links"><span class="ew-doc-footer__links-label">Links</span><!--$--><a data-hk="0000005210" href="https://www.eveningwater.com/canxiaoman/website/#/" target="_blank" rel="noreferrer">Canxiaoman (ordering system for small restaurants)</a><a data-hk="0000005211" href="https://aspoem.eveningwater.com" target="_blank" rel="noreferrer">Xishui Literature (clean classical poetry site)</a><a data-hk="0000005212" href="https://article.eveningwater.com/public" target="_blank" rel="noreferrer">Original poems by Xishui</a><a data-hk="0000005213" href="https://www.eveningwater.com/snack-convenient/website/#/" target="_blank" rel="noreferrer">Wholesale snack ordering, one app is enough</a><a data-hk="0000005214" href="https://www.eveningwater.com" target="_blank" rel="noreferrer">Eveningwater's personal site</a><!--/--></div><!--/--></div></footer><!--/--><!--$--><!--/--><!--$--><!--/--></div></div>
+    <script type="module" src="/ew-color-picker/assets/app-BQCYC-QS.js"></script>
+  </body>
+</html>
