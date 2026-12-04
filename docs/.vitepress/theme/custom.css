@@ -196,3 +196,44 @@
     padding: 0 20px 40px;
   }
 }
+
+/* 旧版文档站废弃提示 */
+.deprecation-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  padding: 10px 20px;
+  border-bottom: 1px solid #fed7aa;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.deprecation-banner__tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #f97316;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.deprecation-banner a {
+  color: #c2410c;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+html.dark .deprecation-banner {
+  border-bottom-color: rgba(249, 115, 22, 0.3);
+  background: rgba(249, 115, 22, 0.12);
+  color: #fdba74;
+}
+
+html.dark .deprecation-banner a {
+  color: #fb923c;
+}

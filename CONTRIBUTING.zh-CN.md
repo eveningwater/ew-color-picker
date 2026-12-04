@@ -157,20 +157,20 @@ export default class CustomPlugin {
 - 内容位于 `docs/`：英文在根目录，中文在 `docs/zh/`。
 - `docs-solid/` 使用 `ew-solid-press` 构建主站。
 - `docs/` 同时构建旧版 VitePress 站，发布在 `/vitepress/` 子路径。
+- 旧版 VitePress 站**已废弃并冻结**：仅作为历史存档保留，不再新增页面、导航、主题改动或功能。所有新的文档工作都只针对 `ew-solid-press` 主站。
 - `docs-solid/content/` 与 `docs-solid/public/` 由 `docs-solid/scripts/sync-content.mjs` 从 `docs/` 生成，不要直接修改。
 
 新增或重命名页面时：
 
 1. 同步更新中英文 Markdown。
-2. 在中英文两种语言下，分别把页面加入 `docs-solid/ew-solid-press.config.ts`（主站）与 `docs/.vitepress/config.mts`（旧站）的导航/侧栏。
+2. 只把页面加入 `docs-solid/ew-solid-press.config.ts` 中英文两种语言的导航/侧栏，不要再向已废弃的 VitePress 配置添加新条目。
 3. 本地验证：
 
 ```bash
 pnpm docs:solid:dev   # 主站：http://localhost:5277/
-pnpm docs:dev         # 旧站
 ```
 
-4. 提交 PR 前构建两个站点：
+4. 提交 PR 前构建两个站点（旧站构建仅用于保留存档访问）：
 
 ```bash
 pnpm docs:build

@@ -77,7 +77,7 @@ const enNav: NavItem[] = [
   {
     text: 'More',
     items: [
-      { text: 'VitePress Docs (legacy)', link: OLD_DOCS, target: '_blank', rel: 'noopener' },
+      { text: 'VitePress Docs (deprecated)', link: OLD_DOCS, target: '_blank', rel: 'noopener' },
       { text: 'China Site', link: CN_MIRROR, target: '_blank', rel: 'noopener' },
       { text: 'ew-solid-ui', link: 'https://eveningwater.github.io/ew-solid-ui/#/en/home', target: '_blank', rel: 'noopener' },
       { text: 'More Projects', link: 'https://www.eveningwater.com', target: '_blank', rel: 'noopener' },
@@ -121,7 +121,7 @@ const zhNav: NavItem[] = [
   {
     text: '更多',
     items: [
-      { text: '旧版文档（VitePress）', link: `${OLD_DOCS}zh/`, target: '_blank', rel: 'noopener' },
+      { text: '旧版文档（VitePress，已废弃）', link: `${OLD_DOCS}zh/`, target: '_blank', rel: 'noopener' },
       { text: '国内访问', link: `${CN_MIRROR}zh/`, target: '_blank', rel: 'noopener' },
       { text: 'ew-solid-ui', link: 'https://eveningwater.github.io/ew-solid-ui/#/zh/home', target: '_blank', rel: 'noopener' },
       { text: '其他项目', link: 'https://www.eveningwater.com', target: '_blank', rel: 'noopener' },

@@ -157,20 +157,20 @@ The documentation has one source of truth and two builds:
 - Content lives in `docs/`: English at the root, Chinese under `docs/zh/`.
 - `docs-solid/` builds the primary site with `ew-solid-press`.
 - `docs/` also builds the legacy VitePress site, published under `/vitepress/`.
+- The legacy VitePress site is **deprecated and frozen**: it stays available for archival reference but receives no new pages, navigation entries, theme changes or features. All new documentation work targets the primary `ew-solid-press` site.
 - `docs-solid/content/` and `docs-solid/public/` are generated from `docs/` by `docs-solid/scripts/sync-content.mjs`. Never edit them directly.
 
 When you add or rename a page:
 
 1. Update the English and Chinese Markdown.
-2. Add the page to the navigation/sidebar in `docs-solid/ew-solid-press.config.ts` (primary) and `docs/.vitepress/config.mts` (legacy), for both locales.
+2. Add the page to the navigation/sidebar in `docs-solid/ew-solid-press.config.ts` for both locales. Do not add new entries to the deprecated VitePress config.
 3. Verify locally:
 
 ```bash
 pnpm docs:solid:dev   # primary site at http://localhost:5277/
-pnpm docs:dev         # legacy site
 ```
 
-4. Build both sites before opening the pull request:
+4. Build both sites before opening the pull request (the legacy build is kept for archival access):
 
 ```bash
 pnpm docs:build
