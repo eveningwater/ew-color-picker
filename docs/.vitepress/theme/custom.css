@@ -199,6 +199,11 @@
 
 /* 旧版文档站废弃提示 */
 .deprecation-banner {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: var(--vp-z-index-layout-top, 40);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
