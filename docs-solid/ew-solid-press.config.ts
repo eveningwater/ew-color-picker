@@ -1,6 +1,6 @@
-import { defineDocsConfig } from 'ew-solid-press'
+import { createContentPlugin, defineDocsConfig } from 'ew-solid-press'
 import type { DocsConfig } from 'ew-solid-press'
-import { createContentPlugin } from './plugins/content'
+import { createHreflangPlugin } from './plugins/content'
 
 const BASE = (process.env.DOCS_SOLID_BASE || '/ew-color-picker/').replace(/\/?$/, '/')
 const SITE = process.env.DOCS_SITE || 'https://eveningwater.github.io'
@@ -291,7 +291,14 @@ const config = {
     `<link rel="apple-touch-icon" href="${BASE}logo.svg">`,
     '<meta name="robots" content="index, follow">',
   ],
-  plugins: [createContentPlugin()],
+  plugins: [
+    createContentPlugin({
+      components: {
+        PlaygroundEntry: { href: '/playground.html', className: 'playground-entry', external: true },
+      },
+    }),
+    createHreflangPlugin(),
+  ],
   // 显式声明解析条件：避免 vite-plugin-solid 在混合 Vite 版本的工作区里读取默认条件失败
   vite: {
     resolve: { conditions: ['module', 'browser', 'development|production'] },
