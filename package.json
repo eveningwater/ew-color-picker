@@ -87,5 +87,10 @@
     "vite": "^5.4.21",
     "vitest": "^3.2.7",
     "vitest-axe": "^0.1.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "glob": "14.0.6"
+    }
   }
 }
