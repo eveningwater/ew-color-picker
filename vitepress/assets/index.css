@@ -1,4 +1,72 @@
 @charset "UTF-8";
+.ewcp-animation {
+  animation-duration: var(--ewcp-animation-duration, 300ms);
+  animation-timing-function: var(--ewcp-animation-easing, ease-out);
+  animation-delay: var(--ewcp-animation-delay, 0ms);
+  animation-fill-mode: both;
+}
+
+.ewcp-animation-height {
+  transform-origin: top center;
+}
+
+.ewcp-animation-height.ewcp-animation-in {
+  animation-name: ewcpSlideDown;
+}
+
+.ewcp-animation-height.ewcp-animation-out {
+  animation-name: ewcpSlideUp;
+}
+
+.ewcp-animation-opacity.ewcp-animation-in {
+  animation-name: ewcpFadeIn;
+}
+
+.ewcp-animation-opacity.ewcp-animation-out {
+  animation-name: ewcpFadeOut;
+}
+
+@keyframes ewcpFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ewcpFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ewcpSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes ewcpSlideUp {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ewcp-animation {
+    animation: none !important;
+  }
+}
 :root {
   --ewcp-color-primary: #4096ef;
   --ewcp-color-primary-hover: #66b1ff;
