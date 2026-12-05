@@ -44,6 +44,10 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+      # 主题包与 playground 直接引用 packages/*/dist 产物，构建文档前必须先构建各包
+      - name: Build packages
+        run: pnpm run build:all
+
       - name: Build docs
         run: pnpm run build:docs
 
