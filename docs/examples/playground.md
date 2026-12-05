@@ -5,7 +5,7 @@ description: Edit and run every ew-color-picker example right in the browser.
 
 # Online Playground
 
-27 presets cover the basics, layout and orientation, events, panel placement, plugins, and the standalone Input / Button / Select / InputNumber / Checkbox / Tooltip components. The playground runs in its own window: pick a preset, edit the HTML / CSS / JS, and check the preview on the right.
+28 presets cover the basics, layout and orientation, events, panel placement, plugins, the standalone Input / Button / Select / InputNumber / Checkbox / Tooltip components, and the standalone Eyedropper / copyText / checkContainer tools. The playground runs in its own window: pick a preset, edit the HTML / CSS / JS, and check the preview on the right.
 
 <PlaygroundEntry label="Open the Playground" />
 
