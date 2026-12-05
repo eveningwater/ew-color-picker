@@ -50,7 +50,8 @@ export const tryErrorHandler = (fn: () => void, onError?: (error: any) => void) 
       onError(err);
       return;
     }
-    error(`[ewColorPicker error]: ${err}`);
+    // 走统一的 error 日志，头部已带 [ewColorPicker ERROR]
+    error(`${err}`);
   }
 };
 

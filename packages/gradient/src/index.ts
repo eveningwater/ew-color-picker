@@ -15,10 +15,12 @@ import {
   bindMouseDrag,
   DEFAULT_PANEL_WIDTH,
   isString,
+  isArray,
   isObject,
   isBoolean,
   isNumber,
   colorToRgba,
+  clamp,
   ApplyOrder,
 } from "@ew-color-picker/utils";
 import { Select } from "@ew-color-picker/select";
@@ -72,10 +74,6 @@ const DEFAULT_OPTIONS = {
   maxGradientStops: 8,
   syncStopsOnChange: true,
 };
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
 
 function roundPercent(value: number): number {
   return Math.round(clamp(value, 0, 100) * 10) / 10;
@@ -180,7 +178,7 @@ export default class ewColorPickerGradientPlugin {
     }
     if (this.isPanelDisabled()) {
       warn(
-        "[ewColorPicker warning]: Gradient plugin requires the panel. Set hasPanel: false disables the gradient editor."
+        "Gradient plugin requires the panel. Set hasPanel: false disables the gradient editor."
       );
       this.removeContainer();
       return;
@@ -193,7 +191,7 @@ export default class ewColorPickerGradientPlugin {
     if (this.options.showGradient === true) return true;
     return (
       this.options.gradient !== undefined ||
-      (Array.isArray(this.options.gradientStops) &&
+      (isArray(this.options.gradientStops) &&
         this.options.gradientStops.length > 0)
     );
   }
@@ -229,7 +227,7 @@ export default class ewColorPickerGradientPlugin {
         value = parsed;
       } else {
         warn(
-          `[ewColorPicker warning]: Unable to parse gradient "${gradient}", fallback to default stops.`
+          `Unable to parse gradient "${gradient}", fallback to default stops.`
         );
       }
     } else if (isObject(gradient)) {
@@ -241,7 +239,7 @@ export default class ewColorPickerGradientPlugin {
     if (!value) {
       value = createGradientValue(gradientType || "linear");
       const rawStops =
-        Array.isArray(gradientStops) && gradientStops.length > 0
+        isArray(gradientStops) && gradientStops.length > 0
           ? gradientStops
           : [this.getCurrentColor(), "#ffffff"];
       value.stops = rawStops.map((stop) =>
@@ -273,7 +271,7 @@ export default class ewColorPickerGradientPlugin {
     const mapped = (stops || []).map((stop) => ({ ...stop }));
     if (mapped.length > max) {
       warn(
-        `[ewColorPicker warning]: maxGradientStops is ${max}, extra stops are ignored.`
+        `maxGradientStops is ${max}, extra stops are ignored.`
       );
       return mapped.slice(0, max);
     }
@@ -335,7 +333,7 @@ export default class ewColorPickerGradientPlugin {
     if (!core) return;
     const panelContainer = core.getMountPoint("panelContainer");
     if (!panelContainer) {
-      warn("[ewColorPicker warning]: Panel container not found");
+      warn("Panel container not found");
       this.removeContainer();
       return;
     }
@@ -819,7 +817,7 @@ export default class ewColorPickerGradientPlugin {
     const max = this.options.maxGradientStops ?? 8;
     if (this.value.stops.length >= max) {
       warn(
-        `[ewColorPicker warning]: Cannot add more than ${max} gradient stops.`
+        `Cannot add more than ${max} gradient stops.`
       );
       return -1;
     }
@@ -858,7 +856,7 @@ export default class ewColorPickerGradientPlugin {
     const min = this.options.minGradientStops ?? 2;
     if (this.value.stops.length <= min) {
       warn(
-        `[ewColorPicker warning]: At least ${min} gradient stops are required.`
+        `At least ${min} gradient stops are required.`
       );
       return false;
     }
@@ -918,7 +916,7 @@ export default class ewColorPickerGradientPlugin {
       const parsed = parseGradient(input);
       if (!parsed) {
         warn(
-          `[ewColorPicker warning]: Unable to set invalid gradient "${input}".`
+          `Unable to set invalid gradient "${input}".`
         );
         return;
       }
@@ -935,7 +933,7 @@ export default class ewColorPickerGradientPlugin {
       if (input.interpolation !== undefined) {
         next.interpolation = input.interpolation || null;
       }
-      if (Array.isArray(input.stops)) {
+      if (isArray(input.stops)) {
         next.stops = input.stops.map((stop) => ({ ...stop }));
       }
       this.value = next;

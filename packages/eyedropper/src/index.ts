@@ -9,12 +9,15 @@ import {
   insertNode,
   removeElement,
   isFunction,
+  isString,
   extend,
   warn,
   $,
   getPrefix,
   ApplyOrder,
   eyedropperIcon,
+  isEyeDropperSupported,
+  pickColor,
 } from "@ew-color-picker/utils";
 
 export interface EyedropperOptions {
@@ -46,7 +49,7 @@ export default class ewColorPickerEyedropperPlugin {
   }
 
   private isSupported(): boolean {
-    return typeof window !== "undefined" && "EyeDropper" in window;
+    return isEyeDropperSupported();
   }
 
   handleOptions() {
@@ -72,7 +75,7 @@ export default class ewColorPickerEyedropperPlugin {
   render() {
     const panelContainer = this.ewColorPicker.getMountPoint("panelContainer");
     if (!panelContainer) {
-      warn("[ewColorPicker warning]: Panel container not found");
+      warn("Panel container not found");
       return;
     }
 
@@ -85,7 +88,7 @@ export default class ewColorPickerEyedropperPlugin {
     const label = this.options.eyedropperText;
     // title / aria-label 只接受纯文本，节点取其 textContent
     const labelText = label
-      ? typeof label === "string"
+      ? isString(label)
         ? label
         : label.textContent || "取色"
       : "取色";
@@ -137,29 +140,19 @@ export default class ewColorPickerEyedropperPlugin {
 
   private handleClick = async () => {
     if (this.destroyed) return;
-    const EyeDropperCtor = (
-      window as Window & {
-        EyeDropper?: new () => {
-          open: () => Promise<{ sRGBHex: string }>;
-        };
-      }
-    ).EyeDropper;
-    if (!EyeDropperCtor) return;
 
     try {
-      const result = await new EyeDropperCtor().open();
-      // Promise 回调可能在实例销毁后执行
-      if (this.destroyed || !result || !result.sRGBHex) return;
+      const color = await pickColor();
+      // Promise 回调可能在实例销毁后执行；null 表示用户取消
+      if (this.destroyed || !color) return;
 
-      this.ewColorPicker.setColor(result.sRGBHex);
+      this.ewColorPicker.setColor(color);
       if (isFunction(this.options.onEyedropperPick)) {
-        this.options.onEyedropperPick(result.sRGBHex);
+        this.options.onEyedropperPick(color);
       }
     } catch (error) {
-      // 用户按 Esc 取消取色时 EyeDropper 会抛出 AbortError，属于正常流程
-      if (error instanceof Error && error.name === "AbortError") return;
       warn(
-        "[ewColorPicker warning]: Failed to pick color with EyeDropper",
+        "Failed to pick color with EyeDropper",
         error
       );
     }
@@ -201,6 +194,10 @@ export default class ewColorPickerEyedropperPlugin {
     this.run?.();
   }
 }
+
+export { default as Eyedropper } from "./eyedropper";
+export type { EyedropperComponentOptions } from "./eyedropper";
+export { isEyeDropperSupported, pickColor } from "@ew-color-picker/utils";
 
 declare module "@ew-color-picker/core" {
   interface CustomOptions {

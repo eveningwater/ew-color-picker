@@ -1,0 +1,47 @@
+@import './variable.scss';
+// 类名前缀，可通过 @use ... with ($prefix: "my-") 自定义，需与 JS 侧 prefix 选项保持一致
+$prefix: "ew-" !default;
+
+// ========== 独立吸管取色按钮 ========== //
+.#{$prefix}eyedropper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: var(--eyedropper-height, 28px);
+  padding: var(--eyedropper-padding, 0 8px);
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: var(--eyedropper-font-size, 14px);
+  line-height: 1;
+  color: var(--ewcp-color-text, #333);
+  background: var(--ewcp-color-bg, #fff);
+  border: 1px solid var(--ewcp-color-border, #dcdfe6);
+  border-radius: var(--eyedropper-radius, 4px);
+  outline: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+
+.#{$prefix}eyedropper:hover,
+.#{$prefix}eyedropper:focus-visible {
+  color: var(--ewcp-color-primary, #4096ef);
+  border-color: var(--ewcp-color-primary, #4096ef);
+}
+
+.#{$prefix}eyedropper:focus-visible {
+  box-shadow: 0 0 0 2px rgba(64, 150, 239, 0.18);
+}
+
+.#{$prefix}eyedropper svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.#{$prefix}eyedropper--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}

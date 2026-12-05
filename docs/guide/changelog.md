@@ -5,6 +5,38 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.25
+
+### Features
+
+- Panel open / close animation is now pure CSS. `togglePickerAnimation` keeps its `default` / `height` / `opacity` values, while `duration` / `easing` / `delay` are handed to CSS through `--ewcp-animation-*` variables, so the compositor does the work and `prefers-reduced-motion: reduce` is respected automatically
+- Added `registerAnimation(name)` for custom animations: write `.ewcp-animation-<name>.ewcp-animation-in` / `.ewcp-animation-out` rules in CSS, register the name, then use it with `togglePickerAnimation: '<name>'`; unregistered names fall back to plain show / hide
+- New standalone `Eyedropper` component: mount it to any container with `target` and handle `onPick` / `onCancel` / `onError` without a picker instance
+- `@ew-color-picker/utils` now exposes `pickColor`, `isEyeDropperSupported` and `copyText` for direct use
+- `checkContainer(el, logger?)` accepts a custom logger, so host libraries (e.g. `ew-message`) can reuse `createConsoleLogger({ prefix })` instead of inheriting the picker prefix
+- `createConsoleLogger` options: `prefix`, `timestamp` and `dev`
+
+### Fixes
+
+- Opening the panel no longer jumps: auto positioning now runs in the same task that starts the open animation (invisible first frame) instead of after the animation finished
+- The `height` animation is more noticeable: the panel shifts 16px and scales from 96% while fading in
+- `pickColor()` no longer throws when the EyeDropper API is unavailable: it warns and resolves to `null`, matching the cancel path
+- Animations no longer throw synchronously on DOM failures (e.g. `setProperty`); a failing animation cannot break the picker
+- Removed the hardcoded `[ewColorPicker warning]:` / `[ewColorPicker]` prefixes from every log message — the shared logger header already prints level and timestamp, so the product name appeared twice
+- Removed duplicated local `clamp` helpers in `gradient` / `input-number` in favour of the shared implementation
+- Removed the dead `install()` method from the console plugin
+- The console banner now prints only the version and the GitHub link (dropped the QQ / WeChat contact block)
+
+### Refactor
+
+- Runtime type guards unified on `@ew-color-picker/utils` (`isString`, `isNumber`, `isFunction`, `isArray`, `isShallowObject`, `isHTMLElement`, `canUseDOM`) across all packages
+- Dropped legacy compatibility branches (`Object.assign`, `Array.from`, passive listener detection, rAF fallback) and the `.babelrc` file; the runtime baseline is ES2015+ and the build only transpiles syntax
+
+### Examples
+
+- `examples/07-animation.html` adds the `opacity` type and a custom `registerAnimation('bounce')` case
+- `examples/28-standalone-tools.html` adds a walkthrough for standalone `Eyedropper` / `pickColor` / `copyText` / string-selector `mount`, plus a `checkContainer` custom logger case
+
 ## 2.0.24
 
 ### Features

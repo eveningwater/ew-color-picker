@@ -27,6 +27,7 @@ import {
   isHTMLElement,
   DEFAULT_PREFIX,
   onClickOutside,
+  createConsoleLogger,
 } from "@ew-color-picker/utils";
 import ewColorPickerMergeOptions from "./mergeOptions";
 import type {
@@ -131,6 +132,9 @@ const EVENT_TYPES = [
 
 // 默认动画时间
 export const DEFAULT_ANIMATION_TIME = 200;
+
+// 插件构造失败属于致命问题，必须始终可见，所以关掉 dev 环境判断
+const alwaysWarn = createConsoleLogger({ dev: false }).warn;
 
 // 热更新配置类型：所有顶层选项均可选，插件自定义选项通过索引签名宽松放行
 export type ewColorPickerUpdateOptions = Partial<ewColorPickerOptions> &
@@ -266,7 +270,7 @@ export default class ewColorPicker extends EventEmitter {
     // 验证插件名称
     if (isUndefined(pluginName) || isNull(pluginName)) {
       warn(
-        "[ewColorPicker warning]: Plugin Class must specify plugin's name in static property by 'pluginName' field."
+        "Plugin Class must specify plugin's name in static property by 'pluginName' field."
       );
       return ewColorPicker;
     }
@@ -309,7 +313,7 @@ export default class ewColorPicker extends EventEmitter {
           this.mount(this.options.el);
         },
         (error) => {
-          warn(`[ewColorPicker warning]: Auto mount failed: ${error}`);
+          warn(`Auto mount failed: ${error}`);
         }
       );
     }
@@ -516,7 +520,17 @@ export default class ewColorPicker extends EventEmitter {
     // （animation.ts 的 saveDisplay/restoreDisplay 机制依赖 CSS 值生效）
     removeClass(panelContainer, `${prefix}color-picker-panel-container-hidden`);
 
-    open(type, panelContainer, time)
+    const animationTask = open(type, panelContainer, time);
+
+    // 定位必须赶在动画首帧渲染前完成：open() 内部已同步还原 display 并应用动画类，
+    // 此时面板已完成布局但仍是透明首帧，测量与定位不会被人眼看到，
+    // 若放到动画结束再定位，用户会看到面板打开后又跳一下位置。
+    const panelPlugin = this.plugins.ewColorPickerPanel;
+    if (panelPlugin && isFunction(panelPlugin.handleAutoPosition)) {
+      panelPlugin.handleAutoPosition.call(panelPlugin);
+    }
+
+    animationTask
       .then(() => {
         this.pickerFlag = true;
         this.trigger("toggle", true);
@@ -530,15 +544,11 @@ export default class ewColorPicker extends EventEmitter {
         setTimeout(() => {
           // 实例可能在这个回调执行前已被销毁
           if (this.isDestroyed) return;
-          const panelPlugin = this.plugins.ewColorPickerPanel;
-          if (panelPlugin && isFunction(panelPlugin.handleAutoPosition)) {
-            panelPlugin.handleAutoPosition.call(panelPlugin);
-          }
           this.bindClickOutside();
         }, 0);
       })
       .catch((error) => {
-        warn(`[ewColorPicker error]: Failed to show panel: ${error}`);
+        warn(`Failed to show panel: ${error}`);
       });
   }
 
@@ -616,7 +626,7 @@ export default class ewColorPicker extends EventEmitter {
         this.unbindClickOutside();
       })
       .catch((error) => {
-        warn(`[ewColorPicker error]: Failed to hide panel: ${error}`);
+        warn(`Failed to hide panel: ${error}`);
       });
   }
 
@@ -688,10 +698,7 @@ export default class ewColorPicker extends EventEmitter {
           }
         },
         (error) => {
-          // 插件构造失败必须始终可见，不能依赖 __DEV__ 开关
-          console.warn(
-            `[ewColorPicker warning]: Failed to apply plugin '${name}': ${error}`
-          );
+          alwaysWarn(`Failed to apply plugin '${name}': ${error}`);
         }
       );
     });
@@ -732,7 +739,7 @@ export default class ewColorPicker extends EventEmitter {
             // 检查插件是否已注册
             if (!ewColorPicker.pluginsMap[pluginName]) {
               warn(
-                `[ewColorPicker warning]: Plugin '${pluginName}' is required but not injected. Please use ewColorPicker.use(${pluginName}) to register the plugin.`
+                `Plugin '${pluginName}' is required but not injected. Please use ewColorPicker.use(${pluginName}) to register the plugin.`
               );
             }
           });
@@ -752,7 +759,7 @@ export default class ewColorPicker extends EventEmitter {
       !ewColorPicker.pluginsMap["ewColorPickerHue"]
     ) {
       warn(
-        "[ewColorPicker warning]: hueDirection is configured but ewColorPickerHue plugin is not injected. Please use ewColorPicker.use(HuePlugin) to register the plugin."
+        "hueDirection is configured but ewColorPickerHue plugin is not injected. Please use ewColorPicker.use(HuePlugin) to register the plugin."
       );
     }
 
@@ -762,7 +769,7 @@ export default class ewColorPicker extends EventEmitter {
       !ewColorPicker.pluginsMap["ewColorPickerAlpha"]
     ) {
       warn(
-        "[ewColorPicker warning]: alphaDirection is configured but ewColorPickerAlpha plugin is not injected. Please use ewColorPicker.use(AlphaPlugin) to register the plugin."
+        "alphaDirection is configured but ewColorPickerAlpha plugin is not injected. Please use ewColorPicker.use(AlphaPlugin) to register the plugin."
       );
     }
 
@@ -773,7 +780,7 @@ export default class ewColorPicker extends EventEmitter {
       !ewColorPicker.pluginsMap["ewColorPickerPredefine"]
     ) {
       warn(
-        "[ewColorPicker warning]: predefineColor is configured but ewColorPickerPredefine plugin is not injected. Please use ewColorPicker.use(PredefinePlugin) to register the plugin."
+        "predefineColor is configured but ewColorPickerPredefine plugin is not injected. Please use ewColorPicker.use(PredefinePlugin) to register the plugin."
       );
     }
    
@@ -783,14 +790,14 @@ export default class ewColorPicker extends EventEmitter {
       !ewColorPicker.pluginsMap["ewColorPickerInputNumber"]
     ) {
       warn(
-        "[ewColorPicker warning]: Color mode plugin requires InputNumber plugin. color-mode plugin requires InputNumber plugin. Please use ewColorPicker.use(InputNumberPlugin) to register the plugin."
+        "Color mode plugin requires InputNumber plugin. color-mode plugin requires InputNumber plugin. Please use ewColorPicker.use(InputNumberPlugin) to register the plugin."
       );
     }
 
     // panel插件是core的核心插件，必须始终存在
     if (!ewColorPicker.pluginsMap["ewColorPickerPanel"]) {
       warn(
-        "[ewColorPicker warning]: Panel plugin is required as core plugin but not injected. Please use ewColorPicker.use(PanelPlugin) to register the plugin."
+        "Panel plugin is required as core plugin but not injected. Please use ewColorPicker.use(PanelPlugin) to register the plugin."
       );
     }
   }
@@ -856,7 +863,7 @@ export default class ewColorPicker extends EventEmitter {
     const rgbaColor = colorToRgba(defaultColor);
     if (!rgbaColor) {
       warn(
-        `[ewColorPicker warning]: Invalid defaultColor '${defaultColor}', keep current color unchanged.`
+        `Invalid defaultColor '${defaultColor}', keep current color unchanged.`
       );
       return;
     }

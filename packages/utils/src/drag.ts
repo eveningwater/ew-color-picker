@@ -1,4 +1,5 @@
 import { off, on } from "./dom";
+import { clamp } from "./base";
 
 // 计算指针相对起点的进度（0~1），invert 为 true 时反向
 export const getRatio = (
@@ -8,7 +9,7 @@ export const getRatio = (
   invert = false
 ): number => {
   const ratio = size > 0 ? (current - start) / size : 0;
-  const clamped = Math.max(0, Math.min(1, ratio));
+  const clamped = clamp(ratio, 0, 1);
   return invert ? 1 - clamped : clamped;
 };
 

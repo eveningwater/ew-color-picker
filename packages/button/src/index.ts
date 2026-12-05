@@ -6,6 +6,7 @@ import {
   removeClass,
   hasClass,
   isFunction,
+  isArray,
   insertNode,
   ApplyOrder,
   extend,
@@ -120,7 +121,7 @@ export default class ewColorPickerButtonPlugin {
   updateOptions(changedKeys: string[] = []): void {
     this.handleOptions();
 
-    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+    if (!isArray(changedKeys) || changedKeys.length === 0) {
       // 延迟执行，确保在颜色模式插件之后执行
       setTimeout(() => {
         this.render();
@@ -171,14 +172,14 @@ export default class ewColorPickerButtonPlugin {
     // 直接使用面板容器
     const panelContainer = this.ewColorPicker.getMountPoint('panelContainer');
     if (!panelContainer) {
-      warn('[ewColorPicker warning]: Panel container not found');
+      warn('Panel container not found');
       return;
     }
     
     // 查找底部行容器
     const bottomRow = $(`.${this.prefix}color-picker-bottom-row`, panelContainer);
     if (!bottomRow) {
-      warn('[ewColorPicker warning]: Bottom row container not found');
+      warn('Bottom row container not found');
       return;
     }
     

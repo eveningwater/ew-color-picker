@@ -4,6 +4,7 @@ import {
   addClass,
   removeClass,
   isFunction,
+  isArray,
   insertNode,
   ApplyOrder,
   extend,
@@ -79,7 +80,7 @@ export default class ewColorPickerAlphaPlugin {
         this.render();
       } else {
         if (this.alphaBar && this.alphaBar.parentNode) {
-          this.alphaBar.parentNode.removeChild(this.alphaBar);
+          removeElement(this.alphaBar);
           this.alphaBar = null;
           this.alphaThumb = null;
           this.alphaBg = null;
@@ -104,7 +105,7 @@ export default class ewColorPickerAlphaPlugin {
   updateOptions(changedKeys: string[] = []) {
     this.handleOptions();
 
-    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+    if (!isArray(changedKeys) || changedKeys.length === 0) {
       this.run();
       return;
     }
@@ -129,7 +130,7 @@ export default class ewColorPickerAlphaPlugin {
     const panelContainer = this.ewColorPicker.getMountPoint("panelContainer");
     if (!panelContainer) {
       warn(
-        "[ewColorPicker] Panel container not found, please check the ewColorPicker instance!"
+        "Panel container not found, please check the ewColorPicker instance!"
       );
       return;
     }

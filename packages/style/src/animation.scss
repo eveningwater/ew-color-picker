@@ -1,0 +1,78 @@
+// 面板开合动画：由 JS 动态添加 ewcp-animation、ewcp-animation-<type>、
+// ewcp-animation-in / ewcp-animation-out 三个类，动画本身完全交给 CSS。
+// 命名空间固定为 ewcp-，不随可配置的 $prefix 变化。
+.ewcp-animation {
+  animation-duration: var(--ewcp-animation-duration, 300ms);
+  animation-timing-function: var(--ewcp-animation-easing, ease-out);
+  animation-delay: var(--ewcp-animation-delay, 0ms);
+  animation-fill-mode: both;
+}
+
+// height：从面板顶部轻微位移并淡入 / 淡出
+.ewcp-animation-height {
+  transform-origin: top center;
+}
+
+.ewcp-animation-height.ewcp-animation-in {
+  animation-name: ewcpSlideDown;
+}
+
+.ewcp-animation-height.ewcp-animation-out {
+  animation-name: ewcpSlideUp;
+}
+
+// opacity：纯透明度过渡
+.ewcp-animation-opacity.ewcp-animation-in {
+  animation-name: ewcpFadeIn;
+}
+
+.ewcp-animation-opacity.ewcp-animation-out {
+  animation-name: ewcpFadeOut;
+}
+
+@keyframes ewcpFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ewcpFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ewcpSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ewcpSlideUp {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.96);
+  }
+}
+
+// 尊重系统「减少动态效果」偏好，JS 侧也会跳过动画
+@media (prefers-reduced-motion: reduce) {
+  .ewcp-animation {
+    animation: none !important;
+  }
+}

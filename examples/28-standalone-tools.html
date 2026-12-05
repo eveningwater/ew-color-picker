@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>28. 独立工具与组件挂载（Eyedropper / copyText / mount）</title>
+    <link rel="stylesheet" href="../packages/style/dist/all.css">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; background: #f5f5f5; }
+        .demo { max-width: 860px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; }
+        .support { margin-bottom: 20px; padding: 10px 12px; border-radius: 6px; font-size: 13px; background: #f0f9ff; color: #0c6ea6; }
+        .item { margin-bottom: 24px; padding: 15px; border: 1px solid #e8e8e8; border-radius: 6px; }
+        .title { font-weight: 600; margin-bottom: 10px; }
+        .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .result { margin-top: 10px; padding: 8px; background: #f8f9fa; border-radius: 4px; font-family: monospace; font-size: 13px; }
+        .hint { color: #999; font-size: 12px; margin-top: 8px; }
+        .preview { width: 40px; height: 40px; border-radius: 6px; border: 1px solid #e8e8e8; background: #4096ef; }
+        .field { min-width: 180px; }
+        .plain-btn { padding: 6px 12px; border: 1px solid #d0d7de; border-radius: 6px; background: #fff; cursor: pointer; }
+        .plain-btn:disabled { opacity: .55; cursor: not-allowed; }
+        .plain-btn + .plain-btn { margin-left: 8px; }
+        .custom-input { padding: 6px 10px; border: 1px solid #d0d7de; border-radius: 6px; width: 160px; }
+    </style>
+</head>
+<body>
+    <div class="demo">
+        <h2>28. 独立工具与组件挂载</h2>
+        <div class="support" id="support"></div>
+
+        <div class="item">
+            <div class="title">1. 独立 Eyedropper 组件（target 挂载）</div>
+            <div class="row">
+                <div id="dropperTarget"></div>
+                <div class="preview" id="dropperPreview"></div>
+            </div>
+            <div class="result" id="dropperResult">取色结果: 无</div>
+            <div class="hint">不依赖颜色选择器实例，直接挂到指定容器；取消或失败会分别触发 onCancel / onError。</div>
+        </div>
+
+        <div class="item">
+            <div class="title">2. 无 UI 的 pickColor()</div>
+            <div class="row">
+                <button class="plain-btn" id="pickBtn">调用 pickColor()</button>
+                <div class="preview" id="pickPreview"></div>
+            </div>
+            <div class="result" id="pickResult">结果: 无</div>
+            <div class="hint">用户按 Esc 取消时返回 null，不抛错；EyeDropper API 不可用时同样返回 null，并在控制台输出警告（不抛错）。</div>
+        </div>
+
+        <div class="item">
+            <div class="title">3. 独立 copyText()</div>
+            <div class="row">
+                <input class="custom-input" id="copyInput" value="#4096ef" />
+                <button class="plain-btn" id="copyBtn">复制文本</button>
+            </div>
+            <div class="result" id="copyResult">复制结果: 无</div>
+        </div>
+
+        <div class="item">
+            <div class="title">4. 五个组件用字符串选择器 mount()</div>
+            <div class="row">
+                <div id="btnTarget"></div>
+                <div id="inputTarget" class="field"></div>
+                <div id="checkboxTarget"></div>
+                <div id="selectTarget" class="field"></div>
+                <div id="numberTarget" class="field"></div>
+            </div>
+            <div class="result" id="mountResult">挂载结果: 未执行</div>
+            <div class="hint">这一组走的是本次改造后的 isString + $ + insertNode 路径，能渲染即说明挂载正常。</div>
+        </div>
+
+        <div class="item">
+            <div class="title">5. 颜色选择器插件回归（吸管 + 复制颜色）</div>
+            <div id="picker"></div>
+            <div class="result" id="pickerResult">插件结果: 无</div>
+        </div>
+
+        <div class="item">
+            <div class="title">6. checkContainer() 传入自定义 logger</div>
+            <div class="row">
+                <button class="plain-btn" id="checkDefaultBtn">默认 warn 检查</button>
+                <button class="plain-btn" id="checkCustomBtn">自定义 logger 检查</button>
+            </div>
+            <div class="result" id="checkResult">检查结果: 未执行</div>
+            <div class="hint">两个按钮都会检查一个不存在的选择器；找不到时只提示并返回 document.body 兜底，不抛错。第二个按钮传入 createConsoleLogger({ prefix: "demo" })，便于宿主库替换日志样式。</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import ewColorPicker from '../packages/ew-color-picker/src/index.ts';
+        import { Eyedropper, isEyeDropperSupported, pickColor } from '../packages/eyedropper/src/index.ts';
+        import { copyText, checkContainer, createConsoleLogger } from '../packages/utils/src/index.ts';
+        import { Button } from '../packages/button/src/index.ts';
+        import { Input } from '../packages/input/src/index.ts';
+        import { Checkbox } from '../packages/checkbox/src/index.ts';
+        import { Select } from '../packages/select/src/index.ts';
+        import { InputNumber } from '../packages/input-number/src/index.ts';
+
+        const supported = isEyeDropperSupported();
+        document.getElementById('support').textContent = supported
+            ? '当前浏览器支持 EyeDropper API，可测试取色；copyText 需要 localhost / HTTPS 环境。'
+            : '当前浏览器不支持 EyeDropper API（请使用 Chrome / Edge）：此时 pickColor() 会返回 null 并在控制台输出警告，不会抛错。';
+
+        // 1. 独立 Eyedropper 组件
+        const dropper = new Eyedropper({
+            target: '#dropperTarget',
+            text: '独立取色',
+            onPick(color) {
+                document.getElementById('dropperResult').textContent = '取色结果: ' + color;
+                document.getElementById('dropperPreview').style.background = color;
+            },
+            onCancel() {
+                document.getElementById('dropperResult').textContent = '取色结果: 已取消';
+            },
+            onError(error) {
+                document.getElementById('dropperResult').textContent = '取色失败: ' + error.message;
+            }
+        });
+
+        // 2. 无 UI 的 pickColor()
+        const pickBtn = document.getElementById('pickBtn');
+        pickBtn.addEventListener('click', async () => {
+            // EyeDropper 需要用户真正在屏幕上取色，先给出「取色中」反馈
+            document.getElementById('pickResult').textContent = '结果: 取色中…';
+            try {
+                const color = await pickColor();
+                document.getElementById('pickResult').textContent = color
+                    ? '结果: ' + color
+                    : '结果: null（已取消或 API 不可用）';
+                if (color) document.getElementById('pickPreview').style.background = color;
+            } catch (error) {
+                document.getElementById('pickResult').textContent = '结果: ' + error.message;
+            }
+        });
+
+        // 3. copyText()
+        document.getElementById('copyBtn').addEventListener('click', async () => {
+            const text = document.getElementById('copyInput').value;
+            const copied = await copyText(text);
+            document.getElementById('copyResult').textContent = copied
+                ? '复制结果: 成功（' + text + '）'
+                : '复制结果: 失败，当前环境不允许访问剪贴板';
+        });
+
+        // 4. 组件字符串挂载
+        const mounted = [
+            new Button({ text: '挂载按钮', type: 'primary' }).mount('#btnTarget'),
+            new Input({ placeholder: '挂载输入框' }).mount('#inputTarget'),
+            new Checkbox({ label: '挂载复选框', checked: true }).mount('#checkboxTarget'),
+            new Select({
+                items: [
+                    { label: '选项 A', value: 'a' },
+                    { label: '选项 B', value: 'b' }
+                ],
+                placeholder: '挂载下拉框'
+            }).mount('#selectTarget'),
+            new InputNumber({ value: 66, min: 0, max: 100 }).mount('#numberTarget')
+        ];
+        document.getElementById('mountResult').textContent = '挂载结果: ' + mounted.length + ' 个组件已插入';
+
+        // 5. 颜色选择器插件回归
+        new ewColorPicker({
+            el: '#picker',
+            defaultColor: '#4096ef',
+            showEyedropper: true,
+            showCopyColor: true,
+            onEyedropperPick(color) {
+                document.getElementById('pickerResult').textContent = '吸管取色: ' + color;
+            },
+            onCopyColor(color) {
+                document.getElementById('pickerResult').textContent = '已复制: ' + color;
+            }
+        });
+
+        // 6. checkContainer() 自定义 logger
+        const checkResult = document.getElementById('checkResult');
+        document.getElementById('checkDefaultBtn').addEventListener('click', () => {
+            const el = checkContainer('#not-exist-container');
+            checkResult.textContent = '默认 warn 结果: 返回 ' + el.tagName.toLowerCase() + ' 兜底，控制台已输出警告';
+        });
+        document.getElementById('checkCustomBtn').addEventListener('click', () => {
+            const logger = createConsoleLogger({ prefix: 'demo', timestamp: false });
+            const el = checkContainer('#not-exist-container', logger);
+            checkResult.textContent = '自定义 logger 结果: 返回 ' + el.tagName.toLowerCase() + ' 兜底，控制台已按 demo 前缀输出警告';
+        });
+    </script>
+</body>
+</html>

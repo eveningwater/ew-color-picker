@@ -7,8 +7,15 @@ import {
   setAttr,
   setContent,
   removeElement,
+  insertNode,
   extend,
   isFunction,
+  canUseDOM,
+  isString,
+  isNull,
+  isUndefined,
+  isHTMLElement,
+  $,
   DEFAULT_PREFIX,
   applyExtraAttrs,
   normalizeClassName,
@@ -68,12 +75,12 @@ const resolveButtonClasses = (options: ButtonComponentOptions): string[] => {
 // 文本内容：html 为真时原样输出，否则转义
 const resolveButtonContent = (options: ButtonComponentOptions): string => {
   const text = options.text;
-  if (text === undefined || text === null) return "";
-  if (typeof text === "string") {
+  if (isUndefined(text) || isNull(text)) return "";
+  if (isString(text)) {
     return options.html ? text : escapeHTML(text);
   }
   // 服务端没有 HTMLElement，此时退化成字符串输出
-  if (typeof HTMLElement !== "undefined" && text instanceof HTMLElement) {
+  if (isHTMLElement(text)) {
     return text.outerHTML;
   }
   return escapeHTML(text);
@@ -135,7 +142,7 @@ export default class Button {
     ) as ButtonComponentOptions;
 
     // SSR 环境只保存配置，不触碰 document
-    if (typeof document !== "undefined") {
+    if (canUseDOM()) {
       this.createElements();
       this.bindEvents();
     }
@@ -143,15 +150,14 @@ export default class Button {
 
   // 手动挂载：SSR 或延迟挂载时调用；重复调用不会重复插入
   public mount(el?: string | HTMLElement): this {
-    if (typeof document === "undefined") return this;
+    if (!canUseDOM()) return this;
     if (!this.button) {
       this.createElements();
       this.bindEvents();
     }
-    const target =
-      typeof el === "string" ? document.querySelector(el) : el;
+    const target = isString(el) ? $(el) : el;
     if (target && this.button && this.button.parentElement !== target) {
-      target.appendChild(this.button);
+      insertNode(target, this.button);
     }
     return this;
   }
@@ -198,7 +204,7 @@ export default class Button {
         return;
       }
       if (key === "style") {
-        if (value === null || value === undefined || value === "") {
+        if (isNull(value) || isUndefined(value) || value === "") {
           this.button!.removeAttribute("style");
         } else {
           setAttr(this.button!, { style: String(value) });

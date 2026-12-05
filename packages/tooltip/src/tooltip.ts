@@ -397,7 +397,7 @@ export default class Tooltip {
     if (!this.node) return;
     const parent = this.getParent();
     if (parent && this.node.parentNode !== parent) {
-      parent.appendChild(this.node);
+      insertNode(parent, this.node);
     }
   }
 
@@ -417,7 +417,7 @@ export default class Tooltip {
       return;
     }
     if (isHTMLElement(content)) {
-      node.appendChild(content);
+      insertNode(node, content);
       return;
     }
     node.textContent = String(content);
@@ -503,7 +503,7 @@ export default class Tooltip {
 
     if (this.strategy === "absolute") {
       left += window.scrollX || window.pageXOffset || 0;
-      top += window.scrollY || window.pageYOffset || 0;
+      top += window.scrollY || 0;
     }
 
     return { left, top };
@@ -639,12 +639,7 @@ export default class Tooltip {
   // 滚动/resize 时按帧合并重算，避免高频 reflow
   private scheduleUpdate = () => {
     if (this.positionFrame !== null) return;
-    const raf =
-      typeof requestAnimationFrame === "function"
-        ? requestAnimationFrame
-        : (cb: FrameRequestCallback) =>
-            setTimeout(() => cb(Date.now()), 16) as unknown as number;
-    this.positionFrame = raf(() => {
+    this.positionFrame = requestAnimationFrame(() => {
       this.positionFrame = null;
       this.updatePosition();
     });
@@ -838,9 +833,7 @@ export default class Tooltip {
     this.unbindClickOutside();
     this.globalBound = false;
     if (this.positionFrame !== null) {
-      if (typeof cancelAnimationFrame === "function") {
-        cancelAnimationFrame(this.positionFrame);
-      }
+      cancelAnimationFrame(this.positionFrame);
       this.positionFrame = null;
     }
   }

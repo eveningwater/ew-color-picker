@@ -1,4 +1,4 @@
-import { ApplyOrder, extend, getPrefix, isFunction, $ } from "@ew-color-picker/utils";
+import { ApplyOrder, extend, getPrefix, isArray, isFunction, isString, insertNode, $ } from "@ew-color-picker/utils";
 import Checkbox from "./checkbox";
 import type { CheckboxOptions } from "./checkbox";
 import ewColorPicker from "@ew-color-picker/core";
@@ -48,7 +48,7 @@ export class ewColorPickerCheckboxPlugin {
     const label = this.options.checkboxLabel;
     const shouldRender =
       this.options.showCheckbox !== false &&
-      typeof label === "string" &&
+      isString(label) &&
       label !== "";
 
     if (!shouldRender) {
@@ -60,7 +60,7 @@ export class ewColorPickerCheckboxPlugin {
       return;
     }
     // 直接调用（无变更键）时保持旧的整块重建语义
-    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+    if (!isArray(changedKeys) || changedKeys.length === 0) {
       this.run();
       return;
     }
@@ -94,7 +94,7 @@ export class ewColorPickerCheckboxPlugin {
     const label = this.options.checkboxLabel;
     if (
       this.options.showCheckbox === false ||
-      typeof label !== "string" ||
+      !isString(label) ||
       label === ""
     ) {
       return;
@@ -124,7 +124,7 @@ export class ewColorPickerCheckboxPlugin {
     ) as HTMLElement | null;
     const checkboxEl = this.instance.getElement();
     if (checkboxEl) {
-      (bottomRow || panelContainer).appendChild(checkboxEl);
+      insertNode(bottomRow || panelContainer, checkboxEl);
     }
   }
 

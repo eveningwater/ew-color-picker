@@ -194,7 +194,7 @@ export default class ewColorPickerColorModePlugin {
     // 查找面板容器
     const panelContainer = this.ewColorPicker.getMountPoint('panelContainer');
     if (!panelContainer) {
-      warn('[ewColorPicker] Panel container not found');
+      warn('Panel container not found');
       return;
     }
     

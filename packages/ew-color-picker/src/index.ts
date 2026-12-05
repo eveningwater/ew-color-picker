@@ -10,9 +10,9 @@ import { ewColorPickerSelectPlugin } from "@ew-color-picker/select";
 import { ewColorPickerCheckboxPlugin } from "@ew-color-picker/checkbox";
 import ButtonPlugin from "@ew-color-picker/button";
 import Predefine from "@ew-color-picker/predefine";
-import { Console } from "@ew-color-picker/utils";
+import { Console, isBrowser } from "@ew-color-picker/utils";
 import ColorMode from "@ew-color-picker/color-mode";
-import Eyedropper from "@ew-color-picker/eyedropper";
+import EyedropperPlugin from "@ew-color-picker/eyedropper";
 import CopyColor from "@ew-color-picker/copy-color";
 import Gradient from "@ew-color-picker/gradient";
 
@@ -29,7 +29,7 @@ Core.use(ewColorPickerCheckboxPlugin); // 注册 Checkbox 插件
 Core.use(ButtonPlugin);
 Core.use(Predefine);
 Core.use(ColorMode);
-Core.use(Eyedropper);
+Core.use(EyedropperPlugin);
 Core.use(CopyColor);
 Core.use(Gradient);
 
@@ -60,6 +60,9 @@ export type { CheckboxOptions } from "@ew-color-picker/checkbox";
 export { Select } from "@ew-color-picker/select";
 export type { SelectOptions, SelectOption } from "@ew-color-picker/select";
 export { InputNumber } from "@ew-color-picker/input-number";
+export { Eyedropper } from "@ew-color-picker/eyedropper";
+export type { EyedropperComponentOptions } from "@ew-color-picker/eyedropper";
+export { copyText, isEyeDropperSupported, pickColor } from "@ew-color-picker/utils";
 export { Tooltip } from "@ew-color-picker/tooltip";
 export type {
   TooltipOptions,
@@ -74,6 +77,6 @@ declare global {
     ewColorPicker: typeof Core;
   }
 }
-if (typeof window !== "undefined") {
+if (isBrowser) {
   window.ewColorPicker = Core;
 }

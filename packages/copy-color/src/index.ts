@@ -11,6 +11,7 @@ import {
   insertNode,
   removeElement,
   isFunction,
+  isString,
   extend,
   warn,
   $,
@@ -18,6 +19,7 @@ import {
   ApplyOrder,
   copyIcon,
   getContrastColor,
+  copyText,
 } from "@ew-color-picker/utils";
 
 export interface CopyColorOptions {
@@ -35,7 +37,7 @@ const DEFAULT_COPIED_TEXT = "已复制";
 
 // title / aria-label 只接受纯文本，节点取其 textContent
 const toText = (value: string | HTMLElement): string =>
-  typeof value === "string" ? value : value.textContent || "";
+  isString(value) ? value : value.textContent || "";
 
 export default class ewColorPickerCopyColorPlugin {
   static pluginName = "ewColorPickerCopyColor";
@@ -84,7 +86,7 @@ export default class ewColorPickerCopyColorPlugin {
   render() {
     const panelContainer = this.ewColorPicker.getMountPoint("panelContainer");
     if (!panelContainer) {
-      warn("[ewColorPicker warning]: Panel container not found");
+      warn("Panel container not found");
       return;
     }
 
@@ -171,11 +173,11 @@ export default class ewColorPickerCopyColorPlugin {
     const color = this.ewColorPicker.getColor();
     if (!color) return;
 
-    const copied = await this.copyToClipboard(color);
+    const copied = await copyText(color);
     if (this.destroyed) return;
 
     if (!copied) {
-      warn("[ewColorPicker warning]: Failed to copy color to clipboard");
+      warn("Failed to copy color to clipboard");
       return;
     }
 
@@ -185,48 +187,6 @@ export default class ewColorPickerCopyColorPlugin {
       this.options.onCopyColor(color);
     }
   };
-
-  private async copyToClipboard(text: string): Promise<boolean> {
-    if (
-      typeof navigator !== "undefined" &&
-      navigator.clipboard &&
-      isFunction(navigator.clipboard.writeText)
-    ) {
-      try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch (error) {
-        // 非安全上下文等场景下继续尝试兼容方案
-      }
-    }
-
-    if (
-      typeof document === "undefined" ||
-      !isFunction(document.execCommand)
-    ) {
-      return false;
-    }
-
-    const textarea = create<HTMLTextAreaElement>("textarea");
-    textarea.value = text;
-    setStyle(textarea, {
-      position: "fixed",
-      top: "-9999px",
-      left: "-9999px",
-      opacity: "0",
-    });
-    insertNode(document.body, textarea);
-    textarea.select();
-
-    let copied = false;
-    try {
-      copied = document.execCommand("copy");
-    } catch (error) {
-      copied = false;
-    }
-    removeElement(textarea);
-    return copied;
-  }
 
   private showCopiedState() {
     if (!this.button) return;

@@ -2,6 +2,10 @@ declare const __DEV__: boolean;
 
 export const isBrowser = typeof window !== 'undefined';
 
+// 运行期同时校验 window 与 document：SSR / 测试环境可能只移除了 document
+export const canUseDOM = (): boolean =>
+    typeof window !== 'undefined' && typeof document !== 'undefined';
+
 // 读取宿主环境的 NODE_ENV：宿主打包器会把 process.env.NODE_ENV 整体替换成字符串字面量，
 // 这里只引用这一个字面量，替换后不会再残留 process 引用；
 // 没有注入 process 的纯浏览器环境访问会抛错，此时按开发环境兜底
@@ -28,19 +32,3 @@ export const isDev = () => {
 export const ua = isBrowser && navigator.userAgent.toLowerCase();
 
 export const isMobile = ua && ua.match(/(iPhone|iPod|Android|ios)/i);
-
-export let supportsPassive = false;
-if (isBrowser) {
-    const EventName = 'test-passive';
-    try {
-        const opts = {}
-        Object.defineProperty(opts, 'passive', {
-            get() {
-                supportsPassive = true
-            },
-        }) // https://github.com/facebook/flow/issues/285
-        window.addEventListener(EventName, () => { }, opts)
-    } catch (error) {
-        // 忽略错误，supportsPassive 保持为 false
-    }
-}

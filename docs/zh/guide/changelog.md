@@ -5,6 +5,38 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.25
+
+### 新增
+
+- 面板开合动画改为纯 CSS 实现：`togglePickerAnimation` 仍保留 `default` / `height` / `opacity` 三种取值，`duration` / `easing` / `delay` 通过 `--ewcp-animation-*` 变量交给 CSS，由合成器完成动画，并自动遵循 `prefers-reduced-motion: reduce`
+- 新增 `registerAnimation(name)` 支持自定义动画：在 CSS 里写好 `.ewcp-animation-<name>.ewcp-animation-in` / `.ewcp-animation-out`，注册后即可通过 `togglePickerAnimation: '<name>'` 使用；未注册的名称回退为普通显示 / 隐藏
+- 新增独立 `Eyedropper` 组件：通过 `target` 挂到任意容器，用 `onPick` / `onCancel` / `onError` 即可独立取色，无需颜色选择器实例
+- `@ew-color-picker/utils` 开放 `pickColor`、`isEyeDropperSupported` 与 `copyText`
+- `checkContainer(el, logger?)` 支持自定义 logger，宿主库（如 `ew-message`）可以用 `createConsoleLogger({ prefix })` 复用同一套日志样式，而不是继承选择器前缀
+- `createConsoleLogger` 支持 `prefix` / `timestamp` / `dev` 选项
+
+### 修复
+
+- 面板打开不再跳位置：自动定位改为在启动打开动画的同一个任务里完成（此时还是透明首帧），不再等动画结束后再计算
+- `height` 动画观感更明显：面板位移 16px 并从 96% 缩放淡入
+- `pickColor()` 在 EyeDropper API 不可用时不再抛错，改为输出警告并返回 `null`，与用户取消的行为一致
+- 动画在 DOM 异常（如 `setProperty` 失败）时不再同步抛错，动画失败不会影响选择器本身
+- 去掉所有日志里硬编码的 `[ewColorPicker warning]:` / `[ewColorPicker]` 前缀：统一日志头部已带级别与时间戳，之前会出现产品名重复
+- 移除 `gradient` / `input-number` 里重复的 `clamp`，统一使用共享实现
+- 移除 console 插件里无用的 `install()` 方法
+- 控制台横幅只保留版本号与 GitHub 地址，去掉 QQ / 微信联系方式
+
+### 重构
+
+- 全仓运行时类型判断统一到 `@ew-color-picker/utils`（`isString`、`isNumber`、`isFunction`、`isArray`、`isShallowObject`、`isHTMLElement`、`canUseDOM`）
+- 移除过时兼容分支（`Object.assign`、`Array.from`、passive 监听探测、rAF 兜底）与 `.babelrc`；运行时基线为 ES2015+，构建只降语法
+
+### 示例
+
+- `examples/07-animation.html` 新增 `opacity` 取值与自定义 `registerAnimation('bounce')` 示例
+- `examples/28-standalone-tools.html` 新增独立 `Eyedropper` / `pickColor` / `copyText` / 字符串选择器 `mount` 演示，以及 `checkContainer` 自定义 logger 示例
+
 ## 2.0.24
 
 ### 新增

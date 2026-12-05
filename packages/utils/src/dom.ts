@@ -8,7 +8,7 @@ import {
   isUndefined,
   tryErrorHandler,
 } from "./type";
-import { supportsPassive } from "./env";
+import { canUseDOM } from "./env";
 import { extend } from "./base";
 import { warn } from "./assert";
 
@@ -50,12 +50,13 @@ export const removeClass = (el: HTMLElement, className: string | string[]) => {
   el.className = el.className.replace(reg, " ").replace(/\s+/g, " ").trim();
 };
 
-export const isHTMLElement = (el: any): el is HTMLElement => el instanceof HTMLElement;
+export const isHTMLElement = (el: any): el is HTMLElement =>
+  typeof HTMLElement !== "undefined" && el instanceof HTMLElement;
 export const isDom = (
   el: any
 ): el is HTMLElement | HTMLCollection | NodeList => {
   // SSR 环境下没有 window/HTMLElement，直接返回 false
-  if (typeof window === "undefined") {
+  if (!canUseDOM()) {
     return false;
   }
   if (!el) {
@@ -63,7 +64,7 @@ export const isDom = (
   }
   // 逐个判断构造函数是否存在：部分 Node/SSR 环境有 window 但没有
   // HTMLCollection / NodeList 等 DOM 构造函数，直接 instanceof 会抛 ReferenceError
-  if (typeof HTMLElement !== "undefined" && el instanceof HTMLElement) {
+  if (isHTMLElement(el)) {
     return true;
   }
   if (typeof HTMLCollection !== "undefined" && el instanceof HTMLCollection) {
@@ -183,7 +184,7 @@ export const normalizeClassName = (
 
 // 宽松读取 className 选项：attrs.class 可能是任意类型，非字符串 / 数组一律忽略
 export const readClassName = (value: unknown): string[] =>
-  typeof value === "string" || isArray(value)
+  isString(value) || isArray(value)
     ? normalizeClassName(value as string | string[])
     : [];
 export const $ = <T extends HTMLElement>(selector: string, el: HTMLElement | Document = document) =>
@@ -213,11 +214,19 @@ export const insertNode = (el: HTMLElement, node: Node | null | undefined, oldNo
     el?.appendChild(node);
   }
 };
-export const checkContainer = (el: string | HTMLElement | undefined): HTMLElement => {
+// 调用方可以传入自定义 logger（如 createConsoleLogger({ prefix: 'ew-message' })）
+export interface CheckContainerLogger {
+  warn: (message: string) => void;
+}
+
+export const checkContainer = (
+  el: string | HTMLElement | undefined,
+  logger?: CheckContainerLogger
+): HTMLElement => {
   if (isString(el)) {
     const element = $(el);
     if (!element) {
-      warn(`[ewColorPicker warning]: Cannot find element with selector: ${el}`);
+      (logger?.warn ?? warn)(`Cannot find element with selector: ${el}`);
       return document.body;
     }
     return element;
@@ -248,7 +257,7 @@ export const getRect = (el: Element) => el.getBoundingClientRect();
 
 // 取事件的完整传播路径；Shadow DOM 下 event.target 会被重定向，只能靠 composedPath 拿到真实节点
 export const getEventPath = (event: Event): EventTarget[] => {
-  if (typeof event.composedPath === "function") {
+  if (isFunction(event.composedPath)) {
     return event.composedPath();
   }
   return event.target ? [event.target] : [];
@@ -280,10 +289,7 @@ export const isTextTruncated = (
     return false;
   }
 
-  if (
-    typeof document !== "undefined" &&
-    typeof document.createRange === "function"
-  ) {
+  if (canUseDOM() && isFunction(document.createRange)) {
     try {
       const range = document.createRange();
       range.setStart(el, 0);
@@ -393,16 +399,9 @@ export const on = (
     return;
   }
 
-  // 传入选项对象时原样转发 signal / once / capture，仅对 passive 做显式默认。
-  // 能传选项对象的运行环境必然支持 options 形态，不需要再走 supportsPassive 降级。
-  if (typeof options === "object" && options !== null) {
+  // 传入选项对象时原样转发 signal / once / capture，仅对 passive 做显式默认
+  if (isShallowObject(options)) {
     el.addEventListener(type, fn, { passive: false, ...options });
-    return;
-  }
-
-  // 布尔值（或不传）保持旧行为；不支持 passive 的旧环境退化为 capture 布尔值
-  if (!supportsPassive) {
-    el.addEventListener(type, fn, !!options);
     return;
   }
 
@@ -435,7 +434,7 @@ export const setContent = (
   const { html = false, clone = false } = options;
   target.textContent = "";
 
-  if (typeof content === "string") {
+  if (isString(content)) {
     if (html) {
       target.innerHTML = content;
     } else {

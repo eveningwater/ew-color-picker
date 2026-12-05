@@ -11,6 +11,18 @@
         .demo { max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; }
         .item { margin-bottom: 24px; padding: 15px; border: 1px solid #e8e8e8; border-radius: 6px; }
         .title { font-weight: 600; margin-bottom: 10px; }
+        .hint { color: #999; font-size: 12px; margin-top: 8px; }
+        /* 自定义动画：只需写 ewcp-animation-<name> 的 in / out 两条规则，再调用 registerAnimation('<name>') */
+        .ewcp-animation-bounce.ewcp-animation-in { animation-name: demoBounceIn; }
+        .ewcp-animation-bounce.ewcp-animation-out { animation-name: demoBounceOut; }
+        @keyframes demoBounceIn {
+            from { opacity: 0; transform: scale(.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes demoBounceOut {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(.92); }
+        }
     </style>
 </head>
 <body>
@@ -32,14 +44,29 @@
             <div class="title">4. pickerAnimationTime: 0（无动画）</div>
             <div id="picker4"></div>
         </div>
+        <div class="item">
+            <div class="title">5. togglePickerAnimation: "opacity"（纯淡入淡出）</div>
+            <div id="picker5"></div>
+        </div>
+        <div class="item">
+            <div class="title">6. 自定义动画：registerAnimation("bounce")</div>
+            <div id="picker6"></div>
+            <div class="hint">动画全部由 CSS 完成：写 .ewcp-animation-bounce.ewcp-animation-in / -out 两条规则，再调用 registerAnimation("bounce")，即可通过 togglePickerAnimation: "bounce" 使用。</div>
+        </div>
     </div>
     <script type="module">
         import ewColorPicker from '../packages/ew-color-picker/src/index.ts';
+        import { registerAnimation } from '../packages/utils/src/index.ts';
 
         new ewColorPicker({ el: '#picker1', togglePickerAnimation: 'default', defaultColor: '#1890ff' });
         new ewColorPicker({ el: '#picker2', togglePickerAnimation: 'height', defaultColor: '#52c41a' });
         new ewColorPicker({ el: '#picker3', pickerAnimationTime: 600, defaultColor: '#faad14' });
         new ewColorPicker({ el: '#picker4', pickerAnimationTime: 0, defaultColor: '#f5222d' });
+        new ewColorPicker({ el: '#picker5', togglePickerAnimation: 'opacity', defaultColor: '#722ed1' });
+
+        // 注册自定义动画后再使用；未注册的动画名会回退到 default（show / hide）
+        registerAnimation('bounce');
+        new ewColorPicker({ el: '#picker6', togglePickerAnimation: 'bounce', defaultColor: '#eb2f96' });
     </script>
 </body>
 </html>

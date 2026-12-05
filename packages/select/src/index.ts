@@ -1,4 +1,4 @@
-import { ApplyOrder, extend, getPrefix, isFunction, $ } from "@ew-color-picker/utils";
+import { ApplyOrder, extend, getPrefix, isArray, isFunction, insertNode, $ } from "@ew-color-picker/utils";
 import Select from "./select";
 import type { SelectOptions, SelectOption } from "./select";
 import ewColorPicker from "@ew-color-picker/core";
@@ -51,7 +51,7 @@ export class ewColorPickerSelectPlugin {
     const items = this.options.selectItems;
     const shouldRender =
       this.options.showSelect !== false &&
-      Array.isArray(items) &&
+      isArray(items) &&
       items.length > 0;
 
     if (!shouldRender) {
@@ -63,7 +63,7 @@ export class ewColorPickerSelectPlugin {
       return;
     }
     // 直接调用（无变更键）时保持旧的整块重建语义
-    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+    if (!isArray(changedKeys) || changedKeys.length === 0) {
       this.run();
       return;
     }
@@ -95,7 +95,7 @@ export class ewColorPickerSelectPlugin {
     const items = this.options.selectItems;
     if (
       this.options.showSelect === false ||
-      !Array.isArray(items) ||
+      !isArray(items) ||
       items.length === 0
     ) {
       return;
@@ -130,7 +130,7 @@ export class ewColorPickerSelectPlugin {
     ) as HTMLElement | null;
     const selectEl = this.instance.getElement();
     if (selectEl) {
-      (bottomRow || panelContainer).appendChild(selectEl);
+      insertNode(bottomRow || panelContainer, selectEl);
     }
   }
 

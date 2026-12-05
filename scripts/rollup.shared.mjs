@@ -55,7 +55,7 @@ export const PACKAGES = {
   checkbox: { pkgName: 'checkbox', globalName: 'Checkbox', external: [UTILS], exports: 'named' },
   predefine: { pkgName: 'predefine', globalName: 'Predefine', external: [CORE, UTILS], exports: 'default' },
   'color-mode': { pkgName: 'color-mode', globalName: 'ColorMode', distName: 'colorMode', external: [CORE, UTILS], exports: 'default' },
-  eyedropper: { pkgName: 'eyedropper', globalName: 'Eyedropper', external: [CORE, UTILS], exports: 'default' },
+  eyedropper: { pkgName: 'eyedropper', globalName: 'Eyedropper', external: [CORE, UTILS], exports: 'named' },
   'copy-color': { pkgName: 'copy-color', globalName: 'CopyColor', external: [CORE, UTILS], exports: 'default' },
   gradient: {
     pkgName: 'gradient',

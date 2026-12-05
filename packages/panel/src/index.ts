@@ -15,6 +15,7 @@ import {
   insertNode,
   removeElement,
   isObject,
+  isArray,
   isString,
   isHTMLElement,
   checkContainer,
@@ -153,7 +154,7 @@ export default class ewColorPickerPanelPlugin {
   updateOptions(changedKeys: string[] = []) {
     this.handleOptions();
 
-    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+    if (!isArray(changedKeys) || changedKeys.length === 0) {
       this.run();
       return;
     }
@@ -203,7 +204,7 @@ export default class ewColorPickerPanelPlugin {
     // 清理旧的 top-row（update 重绘时避免重复 panel）
     const oldTopRow = $(`.${this.prefix}color-picker-top-row`, panelContainer);
     if (oldTopRow && oldTopRow.parentNode) {
-      oldTopRow.parentNode.removeChild(oldTopRow);
+      removeElement(oldTopRow);
     }
 
     // 从 panelMode 取基础宽高

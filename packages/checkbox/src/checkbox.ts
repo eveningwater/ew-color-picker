@@ -10,6 +10,10 @@ import {
   insertNode,
   extend,
   isFunction,
+  canUseDOM,
+  isString,
+  isHTMLElement,
+  $,
   DEFAULT_PREFIX,
   checkIcon,
   applyExtraAttrs,
@@ -75,8 +79,8 @@ const resolveCheckboxIcon = (
   if (!state.indeterminate) return checkIcon(`${p}checkbox__check-icon`, 10, p);
 
   const custom = options.indeterminateIcon;
-  if (typeof custom === "string") return custom;
-  if (typeof HTMLElement !== "undefined" && custom instanceof HTMLElement) {
+  if (isString(custom)) return custom;
+  if (isHTMLElement(custom)) {
     return custom.outerHTML;
   }
   return createIndeterminateIcon(p);
@@ -115,7 +119,7 @@ export default class Checkbox {
     this.currentIndeterminate = Boolean(this.options.indeterminate);
 
     // SSR 环境只保存配置，不触碰 document
-    if (typeof document !== "undefined") {
+    if (canUseDOM()) {
       this.createElements();
       this.bindEvents();
     }
@@ -123,15 +127,14 @@ export default class Checkbox {
 
   // 手动挂载：SSR 或延迟挂载时调用
   public mount(el?: string | HTMLElement): this {
-    if (typeof document === "undefined") return this;
+    if (!canUseDOM()) return this;
     if (!this.container) {
       this.createElements();
       this.bindEvents();
     }
-    const target =
-      typeof el === "string" ? document.querySelector(el) : el;
+    const target = isString(el) ? $(el) : el;
     if (target && this.container && this.container.parentElement !== target) {
-      target.appendChild(this.container);
+      insertNode(target, this.container);
     }
     return this;
   }
@@ -220,10 +223,10 @@ export default class Checkbox {
     const p = this.prefix;
 
     if (this.currentIndeterminate) {
-      if (this.options.indeterminateIcon instanceof HTMLElement) {
+      if (isHTMLElement(this.options.indeterminateIcon)) {
         this.box.textContent = "";
-        this.box.appendChild(this.options.indeterminateIcon);
-      } else if (typeof this.options.indeterminateIcon === "string") {
+        insertNode(this.box, this.options.indeterminateIcon);
+      } else if (isString(this.options.indeterminateIcon)) {
         this.box.innerHTML = this.options.indeterminateIcon;
       } else {
         this.box.innerHTML = createIndeterminateIcon(p);
@@ -380,11 +383,11 @@ export default class Checkbox {
 
     const label = opts.label;
     const labelHTML =
-      typeof label === "string"
+      isString(label)
         ? opts.html
           ? label
           : escapeHTML(label)
-        : typeof HTMLElement !== "undefined" && label instanceof HTMLElement
+        : isHTMLElement(label)
           ? label.outerHTML
           : escapeHTML(label ?? "");
 

@@ -10,6 +10,7 @@ import {
   $,
   setStyle,
   isString,
+  isArray,
   isObject,
   debounce,
   off,
@@ -75,7 +76,7 @@ export default class ewColorPickerPredefinePlugin {
   updateOptions(changedKeys: string[] = []) {
     this.handleOptions();
 
-    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+    if (!isArray(changedKeys) || changedKeys.length === 0) {
       this.run();
       return;
     }
@@ -110,7 +111,7 @@ export default class ewColorPickerPredefinePlugin {
 
   // 获取有效的预定义颜色数组
   private getValidPredefineColors(): (string | PredefineColor)[] {
-    if (!this.options.predefineColor || !Array.isArray(this.options.predefineColor)) {
+    if (!this.options.predefineColor || !isArray(this.options.predefineColor)) {
       return [];
     }
     
@@ -127,7 +128,7 @@ export default class ewColorPickerPredefinePlugin {
     // 直接使用面板容器
     const panelContainer = this.ewColorPicker.getMountPoint('panelContainer');
     if (!panelContainer) {
-      warn('[ewColorPicker warning]: Panel container not found');
+      warn('Panel container not found');
       return;
     }
     
@@ -236,12 +237,12 @@ export default class ewColorPickerPredefinePlugin {
       return;
     }
     if (panel) {
-      panelContainer.appendChild(this.container);
+      insertNode(panelContainer, this.container);
       return;
     }
 
     // 兜底：插到最后
-    panelContainer.appendChild(this.container);
+    insertNode(panelContainer, this.container);
   }
 
   bindEvents() {
@@ -302,7 +303,7 @@ export default class ewColorPickerPredefinePlugin {
 
     // 验证颜色格式
     if (!isValidColor(color)) {
-      warn(`[ewColorPicker warning]: Invalid predefine color: ${color}`);
+      warn(`Invalid predefine color: ${color}`);
       return;
     }
 

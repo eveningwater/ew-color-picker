@@ -2,6 +2,7 @@ type ConsoleKey = keyof Pick<Console, 'warn' | 'error' | 'log'>;
 const assertLists: ConsoleKey[] = ['warn', 'error', 'log'];
 
 import { isDev } from './env';
+import { isString } from './type';
 
 // 样式配置
 const STYLES = {
@@ -35,7 +36,7 @@ const styleCss = (type: ConsoleKey): string => {
 const formatArgs = (type: ConsoleKey, head: string, args: any[]): any[] => {
   // 检查第一个参数是否已经包含 %c（表示已经有自定义样式）
   const firstArg = args[0];
-  const hasCustomStyle = typeof firstArg === 'string' && firstArg.includes('%c');
+  const hasCustomStyle = isString(firstArg) && firstArg.includes('%c');
 
   if (hasCustomStyle) {
     // 如果已经有自定义样式，只添加头部，不添加我们的样式

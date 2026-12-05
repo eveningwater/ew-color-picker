@@ -1,4 +1,5 @@
 import { _hasOwn } from "./const";
+import { isArray, isNumber, isString } from "./type";
 
 export type Value = boolean | string | number | undefined | null | Symbol;
 export type Mapping = Record<string, unknown>;
@@ -11,12 +12,12 @@ export const classnames = (...args: ArgumentArray) => {
     if (!arg) {
       continue;
     }
-    if (typeof arg === "string" || typeof arg === "number") {
+    if (isString(arg) || isNumber(arg)) {
       const trimmed = String(arg).trim();
       if (trimmed) {
         classes.push(trimmed);
       }
-    } else if (Array.isArray(arg)) {
+    } else if (isArray(arg)) {
       if (arg.length) {
         const __class = classnames.apply(null, arg);
         if (__class) {

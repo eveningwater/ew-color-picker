@@ -1,5 +1,5 @@
 import { isNull, isShallowObject, isArray, isFunction, isUndefined } from './type'
-import { _arrSlice, _hasOwn } from "./const";
+import { _hasOwn } from "./const";
 /**
  * 对象合并
  * @param t 
@@ -10,22 +10,7 @@ export const extend = <T extends object, U extends object[]>(t: T, ...o: U): T &
     if (isNull(t)) {
         return {} as T & U[number];
     }
-    if (Object.assign) {
-        return Object.assign(t, ...o);
-    } else {
-        const _ = Object(t) as T & U[number];
-        for (let j = 0, len = o.length; j < len; j++) {
-            const source = o[j];
-            if (source) {
-                for (let key in source) {
-                    if (_hasOwn.call(source, key)) {
-                        (_ as any)[key] = (source as any)[key];
-                    }
-                }
-            }
-        }
-        return _;
-    }
+    return Object.assign(t, ...o);
 }
 
 /**
@@ -39,11 +24,7 @@ export function toArray(v: any) {
     if (!isShallowObject(v)) {
         return v;
     }
-    if (Array.from) {
-        return Array.from(v);
-    } else {
-        return _arrSlice.call(v)
-    }
+    return Array.from(v);
 }
 
 /**

@@ -1,4 +1,5 @@
 @import './variable.scss';
+@import './animation.scss';
 // 类名前缀，可通过 @use ... with ($prefix: "my-") 自定义，需与 JS 侧 prefix 选项保持一致
 $prefix: "ew-" !default;
 // 基础样式 - 基于原版 ew-color-picker.min.css

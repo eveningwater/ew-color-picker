@@ -259,7 +259,7 @@ export function colorRgbaToHsla(rgba: string): { colorStr: string; colorObj: Hsl
  */
 export function colorRgbaToHsva(rgba: string): HsvaColor {
   // 处理 undefined 或 null 值
-  if (!rgba || typeof rgba !== 'string') {
+  if (!rgba || !isString(rgba)) {
     return { h: 0, s: 100, v: 100, a: 1 };
   }
 
@@ -360,7 +360,7 @@ const COLOR_KEYWORDS: Record<string, string> = {
 
 export function colorToRgba(color: string): string {
   // 处理空值
-  if (!color || typeof color !== 'string') {
+  if (!color || !isString(color)) {
     return '';
   }
   // 统一小写并清理空格
@@ -657,7 +657,7 @@ export function getContrastColor(
  * 严格校验颜色字符串是否为标准格式（hex、rgb、rgba、hsl、hsla、transparent）
  */
 export function isStrictColorFormat(color: string): boolean {
-  if (!color || typeof color !== 'string') return false;
+  if (!color || !isString(color)) return false;
   if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(color)) return true;
   if (/^rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\)$/.test(color)) return true;
   if (/^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*(0|1|0?\.\d+)\s*\)$/.test(color)) return true;

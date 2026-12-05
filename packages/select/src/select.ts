@@ -10,6 +10,13 @@ import {
   insertNode,
   extend,
   isFunction,
+  canUseDOM,
+  isString,
+  isNumber,
+  isNull,
+  isUndefined,
+  isHTMLElement,
+  isBrowser,
   DEFAULT_PREFIX,
   $,
   closeIcon,
@@ -90,16 +97,16 @@ let selectUid = 0;
 
 // 是否为富内容标签（节点或 HTML 字符串）
 const isRichOption = (item: SelectOption): boolean =>
-  typeof item.label !== "string" || Boolean(item.html);
+  !isString(item.label) || Boolean(item.html);
 
 // 选项 / 选中值的内容：html 为真时原样输出，节点输出自身标记，其余转义
 const renderOptionContent = (
   label: SelectOption["label"] | string | number | undefined,
   html?: boolean
 ): string => {
-  if (label === undefined || label === null) return "";
-  if (typeof label === "string") return html ? label : escapeHTML(label);
-  if (typeof HTMLElement !== "undefined" && label instanceof HTMLElement) {
+  if (isUndefined(label) || isNull(label)) return "";
+  if (isString(label)) return html ? label : escapeHTML(label);
+  if (isHTMLElement(label)) {
     return label.outerHTML;
   }
   return escapeHTML(label);
@@ -109,9 +116,9 @@ const renderOptionContent = (
 const toPlainLabel = (
   label: SelectOption["label"] | string | number | undefined
 ): string => {
-  if (label === undefined || label === null) return "";
-  if (typeof label === "string") return label.replace(/<[^>]*>/g, "");
-  if (typeof label === "number") return String(label);
+  if (isUndefined(label) || isNull(label)) return "";
+  if (isString(label)) return label.replace(/<[^>]*>/g, "");
+  if (isNumber(label)) return String(label);
   return label.textContent || "";
 };
 
@@ -200,7 +207,7 @@ export default class Select {
     this.currentValue = this.options.value;
 
     // SSR 环境只保存配置，不触碰 document
-    if (typeof document !== "undefined") {
+    if (canUseDOM()) {
       this.init();
     }
   }
@@ -219,14 +226,13 @@ export default class Select {
 
   // 手动挂载：SSR 或延迟挂载时调用
   public mount(el?: string | HTMLElement): this {
-    if (typeof document === "undefined") return this;
+    if (!canUseDOM()) return this;
     if (!this.container) {
       this.init();
     }
-    const target =
-      typeof el === "string" ? document.querySelector(el) : el;
+    const target = isString(el) ? $(el) : el;
     if (target && this.container && this.container.parentElement !== target) {
-      target.appendChild(this.container);
+      insertNode(target, this.container);
     }
     return this;
   }
@@ -676,7 +682,7 @@ export default class Select {
 
   // 选项用于搜索的纯文本
   private getOptionText(item: SelectOption): string {
-    return typeof item.label === "string"
+    return isString(item.label)
       ? item.label
       : item.label?.textContent || "";
   }
@@ -959,7 +965,7 @@ export default class Select {
       const item = this.items[index];
       if (item.disabled) continue;
       const text =
-        typeof item.label === "string"
+        isString(item.label)
           ? item.label
           : item.label.textContent || "";
       if (text.trim().toLowerCase().startsWith(this.typeaheadBuffer)) {
@@ -1072,13 +1078,13 @@ export default class Select {
     if (!appendTo) return;
 
     const container =
-      typeof appendTo === "string"
+      isString(appendTo)
         ? ($<HTMLElement>(appendTo) as HTMLElement | null)
         : appendTo;
     if (!container) return;
 
     if (this.dropdown.parentElement !== container) {
-      container.appendChild(this.dropdown);
+      insertNode(container, this.dropdown);
     }
     this.appendContainer = container;
     addClass(this.dropdown, `${this.prefix}select__dropdown--teleported`);
@@ -1086,7 +1092,7 @@ export default class Select {
     const rect = this.trigger.getBoundingClientRect();
     const dropHeight = this.dropdown.offsetHeight || 0;
     const viewportHeight =
-      typeof window !== "undefined" ? window.innerHeight : 0;
+      isBrowser ? window.innerHeight : 0;
     const placeAbove =
       viewportHeight > 0 &&
       rect.bottom + dropHeight > viewportHeight &&

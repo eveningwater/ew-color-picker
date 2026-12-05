@@ -6,6 +6,7 @@ import {
   removeClass,
   hasClass,
   isFunction,
+  isArray,
   insertNode,
   ApplyOrder,
   $,
@@ -100,7 +101,7 @@ export default class ewColorPickerInputPlugin {
   updateOptions(changedKeys: string[] = []): void {
     this.handleOptions();
 
-    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+    if (!isArray(changedKeys) || changedKeys.length === 0) {
       if (this.hasInput) {
         this.render();
       } else if (this.input && this.input.parentNode) {
@@ -134,14 +135,14 @@ export default class ewColorPickerInputPlugin {
     // 直接使用面板容器
     const panelContainer = this.ewColorPicker.getMountPoint('panelContainer');
     if (!panelContainer) {
-      warn('[ewColorPicker] Panel container not found');
+      warn('Panel container not found');
       return;
     }
     
     // 查找底部行容器
     const bottomRow = $(`.${this.prefix}color-picker-bottom-row`, panelContainer);
     if (!bottomRow) {
-      warn('[ewColorPicker] Bottom row container not found');
+      warn('Bottom row container not found');
       return;
     }
     
@@ -236,7 +237,7 @@ export default class ewColorPickerInputPlugin {
 
     // 验证颜色格式
     if (!isValidColor(value)) {
-      warn(`[ewColorPicker warning]: Invalid color format: ${value}`);
+      warn(`Invalid color format: ${value}`);
       return;
     }
 

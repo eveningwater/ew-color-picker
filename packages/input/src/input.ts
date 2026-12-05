@@ -10,6 +10,9 @@ import {
   insertNode,
   extend,
   isFunction,
+  canUseDOM,
+  isString,
+  $,
   DEFAULT_PREFIX,
   closeIcon,
   applyExtraAttrs,
@@ -106,7 +109,7 @@ export default class Input {
     ) as InputComponentOptions;
 
     // SSR 环境只保存配置，不触碰 document
-    if (typeof document !== "undefined") {
+    if (canUseDOM()) {
       this.createElements();
       this.bindEvents();
     }
@@ -114,16 +117,15 @@ export default class Input {
 
   // 手动挂载：SSR 或延迟挂载时调用
   public mount(el?: string | HTMLElement): this {
-    if (typeof document === "undefined") return this;
+    if (!canUseDOM()) return this;
     if (!this.input) {
       this.createElements();
       this.bindEvents();
     }
-    const target =
-      typeof el === "string" ? document.querySelector(el) : el;
+    const target = isString(el) ? $(el) : el;
     const root = this.getContainer();
     if (target && root && root.parentElement !== target) {
-      target.appendChild(root);
+      insertNode(target, root);
     }
     return this;
   }

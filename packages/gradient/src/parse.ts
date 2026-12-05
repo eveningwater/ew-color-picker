@@ -1,4 +1,4 @@
-import { warn } from "@ew-color-picker/utils";
+import { clamp, isString, warn } from "@ew-color-picker/utils";
 import {
   cloneGradientValue,
   createGradientValue,
@@ -42,7 +42,7 @@ const SIDE_ANGLES: Record<string, number> = {
 };
 
 function warnInvalid(reason: string) {
-  warn(`[ewColorPicker warning]: Invalid gradient syntax: ${reason}`);
+  warn(`Invalid gradient syntax: ${reason}`);
 }
 
 /**
@@ -143,7 +143,7 @@ function isSupportedStopColor(color: string): boolean {
 }
 
 function clampPercent(value: number): number {
-  return Math.min(Math.max(value, 0), 100);
+  return clamp(value, 0, 100);
 }
 
 function parseStop(token: string): GradientStop | null {
@@ -308,7 +308,7 @@ function parseConicConfig(config: string): Partial<GradientValue> | null {
  * 解析 CSS 渐变字符串为结构化数据；无法识别时返回 null 并输出警告。
  */
 export function parseGradient(css: string): GradientValue | null {
-  if (typeof css !== "string" || !css.trim()) return null;
+  if (!isString(css) || !css.trim()) return null;
 
   const match = GRADIENT_PREFIX.exec(css.trim());
   if (!match) {

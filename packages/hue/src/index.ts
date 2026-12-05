@@ -4,6 +4,7 @@ import {
   addClass,
   removeClass,
   isFunction,
+  isArray,
   insertNode,
   ApplyOrder,
   warn,
@@ -53,7 +54,7 @@ export default class ewColorPickerHuePlugin {
     this.throttledUpdateHue = throttle(this.updateHue.bind(this), 16); // 60fps
     
     // 注册颜色变化事件监听器
-    if (this.ewColorPicker.on && typeof this.ewColorPicker.on === "function") {
+    if (this.ewColorPicker.on && isFunction(this.ewColorPicker.on)) {
       this.ewColorPicker.on("change", (color: string) => {
         // 当颜色改变时，更新 hue 滑块位置
         if (color && this.hueThumb) {
@@ -79,7 +80,7 @@ export default class ewColorPickerHuePlugin {
         this.render();
       } else {
         if (this.hueBar && this.hueBar.parentNode) {
-          this.hueBar.parentNode.removeChild(this.hueBar);
+          removeElement(this.hueBar);
           this.hueBar = null;
         }
       }
@@ -102,7 +103,7 @@ export default class ewColorPickerHuePlugin {
   updateOptions(changedKeys: string[] = []) {
     this.handleOptions();
 
-    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+    if (!isArray(changedKeys) || changedKeys.length === 0) {
       this.run();
       return;
     }
@@ -123,7 +124,7 @@ export default class ewColorPickerHuePlugin {
   render() {
     const panelContainer = this.ewColorPicker.getMountPoint("panelContainer");
     if (!panelContainer) {
-      warn("[ewColorPicker] Panel container not found");
+      warn("Panel container not found");
       return;
     }
     const p = this.prefix;
@@ -329,7 +330,7 @@ export default class ewColorPickerHuePlugin {
     this.handleOptions();
 
     // 注册事件监听器
-    if (core.on && typeof core.on === "function") {
+    if (core.on && isFunction(core.on)) {
       core.on("change", (color: string) => {
         // 当颜色改变时，更新 hue 滑块位置
         const hsva = colorRgbaToHsva(color);

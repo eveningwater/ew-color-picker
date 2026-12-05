@@ -1,4 +1,4 @@
-import { colorToRgba, parseRgbaString } from "@ew-color-picker/utils";
+import { clamp, colorToRgba, isString, parseRgbaString } from "@ew-color-picker/utils";
 import type { GradientStop } from "./types";
 
 export interface Rgba {
@@ -21,10 +21,6 @@ interface InterpolationSpec {
     | "lch"
     | "hwb";
   hue: HueDirection;
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
 }
 
 function parseAngleToken(token: string): number {
@@ -119,7 +115,7 @@ function parseHslColor(input: string): Rgba | null {
  * transparent 以及常见颜色关键字。
  */
 export function parseColorToRgba(color: string): Rgba | null {
-  if (!color || typeof color !== "string") return null;
+  if (!color || !isString(color)) return null;
   const input = color.trim().toLowerCase();
   if (input === "transparent") return { r: 0, g: 0, b: 0, a: 0 };
 

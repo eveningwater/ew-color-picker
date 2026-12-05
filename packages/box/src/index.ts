@@ -13,7 +13,8 @@ import {
   warn,
   create,
   $,
-  getPrefix
+  getPrefix,
+  isArray,
 } from "@ew-color-picker/utils";
 import { ewColorPickerOptions } from "@ew-color-picker/core";
 import { PartialBoxProps } from "./type";
@@ -92,7 +93,7 @@ export default class ewColorPickerBoxPlugin {
   // 热更新：命中相关配置时增量更新盒子，避免重建丢失 DOM 引用
   updateOptions(changedKeys: string[] = []) {
     this.handleOptions();
-    if (!Array.isArray(changedKeys) || changedKeys.length === 0) {
+    if (!isArray(changedKeys) || changedKeys.length === 0) {
       this.run();
       return;
     }
@@ -144,7 +145,7 @@ export default class ewColorPickerBoxPlugin {
     // 直接使用主容器
     const rootElement = this.ewColorPicker.getMountPoint("root");
     if (!rootElement) {
-      warn("[ewColorPicker] Root mount point not found");
+      warn("Root mount point not found");
       return;
     }
     

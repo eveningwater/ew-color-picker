@@ -19,7 +19,8 @@ import {
   isRemoveNode,
   isDom,
   on,
-  off
+  off,
+  checkContainer
 } from '../src/dom';
 
 describe('DOM Utils', () => {
@@ -248,6 +249,27 @@ describe('DOM Utils', () => {
 
       element.click();
       expect(handler).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('checkContainer', () => {
+    it('resolves selector and HTMLElement', () => {
+      expect(checkContainer('#test-container')).toBe(container);
+      expect(checkContainer(container)).toBe(container);
+    });
+
+    it('falls back to document.body and uses the default logger', () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      expect(checkContainer('#missing-container-node')).toBe(document.body);
+      warnSpy.mockRestore();
+    });
+
+    it('uses a custom logger when the selector is missing', () => {
+      const logger = { warn: vi.fn() };
+      expect(checkContainer('#missing-container-node', logger)).toBe(document.body);
+      expect(logger.warn).toHaveBeenCalledWith(
+        'Cannot find element with selector: #missing-container-node'
+      );
     });
   });
 });

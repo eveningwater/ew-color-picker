@@ -9,12 +9,22 @@ import {
   extend,
   removeElement,
   insertNode,
+  isFunction,
+  canUseDOM,
+  isString,
+  isNumber,
+  isNull,
+  isUndefined,
+  isShallowObject,
+  isHTMLElement,
   DEFAULT_PREFIX,
+  $,
   applyExtraAttrs,
   normalizeClassName,
   readClassName,
   escapeHTML,
   serializeAttrs,
+  clamp,
   type AttrRecord,
 } from "@ew-color-picker/utils";
 import { upArrowIcon, downArrowIcon } from "@ew-color-picker/utils";
@@ -348,16 +358,16 @@ const resolveClearConfig = (
     disabled: Boolean(allowClear.disabled),
     label: allowClear.label || "Clear",
     tabIndex:
-      typeof allowClear.tabIndex === "number" ? allowClear.tabIndex : 0,
+      isNumber(allowClear.tabIndex) ? allowClear.tabIndex : 0,
     clearIcon: allowClear.clearIcon,
   };
 };
 
 // 内容片段：字符串按纯文本输出，节点输出自身标记
 const resolveStaticContent = (content?: string | HTMLElement): string => {
-  if (content === undefined || content === null) return "";
-  if (typeof content === "string") return escapeHTML(content);
-  if (typeof HTMLElement !== "undefined" && content instanceof HTMLElement) {
+  if (isUndefined(content) || isNull(content)) return "";
+  if (isString(content)) return escapeHTML(content);
+  if (isHTMLElement(content)) {
     return content.outerHTML;
   }
   return escapeHTML(content);
@@ -382,7 +392,7 @@ const resolveStaticNumberValue = (
       value: null,
       text: null,
       precision:
-        typeof options.precision === "number"
+        isNumber(options.precision)
           ? options.precision
           : decimalPlaces(stepValue),
     };
@@ -394,7 +404,7 @@ const resolveStaticNumberValue = (
       value: Number(text),
       text,
       precision:
-        typeof options.precision === "number"
+        isNumber(options.precision)
           ? options.precision
           : Math.max(decimalPlaces(stepValue), decimalPlaces(Number(text))),
     };
@@ -405,9 +415,9 @@ const resolveStaticNumberValue = (
 
   const min = options.min ?? -Infinity;
   const max = options.max ?? Infinity;
-  num = Math.min(Math.max(num, min), max);
+  num = clamp(num, min, max);
   const precision =
-    typeof options.precision === "number"
+    isNumber(options.precision)
       ? options.precision
       : Math.max(decimalPlaces(stepValue), decimalPlaces(num));
   return { value: roundTo(num, precision), text: null, precision };
@@ -429,7 +439,7 @@ const formatStaticNumberValue = (
         userTyping: false,
         input: "",
       });
-      return typeof formatted === "string" ? formatted : state.text;
+      return isString(formatted) ? formatted : state.text;
     }
     return applySeparator(state.text);
   }
@@ -440,7 +450,7 @@ const formatStaticNumberValue = (
       userTyping: false,
       input: "",
     });
-    return typeof formatted === "string" ? formatted : String(state.value);
+    return isString(formatted) ? formatted : String(state.value);
   }
   return applySeparator(state.value.toFixed(state.precision));
 };
@@ -510,7 +520,7 @@ export default class InputNumber {
   }
 
   private precisionFor(value: number | null): number {
-    if (typeof this.options.precision === "number") {
+    if (isNumber(this.options.precision)) {
       return this.options.precision;
     }
     return Math.max(decimalPlaces(this.stepValue), decimalPlaces(value ?? 0));
@@ -536,7 +546,7 @@ export default class InputNumber {
     this.initialValue = initial;
 
     // SSR 环境只保存配置，不触碰 document
-    if (typeof document !== "undefined") {
+    if (canUseDOM()) {
       this.init();
     }
   }
@@ -549,14 +559,13 @@ export default class InputNumber {
 
   // 手动挂载：SSR 或延迟挂载时调用
   public mount(el?: string | HTMLElement): this {
-    if (typeof document === "undefined") return this;
+    if (!canUseDOM()) return this;
     if (!this.container) {
       this.init();
     }
-    const target =
-      typeof el === "string" ? document.querySelector(el) : el;
+    const target = isString(el) ? $(el) : el;
     if (target && this.container && this.container.parentElement !== target) {
-      target.appendChild(this.container);
+      insertNode(target, this.container);
     }
     return this;
   }
@@ -629,7 +638,7 @@ export default class InputNumber {
       });
       if (clearConfig.clearIcon) {
         setContent(this.clearButton, clearConfig.clearIcon, {
-          html: typeof clearConfig.clearIcon === "string",
+          html: isString(clearConfig.clearIcon),
         });
       } else {
         this.clearButton.innerHTML = DEFAULT_CLEAR_ICON;
@@ -739,8 +748,7 @@ export default class InputNumber {
     if (!this.spinnerList || this.currentValue === null) return;
     // 实例常在构造后才挂到 DOM，未挂载时 scrollTop 不生效，挂载后再同步
     if (!this.spinnerList.isConnected) {
-      if (this.spinnerFrame !== null || typeof requestAnimationFrame !== "function")
-        return;
+      if (this.spinnerFrame !== null) return;
       // 最多重试约 2 秒，避免实例始终未挂载时无限循环
       if (this.spinnerSyncTries > 120) {
         this.spinnerSyncTries = 0;
@@ -775,7 +783,7 @@ export default class InputNumber {
   // 把 classNames / styles 应用到语义化结构
   private applySemanticConfig() {
     const resolve = <T>(config: unknown) =>
-      typeof config === "function"
+      isFunction(config)
         ? (config as (info: { props: InputNumberOptions }) => T)({
             props: this.options,
           })
@@ -824,14 +832,14 @@ export default class InputNumber {
 
     const config = this.options.controls;
     const custom =
-      config && typeof config === "object"
+      isShallowObject(config)
         ? direction === "up"
           ? config.upIcon
           : config.downIcon
         : undefined;
 
     if (custom) {
-      setContent(button, custom, { html: typeof custom === "string" });
+      setContent(button, custom, { html: isString(custom) });
     } else {
       button.innerHTML = controlIconHTML(
         direction,
@@ -921,7 +929,7 @@ export default class InputNumber {
         userTyping: true,
         input: cleaned,
       });
-      if (typeof display === "string") {
+      if (isString(display)) {
         target.value = display;
       }
     } else if (cleaned !== raw) {
@@ -931,7 +939,7 @@ export default class InputNumber {
     const parsed = this.parseDisplay(cleaned, true);
     if (parsed !== null) {
       // 输入过程中不做边界与精度处理，避免打断输入
-      if (typeof parsed === "string") {
+      if (isString(parsed)) {
         this.currentText = parsed;
         this.currentValue = Number(parsed);
       } else {
@@ -1059,7 +1067,7 @@ export default class InputNumber {
   ) {
     const normalized = this.normalize(value);
 
-    if (typeof normalized === "string") {
+    if (isString(normalized)) {
       this.currentText = normalized;
       this.currentValue = Number(normalized);
     } else {
@@ -1081,7 +1089,7 @@ export default class InputNumber {
   }
 
   private normalize(value: number | string | null): number | string | null {
-    if (value === null || value === undefined || value === "") return null;
+    if (isNull(value) || isUndefined(value) || value === "") return null;
     if (this.options.stringMode) {
       return this.normalizeString(String(value));
     }
@@ -1091,7 +1099,7 @@ export default class InputNumber {
 
     const min = this.options.min ?? -Infinity;
     const max = this.options.max ?? Infinity;
-    next = Math.min(Math.max(next, min), max);
+    next = clamp(next, min, max);
     // 按候选值推断精度，避免把用户输入的小数位截断
     return roundTo(next, this.precisionFor(next));
   }
@@ -1108,7 +1116,7 @@ export default class InputNumber {
     }
 
     let text = expandExponential(normalized);
-    if (typeof this.options.precision === "number") {
+    if (isNumber(this.options.precision)) {
       text = padDecimal(text, this.options.precision);
     }
 
@@ -1135,7 +1143,7 @@ export default class InputNumber {
           userTyping: false,
           input: "",
         });
-        return typeof formatted === "string" ? formatted : this.currentText;
+        return isString(formatted) ? formatted : this.currentText;
       }
       return this.applyDecimalSeparator(this.currentText);
     }
@@ -1146,7 +1154,7 @@ export default class InputNumber {
         userTyping: false,
         input: "",
       });
-      return typeof formatted === "string" ? formatted : String(value);
+      return isString(formatted) ? formatted : String(value);
     }
     return this.applyDecimalSeparator(value.toFixed(this.precision));
   }
@@ -1493,13 +1501,13 @@ export default class InputNumber {
     const controlButtonHTML = (direction: "up" | "down") => {
       const config = opts.controls;
       const custom =
-        config && typeof config === "object"
+        isShallowObject(config)
           ? direction === "up"
             ? config.upIcon
             : config.downIcon
           : undefined;
       const icon =
-        typeof custom === "string"
+        isString(custom)
           ? custom
           : controlIconHTML(
               direction,
@@ -1622,9 +1630,7 @@ export default class InputNumber {
       this.spinnerTimer = null;
     }
     if (this.spinnerFrame !== null) {
-      if (typeof cancelAnimationFrame === "function") {
-        cancelAnimationFrame(this.spinnerFrame);
-      }
+      cancelAnimationFrame(this.spinnerFrame);
       this.spinnerFrame = null;
     }
     if (this.container) {

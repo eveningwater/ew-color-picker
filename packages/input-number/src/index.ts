@@ -1,4 +1,4 @@
-import { ApplyOrder, isUndefined, getPrefix, $ } from "@ew-color-picker/utils";
+import { ApplyOrder, isUndefined, getPrefix, insertNode, $ } from "@ew-color-picker/utils";
 import InputNumber from "./input-number";
 import type { InputNumberOptions } from "./input-number";
 import ewColorPicker from "@ew-color-picker/core";
@@ -49,7 +49,7 @@ export class ewColorPickerInputNumberPlugin {
         panelContainer
       );
       if (bottomRow) {
-        bottomRow.appendChild(inputNumber.getElement()!);
+        insertNode(bottomRow, inputNumber.getElement());
       }
     }
   }
