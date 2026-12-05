@@ -1,5 +1,5 @@
 const e=[{id:"covered-examples",level:2,text:"Covered examples"},{id:"powered-by-ew-iframe-editor",level:2,text:"Powered by ew-iframe-editor"},{id:"related",level:2,text:"Related"}],i=[{type:"html",html:`<h1 id="online-playground">Online Playground</h1>
-`},{type:"html",html:`<p>27 presets cover the basics, layout and orientation, events, panel placement, plugins, and the standalone Input / Button / Select / InputNumber / Checkbox / Tooltip components. The playground runs in its own window: pick a preset, edit the HTML / CSS / JS, and check the preview on the right.</p>
+`},{type:"html",html:`<p>28 presets cover the basics, layout and orientation, events, panel placement, plugins, the standalone Input / Button / Select / InputNumber / Checkbox / Tooltip components, and the standalone Eyedropper / copyText / checkContainer tools. The playground runs in its own window: pick a preset, edit the HTML / CSS / JS, and check the preview on the right.</p>
 `},{type:"html",html:'<a class="playground-entry" href="/ew-color-picker/playground.html" target="_blank" rel="noopener">Open the Playground</a>'},{type:"html",html:`<div class="custom-block tip" data-title="Notes">
 <ul>
 <li>The playground is a standalone page that opens in a new window; this site only links to it.</li>

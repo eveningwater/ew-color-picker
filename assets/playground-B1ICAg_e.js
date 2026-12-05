@@ -1,5 +1,5 @@
 const i=[{id:"示例覆盖范围",level:2,text:"示例覆盖范围"},{id:"由-ew-iframe-editor-提供编辑能力",level:2,text:"由 ew-iframe-editor 提供编辑能力"},{id:"相关",level:2,text:"相关"}],s=[{type:"html",html:`<h1 id="在线-playground">在线 Playground</h1>
-`},{type:"html",html:`<p>内置 27 个示例，覆盖基础用法、布局与朝向、事件、面板定位、插件以及 Input / Button / Select / InputNumber / Checkbox / Tooltip 等独立组件。Playground 在独立窗口中运行，选择示例后可直接修改 HTML / CSS / JS，并在右侧查看预览。</p>
+`},{type:"html",html:`<p>内置 28 个示例，覆盖基础用法、布局与朝向、事件、面板定位、插件、Input / Button / Select / InputNumber / Checkbox / Tooltip 等独立组件，以及独立 Eyedropper / copyText / checkContainer 工具。Playground 在独立窗口中运行，选择示例后可直接修改 HTML / CSS / JS，并在右侧查看预览。</p>
 `},{type:"html",html:'<a class="playground-entry" href="/ew-color-picker/playground.html" target="_blank" rel="noopener">打开在线 Playground</a>'},{type:"html",html:`<div class="custom-block tip" data-title="说明">
 <ul>
 <li>Playground 是独立页面，会在新窗口打开，文档站只提供入口。</li>

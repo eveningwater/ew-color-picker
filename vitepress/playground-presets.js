@@ -538,4 +538,61 @@ document.getElementById('remote').appendChild(remote.getElement());`,
 <p class="out" id="out">本地搜索立即过滤，远程搜索 600ms 后回填</p>`,
     }
   ),
+  createPreset(
+    'standalone-tools',
+    '28 独立工具与组件挂载（Eyedropper / copyText / checkContainer）',
+    `// 独立 Eyedropper 组件：通过 target 挂载，不依赖颜色选择器实例
+var dropper = new Eyedropper.Eyedropper({
+  target: '#dropper',
+  text: '独立取色',
+  onPick: function (color) {
+    document.getElementById('swatch').style.background = color;
+    out('取色结果: ' + color);
+  },
+  onCancel: function () { out('已取消取色'); },
+  onError: function (error) { out('取色失败: ' + error.message); }
+});
+
+// 无 UI 的 pickColor()：取消或 API 不可用时返回 null 并输出警告，不抛错
+document.getElementById('pick').onclick = function () {
+  Eyedropper.pickColor().then(function (color) {
+    out(color ? 'pickColor: ' + color : 'pickColor: null（取消或 API 不可用）');
+  });
+};
+
+// 独立 copyText()：非安全上下文会返回 false
+document.getElementById('copy').onclick = function () {
+  Utils.copyText('#6366f1').then(function (ok) {
+    out('复制结果: ' + (ok ? '成功' : '失败，当前环境不允许访问剪贴板'));
+  });
+};
+
+// checkContainer 自定义 logger：找不到时返回 body 兜底并输出统一格式的警告
+var logger = Utils.createConsoleLogger({ prefix: 'demo', timestamp: false });
+document.getElementById('check').onclick = function () {
+  var el = Utils.checkContainer('#not-exist', logger);
+  out('checkContainer 兜底元素: ' + el.tagName.toLowerCase());
+};`,
+    {
+      packages: ['@ew-color-picker/utils', '@ew-color-picker/eyedropper'],
+      styles: ['eyedropper.css'],
+      html: `<div class="row">
+  <div id="dropper"></div>
+  <div id="swatch"></div>
+</div>
+<div class="row">
+  <button id="pick">调用 pickColor()</button>
+  <button id="copy">调用 copyText()</button>
+  <button id="check">checkContainer 自定义 logger</button>
+</div>
+<p class="out" id="out">取色需要 Chrome / Edge 且为 localhost 或 HTTPS</p>`,
+      css: `#swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #6366f1;
+}`,
+    }
+  ),
 ]
