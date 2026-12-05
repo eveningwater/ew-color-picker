@@ -16,6 +16,11 @@
   --ew-brand-soft: rgba(129, 140, 248, 0.16);
 }
 
+/* 自定义渐变主题只铺页面底层，导航 / 卡片等仍使用 --ew-doc-bg 主色 */
+body {
+  background: var(--ew-doc-page-bg, var(--ew-doc-bg));
+}
+
 /* ---------- 顶部导航下拉 ---------- */
 
 .ew-doc-nav__group {
@@ -312,4 +317,280 @@
   .doc-section {
     padding: 0 0 40px;
   }
+}
+/* 使用案例页 / Use cases page */
+.use-case-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  margin: 24px 0;
+}
+
+.use-case-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--ew-doc-border);
+  border-radius: 12px;
+  background: var(--ew-doc-surface);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.use-case-card:hover {
+  border-color: var(--ew-doc-accent);
+  transform: translateY(-2px);
+}
+
+.use-case-card__cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  aspect-ratio: 16 / 10;
+  background: linear-gradient(135deg, #1f2937, #475569 55%, #6366f1);
+  color: #fff;
+  text-decoration: none;
+}
+
+.use-case-card__cover-name {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.use-case-card__cover-note {
+  font-size: 13px;
+  opacity: 0.82;
+}
+
+.use-case-card__body {
+  padding: 16px 18px 18px;
+}
+
+.use-case-card__body h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.use-case-card__body h3 a {
+  color: var(--ew-doc-text);
+  text-decoration: none;
+}
+
+.use-case-card__body h3 a:hover {
+  color: var(--ew-doc-accent);
+}
+
+.use-case-card__body p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ew-doc-muted);
+}
+
+.use-case-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.use-case-card__tags span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ew-doc-accent);
+  background: var(--ew-doc-accent-weak);
+}
+
+.use-case-card__links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+}
+
+.use-case-card__links a {
+  color: var(--ew-doc-accent);
+  text-decoration: none;
+}
+
+.use-case-card__links a:hover {
+  text-decoration: underline;
+}
+
+.use-case-card__author {
+  margin-left: auto;
+  color: var(--ew-doc-muted);
+}
+
+/* ---------- 主题切换面板 ---------- */
+
+.ew-skin {
+  position: relative;
+  display: inline-flex;
+}
+
+.ew-skin__panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  z-index: 70;
+  display: none;
+  width: min(344px, calc(100vw - 24px));
+  padding: 14px;
+  border: 1px solid var(--ew-doc-border);
+  border-radius: 14px;
+  background: var(--ew-doc-bg);
+  color: var(--ew-doc-text);
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.18);
+}
+
+.ew-skin__panel.is-open {
+  display: block;
+}
+
+.ew-skin__mode {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--ew-doc-surface);
+}
+
+.ew-skin__mode button {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ew-doc-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.ew-skin__mode button:hover {
+  color: var(--ew-doc-text);
+}
+
+.ew-skin__mode button.is-active {
+  background: var(--ew-doc-bg);
+  color: var(--ew-doc-text);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+
+.ew-skin__title {
+  margin: 0 0 10px;
+  color: var(--ew-doc-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ew-skin__grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.ew-skin__item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--ew-doc-border);
+  border-radius: 10px;
+  background: var(--ew-doc-surface);
+  color: var(--ew-doc-text);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.ew-skin__item:hover {
+  border-color: var(--ew-doc-accent);
+  transform: translateY(-1px);
+}
+
+.ew-skin__item.is-active {
+  border-color: var(--ew-doc-accent);
+  box-shadow: inset 0 0 0 1px var(--ew-doc-accent);
+}
+
+.ew-skin__swatch {
+  height: 34px;
+  border: 1px solid var(--ew-doc-border);
+  border-radius: 6px;
+}
+
+.ew-skin__custom {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--ew-doc-border);
+}
+
+.ew-skin__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ew-skin__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.ew-skin__picker {
+  display: inline-flex;
+}
+
+.ew-skin__hint {
+  margin: 10px 0 0;
+  color: var(--ew-doc-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ew-skin__reset {
+  width: 100%;
+  margin-top: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--ew-doc-border);
+  border-radius: 8px;
+  background: var(--ew-doc-surface);
+  color: var(--ew-doc-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.ew-skin__reset:hover {
+  border-color: var(--ew-doc-accent);
+  color: var(--ew-doc-accent);
+}
+
+/* 取色器在弹层里只保留色块触发器，外观交给文档站令牌 */
+.ew-skin__picker .ew-color-picker-box {
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--ew-doc-border);
+}
+
+/* 色块本身就是触发器，隐藏下拉箭头避免看起来像下拉框 */
+.ew-skin__picker .ew-color-picker-box-arrow-icon {
+  display: none;
 }

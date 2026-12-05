@@ -30,6 +30,8 @@ const enFriendLinks: FriendLink[] = [
   { text: 'Xishui Literature (clean classical poetry site)', link: 'https://aspoem.eveningwater.com' },
   { text: 'Original poems by Xishui', link: 'https://article.eveningwater.com/public' },
   { text: 'Wholesale snack ordering, one app is enough', link: 'https://www.eveningwater.com/snack-convenient/website/#/' },
+  { text: 'ew-solid-press (static docs framework for Solid)', link: 'https://eveningwater.github.io/ew-solid-ui/ew-solid-press/' },
+  { text: 'ew-solid-press (China site)', link: 'https://ew-solid-ui.eveningwater.com/ew-solid-press/' },
   { text: "Eveningwater's personal site", link: 'https://www.eveningwater.com' },
 ]
 
@@ -38,6 +40,8 @@ const zhFriendLinks: FriendLink[] = [
   { text: '夕水文学网（纯净古诗词站）', link: 'https://aspoem.eveningwater.com' },
   { text: '夕水原创诗词作品', link: 'https://article.eveningwater.com/public' },
   { text: '零食批发订货，一个应用就够了', link: 'https://www.eveningwater.com/snack-convenient/website/#/' },
+  { text: 'ew-solid-press（Solid 文档框架）', link: 'https://eveningwater.github.io/ew-solid-ui/ew-solid-press/' },
+  { text: 'ew-solid-press（国内访问）', link: 'https://ew-solid-ui.eveningwater.com/ew-solid-press/' },
   { text: '夕水的个人主页', link: 'https://www.eveningwater.com' },
 ]
 
@@ -71,6 +75,7 @@ const enNav: NavItem[] = [
       { text: 'All Examples', link: '/examples/' },
       { text: 'Live Demo', link: '/examples/demo' },
       { text: 'Playground', link: '/examples/playground' },
+      { text: 'Use cases', link: '/examples/use-cases' },
     ],
   },
   { text: 'GitHub', link: GITHUB, target: '_blank', rel: 'noopener' },
@@ -115,6 +120,7 @@ const zhNav: NavItem[] = [
       { text: '全部示例', link: '/zh/examples/' },
       { text: '在线演示', link: '/zh/examples/demo' },
       { text: 'Playground', link: '/zh/examples/playground' },
+      { text: '使用案例', link: '/zh/examples/use-cases' },
     ],
   },
   { text: 'GitHub', link: GITHUB, target: '_blank', rel: 'noopener' },
@@ -189,6 +195,7 @@ const enSidebar = {
         { text: 'Index', link: '/examples/' },
         { text: 'Playground', link: '/examples/playground' },
         { text: 'Live Demo', link: '/examples/demo' },
+        { text: 'Use cases', link: '/examples/use-cases' },
       ],
     },
   ],
@@ -255,6 +262,7 @@ const zhSidebar = {
         { text: '示例索引', link: '/zh/examples/' },
         { text: '在线 Playground', link: '/zh/examples/playground' },
         { text: '在线演示', link: '/zh/examples/demo' },
+        { text: '使用案例', link: '/zh/examples/use-cases' },
       ],
     },
   ],
@@ -290,6 +298,8 @@ const config = {
     `<link rel="icon" href="${BASE}logo.svg" type="image/svg+xml">`,
     `<link rel="apple-touch-icon" href="${BASE}logo.svg">`,
     '<meta name="robots" content="index, follow">',
+    // 首屏前恢复主题包 / 自定义主题，避免刷新时闪回默认配色
+    `<script>(function(){try{var d=document.documentElement;var id=localStorage.getItem('ew-doc-skin')||'aurora';d.dataset.skin=id;if(id==='custom'){var v=localStorage.getItem('ew-doc-custom-vars');if(v){v=JSON.parse(v);for(var k in v){d.style.setProperty(k,v[k])}}}}catch(e){}})()</script>`,
   ],
   plugins: [
     createContentPlugin({

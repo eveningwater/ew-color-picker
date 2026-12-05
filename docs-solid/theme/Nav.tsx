@@ -1,5 +1,6 @@
-import { For, Show, createSignal, onMount } from 'solid-js'
+import { For, Show } from 'solid-js'
 import { alternateLocalePath, localeLink, useDocs, withBase } from 'ew-solid-press/runtime'
+import { ThemeSwitcher } from './ThemeSwitcher'
 
 interface NavItem {
   text: string
@@ -13,19 +14,6 @@ const SearchIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
     <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
     <path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-  </svg>
-)
-
-const SunIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-    <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2" />
-    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-  </svg>
-)
-
-const MoonIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
   </svg>
 )
 
@@ -62,24 +50,6 @@ const SocialIcon = (props: { name: 'github' | 'x' | 'discord' }) => (
  */
 export const Nav = (props: { onMenu: () => void }) => {
   const docs = useDocs()
-  const [dark, setDark] = createSignal(false)
-  const darkTheme = (): string => docs.themeConfig.darkTheme ?? 'dark'
-
-  onMount(() => {
-    setDark(document.documentElement.dataset.theme === darkTheme())
-  })
-
-  const toggleTheme = (): void => {
-    const next = !dark()
-    setDark(next)
-    if (next) document.documentElement.dataset.theme = darkTheme()
-    else delete document.documentElement.dataset.theme
-    try {
-      localStorage.setItem('ew-solid-press-theme', next ? 'dark' : 'light')
-    } catch {
-      /* 忽略隐私模式下的存储异常 */
-    }
-  }
 
   const logo = () => docs.themeConfig.logo
   const nav = () => (docs.themeConfig.nav ?? []) as unknown as NavItem[]
@@ -176,9 +146,7 @@ export const Nav = (props: { onMenu: () => void }) => {
               </For>
             </ul>
           </Show>
-          <button type="button" class="ew-doc-iconbtn" aria-label={docs.t('toggleTheme')} onClick={toggleTheme}>
-            {dark() ? <MoonIcon /> : <SunIcon />}
-          </button>
+          <ThemeSwitcher />
         </div>
       </div>
     </header>

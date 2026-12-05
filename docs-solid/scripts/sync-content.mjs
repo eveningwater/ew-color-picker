@@ -10,6 +10,8 @@ const repoDir = resolve(siteDir, '..')
 const docsDir = resolve(repoDir, 'docs')
 const contentDir = resolve(siteDir, 'content')
 const publicDir = resolve(siteDir, 'public')
+// 旧站已废弃，新站独有页面放在 extra/ 下，同步完旧站内容后再覆盖进来
+const extraDir = resolve(siteDir, 'extra')
 
 const EN_SECTIONS = ['guide', 'api', 'plugins', 'examples']
 
@@ -34,6 +36,11 @@ await cp(resolve(docsDir, 'zh'), resolve(contentDir, 'zh'), {
   recursive: true,
   filter: markdownOnly,
 })
+
+// docs-solid 独有页面：不放进旧站 docs/，避免旧站出现无法维护的页面
+if (existsSync(extraDir)) {
+  await cp(extraDir, contentDir, { recursive: true, filter: markdownOnly })
+}
 
 await rm(publicDir, { recursive: true, force: true })
 if (existsSync(resolve(docsDir, 'public'))) {

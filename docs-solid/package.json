@@ -14,7 +14,9 @@
     "preview": "ew-solid-press preview --port 4278"
   },
   "devDependencies": {
-    "ew-solid-press": "0.0.4-beta.12",
+    "@ew-color-picker/ew-color-picker": "workspace:^",
+    "@ew-color-picker/style": "workspace:^",
+    "ew-solid-press": "0.0.4",
     "solid-js": "^1.9.5",
     "typescript": "~5.7.2",
     "vite": "^6.3.1"

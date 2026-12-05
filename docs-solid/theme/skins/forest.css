@@ -1,0 +1,29 @@
+/* 主题包：森野绿 Forest */
+
+html[data-skin='forest'] {
+  --ew-doc-bg: #f6faf4;
+  --ew-doc-surface: #eaf4e7;
+  --ew-doc-text: #14261a;
+  --ew-doc-muted: #4f6b56;
+  --ew-doc-border: #d4e6cf;
+  --ew-doc-accent: #15803d;
+  --ew-doc-accent-weak: rgba(21, 128, 61, 0.12);
+  --ew-brand: #15803d;
+  --ew-brand-2: #4ade80;
+  --ew-brand-3: #84cc16;
+  --ew-brand-soft: rgba(21, 128, 61, 0.12);
+}
+
+html[data-theme='dark'][data-skin='forest'] {
+  --ew-doc-bg: #0a1710;
+  --ew-doc-surface: #11251a;
+  --ew-doc-text: #dcfce7;
+  --ew-doc-muted: #8fb99e;
+  --ew-doc-border: #1d3b29;
+  --ew-doc-accent: #4ade80;
+  --ew-doc-accent-weak: rgba(74, 222, 128, 0.16);
+  --ew-brand: #4ade80;
+  --ew-brand-2: #86efac;
+  --ew-brand-3: #a3e635;
+  --ew-brand-soft: rgba(74, 222, 128, 0.16);
+}

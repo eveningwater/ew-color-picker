@@ -1,0 +1,83 @@
+name: 提交使用案例 / Submit a use case
+description: 把你用 ew-color-picker 构建的项目展示到文档站 / Show a project built with ew-color-picker on the docs site
+title: '[Use case] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢分享！维护者会确认信息，把案例整理成文档站「使用案例」页的一条记录，随下一次文档发布上线。
+        Thanks for sharing! A maintainer will add your project to the "Use cases" page and ship it with the next docs release.
+
+  - type: input
+    id: project
+    attributes:
+      label: 项目名称 / Project name
+      placeholder: 我的设计工具 / My design tool
+    validations:
+      required: true
+
+  - type: input
+    id: summary
+    attributes:
+      label: 一句话简介 / One-line summary
+      description: 会显示在案例卡片上 / Shown on the case card
+      placeholder: 基于 ew-color-picker 的主题配色工具，支持渐变与多主题导出
+    validations:
+      required: true
+
+  - type: input
+    id: site
+    attributes:
+      label: 在线地址 / Live URL
+      description: 与仓库地址至少填一个 / Provide at least one of live URL or repository
+      placeholder: https://your-project.com
+
+  - type: input
+    id: repo
+    attributes:
+      label: 仓库地址 / Repository URL
+      placeholder: https://github.com/you/your-project
+
+  - type: input
+    id: screenshot
+    attributes:
+      label: 封面截图 / Cover screenshot
+      description: |
+        可以直接把图片拖进下面的「项目介绍」文本框，GitHub 会自动上传并生成链接，维护者会取第一张图作为封面；
+        也可以在这里粘贴公开图片链接（建议 16:9、宽度 ≥ 800px）。留空则卡片只显示文字。
+        Drag an image into the Details box below — GitHub uploads it automatically and the maintainer will use the first one as the cover. Or paste a public image URL here (16:9, at least 800px). Leave empty for a text-only card.
+      placeholder: https://your-project.com/cover.png
+
+  - type: input
+    id: author
+    attributes:
+      label: 作者署名 / Author
+      description: GitHub 用户名或昵称 / GitHub handle or display name
+      placeholder: your-github-name
+    validations:
+      required: true
+
+  - type: input
+    id: tags
+    attributes:
+      label: 标签 / Tags
+      description: 逗号分隔，2~3 个即可，例如：主题工具、设计、后台 / Comma separated, 2~3 is enough
+      placeholder: 主题工具, 设计, 后台
+
+  - type: input
+    id: usage
+    attributes:
+      label: 用到的能力 / ew-color-picker features used
+      description: 例如：渐变、透明度、预设色、吸管取色、下拉选择 / e.g. gradient, alpha, predefine, eyedropper, select
+      placeholder: 渐变, 透明度, 预设色
+
+  - type: textarea
+    id: details
+    attributes:
+      label: 项目介绍 / Details
+      description: 支持 Markdown，会展示在案例详情里；截图可以直接拖进这个文本框 / Markdown is supported and shown in the case details; drag screenshots right here
+      placeholder: |
+        ## 项目简介
+        解决了什么问题，为什么选择 ew-color-picker，用到了哪些插件。
+    validations:
+      required: true

@@ -1,0 +1,29 @@
+/* 主题包：深海蓝 Ocean */
+
+html[data-skin='ocean'] {
+  --ew-doc-bg: #f4f9ff;
+  --ew-doc-surface: #e8f2fd;
+  --ew-doc-text: #0f2740;
+  --ew-doc-muted: #4a6683;
+  --ew-doc-border: #d3e4f6;
+  --ew-doc-accent: #0284c7;
+  --ew-doc-accent-weak: rgba(2, 132, 199, 0.12);
+  --ew-brand: #0284c7;
+  --ew-brand-2: #38bdf8;
+  --ew-brand-3: #06b6d4;
+  --ew-brand-soft: rgba(2, 132, 199, 0.12);
+}
+
+html[data-theme='dark'][data-skin='ocean'] {
+  --ew-doc-bg: #071726;
+  --ew-doc-surface: #0c2338;
+  --ew-doc-text: #dbeafe;
+  --ew-doc-muted: #8fb3d1;
+  --ew-doc-border: #17364f;
+  --ew-doc-accent: #38bdf8;
+  --ew-doc-accent-weak: rgba(56, 189, 248, 0.16);
+  --ew-brand: #38bdf8;
+  --ew-brand-2: #7dd3fc;
+  --ew-brand-3: #22d3ee;
+  --ew-brand-soft: rgba(56, 189, 248, 0.16);
+}

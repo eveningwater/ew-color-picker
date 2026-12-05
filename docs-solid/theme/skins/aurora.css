@@ -1,0 +1,29 @@
+/* 主题包：极光 Aurora（默认，品牌靛蓝） */
+
+html[data-skin='aurora'] {
+  --ew-doc-bg: #ffffff;
+  --ew-doc-surface: #f6f8fa;
+  --ew-doc-text: #1f2328;
+  --ew-doc-muted: #6a737d;
+  --ew-doc-border: #e5e7eb;
+  --ew-doc-accent: #6366f1;
+  --ew-doc-accent-weak: rgba(99, 102, 241, 0.12);
+  --ew-brand: #6366f1;
+  --ew-brand-2: #8b5cf6;
+  --ew-brand-3: #06b6d4;
+  --ew-brand-soft: rgba(99, 102, 241, 0.12);
+}
+
+html[data-theme='dark'][data-skin='aurora'] {
+  --ew-doc-bg: #0d1117;
+  --ew-doc-surface: #161b22;
+  --ew-doc-text: #e6edf3;
+  --ew-doc-muted: #9198a1;
+  --ew-doc-border: #30363d;
+  --ew-doc-accent: #818cf8;
+  --ew-doc-accent-weak: rgba(129, 140, 248, 0.16);
+  --ew-brand: #818cf8;
+  --ew-brand-2: #a5b4fc;
+  --ew-brand-3: #22d3ee;
+  --ew-brand-soft: rgba(129, 140, 248, 0.16);
+}
