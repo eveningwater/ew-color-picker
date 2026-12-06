@@ -215,6 +215,37 @@ test('下拉贴近右边缘时水平夹取，不越出视口', async ({ page }) 
   expect(menu.x).toBeLessThan(trigger.x)
 })
 
+test('小视口限高后渐变与底部操作区仍可通过滚动到达', async ({ page }) => {
+  // 640x480 下面板只有约 215px 可用，必须滚动才能操作下半部分
+  await gotoFixture(page, 640, 480)
+  await placePicker(page, 300, 220)
+  await openPicker(page)
+
+  const box = await rect(page, BOX)
+  const panel = await rect(page, PANEL)
+  expect(overlapArea(panel, box)).toBe(0)
+
+  const metrics = await page.locator(PANEL).evaluate((el) => ({
+    overflowY: el.style.overflowY,
+    scrollHeight: el.scrollHeight,
+    clientHeight: el.clientHeight,
+  }))
+  expect(metrics.overflowY).toBe('auto')
+  expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight)
+
+  // 滚到底部后，渐变编辑区应进入视口，底部输入框可聚焦
+  await page.locator(PANEL).evaluate((el) => {
+    el.scrollTop = el.scrollHeight
+  })
+  await page.waitForTimeout(100)
+
+  await expect(page.locator(`${PANEL} .ew-gradient-container`)).toBeInViewport()
+
+  const hexInput = page.locator(`${PANEL} .ew-color-picker-bottom-row input`).first()
+  await hexInput.click()
+  await expect(hexInput).toBeFocused()
+})
+
 test('打开带渐变的取色面板不产生横向滚动条', async ({ page }) => {
   await gotoFixture(page, 1024, 919)
   await openPicker(page)

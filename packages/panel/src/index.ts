@@ -48,6 +48,9 @@ import { ewColorPickerOptions } from "@ew-color-picker/core";
 const PANEL_GAP = 5;
 // 面板与视口 / 边界边缘的最小留白
 const PANEL_MARGIN = 8;
+// 可操作舒适高度：低于该值时色板与底部操作行无法同时可见，
+// 只能靠内部滚动切换，开发环境提示改用更小的面板档位
+const PANEL_COMFORTABLE_HEIGHT = 240;
 
 export interface PanelOptions {
   hue?: boolean;
@@ -78,6 +81,8 @@ export default class ewColorPickerPanelPlugin {
   // 上一次定位使用的尺寸，避免尺寸未变时重复定位形成循环
   private lastContainerWidth = 0;
   private lastContainerHeight = 0;
+  // 空间过窄的提示只打印一次，避免每次重定位都刷屏
+  private hasWarnedTightSpace = false;
   // 面板内容自然尺寸：限高后 offsetHeight / offsetWidth 会带上滚动条与裁切，
   // 单独记录未受限时的尺寸，保证窗口变大或内容变化后能恢复原始高度
   private naturalContainerWidth = 0;
@@ -750,6 +755,16 @@ export default class ewColorPickerPanelPlugin {
       return;
     }
     setStyle(panelContainer, { maxHeight: `${maxBox}px`, overflowY: "auto" });
+    // 压得比舒适高度还矮时，色板与底部操作行只能靠滚动切换，
+    // 开发环境提示一次，让使用者改用更小的档位或调整 boundary
+    if (maxBox < PANEL_COMFORTABLE_HEIGHT && !this.hasWarnedTightSpace) {
+      this.hasWarnedTightSpace = true;
+      warn(
+        `面板可用高度仅 ${Math.round(
+          maxBox
+        )}px，已启用内部滚动。小屏幕建议使用 panelMode: "mini" 或调整 boundary。`
+      );
+    }
     // 容器是 content-box，maxHeight 限制的是内容盒，外框还要加上内边距与边框，
     // 按实际溢出量回扣，保证外框也不越出边界
     const overflow = panelContainer.offsetHeight - maxBox;
