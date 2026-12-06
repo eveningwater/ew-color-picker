@@ -1,10 +1,9 @@
 import { Show, createEffect, createSignal, on, onCleanup, onMount } from 'solid-js'
 import type { DocsLayoutProps } from 'ew-solid-press'
-import { Aside, Search, Sidebar } from 'ew-solid-press/theme-default'
+import { Aside, MobileMenu, Search, Sidebar } from 'ew-solid-press/theme-default'
 import { useDocs } from 'ew-solid-press/runtime'
 import { Footer } from './Footer'
 import { Nav } from './Nav'
-import { MobileMenu } from './MobileMenu'
 
 const BackTop = () => {
   const [visible, setVisible] = createSignal(false)
