@@ -34,7 +34,10 @@ export const Layout = (props: DocsLayoutProps) => {
   const [menuOpen, setMenuOpen] = createSignal(false)
   const hasSidebar = (): boolean => props.showSidebar !== false
   const hasAside = (): boolean => props.showAside !== false && Boolean(props.toc?.length)
-  const closeMenu = (): void => setMenuOpen(false)
+  // Solid 的 setter 会把新值返回出去，显式声明 void 时不能直接用表达式体
+  const closeMenu = (): void => {
+    setMenuOpen(false)
+  }
 
   // 路由切换（含点击抽屉里的链接）后自动收起
   createEffect(on(() => docs.currentPath, closeMenu, { defer: true }))
