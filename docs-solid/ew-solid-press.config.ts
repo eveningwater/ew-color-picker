@@ -288,7 +288,9 @@ const config = {
   srcDir: 'content',
   outDir: process.env.DOCS_SOLID_OUT || '../gh-pages',
   cleanUrls: true,
-  theme: { entry: './theme/index.tsx' },
+  // 主题直接引用包名，框架会解析到包内源码并由 vite-plugin-solid 编译，
+  // 避免主题包被 Vite 预构建成 React JSX 产物
+  theme: 'ew-solid-press-theme-skins',
   markdown: {
     theme: { light: 'github-light', dark: 'github-dark' },
   },

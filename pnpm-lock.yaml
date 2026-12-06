@@ -83,6 +83,9 @@ importers:
       ew-solid-press:
         specifier: 0.0.6-beta.1
         version: 0.0.6-beta.1(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0))
+      ew-solid-press-theme-skins:
+        specifier: 0.0.2-beta.1
+        version: 0.0.2-beta.1(ew-solid-press@0.0.6-beta.1(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)))(solid-js@1.9.18)
       solid-js:
         specifier: ^1.9.5
         version: 1.9.18
@@ -1249,6 +1252,68 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@ew-color-picker/alpha@2.0.25':
+    resolution: {integrity: sha512-clc3+Q5rDV5BTQvdDS3115FRylUezV4fBLJavYq7I9zwlLd9WLx2v8OaBa6JkHKtCCsIXlZnWapqd0LwR9nd9Q==}
+
+  '@ew-color-picker/box@2.0.25':
+    resolution: {integrity: sha512-dsmgdJYomzDAGvedVFtf1FPOrjYS7FR6pKESz4rOiUKd+uja5oy3SC3OB41aFZQ/TDf7dhRicXHfRpJzxZG30A==}
+
+  '@ew-color-picker/button@2.0.25':
+    resolution: {integrity: sha512-anCYhQonC6SgVuRJ6CpZ8aynFOhIM7eSVwK7FDnwnGAJ2XKU3t7NzdswpJ4qSVkylvOGjEwWYHwg74mMtXCVsg==}
+
+  '@ew-color-picker/checkbox@2.0.25':
+    resolution: {integrity: sha512-JIjVPagVfYlFpvG0iiazVmYLmX5Eemf9i/WVXPbrGkdrV5aIieusz4kXJU0gKtDpcwdRriDpTB7SGbNNYdzK/w==}
+
+  '@ew-color-picker/color-mode@2.0.25':
+    resolution: {integrity: sha512-SPkR/PbTTuqpDc5geGGHlcmMn+hyXPch37pgSrFm4RQtU4PffwQNDEtg1aMuVye1H/pi7fNhtWXmNOhoVGx1KA==}
+
+  '@ew-color-picker/copy-color@2.0.25':
+    resolution: {integrity: sha512-+ke5h9O72YCbdb8HDOzrLkR6uXtBopwrkU+dPTwC3jCAnEqy7E9UuwGPWMjyYBkxRyFEK1FgLGHM8Wt1YcrS6w==}
+
+  '@ew-color-picker/core@2.0.25':
+    resolution: {integrity: sha512-Mbq7fm3Tri9qiXRWFyJfXEjtkuVnHkAcDY2X+/uwVpfftHLAJflyHkom5cOPb0n7Uo6rZExzqYXge/8z4V9rZw==}
+
+  '@ew-color-picker/ew-color-picker@2.0.25':
+    resolution: {integrity: sha512-T+w/Cag8jqsCU3BzQTEiAwo5DQaX9GKkn6mYde5YuGAn0ccyy/d2nsVtxc9b7oBIq8Z6Lrn1k0cIh8BUsRYNPA==}
+
+  '@ew-color-picker/eyedropper@2.0.25':
+    resolution: {integrity: sha512-xJFI2FZS8rw0ahQ9TdjZ06UbZvKgx80gD3KybagRzLREFnIVB4fGsGKRsgxtBGMr7p5fuQOOutXR0O/yDSLyNg==}
+
+  '@ew-color-picker/gradient@2.0.25':
+    resolution: {integrity: sha512-blMh01hYMnxo7XeKyuyV3hEcJTPkPa7iEEjsAI/UMg9At7CAe2CYwCTaOIkyamqKbtsr7H4quAuMP5QsKdiy1w==}
+
+  '@ew-color-picker/hue@2.0.25':
+    resolution: {integrity: sha512-ZupMypo5Q3RPOIyZnxT701DHp5fA2SnqPRGiIZ10R3crK2RAWiezbiTOpLbTZuWk1O2uuMlksDbUMU4b/bPZbw==}
+
+  '@ew-color-picker/input-number@2.0.25':
+    resolution: {integrity: sha512-iaAYCyF03jEhlkzmBbUcTc8JSha8v0QVi2frpkbf6+PXLUNqcXIKgIpj9000PDIPC7nSi+6/2zu/L9+MZUghYg==}
+
+  '@ew-color-picker/input@2.0.25':
+    resolution: {integrity: sha512-Y4KR60g/X1e946XezlvgnKsdLSVBCLXTIBHl1BGDu4g+hXYdGNXkYQt6T6RGdn8EhNqTugrLLK8fLbYpeklIpA==}
+
+  '@ew-color-picker/panel@2.0.25':
+    resolution: {integrity: sha512-5RUF86x3JKtr6tKWf3DtfZZn7HZgmN3mR+jQQ3c24u+2XVS8VC0pt4DK4MghoJVlD2TZoLsa3+nJJE84WP0UbA==}
+
+  '@ew-color-picker/predefine@2.0.25':
+    resolution: {integrity: sha512-N4kA7C+Iz9QCqCGuhD3prO7Fv46orTcPba7cSWqxYg3wKVz5QDe8kGdUq/ODvvdEopWORQwzHJjegpT02bgtRA==}
+
+  '@ew-color-picker/select@2.0.25':
+    resolution: {integrity: sha512-cdS0VXyw1e4hRK1ix/ag0ZR/GEk7+71/d6nrwkcCXuuXge5OlrhRxpQMqMGx1Vbj4j5jUpM7Del9ym/SoWvH+g==}
+
+  '@ew-color-picker/style@2.0.25':
+    resolution: {integrity: sha512-aYDWH1cXIz67c6XxqsCqWLBQo5QwDdKGJ0ifxOdmHGMzOAz380f4Wym4A0zsu+g6WAR3BzfaVnjiVXJ8Dd4D8Q==}
+
+  '@ew-color-picker/tooltip@2.0.25':
+    resolution: {integrity: sha512-YzPi/8BDSnbB95NMY9v3XJCnudx9GDWcVPaWfBks4sMG8YDPgResgwMo6YBuZ8Veo+c1I5z6QL49iTNn//xR7w==}
+
+  '@ew-color-picker/utils@2.0.25':
+    resolution: {integrity: sha512-9O8Sqh4Po/zl2BUS4VFuK3Ra6ZQS9agfeQgRXKYi/CEmzyu0SrRgWucGmolqXhOuVuNe6EaJnUFzKjdPFnwf6Q==}
+    peerDependencies:
+      '@ew-color-picker/core': ^2.0.25
+    peerDependenciesMeta:
+      '@ew-color-picker/core':
+        optional: true
+
   '@iconify-json/simple-icons@1.2.101':
     resolution: {integrity: sha512-MXJkMZDancJ/9I+Bgdthi9kXvn3AwWStxoTHwEPwAFQ9kMLBASO1BSstg52fNtjXeizm1Wi91R+QnWxNGkWHPQ==}
 
@@ -2213,6 +2278,12 @@ packages:
 
   estree-walker@3.0.3:
     resolution: {integrity: sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g==}
+
+  ew-solid-press-theme-skins@0.0.2-beta.1:
+    resolution: {integrity: sha512-GHPXwqo24V/iU8Ju3c+hPxiaAoi5TWzNro3xpOxtoazlcHv+kE8EQq23c9Frpr/4TYlOMTVMNyp5Gn3gvZtj5w==}
+    peerDependencies:
+      ew-solid-press: '>=0.0.6 <0.1.0'
+      solid-js: ^1.9.0
 
   ew-solid-press@0.0.6-beta.1:
     resolution: {integrity: sha512-w+44lDei49wRxuKg1XBK7z4jZp10i5/iZebZRatHuAtzG34BqtMnsGC7JO0z5o/TUl7Pdjsvl5j3J6oZbLMbJA==}
@@ -3749,6 +3820,117 @@ snapshots:
   '@esbuild/win32-x64@0.25.12':
     optional: true
 
+  '@ew-color-picker/alpha@2.0.25':
+    dependencies:
+      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/box@2.0.25':
+    dependencies:
+      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/button@2.0.25':
+    dependencies:
+      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/checkbox@2.0.25':
+    dependencies:
+      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/color-mode@2.0.25':
+    dependencies:
+      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/copy-color@2.0.25':
+    dependencies:
+      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/core@2.0.25':
+    dependencies:
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/ew-color-picker@2.0.25':
+    dependencies:
+      '@ew-color-picker/alpha': 2.0.25
+      '@ew-color-picker/box': 2.0.25
+      '@ew-color-picker/button': 2.0.25
+      '@ew-color-picker/checkbox': 2.0.25
+      '@ew-color-picker/color-mode': 2.0.25
+      '@ew-color-picker/copy-color': 2.0.25
+      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/eyedropper': 2.0.25
+      '@ew-color-picker/gradient': 2.0.25
+      '@ew-color-picker/hue': 2.0.25
+      '@ew-color-picker/input': 2.0.25
+      '@ew-color-picker/input-number': 2.0.25
+      '@ew-color-picker/panel': 2.0.25
+      '@ew-color-picker/predefine': 2.0.25
+      '@ew-color-picker/select': 2.0.25
+      '@ew-color-picker/style': 2.0.25
+      '@ew-color-picker/tooltip': 2.0.25(@ew-color-picker/core@2.0.25)
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/eyedropper@2.0.25':
+    dependencies:
+      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/gradient@2.0.25':
+    dependencies:
+      '@ew-color-picker/checkbox': 2.0.25
+      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/input-number': 2.0.25
+      '@ew-color-picker/select': 2.0.25
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/hue@2.0.25':
+    dependencies:
+      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/input-number@2.0.25':
+    dependencies:
+      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/input@2.0.25':
+    dependencies:
+      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/panel@2.0.25':
+    dependencies:
+      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/predefine@2.0.25':
+    dependencies:
+      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/select@2.0.25':
+    dependencies:
+      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/tooltip': 2.0.25(@ew-color-picker/core@2.0.25)
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+
+  '@ew-color-picker/style@2.0.25': {}
+
+  '@ew-color-picker/tooltip@2.0.25(@ew-color-picker/core@2.0.25)':
+    dependencies:
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+    transitivePeerDependencies:
+      - '@ew-color-picker/core'
+
+  '@ew-color-picker/utils@2.0.25(@ew-color-picker/core@2.0.25)':
+    optionalDependencies:
+      '@ew-color-picker/core': 2.0.25
+
   '@iconify-json/simple-icons@1.2.101':
     dependencies:
       '@iconify/types': 2.0.0
@@ -4667,6 +4849,13 @@ snapshots:
   estree-walker@3.0.3:
     dependencies:
       '@types/estree': 1.0.8
+
+  ew-solid-press-theme-skins@0.0.2-beta.1(ew-solid-press@0.0.6-beta.1(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)))(solid-js@1.9.18):
+    dependencies:
+      '@ew-color-picker/ew-color-picker': 2.0.25
+      '@ew-color-picker/style': 2.0.25
+      ew-solid-press: 0.0.6-beta.1(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0))
+      solid-js: 1.9.18
 
   ew-solid-press@0.0.6-beta.1(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)):
     dependencies:

@@ -17,6 +17,7 @@
     "@ew-color-picker/ew-color-picker": "workspace:^",
     "@ew-color-picker/style": "workspace:^",
     "ew-solid-press": "0.0.6-beta.1",
+    "ew-solid-press-theme-skins": "0.0.2-beta.1",
     "solid-js": "^1.9.5",
     "typescript": "~5.7.2",
     "vite": "^6.3.1"
