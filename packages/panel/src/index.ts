@@ -709,6 +709,8 @@ export default class ewColorPickerPanelPlugin {
         position: "absolute",
         left: `${left}px`,
         top: `${top}px`,
+        // 定位已包含与 box 的间距，清掉 CSS 里的默认 margin-top，避免重复叠加
+        marginTop: "0px",
       });
     }
   }
@@ -763,10 +765,15 @@ export default class ewColorPickerPanelPlugin {
       position: "fixed",
       left: `${left}px`,
       top: `${top}px`,
+      // 同 handleAutoPosition：间距已由定位计算，清掉默认 margin-top
+      marginTop: "0px",
     });
   }
 
   // 计算面板位置（相对于 box）
+  // 计算面板相对 box 左上角的偏移。
+  // 面板先按方位摆到 box 的上/下/左/右，再按 align 与 box 的起边对齐（start）、
+  // 居中（center）或与 box 的止边对齐（end），并统一留出 gap。
   calculatePosition(
     position: string,
     align: string,
@@ -774,47 +781,31 @@ export default class ewColorPickerPanelPlugin {
     boxHeight: number
   ) {
     const gap = 5; // box 和 panel 之间的间距
+
+    // 垂直方位的水平对齐：start 与 box 左边对齐，end 与 box 右边对齐
+    const alignX =
+      align === "start"
+        ? 0
+        : align === "end"
+        ? boxWidth - this.containerWidth
+        : (boxWidth - this.containerWidth) / 2;
+    // 水平方位的垂直对齐：start 与 box 上边对齐，end 与 box 下边对齐
+    const alignY =
+      align === "start"
+        ? 0
+        : align === "end"
+        ? boxHeight - this.containerHeight
+        : (boxHeight - this.containerHeight) / 2;
+
     const positions: Record<string, { left: number; top: number }> = {
       // 顶部
-      top: {
-        left:
-          align === "start"
-            ? -this.containerWidth
-            : align === "end"
-            ? boxWidth
-            : (boxWidth - this.containerWidth) / 2,
-        top: -this.containerHeight - boxHeight / 2,
-      },
+      top: { left: alignX, top: -this.containerHeight - gap },
       // 底部
-      bottom: {
-        left:
-          align === "start"
-            ? -this.containerWidth
-            : align === "end"
-            ? boxWidth
-            : (boxWidth - this.containerWidth) / 2,
-        top: boxHeight,
-      },
+      bottom: { left: alignX, top: boxHeight + gap },
       // 左侧
-      left: {
-        left: -this.containerWidth - gap,
-        top:
-          align === "start"
-            ? -this.containerHeight - boxHeight / 2
-            : align === "end"
-            ? boxHeight
-            : (boxHeight - this.containerHeight) / 2,
-      },
+      left: { left: -this.containerWidth - gap, top: alignY },
       // 右侧
-      right: {
-        left: boxWidth + gap,
-        top:
-          align === "start"
-            ? -this.containerHeight - boxHeight / 2
-            : align === "end"
-            ? boxHeight
-            : (boxHeight - this.containerHeight) / 2,
-      },
+      right: { left: boxWidth + gap, top: alignY },
     };
 
     return positions[position] || positions.bottom;

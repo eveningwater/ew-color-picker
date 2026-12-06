@@ -613,13 +613,13 @@ describe('Panel Plugin 实用功能测试', () => {
       plugin.containerHeight = 180;
       plugin.handleAutoPosition();
 
-      // 视口 top=140, 不溢出视口；left=77.5 不溢出
+      // 视口 top=145, 不溢出视口；left=77.5 不溢出
       // offsetParent=transformedAncestor at (50,50)
       // left = 77.5 - 50 = 27.5
-      // top = 140 - 50 = 90
+      // top = 100(box.top) + 40(box.height) + 5(gap) - 50 = 95
       expect(panelContainer.style.position).toBe('absolute');
       expect(panelContainer.style.left).toBe('27.5px');
-      expect(panelContainer.style.top).toBe('90px');
+      expect(panelContainer.style.top).toBe('95px');
 
       document.body.removeChild(transformedAncestor);
     });
