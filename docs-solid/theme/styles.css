@@ -318,6 +318,160 @@ body {
     padding: 0 0 40px;
   }
 }
+
+/* ---------- 移动端顶栏与导航抽屉 ---------- */
+
+.ew-doc-nav__locale {
+  white-space: nowrap;
+}
+
+.ew-doc-nav__locale-short {
+  display: none;
+}
+
+.ew-doc-menu-mask {
+  position: fixed;
+  inset: var(--ew-doc-nav-h) 0 0;
+  z-index: 44;
+  background: rgb(15 23 42 / 40%);
+  backdrop-filter: blur(2px);
+}
+
+.ew-doc-mobile-menu {
+  position: fixed;
+  top: var(--ew-doc-nav-h);
+  left: 0;
+  bottom: 0;
+  z-index: 50;
+  width: min(84vw, 320px);
+  padding: 12px 16px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--ew-doc-bg);
+  border-right: 1px solid var(--ew-doc-border);
+  box-shadow: 8px 0 24px rgb(15 23 42 / 12%);
+}
+
+html.ew-doc-menu-locked {
+  overflow: hidden;
+}
+
+.ew-doc-mobile-menu__link {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--ew-doc-muted);
+}
+
+.ew-doc-mobile-menu__link:hover {
+  color: var(--ew-doc-text);
+  background: rgb(148 163 184 / 12%);
+}
+
+.ew-doc-mobile-menu__link--child {
+  padding-left: 22px;
+  font-size: 13px;
+}
+
+.ew-doc-mobile-menu__group {
+  margin: 4px 0;
+}
+
+.ew-doc-mobile-menu__group summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ew-doc-text);
+  list-style: none;
+}
+
+.ew-doc-mobile-menu__group summary::-webkit-details-marker {
+  display: none;
+}
+
+/* 折叠指示箭头 */
+.ew-doc-mobile-menu__group summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform .2s;
+}
+
+.ew-doc-mobile-menu__group[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.ew-doc-mobile-menu__sidebar {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ew-doc-border);
+}
+
+@media (min-width: 821px) {
+  .ew-doc-menu-mask,
+  .ew-doc-mobile-menu {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .ew-doc-nav__inner {
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  /* 标题不换行，空间不足时省略，避免 logo 区被顶成两行 */
+  .ew-doc-nav__brand {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+
+  .ew-doc-nav__brand span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ew-doc-nav__actions {
+    flex-shrink: 0;
+    gap: 4px;
+  }
+
+  /* 抽屉里已包含侧栏，正文中的侧栏在移动端保持隐藏 */
+  .ew-doc-body .ew-doc-sidebar,
+  .ew-doc-body.is-menu-open .ew-doc-sidebar {
+    display: none;
+  }
+
+  .ew-doc-mobile-menu .ew-doc-sidebar {
+    display: block;
+    position: static;
+    width: auto;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+}
+
+@media (max-width: 480px) {
+  .ew-doc-nav__locale-full {
+    display: none;
+  }
+
+  .ew-doc-nav__locale-short {
+    display: inline;
+  }
+}
 /* 使用案例页 / Use cases page */
 .use-case-grid {
   display: grid;

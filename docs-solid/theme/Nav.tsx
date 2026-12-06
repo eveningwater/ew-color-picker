@@ -48,7 +48,7 @@ const SocialIcon = (props: { name: 'github' | 'x' | 'discord' }) => (
  * 顶部导航：在默认主题基础上补回 VitePress 的分组下拉。
  * 下拉用 CSS :hover / :focus-within 展开，键盘也能进入子项。
  */
-export const Nav = (props: { onMenu: () => void }) => {
+export const Nav = (props: { menuOpen?: boolean; onMenu: () => void }) => {
   const docs = useDocs()
 
   const logo = () => docs.themeConfig.logo
@@ -64,7 +64,13 @@ export const Nav = (props: { onMenu: () => void }) => {
   return (
     <header class="ew-doc-nav">
       <div class="ew-doc-nav__inner">
-        <button type="button" class="ew-doc-iconbtn ew-doc-nav__menu" aria-label={docs.t('menu')} onClick={props.onMenu}>
+        <button
+          type="button"
+          class="ew-doc-iconbtn ew-doc-nav__menu"
+          aria-label={docs.t('menu')}
+          aria-expanded={props.menuOpen ? 'true' : 'false'}
+          onClick={props.onMenu}
+        >
           <MenuIcon />
         </button>
         <a class="ew-doc-nav__brand" href={withBase(docs.config.base, localeLink('/', docs.localeBase))}>
@@ -119,7 +125,11 @@ export const Nav = (props: { onMenu: () => void }) => {
                     ),
                   )}
                 >
-                  {locale.label}
+                  {/* 窄屏只显示「中 / EN」，避免语言按钮被挤成两行 */}
+                  <span class="ew-doc-nav__locale-full">{locale.label}</span>
+                  <span class="ew-doc-nav__locale-short" aria-hidden="true">
+                    {locale.key === 'zh' ? '中' : locale.key.toUpperCase()}
+                  </span>
                 </a>
               </Show>
             )}
