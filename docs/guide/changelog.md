@@ -5,6 +5,23 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.26
+
+### Fixes
+
+- Fixed the panel covering the color box: when the preferred placement does not fit, fall back through the opposite side, then the right, then the left, instead of clamping the panel back over the box
+- Fixed the panel still covering the box in narrow viewports: when neither the top nor the bottom fits and neither side has enough room, cap the panel height to the larger vertical space and scroll inside the panel
+- The panel repositions itself when its content grows asynchronously (e.g. the gradient control), avoiding drift caused by a too-small first-frame size
+- On very short viewports the height cap no longer pushes the panel outside the visible area; when a vertical scrollbar appears the width is corrected too, avoiding horizontal misalignment
+
+### Refactor
+
+- Containing-block coordinate conversion for the panel moved into `toContainingBlockCoords` in `@ew-color-picker/utils`, shared by the panel and its unit tests
+
+### Tests
+
+- Added Playwright E2E smoke tests covering panel structure order, edge-aligned placement, side fallback, narrow-viewport height cap and scrolling, repositioning after content growth, dropdown flipping upward, horizontal clamping near the right edge, and the absence of a horizontal scrollbar; they run in a dedicated CI job
+
 ## 2.0.25
 
 ### Features

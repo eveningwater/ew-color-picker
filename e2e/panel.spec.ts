@@ -190,6 +190,31 @@ test('下拉在下方空间不足时向上翻转', async ({ page }) => {
   expect(menu.y + menu.height).toBeLessThanOrEqual(trigger.y + 1)
 })
 
+test('下拉贴近右边缘时水平夹取，不越出视口', async ({ page }) => {
+  await gotoFixture(page, 1024, 800)
+  // 复刻 playground 示例：触发器故意超出右边缘 60px
+  await page.evaluate(() => {
+    const host = document.getElementById('select-host') as HTMLElement
+    host.style.left = 'auto'
+    host.style.right = '-60px'
+    host.style.top = '140px'
+    host.style.bottom = 'auto'
+    host.style.width = '180px'
+  })
+  await page.locator('#select-host .ew-select__trigger').click()
+
+  const dropdown = page.locator('.ew-select__dropdown--open')
+  await expect(dropdown).toBeVisible()
+
+  const trigger = await rect(page, '#select-host .ew-select__trigger')
+  const menu = await rect(page, '.ew-select__dropdown--open')
+  // 下方有空间时仍向下展开，不压住触发器
+  expect(menu.y).toBeGreaterThanOrEqual(trigger.y + trigger.height - 1)
+  // 水平夹取：整体左移到视口内，且比触发器更靠左
+  expect(menu.x + menu.width).toBeLessThanOrEqual(1024 - 5 + 1)
+  expect(menu.x).toBeLessThan(trigger.x)
+})
+
 test('打开带渐变的取色面板不产生横向滚动条', async ({ page }) => {
   await gotoFixture(page, 1024, 919)
   await openPicker(page)
