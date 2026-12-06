@@ -378,7 +378,7 @@ import '@ew-color-picker/style/dist/tooltip.css'
 </tbody>
 </table>
 `},{type:"html",html:`<p><code>SelectOption</code> 为 <code>{ label: string | HTMLElement; value: string | number; disabled?: boolean; html?: boolean }</code>。</p>
-`},{type:"html",html:`<p><code>appendTo</code> 会把下拉层移出组件根节点并用 <code>position: fixed</code> 定位，父容器 <code>overflow: hidden</code> 不再裁切；下方空间不足时自动翻转到触发器上方。<code>popperClass</code> / <code>dropdownClass</code> 同时作用于下拉层与内部 Tooltip，便于宿主按自己的类名收口主题。<code>name</code> 会渲染隐藏 input 供表单提交；<code>required</code> 会补充 <code>aria-required</code>，空值时切换 <code>aria-invalid</code>。<code>open</code> 用于设置初始展开状态，运行时用 <code>setOpen()</code> 或 <code>open()</code> / <code>close()</code>，并通过 <code>onOpenChange</code> 监听。</p>
+`},{type:"html",html:`<p><code>appendTo</code> 会把下拉层移出组件根节点并用 <code>position: fixed</code> 定位，父容器 <code>overflow: hidden</code> 不再裁切；下方空间不足时自动翻转到触发器上方，贴近视口左右边缘时会水平夹取，保证下拉层完整可见。<code>popperClass</code> / <code>dropdownClass</code> 同时作用于下拉层与内部 Tooltip，便于宿主按自己的类名收口主题。<code>name</code> 会渲染隐藏 input 供表单提交；<code>required</code> 会补充 <code>aria-required</code>，空值时切换 <code>aria-invalid</code>。<code>open</code> 用于设置初始展开状态，运行时用 <code>setOpen()</code> 或 <code>open()</code> / <code>close()</code>，并通过 <code>onOpenChange</code> 监听。</p>
 `},{type:"html",html:`<p>清空图标仅在 <code>clearable</code> 为 <code>true</code> 且已有选中值时显示。点击后会把值重置为 <code>undefined</code>、恢复占位文案、关闭下拉层并触发 <code>onClear</code>。禁用状态下不显示清空图标。</p>
 `},{type:"html",html:`<h3 id="方法">方法</h3>
 `},{type:"html",html:`<table>
