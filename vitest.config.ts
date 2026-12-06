@@ -14,6 +14,12 @@ export default defineConfig({
     environment: 'happy-dom',
     globals: true,
     setupFiles: ['./test/setup.ts'],
+    // e2e 下是 Playwright 用例（*.spec.ts），不能被 vitest 收集
+    exclude: [
+      '**/node_modules/**',
+      '**/dist/**',
+      'e2e/**'
+    ],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],

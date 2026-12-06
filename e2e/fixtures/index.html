@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>ew-color-picker e2e fixture</title>
+    <!-- 直接使用工作区构建产物：e2e 前需先执行 pnpm build:all -->
+    <link rel="stylesheet" href="/packages/style/dist/all.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, sans-serif;
+      }
+      /* 取色器用 fixed 定位，用例可通过 style 改写 left/top 制造各种边界场景 */
+      #picker-host {
+        position: fixed;
+        left: 40px;
+        top: 40px;
+        width: 60px;
+      }
+      /* 下拉触发器固定在视口底部，用于验证向上翻转 */
+      #select-host {
+        position: fixed;
+        left: 200px;
+        bottom: 4px;
+        width: 160px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="picker-host"></div>
+    <div id="select-host"></div>
+    <!-- ESM 产物按包拆分，用 importmap 把裸包名指向工作区 dist -->
+    <script type="importmap">
+      {
+        "imports": {
+          "@ew-color-picker/core": "/packages/core/dist/core.esm.mjs",
+          "@ew-color-picker/box": "/packages/box/dist/box.esm.mjs",
+          "@ew-color-picker/panel": "/packages/panel/dist/panel.esm.mjs",
+          "@ew-color-picker/hue": "/packages/hue/dist/hue.esm.mjs",
+          "@ew-color-picker/alpha": "/packages/alpha/dist/alpha.esm.mjs",
+          "@ew-color-picker/input": "/packages/input/dist/input.esm.mjs",
+          "@ew-color-picker/input-number": "/packages/input-number/dist/input-number.esm.mjs",
+          "@ew-color-picker/select": "/packages/select/dist/select.esm.mjs",
+          "@ew-color-picker/checkbox": "/packages/checkbox/dist/checkbox.esm.mjs",
+          "@ew-color-picker/button": "/packages/button/dist/button.esm.mjs",
+          "@ew-color-picker/predefine": "/packages/predefine/dist/predefine.esm.mjs",
+          "@ew-color-picker/utils": "/packages/utils/dist/utils.esm.mjs",
+          "@ew-color-picker/color-mode": "/packages/color-mode/dist/colorMode.esm.mjs",
+          "@ew-color-picker/eyedropper": "/packages/eyedropper/dist/eyedropper.esm.mjs",
+          "@ew-color-picker/copy-color": "/packages/copy-color/dist/copy-color.esm.mjs",
+          "@ew-color-picker/gradient": "/packages/gradient/dist/gradient.esm.mjs",
+          "@ew-color-picker/tooltip": "/packages/tooltip/dist/tooltip.esm.mjs"
+        }
+      }
+    </script>
+    <script type="module">
+      import {
+        createEwColorPicker,
+        Select,
+      } from '/packages/ew-color-picker/dist/index.esm.mjs'
+
+      const picker = createEwColorPicker({
+        el: '#picker-host',
+        autoPanelPosition: true,
+        panelPlacement: 'bottom-end',
+        showGradient: true,
+        showSure: false,
+        hasClear: false,
+      })
+
+      const select = new Select({
+        items: Array.from({ length: 8 }, (_, index) => ({
+          label: `选项 ${index + 1}`,
+          value: `v${index}`,
+        })),
+        appendTo: document.body,
+      })
+      select.mount('#select-host')
+
+      window.__picker = picker
+      window.__select = select
+      window.__ready = true
+    </script>
+  </body>
+</html>

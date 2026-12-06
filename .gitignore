@@ -4,6 +4,9 @@ dist
 packages/ew-color-picker-compat/entries
 packages/ew-color-picker-compat/style.css
 gh-pages
+# Playwright
+playwright-report
+test-results
 .vitepress/cache
 .vitepress/dist
 **/.vitepress/cache

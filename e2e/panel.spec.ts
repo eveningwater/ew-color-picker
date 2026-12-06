@@ -1,0 +1,185 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// 定位相关的几何断言：面板结构、遮挡、翻转、尺寸兜底与滚动条
+const PANEL = '#picker-host .ew-color-picker-panel-container'
+const BOX = '#picker-host .ew-color-picker-box'
+
+interface Box {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+const rect = async (page: Page, selector: string): Promise<Box> => {
+  const box = await page.locator(selector).first().boundingBox()
+  expect(box, `${selector} 应该存在且可见`).not.toBeNull()
+  return box as Box
+}
+
+const overlapArea = (a: Box, b: Box): number => {
+  const width = Math.max(
+    0,
+    Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)
+  )
+  const height = Math.max(
+    0,
+    Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y)
+  )
+  return width * height
+}
+
+const gotoFixture = async (page: Page, width: number, height: number) => {
+  await page.setViewportSize({ width, height })
+  await page.goto('/')
+  await page.waitForFunction(() => (window as unknown as Record<string, unknown>).__ready === true)
+}
+
+const openPicker = async (page: Page) => {
+  await page.locator(BOX).click()
+  await expect(page.locator(PANEL)).toBeVisible()
+  // 等首帧定位与渐变控件渲染完成
+  await page.waitForTimeout(350)
+}
+
+// 面板宽度约 342px，靠左放置时右边缘对齐会被边界夹取破坏，
+// 因此需要按场景把色块挪到合适位置
+const placePicker = async (page: Page, left: number, top: number) => {
+  await page.evaluate(
+    ({ nextLeft, nextTop }) => {
+      const host = document.getElementById('picker-host') as HTMLElement
+      host.style.left = `${nextLeft}px`
+      host.style.top = `${nextTop}px`
+    },
+    { nextLeft: left, nextTop: top }
+  )
+}
+
+test('切换 panelMode 后面板结构顺序正确且不残留旧档位类', async ({ page }) => {
+  await gotoFixture(page, 1024, 919)
+  await openPicker(page)
+
+  await page.evaluate(() =>
+    (window as unknown as { __picker: { updateOptions: (o: object) => void } }).__picker.updateOptions({ panelMode: 'mini' })
+  )
+  await page.waitForTimeout(150)
+  await page.evaluate(() =>
+    (window as unknown as { __picker: { updateOptions: (o: object) => void } }).__picker.updateOptions({ panelMode: 'large' })
+  )
+  await page.waitForTimeout(200)
+
+  const children = await page.locator(PANEL).evaluate((el) =>
+    [...el.children].map((child) => child.className)
+  )
+  expect(children[0]).toContain('color-picker-top-row')
+  expect(children.filter((name) => name.includes('bottom-row'))).toHaveLength(1)
+  expect(children.some((name) => name.includes('mode-container'))).toBe(true)
+  expect(children.some((name) => name.includes('gradient-container'))).toBe(true)
+
+  const containerClass = (await page.locator(PANEL).getAttribute('class')) || ''
+  expect(containerClass).toContain('color-picker-panel-large')
+  expect(containerClass).not.toContain('color-picker-panel-mini')
+})
+
+test('空间充足时面板贴色块下方且右边缘对齐', async ({ page }) => {
+  await gotoFixture(page, 1024, 919)
+  await placePicker(page, 500, 40)
+  await openPicker(page)
+
+  const box = await rect(page, BOX)
+  const panel = await rect(page, PANEL)
+
+  expect(overlapArea(panel, box)).toBe(0)
+  // bottom-end：右边缘与色块右边缘对齐
+  expect(Math.abs(panel.x + panel.width - (box.x + box.width))).toBeLessThanOrEqual(1)
+  // 与色块保持 5px 间距
+  expect(Math.abs(panel.y - (box.y + box.height) - 5)).toBeLessThanOrEqual(1)
+})
+
+test('上下都放不下时面板改放左侧，不遮挡色块', async ({ page }) => {
+  // 视口高度不足放下 529px 高的面板，且色块贴近右侧使右向也放不下
+  await gotoFixture(page, 1024, 420)
+  await placePicker(page, 900, 40)
+  await openPicker(page)
+
+  const box = await rect(page, BOX)
+  const panel = await rect(page, PANEL)
+
+  expect(overlapArea(panel, box)).toBe(0)
+  expect(panel.x + panel.width).toBeLessThanOrEqual(box.x)
+})
+
+test('视口过矮时限制面板高度并允许内部滚动', async ({ page }) => {
+  await gotoFixture(page, 1280, 420)
+  await openPicker(page)
+
+  const metrics = await page.locator(PANEL).evaluate((el) => ({
+    maxHeight: el.style.maxHeight,
+    overflowY: el.style.overflowY,
+    scrollHeight: el.scrollHeight,
+    clientHeight: el.clientHeight,
+  }))
+  expect(metrics.overflowY).toBe('auto')
+  expect(metrics.maxHeight).not.toBe('')
+  expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight)
+
+  const panel = await rect(page, PANEL)
+  expect(panel.y).toBeGreaterThanOrEqual(7)
+  expect(panel.y + panel.height).toBeLessThanOrEqual(420 - 8 + 1)
+})
+
+test('面板内容异步增高后自动重新定位且不遮挡色块', async ({ page }) => {
+  await gotoFixture(page, 1024, 919)
+  // 初始下方空间刚好够放，追加内容后会放不下，必须重新定位
+  await placePicker(page, 500, 240)
+  await openPicker(page)
+
+  const box = await rect(page, BOX)
+  const before = await rect(page, PANEL)
+
+  await page.locator(PANEL).evaluate((el) => {
+    const extra = document.createElement('div')
+    extra.style.height = '200px'
+    extra.setAttribute('data-e2e', 'extra')
+    el.appendChild(extra)
+  })
+  await page.waitForTimeout(500)
+
+  const after = await rect(page, PANEL)
+  expect(`${after.x},${after.y}`).not.toBe(`${before.x},${before.y}`)
+  expect(overlapArea(after, box)).toBe(0)
+  expect(after.y).toBeGreaterThanOrEqual(7)
+  expect(after.y + after.height).toBeLessThanOrEqual(919 - 8 + 1)
+})
+
+test('下拉在下方空间不足时向上翻转', async ({ page }) => {
+  await gotoFixture(page, 1024, 600)
+  // 取色器内部也有 Select，必须限定到独立示例的触发器
+  await page.locator('#select-host .ew-select__trigger').click()
+
+  const dropdown = page.locator('.ew-select__dropdown--open')
+  await expect(dropdown).toBeVisible()
+
+  const trigger = await rect(page, '#select-host .ew-select__trigger')
+  const menu = await rect(page, '.ew-select__dropdown--open')
+  expect(menu.y + menu.height).toBeLessThanOrEqual(trigger.y + 1)
+})
+
+test('打开带渐变的取色面板不产生横向滚动条', async ({ page }) => {
+  await gotoFixture(page, 1024, 919)
+  await openPicker(page)
+
+  const scroll = await page.evaluate(() => {
+    const panel = document.querySelector(
+      '#picker-host .ew-color-picker-panel-container'
+    ) as HTMLElement
+    return {
+      pageScrollWidth: document.documentElement.scrollWidth,
+      pageClientWidth: document.documentElement.clientWidth,
+      panelScrollWidth: panel.scrollWidth,
+      panelClientWidth: panel.clientWidth,
+    }
+  })
+  expect(scroll.pageScrollWidth).toBe(scroll.pageClientWidth)
+  expect(scroll.panelScrollWidth).toBeLessThanOrEqual(scroll.panelClientWidth + 1)
+})

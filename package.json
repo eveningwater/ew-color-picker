@@ -50,7 +50,8 @@
     "test:run": "vitest run",
     "test:coverage": "node scripts/test.js --coverage",
     "test:ui": "vitest --ui",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "main": "packages/ew-color-picker/dist/index.min.js",
   "module": "packages/ew-color-picker/dist/index.esm.js",
@@ -70,6 +71,7 @@
   "homepage": "https://github.com/eveningwater/ew-color-picker#readme",
   "devDependencies": {
     "@ew-color-picker/utils": "workspace:*",
+    "@playwright/test": "^1.65.2",
     "@rollup/plugin-replace": "^5.0.7",
     "@vitest/coverage-v8": "^3.2.7",
     "@vitest/ui": "^3.2.7",
