@@ -34,7 +34,9 @@ import {
   isPlacement,
   computePlacementCoords,
   resolvePlacement,
+  fitsBounds,
   getOppositePlacement,
+  parsePlacement,
   type Placement,
   type PanelMode,
   throttle,
@@ -76,6 +78,10 @@ export default class ewColorPickerPanelPlugin {
   // 上一次定位使用的尺寸，避免尺寸未变时重复定位形成循环
   private lastContainerWidth = 0;
   private lastContainerHeight = 0;
+  // 面板内容自然尺寸：限高后 offsetHeight / offsetWidth 会带上滚动条与裁切，
+  // 单独记录未受限时的尺寸，保证窗口变大或内容变化后能恢复原始高度
+  private naturalContainerWidth = 0;
+  private naturalContainerHeight = 0;
   cursor: HTMLElement | null = null;
   whitePanel: HTMLElement | null = null;
   blackPanel: HTMLElement | null = null;
@@ -680,8 +686,15 @@ export default class ewColorPickerPanelPlugin {
       }
       
       // 如果仍然为0，使用默认值
-      this.containerWidth = containerWidth || 320;
-      this.containerHeight = containerHeight || 200;
+      // 已限高时 offsetWidth / offsetHeight 是受限值（还含纵向滚动条），
+      // 此时沿用上一次测得的自然尺寸，避免把受限尺寸当成内容尺寸
+      if (!panelContainer.style.maxHeight) {
+        this.naturalContainerWidth = containerWidth || 320;
+        this.naturalContainerHeight = containerHeight || 200;
+      }
+      this.containerWidth = this.naturalContainerWidth || containerWidth || 320;
+      this.containerHeight =
+        this.naturalContainerHeight || containerHeight || 200;
     }
   }
 
@@ -713,9 +726,20 @@ export default class ewColorPickerPanelPlugin {
   }
 
   // 面板比可用区域还高时限制高度并允许内部滚动，避免夹取后压住色块
-  private applyMaxHeight(panelContainer: HTMLElement) {
+  // availableHeight 为锚点某一侧的可用高度；不传时按视口整体高度兜底
+  private applyMaxHeight(
+    panelContainer: HTMLElement,
+    availableHeight?: number
+  ) {
     const bounds = this.getBoundaryRect();
-    const maxBox = Math.max(0, bounds.bottom - bounds.top - PANEL_MARGIN * 2);
+    const viewportBox = Math.max(
+      0,
+      bounds.bottom - bounds.top - PANEL_MARGIN * 2
+    );
+    const maxBox =
+      availableHeight === undefined
+        ? viewportBox
+        : Math.max(0, Math.min(viewportBox, availableHeight));
     if (this.containerHeight <= maxBox) {
       setStyle(panelContainer, { maxHeight: "", overflowY: "" });
       if (panelContainer.offsetWidth > 0) {
@@ -855,22 +879,63 @@ export default class ewColorPickerPanelPlugin {
   // 先按方位得到期望位置，主方向放不下时翻转到反方向，最后夹进边界
   private resolvePanelPosition(boxRect: DOMRect): { left: number; top: number } {
     const bounds = this.getBoundaryRect();
-    const size = {
-      width: this.containerWidth,
-      height: this.containerHeight,
-    };
+    const panelContainer = this.ewColorPicker.getMountPoint("panelContainer");
     const preferred = this.getPanelPlacement();
     // 备用方位：先反方向，再左右两侧。上下都放不下时（例如渐变面板很高、
     // 色块又贴近视口底部），夹取会把面板压到色块上方形成遮挡，侧向放置可以避开
-    const placement = resolvePlacement(
+    const fallbacks: Placement[] = [
+      getOppositePlacement(preferred),
+      "right-end",
+      "left-end",
+    ];
+    let size = {
+      width: this.containerWidth,
+      height: this.containerHeight,
+    };
+    let placement = resolvePlacement(
       preferred,
       boxRect,
       size,
       bounds,
-      [getOppositePlacement(preferred), "right-end", "left-end"],
+      fallbacks,
       PANEL_GAP,
       PANEL_MARGIN
     );
+
+    // 首选与备用方位都放不下时 resolvePlacement 会退回首选方位，
+    // 紧接着的边界夹取会把面板往回收，直接压住色块。
+    // 例如窄视口里色块位于中间：上下高度不足，左右两侧也放不下。
+    // 此时挑垂直可用空间更大的一侧，把面板限高到该空间并允许内部滚动。
+    if (
+      panelContainer &&
+      !fitsBounds(placement, boxRect, size, bounds, PANEL_GAP, PANEL_MARGIN)
+    ) {
+      const verticalCandidates = [
+        preferred,
+        getOppositePlacement(preferred),
+        "bottom-end",
+        "top-end",
+      ].filter(
+        (item, index, list) =>
+          (item.startsWith("bottom") || item.startsWith("top")) &&
+          list.indexOf(item) === index
+      ) as Placement[];
+      const best = verticalCandidates
+        .map((item) => ({
+          placement: item,
+          space: this.getVerticalSpace(item, boxRect, bounds),
+        }))
+        .sort((a, b) => b.space - a.space)[0];
+      if (best && best.space > 0) {
+        placement = best.placement;
+        this.applyMaxHeight(panelContainer, best.space);
+        size = {
+          width: this.containerWidth,
+          height: this.containerHeight,
+        };
+      }
+    }
+
     const coords = computePlacementCoords(
       placement,
       boxRect,
@@ -887,6 +952,18 @@ export default class ewColorPickerPanelPlugin {
       },
       bounds
     );
+  }
+
+  // 顶部 / 底部方位下，面板在该侧可用的高度（已扣除间距与边缘留白）
+  private getVerticalSpace(
+    placement: Placement,
+    boxRect: DOMRect,
+    bounds: { left: number; top: number; right: number; bottom: number }
+  ): number {
+    const { side } = parsePlacement(placement);
+    return side === "bottom"
+      ? bounds.bottom - PANEL_MARGIN - boxRect.bottom - PANEL_GAP
+      : boxRect.top - PANEL_GAP - bounds.top - PANEL_MARGIN;
   }
 
   // 解析边界：boundary 元素 rect 与视口的交集；未配置则为视口

@@ -493,6 +493,49 @@ describe('Panel Plugin 实用功能测试', () => {
       expect(top).toBe(8);
     });
 
+    it('上下左右都放不下时按可用空间限高，不压住色块', () => {
+      const boundary = document.createElement('div');
+      boundary.getBoundingClientRect = () => mockRect(0, 0, 720, 580);
+      mockCore.options.boundary = boundary;
+      mockCore.options.panelPlacement = 'bottom-end';
+      plugin = new PanelPlugin(mockCore);
+
+      plugin.containerWidth = 342;
+      plugin.containerHeight = 529;
+
+      // 模拟浏览器：限高后 offsetHeight 跟随 maxHeight
+      const panelContainer = plugin.ewColorPicker.getMountPoint(
+        'panelContainer'
+      ) as HTMLElement;
+      Object.defineProperty(panelContainer, 'offsetWidth', {
+        configurable: true,
+        get: () => 342
+      });
+      Object.defineProperty(panelContainer, 'offsetHeight', {
+        configurable: true,
+        get: () => {
+          const max = parseInt(panelContainer.style.maxHeight || '0', 10);
+          return max > 0 ? Math.min(529, max) : 529;
+        }
+      });
+
+      // 窄视口中间：下方 395、上方 127 都放不下，左右两侧也放不下
+      const box = {
+        left: 340,
+        top: 140,
+        right: 372,
+        bottom: 172
+      } as DOMRect;
+      const { left, top } = (plugin as any).resolvePanelPosition(box);
+
+      // 选择空间更大的下方并限高 395，面板从色块下方开始，不与色块重叠
+      expect(panelContainer.style.overflowY).toBe('auto');
+      expect(panelContainer.style.maxHeight).toBe('395px');
+      expect(top).toBe(177);
+      expect(top).toBeGreaterThanOrEqual(box.bottom);
+      expect(left).toBe(30);
+    });
+
     it('toContainingBlockCoords 把视口坐标换算到 offsetParent', () => {
       const panelContainer = document.createElement('div');
       const offsetParent = document.createElement('div');

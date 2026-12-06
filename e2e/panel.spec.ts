@@ -109,6 +109,31 @@ test('上下都放不下时面板改放左侧，不遮挡色块', async ({ page 
   expect(panel.x + panel.width).toBeLessThanOrEqual(box.x)
 })
 
+test('窄视口上下左右都放不下时限制高度且不遮挡色块', async ({ page }) => {
+  // 720x580：下方 395、上方 127 都放不下 529px 高的面板，左右两侧也不够宽
+  await gotoFixture(page, 720, 580)
+  await placePicker(page, 340, 140)
+  await openPicker(page)
+
+  const box = await rect(page, BOX)
+  const panel = await rect(page, PANEL)
+
+  expect(overlapArea(panel, box)).toBe(0)
+  // 仍然贴色块下方，高度被压进剩余空间并允许内部滚动
+  expect(Math.abs(panel.y - (box.y + box.height) - 5)).toBeLessThanOrEqual(1)
+  expect(panel.y + panel.height).toBeLessThanOrEqual(580 - 8 + 1)
+
+  const metrics = await page.locator(PANEL).evaluate((el) => ({
+    maxHeight: el.style.maxHeight,
+    overflowY: el.style.overflowY,
+    scrollHeight: el.scrollHeight,
+    clientHeight: el.clientHeight,
+  }))
+  expect(metrics.overflowY).toBe('auto')
+  expect(metrics.maxHeight).not.toBe('')
+  expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight)
+})
+
 test('视口过矮时限制面板高度并允许内部滚动', async ({ page }) => {
   await gotoFixture(page, 1280, 420)
   await openPicker(page)
