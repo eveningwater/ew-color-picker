@@ -1455,6 +1455,23 @@ Source: https://eveningwater.github.io/ew-color-picker/guide/changelog
 
 # Changelog
 
+## 2.0.26
+
+### Fixes
+
+- Fixed the panel covering the color box: when the preferred placement does not fit, fall back through the opposite side, then the right, then the left, instead of clamping the panel back over the box
+- Fixed the panel still covering the box in narrow viewports: when neither the top nor the bottom fits and neither side has enough room, cap the panel height to the larger vertical space and scroll inside the panel
+- The panel repositions itself when its content grows asynchronously (e.g. the gradient control), avoiding drift caused by a too-small first-frame size
+- On very short viewports the height cap no longer pushes the panel outside the visible area; when a vertical scrollbar appears the width is corrected too, avoiding horizontal misalignment
+
+### Refactor
+
+- Containing-block coordinate conversion for the panel moved into `toContainingBlockCoords` in `@ew-color-picker/utils`, shared by the panel and its unit tests
+
+### Tests
+
+- Added Playwright E2E smoke tests covering panel structure order, edge-aligned placement, side fallback, narrow-viewport height cap and scrolling, repositioning after content growth, dropdown flipping upward, horizontal clamping near the right edge, and the absence of a horizontal scrollbar; they run in a dedicated CI job
+
 ## 2.0.25
 
 ### Features
@@ -6907,6 +6924,23 @@ const { iframe, destroy } = createEditor({
 Source: https://eveningwater.github.io/ew-color-picker/zh/guide/changelog
 
 # 更新日志
+
+## 2.0.26
+
+### 修复
+
+- 修复颜色面板遮挡色块：首选方位放不下时按「反方向 → 右侧 → 左侧」依次回退，不再把面板夹回色块上方
+- 修复窄视口下仍会遮挡色块：上下高度不足且左右两侧也放不下时，改按垂直可用空间较大的一侧限高，并允许面板内部滚动
+- 面板内容异步增高（渐变控件等）后自动重新定位，避免首帧尺寸偏小造成的错位
+- 视口过矮时限高不再越出可视区；出现纵向滚动条时同步修正宽度，避免横向错位
+
+### 重构
+
+- 面板的包含块坐标换算上收为 `@ew-color-picker/utils` 的 `toContainingBlockCoords`，面板与单测共用同一实现
+
+### 测试
+
+- 引入 Playwright E2E 冒烟用例：覆盖面板结构顺序、贴边定位、侧向回退、窄视口限高滚动、内容增高重定位、下拉向上翻转、贴右边缘的水平夹取与无横向滚动条，由独立 CI job 执行
 
 ## 2.0.25
 

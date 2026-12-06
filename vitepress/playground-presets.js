@@ -622,7 +622,7 @@ function mount(id, placeholder) {
 
 var normal = mount('normal', '空间充足，向下展开');
 var bottom = mount('bottom', '贴近底部，向上翻转');
-var edge = mount('edge', '贴近右边缘，向左夹取');
+var edge = mount('edge', '贴近右边缘，下拉整体左移贴边');
 
 // 底部与右边缘两处固定在视口边缘，用按钮展开便于观察
 document.getElementById('open-normal').onclick = function () { normal.setOpen(true); };
@@ -645,7 +645,7 @@ document.getElementById('open-edge').onclick = function () { edge.setOpen(true);
 </div>
 <div class="row">
   <div id="edge"></div>
-  <button id="open-edge">打开（应向左夹取）</button>
+  <button id="open-edge">打开（下拉整体左移贴边）</button>
 </div>
 <p class="out" id="out">选择一项查看 onChange 结果</p>`,
       css: `#bottom {
@@ -657,7 +657,7 @@ document.getElementById('open-edge').onclick = function () { edge.setOpen(true);
 #edge {
   position: fixed;
   top: 140px;
-  right: -6px;
+  right: -60px;
   width: 180px;
 }`,
     }

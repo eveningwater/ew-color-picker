@@ -1,4 +1,20 @@
-const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features"},{id:"fixes",level:3,text:"Fixes"},{id:"refactor",level:3,text:"Refactor"},{id:"examples",level:3,text:"Examples"},{id:"2024",level:2,text:"2.0.24"},{id:"features-1",level:3,text:"Features"},{id:"fixes-1",level:3,text:"Fixes"},{id:"tests",level:3,text:"Tests"},{id:"2023",level:2,text:"2.0.23"},{id:"fixes-2",level:3,text:"Fixes"},{id:"examples-1",level:3,text:"Examples"},{id:"tests-1",level:3,text:"Tests"},{id:"2022",level:2,text:"2.0.22"},{id:"fixes-3",level:3,text:"Fixes"},{id:"changed",level:3,text:"Changed"},{id:"tests-2",level:3,text:"Tests"},{id:"2021",level:2,text:"2.0.21"},{id:"features-2",level:3,text:"Features"},{id:"fixes-4",level:3,text:"Fixes"},{id:"2020",level:2,text:"2.0.20"},{id:"features-3",level:3,text:"Features"},{id:"fixes-5",level:3,text:"Fixes"},{id:"tests-3",level:3,text:"Tests"},{id:"2019",level:2,text:"2.0.19"},{id:"fixes-6",level:3,text:"Fixes"},{id:"refactor-1",level:3,text:"Refactor"},{id:"tests-4",level:3,text:"Tests"},{id:"2018",level:2,text:"2.0.18"},{id:"features-4",level:3,text:"Features"},{id:"fixes-7",level:3,text:"Fixes"},{id:"2017",level:2,text:"2.0.17"},{id:"fixes-8",level:3,text:"Fixes"},{id:"build",level:3,text:"Build"},{id:"2016",level:2,text:"2.0.16"},{id:"features-5",level:3,text:"Features"},{id:"fixes-9",level:3,text:"Fixes"},{id:"tests-5",level:3,text:"Tests"},{id:"2015",level:2,text:"2.0.15"},{id:"features-6",level:3,text:"Features"},{id:"theme",level:3,text:"Theme"},{id:"refactor-2",level:3,text:"Refactor"},{id:"docs",level:3,text:"Docs"},{id:"2014",level:2,text:"2.0.14"},{id:"features-7",level:3,text:"Features"},{id:"fixes-10",level:3,text:"Fixes"},{id:"docs-1",level:3,text:"Docs"},{id:"2013",level:2,text:"2.0.13"},{id:"fixes-11",level:3,text:"Fixes"},{id:"features-8",level:3,text:"Features"},{id:"docs-2",level:3,text:"Docs"},{id:"2012",level:2,text:"2.0.12"},{id:"features-9",level:3,text:"Features"},{id:"refactor-3",level:3,text:"Refactor"},{id:"tests-6",level:3,text:"Tests"},{id:"docs-3",level:3,text:"Docs"},{id:"2011",level:2,text:"2.0.11"},{id:"features-10",level:3,text:"Features"},{id:"refactor-4",level:3,text:"Refactor"},{id:"fixes-12",level:3,text:"Fixes"},{id:"tests-7",level:3,text:"Tests"},{id:"docs-4",level:3,text:"Docs"},{id:"2010",level:2,text:"2.0.10"},{id:"features-11",level:3,text:"Features"},{id:"fixes-13",level:3,text:"Fixes"},{id:"tests-8",level:3,text:"Tests"},{id:"docs-5",level:3,text:"Docs"},{id:"209",level:2,text:"2.0.9"},{id:"fixes-14",level:3,text:"Fixes"},{id:"tests-9",level:3,text:"Tests"},{id:"208",level:2,text:"2.0.8"},{id:"fixes-15",level:3,text:"Fixes"},{id:"docs-6",level:3,text:"Docs"},{id:"207",level:2,text:"2.0.7"},{id:"fixes-16",level:3,text:"Fixes"},{id:"tests-10",level:3,text:"Tests"},{id:"206",level:2,text:"2.0.6"},{id:"fixes-17",level:3,text:"Fixes"},{id:"tests-11",level:3,text:"Tests"},{id:"release",level:3,text:"Release"},{id:"205",level:2,text:"2.0.5"},{id:"fixes-18",level:3,text:"Fixes"},{id:"refactor-5",level:3,text:"Refactor"},{id:"docs-7",level:3,text:"Docs"},{id:"release-1",level:3,text:"Release"},{id:"204",level:2,text:"2.0.4"},{id:"features-12",level:3,text:"Features"},{id:"fixes-19",level:3,text:"Fixes"},{id:"203",level:2,text:"2.0.3"},{id:"features-13",level:3,text:"Features"},{id:"fixes-20",level:3,text:"Fixes"},{id:"202",level:2,text:"2.0.2"},{id:"fixes-21",level:3,text:"Fixes"},{id:"201",level:2,text:"2.0.1"},{id:"fixes-22",level:3,text:"Fixes"},{id:"features-14",level:3,text:"Features"},{id:"documentation",level:3,text:"Documentation"},{id:"200",level:2,text:"2.0.0"}],o=[{type:"html",html:`<h1 id="changelog">Changelog</h1>
+const e=[{id:"2026",level:2,text:"2.0.26"},{id:"fixes",level:3,text:"Fixes"},{id:"refactor",level:3,text:"Refactor"},{id:"tests",level:3,text:"Tests"},{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features"},{id:"fixes-1",level:3,text:"Fixes"},{id:"refactor-1",level:3,text:"Refactor"},{id:"examples",level:3,text:"Examples"},{id:"2024",level:2,text:"2.0.24"},{id:"features-1",level:3,text:"Features"},{id:"fixes-2",level:3,text:"Fixes"},{id:"tests-1",level:3,text:"Tests"},{id:"2023",level:2,text:"2.0.23"},{id:"fixes-3",level:3,text:"Fixes"},{id:"examples-1",level:3,text:"Examples"},{id:"tests-2",level:3,text:"Tests"},{id:"2022",level:2,text:"2.0.22"},{id:"fixes-4",level:3,text:"Fixes"},{id:"changed",level:3,text:"Changed"},{id:"tests-3",level:3,text:"Tests"},{id:"2021",level:2,text:"2.0.21"},{id:"features-2",level:3,text:"Features"},{id:"fixes-5",level:3,text:"Fixes"},{id:"2020",level:2,text:"2.0.20"},{id:"features-3",level:3,text:"Features"},{id:"fixes-6",level:3,text:"Fixes"},{id:"tests-4",level:3,text:"Tests"},{id:"2019",level:2,text:"2.0.19"},{id:"fixes-7",level:3,text:"Fixes"},{id:"refactor-2",level:3,text:"Refactor"},{id:"tests-5",level:3,text:"Tests"},{id:"2018",level:2,text:"2.0.18"},{id:"features-4",level:3,text:"Features"},{id:"fixes-8",level:3,text:"Fixes"},{id:"2017",level:2,text:"2.0.17"},{id:"fixes-9",level:3,text:"Fixes"},{id:"build",level:3,text:"Build"},{id:"2016",level:2,text:"2.0.16"},{id:"features-5",level:3,text:"Features"},{id:"fixes-10",level:3,text:"Fixes"},{id:"tests-6",level:3,text:"Tests"},{id:"2015",level:2,text:"2.0.15"},{id:"features-6",level:3,text:"Features"},{id:"theme",level:3,text:"Theme"},{id:"refactor-3",level:3,text:"Refactor"},{id:"docs",level:3,text:"Docs"},{id:"2014",level:2,text:"2.0.14"},{id:"features-7",level:3,text:"Features"},{id:"fixes-11",level:3,text:"Fixes"},{id:"docs-1",level:3,text:"Docs"},{id:"2013",level:2,text:"2.0.13"},{id:"fixes-12",level:3,text:"Fixes"},{id:"features-8",level:3,text:"Features"},{id:"docs-2",level:3,text:"Docs"},{id:"2012",level:2,text:"2.0.12"},{id:"features-9",level:3,text:"Features"},{id:"refactor-4",level:3,text:"Refactor"},{id:"tests-7",level:3,text:"Tests"},{id:"docs-3",level:3,text:"Docs"},{id:"2011",level:2,text:"2.0.11"},{id:"features-10",level:3,text:"Features"},{id:"refactor-5",level:3,text:"Refactor"},{id:"fixes-13",level:3,text:"Fixes"},{id:"tests-8",level:3,text:"Tests"},{id:"docs-4",level:3,text:"Docs"},{id:"2010",level:2,text:"2.0.10"},{id:"features-11",level:3,text:"Features"},{id:"fixes-14",level:3,text:"Fixes"},{id:"tests-9",level:3,text:"Tests"},{id:"docs-5",level:3,text:"Docs"},{id:"209",level:2,text:"2.0.9"},{id:"fixes-15",level:3,text:"Fixes"},{id:"tests-10",level:3,text:"Tests"},{id:"208",level:2,text:"2.0.8"},{id:"fixes-16",level:3,text:"Fixes"},{id:"docs-6",level:3,text:"Docs"},{id:"207",level:2,text:"2.0.7"},{id:"fixes-17",level:3,text:"Fixes"},{id:"tests-11",level:3,text:"Tests"},{id:"206",level:2,text:"2.0.6"},{id:"fixes-18",level:3,text:"Fixes"},{id:"tests-12",level:3,text:"Tests"},{id:"release",level:3,text:"Release"},{id:"205",level:2,text:"2.0.5"},{id:"fixes-19",level:3,text:"Fixes"},{id:"refactor-6",level:3,text:"Refactor"},{id:"docs-7",level:3,text:"Docs"},{id:"release-1",level:3,text:"Release"},{id:"204",level:2,text:"2.0.4"},{id:"features-12",level:3,text:"Features"},{id:"fixes-20",level:3,text:"Fixes"},{id:"203",level:2,text:"2.0.3"},{id:"features-13",level:3,text:"Features"},{id:"fixes-21",level:3,text:"Fixes"},{id:"202",level:2,text:"2.0.2"},{id:"fixes-22",level:3,text:"Fixes"},{id:"201",level:2,text:"2.0.1"},{id:"fixes-23",level:3,text:"Fixes"},{id:"features-14",level:3,text:"Features"},{id:"documentation",level:3,text:"Documentation"},{id:"200",level:2,text:"2.0.0"}],o=[{type:"html",html:`<h1 id="changelog">Changelog</h1>
+`},{type:"html",html:`<h2 id="2026">2.0.26</h2>
+`},{type:"html",html:`<h3 id="fixes">Fixes</h3>
+`},{type:"html",html:`<ul>
+<li>Fixed the panel covering the color box: when the preferred placement does not fit, fall back through the opposite side, then the right, then the left, instead of clamping the panel back over the box</li>
+<li>Fixed the panel still covering the box in narrow viewports: when neither the top nor the bottom fits and neither side has enough room, cap the panel height to the larger vertical space and scroll inside the panel</li>
+<li>The panel repositions itself when its content grows asynchronously (e.g. the gradient control), avoiding drift caused by a too-small first-frame size</li>
+<li>On very short viewports the height cap no longer pushes the panel outside the visible area; when a vertical scrollbar appears the width is corrected too, avoiding horizontal misalignment</li>
+</ul>
+`},{type:"html",html:`<h3 id="refactor">Refactor</h3>
+`},{type:"html",html:`<ul>
+<li>Containing-block coordinate conversion for the panel moved into <code>toContainingBlockCoords</code> in <code>@ew-color-picker/utils</code>, shared by the panel and its unit tests</li>
+</ul>
+`},{type:"html",html:`<h3 id="tests">Tests</h3>
+`},{type:"html",html:`<ul>
+<li>Added Playwright E2E smoke tests covering panel structure order, edge-aligned placement, side fallback, narrow-viewport height cap and scrolling, repositioning after content growth, dropdown flipping upward, horizontal clamping near the right edge, and the absence of a horizontal scrollbar; they run in a dedicated CI job</li>
+</ul>
 `},{type:"html",html:`<h2 id="2025">2.0.25</h2>
 `},{type:"html",html:`<h3 id="features">Features</h3>
 `},{type:"html",html:`<ul>
@@ -9,7 +25,7 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li><code>checkContainer(el, logger?)</code> accepts a custom logger, so host libraries (e.g. <code>ew-message</code>) can reuse <code>createConsoleLogger({ prefix })</code> instead of inheriting the picker prefix</li>
 <li><code>createConsoleLogger</code> options: <code>prefix</code>, <code>timestamp</code> and <code>dev</code></li>
 </ul>
-`},{type:"html",html:`<h3 id="fixes">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-1">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>Opening the panel no longer jumps: auto positioning now runs in the same task that starts the open animation (invisible first frame) instead of after the animation finished</li>
 <li>The <code>height</code> animation is more noticeable: the panel shifts 16px and scales from 96% while fading in</li>
@@ -20,7 +36,7 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>Removed the dead <code>install()</code> method from the console plugin</li>
 <li>The console banner now prints only the version and the GitHub link (dropped the QQ / WeChat contact block)</li>
 </ul>
-`},{type:"html",html:`<h3 id="refactor">Refactor</h3>
+`},{type:"html",html:`<h3 id="refactor-1">Refactor</h3>
 `},{type:"html",html:`<ul>
 <li>Runtime type guards unified on <code>@ew-color-picker/utils</code> (<code>isString</code>, <code>isNumber</code>, <code>isFunction</code>, <code>isArray</code>, <code>isShallowObject</code>, <code>isHTMLElement</code>, <code>canUseDOM</code>) across all packages</li>
 <li>Dropped legacy compatibility branches (<code>Object.assign</code>, <code>Array.from</code>, passive listener detection, rAF fallback) and the <code>.babelrc</code> file; the runtime baseline is ES2015+ and the build only transpiles syntax</li>
@@ -42,18 +58,18 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li><code>Button</code>, <code>Input</code>, <code>InputNumber</code>, <code>Select</code> and <code>Checkbox</code> add <code>renderStatic(options)</code>: environments without <code>document</code> can output markup matching the instance DOM, which enables server-side rendering of the first screen</li>
 <li><code>utils</code> adds <code>escapeHTML</code>, <code>serializeAttrs</code> and <code>readClassName</code></li>
 </ul>
-`},{type:"html",html:`<h3 id="fixes-1">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-2">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li><code>@ew-color-picker/utils</code> now exports <code>classnames</code>: previously it was only reachable through a deep import of <code>@ew-color-picker/utils/src/classnames</code>, so downstream packages could not use it from the package entry</li>
 <li>ESM bundles no longer fold <code>__DEV__</code> into a constant at build time; the host bundler decides at runtime via <code>process.env.NODE_ENV</code>, fixing debug logs leaking into production builds. UMD bundles keep folding at build time</li>
 </ul>
-`},{type:"html",html:`<h3 id="tests">Tests</h3>
+`},{type:"html",html:`<h3 id="tests-1">Tests</h3>
 `},{type:"html",html:`<ul>
 <li>Added static markup consistency tests: the structure parsed from <code>renderStatic</code> is compared layer by layer with the real instance DOM, covering default, disabled, rich content and pass-through attributes</li>
 <li>Added <code>Select</code> search tests: local filtering, custom filtering, no-match text, keyboard search, reset on close, remote debounce and loading state</li>
 </ul>
 `},{type:"html",html:`<h2 id="2023">2.0.23</h2>
-`},{type:"html",html:`<h3 id="fixes-2">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-3">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>Fixed plugin initialization order when plugins are registered on demand. The sort used <code>mountOrderMap[name] || 999</code> to look up the mount index, but the first registered plugin has index <code>0</code>, and <code>0 || 999</code> degrades to <code>999</code>, so the <strong>first registered plugin was initialized last</strong>. Without <code>Box</code>, <code>Panel</code> ended up last and <code>Hue</code> / <code>Alpha</code> could not find the panel skeleton: vertical sliders fell out of <code>top-row</code> and stacked above the panel, horizontal sliders were appended at the end and moved above the panel</li>
 <li>Plugin sorting now has a structural priority: <code>Box(0) → Panel(1) → everything else(2)</code>. The box and panel skeleton are prerequisites for other plugins to insert content, so the result no longer depends on registration order — any order of <code>Box</code>, <code>Panel</code>, <code>Hue</code>, <code>Alpha</code>, <code>Input</code> produces the correct layout</li>
@@ -62,12 +78,12 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 `},{type:"html",html:`<ul>
 <li>Added <code>examples/26-on-demand.html</code> with three comparison cases: no <code>Box</code> + <code>Panel</code> registered last, <code>Box</code> appended, and horizontal layout</li>
 </ul>
-`},{type:"html",html:`<h3 id="tests-1">Tests</h3>
+`},{type:"html",html:`<h3 id="tests-2">Tests</h3>
 `},{type:"html",html:`<ul>
 <li>Added plugin initialization order tests: without <code>Box</code> the vertical sliders must live inside <code>top-row</code>; the same with <code>Box</code>; for horizontal layout the sliders must be direct children of <code>panel-container</code> and placed before <code>bottom-row</code></li>
 </ul>
 `},{type:"html",html:`<h2 id="2022">2.0.22</h2>
-`},{type:"html",html:`<h3 id="fixes-3">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-4">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>Every sub-package now declares an <code>exports</code> field with <code>types</code> / <code>import</code> / <code>require</code> entries. This fixes <code>default is not a constructor</code> when calling <code>import EWColorPicker from 'ew-color-picker'</code> under Node ESM and SSR: without <code>exports</code>, Node could only resolve the UMD bundle, so <code>export { default }</code> forwarded the CJS namespace wrapper instead of the constructor</li>
 <li>Added the missing <code>types</code> field to <code>@ew-color-picker/box</code></li>
@@ -78,7 +94,7 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>ESM output of every JS sub-package is now emitted as <code>.esm.mjs</code> instead of <code>.esm.js</code>. Inside a <code>&quot;type&quot;: &quot;commonjs&quot;</code> package Node parses <code>.js</code> as CJS, which made the <code>exports.import</code> target unloadable; the <code>module</code> field and <code>exports.import</code> were updated accordingly</li>
 <li>Deep path imports into sub-packages are no longer allowed (except <code>style</code>'s <code>dist/*</code>); import from the package root or from the aggregate <code>ew-color-picker</code> subpaths instead</li>
 </ul>
-`},{type:"html",html:`<h3 id="tests-2">Tests</h3>
+`},{type:"html",html:`<h3 id="tests-3">Tests</h3>
 `},{type:"html",html:`<ul>
 <li>Added an <code>exports</code> consistency test: every package must provide <code>types</code> / <code>import</code> / <code>require</code> entries, the target files must exist, and the <code>import</code> target must end with <code>.mjs</code></li>
 </ul>
@@ -89,7 +105,7 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>Subpath <code>exports</code> targets are now relative files inside the package, fixing the <code>ERR_INVALID_PACKAGE_TARGET</code> thrown when a bare package specifier such as <code>&quot;@ew-color-picker/utils&quot;</code> was used as a target</li>
 <li>Every subpath ships ESM / CJS / type entries and normalizes the different export shapes of the sub-packages (class as <code>module.exports</code>, <code>{ default }</code> wrappers, named-only modules)</li>
 </ul>
-`},{type:"html",html:`<h3 id="fixes-4">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-5">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li><code>Panel</code> plugin <code>destroy()</code> now removes the <code>.ew-color-picker-top-row</code> and <code>.ew-color-picker-bottom-row</code> nodes it created. Previously it only unbound events and nulled references, so hosts that closed and reopened the picker kept leftover panel DOM and ended up with duplicated panels and broken positioning after re-instantiation</li>
 <li>The first-frame positioning <code>setTimeout</code> of <code>Panel</code> is now cleared in <code>destroy()</code>, and the callback guards on the instance state so it no longer touches detached DOM after destruction</li>
@@ -101,27 +117,27 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>Added <code>getEventPath()</code> to <code>@ew-color-picker/utils</code>, falling back to <code>event.target</code> when <code>composedPath</code> is unavailable</li>
 <li><code>getRect()</code> now accepts <code>Element</code>, matching the <code>getBoundingClientRect</code> definition</li>
 </ul>
-`},{type:"html",html:`<h3 id="fixes-5">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-6">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>The color box now opens the panel on <code>mousedown</code>: when a host (Select / Dropdown, etc.) hides its overlay on mousedown, the following <code>click</code> never reaches the box, which previously left the panel closed; the subsequent <code>click</code> of the same interaction no longer toggles twice, and keyboard activation still works</li>
 <li>The picker now treats the whole <code>wrapper</code> as inside for outside-click detection, so custom trigger elements placed inside the wrapper are no longer misjudged as outside clicks and close the panel</li>
 <li>Select and Tooltip now use the shared <code>onClickOutside()</code>, removing their duplicated document event handling so the <code>appendTo</code> overlay case is maintained in one place</li>
 </ul>
-`},{type:"html",html:`<h3 id="tests-3">Tests</h3>
+`},{type:"html",html:`<h3 id="tests-4">Tests</h3>
 `},{type:"html",html:`<ul>
 <li>Added <code>onClickOutside()</code> tests: inside clicks, teleported nodes, outside clicks, the <code>rectFallback</code> switch, unbinding and custom event names</li>
 <li>Added panel open timing regression tests: opening on mousedown, no double toggle on mousedown + click, non-primary button ignored, custom elements inside the wrapper kept open, outside clicks still closing</li>
 </ul>
 `},{type:"html",html:`<h2 id="2019">2.0.19</h2>
-`},{type:"html",html:`<h3 id="fixes-6">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-7">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>With <code>appendTo</code> enabled, clicking an option inside the teleported dropdown was treated as an outside click and closed the panel; clicks inside both the container and the dropdown no longer close it</li>
 </ul>
-`},{type:"html",html:`<h3 id="refactor-1">Refactor</h3>
+`},{type:"html",html:`<h3 id="refactor-2">Refactor</h3>
 `},{type:"html",html:`<ul>
 <li><code>open()</code> / <code>close()</code> in <code>@ew-color-picker/utils</code> now share a single expression → animation-name dispatch table instead of two duplicated <code>switch</code> blocks; signatures and behavior are unchanged, leaving room for a CSS class based implementation later</li>
 </ul>
-`},{type:"html",html:`<h3 id="tests-4">Tests</h3>
+`},{type:"html",html:`<h3 id="tests-5">Tests</h3>
 `},{type:"html",html:`<ul>
 <li>Added a regression test for Select <code>appendTo</code>: clicking inside the dropdown keeps it open</li>
 <li>Cleaned up nullable <code>getElement()</code> type errors in the Button / Input / Checkbox / Select tests by introducing non-null helpers such as <code>getButtonElement()</code>, <code>getInputElement()</code> and <code>getContainer()</code></li>
@@ -134,12 +150,12 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>Exported <code>ewConsoleLoggerOptions</code> and <code>ewConsoleLogger</code> types</li>
 <li>The <code>dev</code> option of <code>createConsoleLogger()</code> respects <code>__DEV__</code> by default; pass <code>false</code> to control output yourself</li>
 </ul>
-`},{type:"html",html:`<h3 id="fixes-7">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-8">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li><code>createConsoleLogger()</code> now uses <code>isDev()</code> so consuming source directly no longer throws <code>ReferenceError</code> when <code>__DEV__</code> is undefined</li>
 </ul>
 `},{type:"html",html:`<h2 id="2017">2.0.17</h2>
-`},{type:"html",html:`<h3 id="fixes-8">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-9">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li><code>@ew-color-picker/utils</code> now ships an <code>exports</code> field, so Node ESM / SSR can use named imports (<code>import { on } from '@ew-color-picker/utils'</code>) without “Named export not found”</li>
 <li>The <code>@ew-color-picker/utils</code> ESM bundle now uses the <code>.esm.mjs</code> extension, preventing Node from parsing it as CommonJS (<code>Unexpected token 'export'</code>)</li>
@@ -159,12 +175,12 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>Added <code>isDev()</code>, which safely returns <code>false</code> when <code>__DEV__</code> is undefined</li>
 <li><code>toArray()</code> now has TypeScript overloads so single values, array-likes and iterables keep precise return types</li>
 </ul>
-`},{type:"html",html:`<h3 id="fixes-9">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-10">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li><code>on()</code> / <code>off()</code> now forward listener options such as <code>signal</code>, <code>once</code> and <code>capture</code> instead of coercing the fourth argument to a boolean; boolean arguments remain supported</li>
 <li><code>isDom()</code> now checks <code>HTMLElement</code> / <code>HTMLCollection</code> / <code>NodeList</code> existence individually, preventing <code>ReferenceError</code> in Node / SSR environments where those globals are missing; the no-<code>window</code> early return and the <code>nodeType === 1</code> fallback are preserved</li>
 </ul>
-`},{type:"html",html:`<h3 id="tests-5">Tests</h3>
+`},{type:"html",html:`<h3 id="tests-6">Tests</h3>
 `},{type:"html",html:`<ul>
 <li>Added regression tests for multi-class operations, <code>isNode</code> / <code>isRemoveNode</code>, listener option forwarding (<code>AbortSignal</code> / <code>once</code> / <code>capture</code>), missing DOM constructors, and <code>hasOwn</code> / <code>wrapperArrayValue</code></li>
 </ul>
@@ -184,7 +200,7 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>Added <code>--ewcp-*</code> semantic variables (brand, text, border, background, radius, popper shadow and z-index); component styles now consume them</li>
 <li>Added dark theme <code>[data-theme=&quot;dark&quot;]</code> / <code>.ewcp-scope--dark</code> and <code>prefers-reduced-motion</code> handling</li>
 </ul>
-`},{type:"html",html:`<h3 id="refactor-2">Refactor</h3>
+`},{type:"html",html:`<h3 id="refactor-3">Refactor</h3>
 `},{type:"html",html:`<ul>
 <li>Standalone components add <code>mount(el?)</code>; constructors no longer touch <code>document</code> under SSR; <code>destroy()</code> is idempotent, <code>getElement()</code> returns <code>null</code> afterwards and setters become safe no-ops</li>
 </ul>
@@ -202,7 +218,7 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>Button, Checkbox, Select, CopyColor, Eyedropper and Tooltip now accept <code>HTMLElement</code> for their text/label options and expose <code>html</code> / <code>*Html</code> flags to parse strings as HTML (XSS risk, trusted content only)</li>
 <li>Added an aggregate style entry <code>@ew-color-picker/style/dist/all.css</code> that pulls in the core and every plugin/component stylesheet at once</li>
 </ul>
-`},{type:"html",html:`<h3 id="fixes-10">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-11">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li><code>@ew-color-picker/input-number</code> clear button was not vertically centered because the root uses <code>align-items: stretch</code></li>
 <li><code>@ew-color-picker/input-number</code> spinner mode no longer renders the step/clear buttons, and the initial scroll now matches the snap algorithm so the initial value and selected item stay in sync; the active item is highlighted</li>
@@ -214,7 +230,7 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>Updated both changelogs and the README version strings</li>
 </ul>
 `},{type:"html",html:`<h2 id="2013">2.0.13</h2>
-`},{type:"html",html:`<h3 id="fixes-11">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-12">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>Added the missing <code>@ew-color-picker/tooltip</code> dependency to the <code>@ew-color-picker/ew-color-picker</code> aggregate, so Select / Tooltip usage no longer hits missing dependencies</li>
 </ul>
@@ -235,12 +251,12 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>Added style entries <code>@ew-color-picker/style/dist/input.css</code> and <code>@ew-color-picker/style/dist/button.css</code></li>
 <li>Added <code>examples/21-select.html</code> (standalone Select), <code>examples/22-input.html</code> and <code>examples/23-button.html</code>, together with navigation entries</li>
 </ul>
-`},{type:"html",html:`<h3 id="refactor-3">Refactor</h3>
+`},{type:"html",html:`<h3 id="refactor-4">Refactor</h3>
 `},{type:"html",html:`<ul>
 <li><code>@ew-color-picker/input</code> and <code>@ew-color-picker/button</code> keep their plugin default export and additionally expose the standalone components as named exports; UMD <code>exports</code> switched to <code>named</code></li>
 <li>Example 22 now demonstrates the standalone Input component instead of the color input plugin</li>
 </ul>
-`},{type:"html",html:`<h3 id="tests-6">Tests</h3>
+`},{type:"html",html:`<h3 id="tests-7">Tests</h3>
 `},{type:"html",html:`<ul>
 <li>Added 12 unit tests for the standalone Input and Button components</li>
 </ul>
@@ -255,18 +271,18 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>Added <code>examples/20-tooltip.html</code>, covering themes, all 12 placements, the four trigger modes, delays and auto close, controlled visibility, virtual anchors and the disabled state</li>
 <li>Added <code>clamp</code> and a <code>placement</code> module to <code>@ew-color-picker/utils</code> (<code>Placement</code>, <code>PlacementSide</code>, <code>PlacementAlign</code>, <code>PLACEMENTS</code>, <code>isPlacement</code>, <code>parsePlacement</code>)</li>
 </ul>
-`},{type:"html",html:`<h3 id="refactor-4">Refactor</h3>
+`},{type:"html",html:`<h3 id="refactor-5">Refactor</h3>
 `},{type:"html",html:`<ul>
 <li>Moved the shared placement parsing and numeric helpers out of tooltip into <code>@ew-color-picker/utils</code>; tooltip keeps re-exporting <code>isTextTruncated</code> for backwards compatibility</li>
 <li>Tooltip now uses the utils helpers <code>$</code>, <code>getRect</code>, <code>getElementSize</code>, <code>getAttr</code> / <code>setAttr</code>, <code>isString</code>, <code>isFunction</code>, <code>isBoolean</code> and <code>isArray</code></li>
 </ul>
-`},{type:"html",html:`<h3 id="fixes-12">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-13">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>Tuned the select truncation hint to a 6px gap from its trigger and disabled <code>enterable</code>, so the floating panel no longer blocks the dropdown interaction</li>
 <li>Tooltip position is now recalculated on scroll/resize while open, batched per animation frame to avoid high-frequency reflow and stale positions</li>
 <li>Tooltip now toggles <code>visibility</code> when hiding, so no invisible interaction layer is left behind; with <code>persistent: false</code> the node is removed after hiding</li>
 </ul>
-`},{type:"html",html:`<h3 id="tests-7">Tests</h3>
+`},{type:"html",html:`<h3 id="tests-8">Tests</h3>
 `},{type:"html",html:`<ul>
 <li>Added 75 tooltip unit tests covering positioning and flipping, arrow placement, trigger modes, runtime options, lifecycle and events</li>
 <li>Added unit tests for the <code>clamp</code> and <code>placement</code> helpers and for <code>isTextTruncated</code></li>
@@ -283,7 +299,7 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>Added a tooltip to the select component: when the selected value or an option label is truncated, hovering shows the full text. Enabled by default; disable with <code>selectTooltip: false</code></li>
 <li>Added <code>examples/19-panel-mode.html</code>, covering every combination of <code>panelMode</code>, horizontal hue/alpha and gradients</li>
 </ul>
-`},{type:"html",html:`<h3 id="fixes-13">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-14">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>Fixed the panel and the vertical hue/alpha sliders wrapping onto a new line in smaller modes: the panel container is now a vertical flex container and the panel plus sliders live in a single-row <code>top-row</code></li>
 <li>Fixed wrong panel widths in horizontal mode for smaller modes: the horizontal extra width was always calculated from the <code>large</code> base width, making <code>mini</code>/<code>small</code>/<code>medium</code> as wide as <code>large</code></li>
@@ -293,7 +309,7 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>Fixed the gradient editor layout at smaller sizes: the type row uses a two-row grid, and the stop row is forced onto one line with its two number inputs sharing the remaining space</li>
 <li>Fixed hard-coded sizes and font sizes in input-number, select, checkbox and the mode switcher that were too large in smaller modes; they are now CSS variables that scale with the mode</li>
 </ul>
-`},{type:"html",html:`<h3 id="tests-8">Tests</h3>
+`},{type:"html",html:`<h3 id="tests-9">Tests</h3>
 `},{type:"html",html:`<ul>
 <li>Added select tooltip tests: shown when truncated, hidden when it fits, disabled via <code>selectTooltip: false</code>, and cleaned up on destroy</li>
 </ul>
@@ -302,18 +318,18 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>Documented the <code>selectTooltip</code> option in the English and Chinese select guides</li>
 </ul>
 `},{type:"html",html:`<h2 id="209">2.0.9</h2>
-`},{type:"html",html:`<h3 id="fixes-14">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-15">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>Fixed the vertical hue slider being out of sync with the colour panel: the stylesheet gradient increases hue from top to bottom (<code>linear-gradient(180deg, ...)</code>), but the thumb position and click/drag mapping used the inverted <code>1 - hue / 360</code> formula. The thumb now sits on the matching colour, and clicking or dragging picks the hue you actually see</li>
 <li>Fixed the alpha slider having no colour: the background layer only showed the transparency checkerboard, so the alpha track gave no visual feedback. It now renders a gradient from the fully opaque current colour to transparent, following the horizontal or vertical direction, and updates whenever the colour changes</li>
 <li>Fixed the console banner printing a stale version (<code>2.0.7</code>). The version is now injected from <code>package.json</code> at build time, so it can no longer drift from the published release</li>
 </ul>
-`},{type:"html",html:`<h3 id="tests-9">Tests</h3>
+`},{type:"html",html:`<h3 id="tests-10">Tests</h3>
 `},{type:"html",html:`<ul>
 <li>Added regression tests for the vertical hue thumb position and click mapping, the alpha gradient direction in both orientations, and the console banner version</li>
 </ul>
 `},{type:"html",html:`<h2 id="208">2.0.8</h2>
-`},{type:"html",html:`<h3 id="fixes-15">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-16">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>Fixed arrow and close icon positioning for users who load the static CSS via <code>&lt;link&gt;</code>: the icon rules were only injected at runtime by the core entry, so the SCSS build (<code>@ew-color-picker/style</code>) was missing them and the arrow rendered off-center. The rules are now in the SCSS source as well</li>
 <li>Arrow icon <code>fill</code> changed from hard-coded <code>#666666</code> to <code>currentColor</code>, so icons inherit the theme text color</li>
@@ -327,21 +343,21 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>Added a live demo screenshot to both READMEs</li>
 </ul>
 `},{type:"html",html:`<h2 id="207">2.0.7</h2>
-`},{type:"html",html:`<h3 id="fixes-16">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-17">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>Fixed the picker panel being covered by overlay masks in Element Plus Dialog and similar layered containers: the panel <code>z-index</code> was fixed at <code>1000</code> in the stylesheet while overlay libraries start at <code>2000</code> and increase on every open. The panel now raises its inline <code>z-index</code> to one above the highest ancestor level each time it opens, leaves normal pages to the stylesheet default, and falls back silently if reading or writing styles fails</li>
 </ul>
-`},{type:"html",html:`<h3 id="tests-10">Tests</h3>
+`},{type:"html",html:`<h3 id="tests-11">Tests</h3>
 `},{type:"html",html:`<ul>
 <li>Added regression tests for automatic <code>z-index</code> elevation inside layered containers, recomputation on repeated opens, and the untouched inline style on normal pages</li>
 </ul>
 `},{type:"html",html:`<h2 id="206">2.0.6</h2>
-`},{type:"html",html:`<h3 id="fixes-17">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-18">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>Fixed <code>colorRgbaToHsva</code> turning a valid alpha of <code>0</code> into <code>1</code> (<code>parseFloat(...) || 1</code> treated <code>0</code> as falsy), which made fully transparent colors opaque once hue or saturation/value was adjusted and made <code>getHsvaColor()</code> return <code>a: 1</code></li>
 <li>Fixed <code>colorRgbaToHsla</code> returning <code>colorObj.h</code> on the internal <code>0-6</code> scale instead of degrees, which broke the round trip through <code>colorHslaToRgba</code> (e.g. green <code>rgba(0, 202, 136, 1)</code> came back as <code>rgba(204, 10, 0, 1)</code>)</li>
 </ul>
-`},{type:"html",html:`<h3 id="tests-11">Tests</h3>
+`},{type:"html",html:`<h3 id="tests-12">Tests</h3>
 `},{type:"html",html:`<ul>
 <li>Added regression tests for the <code>rgba(..., 0)</code> round trip, the unparseable-alpha fallback and the HSL hue / round trip</li>
 </ul>
@@ -351,13 +367,13 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>Declared <code>rimraf</code> as a dev dependency of <code>utils</code> and <code>core</code> so clean builds work under pnpm's strict <code>node_modules</code> layout</li>
 </ul>
 `},{type:"html",html:`<h2 id="205">2.0.5</h2>
-`},{type:"html",html:`<h3 id="fixes-18">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-19">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>Fixed panel positioning inside drawers, modals and scroll containers: new <code>boundary</code> option accepts a CSS selector or HTMLElement, clamping the panel within that container's visible area instead of only the viewport</li>
 <li>Fixed <code>document.mousedown</code> listener leaking after <code>destroy()</code> when the panel show timer fired after destruction; the callback now bails out if the instance is already destroyed</li>
 <li>Fixed root <code>build:xxx</code> shortcuts silently doing nothing (<code>pnpm -r build:xxx</code> matched no package scripts); replaced with <code>pnpm --filter &lt;pkg&gt; build</code> and added missing shortcuts for gradient, select, checkbox, copy-color and input-number</li>
 </ul>
-`},{type:"html",html:`<h3 id="refactor-5">Refactor</h3>
+`},{type:"html",html:`<h3 id="refactor-6">Refactor</h3>
 `},{type:"html",html:`<ul>
 <li>Consolidated drag logic into <code>utils/drag.ts</code>: new <code>getRatio</code>, <code>bindMouseDrag</code> and <code>bindTouchDrag</code> utilities, reused by hue, alpha, panel and gradient; eliminates ~10 <code>as EventListener</code> casts</li>
 <li>Extracted <code>DEFAULT_PANEL_WIDTH</code> / <code>DEFAULT_PANEL_HEIGHT</code> constants, replacing 7 hard-coded <code>285 / 180</code> occurrences across panel and gradient</li>
@@ -386,7 +402,7 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>New <code>@ew-color-picker/checkbox</code> component and plugin: replaces the native checkbox visual with a themed box while keeping the underlying native input for semantics and keyboard support. The plugin renders in the bottom row when <code>checkboxLabel</code> is provided and supports <code>showCheckbox</code> / <code>checkboxChecked</code> / <code>checkboxDisabled</code> / <code>onCheckboxChange</code></li>
 <li>The aggregate package now exports a <code>createEwColorPicker(options)</code> factory, and the <code>ew-color-picker</code> compat entry exposes the same factory</li>
 </ul>
-`},{type:"html",html:`<h3 id="fixes-19">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-20">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>Fixed <code>defaultColor</code> handling: instance plugins are not created yet at that point, so the check now reads the static plugin registry to see whether the alpha plugin is registered; without alpha, an rgba default correctly falls back to hex</li>
 <li>Fixed the hue bar background, panel cursor and hue / alpha thumb positions being wrong when the panel opens without an initial color (or with a color set later): everything is re-synced against the current color once the panel is shown</li>
@@ -404,13 +420,13 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 <li>New <code>@ew-color-picker/copy-color</code> plugin: copy the current color to the clipboard with one click. The button is filled with the current color and uses contrast-aware icons, prefers the async Clipboard API with a <code>execCommand</code> fallback, shows a short built-in success toast, and supports <code>showCopyColor</code> / <code>copyColorText</code> / <code>copiedText</code> / <code>onCopyColor</code></li>
 <li>The eyedropper and copy buttons now live in their own toolbar row above the color value input, instead of sharing the row with the Clear / Sure buttons</li>
 </ul>
-`},{type:"html",html:`<h3 id="fixes-20">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-21">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>Fixed the InputNumber stepper arrows: they now carry the correct icon class and render at 10px, staying centered inside the button instead of overflowing and being clipped by the divider</li>
 <li>Fixed RGB / HSL channel inputs resetting to <code>0</code> on the first stepper click; internal values are now synced with the current color so increment/decrement starts from the current channel value</li>
 </ul>
 `},{type:"html",html:`<h2 id="202">2.0.2</h2>
-`},{type:"html",html:`<h3 id="fixes-21">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-22">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>Published package manifests now reference the matching release version (<code>^2.0.2</code>) for internal dependencies instead of the stale <code>^2.0.0</code> range. This prevents mixed installs where a 2.0.1 plugin resolved an older <code>@ew-color-picker/utils</code> that did not export <code>getPrefix</code></li>
 </ul>
@@ -418,7 +434,7 @@ const e=[{id:"2025",level:2,text:"2.0.25"},{id:"features",level:3,text:"Features
 `},{type:"html",html:`<blockquote>
 <p>These changes have been published to npm and are reflected in the docs site.</p>
 </blockquote>
-`},{type:"html",html:`<h3 id="fixes-22">Fixes</h3>
+`},{type:"html",html:`<h3 id="fixes-23">Fixes</h3>
 `},{type:"html",html:`<ul>
 <li>Fixed plugin switches being overridden: <code>ewColorPickerPanel: false</code> and <code>ewColorPickerColorMode: false</code> (or an object config) were replaced by defaults and did not take effect</li>
 <li>Panel container now declares <code>box-sizing: content-box</code>, no longer relying on the host global <code>box-sizing</code> reset</li>
