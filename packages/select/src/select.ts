@@ -16,7 +16,6 @@ import {
   isNull,
   isUndefined,
   isHTMLElement,
-  isBrowser,
   DEFAULT_PREFIX,
   $,
   closeIcon,
@@ -26,6 +25,10 @@ import {
   readClassName,
   escapeHTML,
   serializeAttrs,
+  computePlacementCoords,
+  getViewportBounds,
+  resolvePlacement,
+  shiftIntoBounds,
   type AttrRecord,
   onClickOutside,
 } from "@ew-color-picker/utils";
@@ -1072,6 +1075,7 @@ export default class Select {
   }
 
   // 浮层挂载到 appendTo，并用 fixed 定位避免父容器裁切
+  // 与触发器紧贴，因此方位间距传 0（CSS 非 teleport 场景的 4px 间距不适用于这里）
   private positionDropdown() {
     if (!this.dropdown || !this.trigger) return;
     const { appendTo } = this.options;
@@ -1091,19 +1095,30 @@ export default class Select {
 
     const rect = this.trigger.getBoundingClientRect();
     const dropHeight = this.dropdown.offsetHeight || 0;
-    const viewportHeight =
-      isBrowser ? window.innerHeight : 0;
-    const placeAbove =
-      viewportHeight > 0 &&
-      rect.bottom + dropHeight > viewportHeight &&
-      rect.top - dropHeight > 0;
+    const size = { width: rect.width, height: dropHeight };
+    const bounds = getViewportBounds();
+
+    // 与触发器左对齐、优先向下展开；下方空间不足时翻转到上方，
+    // 再按视口边界做交叉轴夹取（避免贴右边缘时溢出）
+    const placement = resolvePlacement(
+      "bottom-start",
+      rect,
+      size,
+      bounds,
+      [],
+      0
+    );
+    const { left, top } = shiftIntoBounds(
+      placement,
+      computePlacementCoords(placement, rect, size, 0),
+      size,
+      bounds
+    );
 
     this.dropdown.style.position = "fixed";
-    this.dropdown.style.left = `${rect.left}px`;
+    this.dropdown.style.left = `${left}px`;
     this.dropdown.style.width = `${rect.width}px`;
-    this.dropdown.style.top = placeAbove
-      ? `${rect.top - dropHeight}px`
-      : `${rect.bottom}px`;
+    this.dropdown.style.top = `${top}px`;
     this.dropdown.style.zIndex = "3000";
   }
 

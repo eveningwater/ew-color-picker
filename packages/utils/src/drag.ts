@@ -13,34 +13,43 @@ export const getRatio = (
   return invert ? 1 - clamped : clamped;
 };
 
+// 通用拖拽绑定：把 move / end 事件统一绑到 document 上，返回解绑函数。
+// 鼠标与触摸只是事件名和默认选项不同，共用这一份实现即可。
+const bindDrag = (
+  moveEvent: string,
+  endEvent: string,
+  move: (event: Event) => void,
+  end?: () => void,
+  options?: AddEventListenerOptions
+): (() => void) => {
+  const handleMove = (event: Event) => move(event);
+  const handleEnd = () => {
+    off(document, moveEvent, handleMove);
+    off(document, endEvent, handleEnd);
+    end?.();
+  };
+  on(document, moveEvent, handleMove, options);
+  on(document, endEvent, handleEnd);
+  return handleEnd;
+};
+
 // 在 document 上绑定 mousemove/mouseup，返回解绑函数
 export const bindMouseDrag = (
   move: (event: MouseEvent) => void,
   end?: () => void
-): (() => void) => {
-  const handleMove = (event: Event) => move(event as MouseEvent);
-  const handleUp = () => {
-    off(document, "mousemove", handleMove);
-    off(document, "mouseup", handleUp);
-    end?.();
-  };
-  on(document, "mousemove", handleMove);
-  on(document, "mouseup", handleUp);
-  return handleUp;
-};
+): (() => void) =>
+  bindDrag("mousemove", "mouseup", (event) => move(event as MouseEvent), end);
 
 // 在 document 上绑定 touchmove/touchend，返回解绑函数
 export const bindTouchDrag = (
   move: (event: TouchEvent) => void,
   end?: () => void
-): (() => void) => {
-  const handleMove = (event: Event) => move(event as TouchEvent);
-  const handleEnd = () => {
-    off(document, "touchmove", handleMove);
-    off(document, "touchend", handleEnd);
-    end?.();
-  };
-  on(document, "touchmove", handleMove, { passive: false });
-  on(document, "touchend", handleEnd);
-  return handleEnd;
-};
+): (() => void) =>
+  bindDrag(
+    "touchmove",
+    "touchend",
+    (event) => move(event as TouchEvent),
+    end,
+    // 触摸拖拽需要阻止页面滚动，不能使用 passive
+    { passive: false }
+  );

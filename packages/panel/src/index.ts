@@ -865,27 +865,6 @@ export default class ewColorPickerPanelPlugin {
     };
   }
 
-  // 视口边界调整（兼容旧调用：left/top 视为相对 rootElement 的坐标）
-  adjustForViewport(rootElement: HTMLElement, left: number, top: number) {
-    const rootRect = getRect(rootElement);
-    const viewportRect = {
-      left: rootRect.left + left,
-      top: rootRect.top + top,
-      right: rootRect.left + left + this.containerWidth,
-      bottom: rootRect.top + top + this.containerHeight,
-    };
-    const bounds = this.getBoundaryRect();
-    const { left: vpLeft, top: vpTop } = this.clampToBounds(
-      viewportRect,
-      bounds
-    );
-    // 转回 root 相对坐标
-    return {
-      left: vpLeft - rootRect.left,
-      top: vpTop - rootRect.top,
-    };
-  }
-
   destroy() {
     // 清理首帧定位定时器
     if (this.initTimer) {

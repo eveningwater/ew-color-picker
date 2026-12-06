@@ -706,3 +706,72 @@ describe("Select tooltip", () => {
     expect(document.querySelector(".ew-tooltip")).toBeNull();
   });
 });
+
+describe("Select dropdown positioning (appendTo)", () => {
+  let select: Select;
+
+  afterEach(() => {
+    select?.destroy();
+  });
+
+  // 模拟触发器在视口中的位置
+  function mockTriggerRect(target: Select, rect: Partial<DOMRect>): void {
+    vi.spyOn(getTrigger(target), "getBoundingClientRect").mockReturnValue({
+      x: 100,
+      y: 100,
+      left: 100,
+      top: 100,
+      right: 220,
+      bottom: 132,
+      width: 120,
+      height: 32,
+      toJSON: () => ({}),
+      ...rect,
+    } as DOMRect);
+  }
+
+  // 固定浮层高度（jsdom 中 offsetHeight 恒为 0）
+  function mockDropdownHeight(target: Select, height: number): HTMLElement {
+    const dropdown = getContainer(target).querySelector(
+      ".ew-select__dropdown"
+    ) as HTMLElement;
+    Object.defineProperty(dropdown, "offsetHeight", {
+      configurable: true,
+      value: height,
+    });
+    return dropdown;
+  }
+
+  it("opens below the trigger when there is enough space", () => {
+    select = createSelect({ appendTo: document.body });
+    const dropdown = mockDropdownHeight(select, 200);
+    mockTriggerRect(select, { left: 100, top: 100, bottom: 132 });
+
+    select.open();
+
+    expect(dropdown.style.top).toBe("132px");
+    expect(dropdown.style.left).toBe("100px");
+  });
+
+  it("flips above the trigger when the space below is insufficient", () => {
+    select = createSelect({ appendTo: document.body });
+    const dropdown = mockDropdownHeight(select, 200);
+    // jsdom 视口高度 768：632 + 200 超出，上方 600 - 200 足够
+    mockTriggerRect(select, { left: 100, top: 600, bottom: 632 });
+
+    select.open();
+
+    expect(dropdown.style.top).toBe("400px");
+  });
+
+  it("clamps horizontally when the trigger is near the right edge", () => {
+    select = createSelect({ appendTo: document.body });
+    const dropdown = mockDropdownHeight(select, 200);
+    // 视口宽 1024，宽度 120，左侧最大可用位置为 1024 - 5 - 120
+    mockTriggerRect(select, { left: 980, right: 1100 });
+
+    select.open();
+
+    expect(dropdown.style.left).toBe("899px");
+  });
+});
