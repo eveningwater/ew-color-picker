@@ -93,8 +93,14 @@ export default class ewColorPickerPanelPlugin {
   }
 
   private handleToggle = (isOpen: boolean) => {
-    if (!this.isPanelAppended) return;
-    if (isOpen) this.updateAppendedPanelPosition();
+    if (this.isPanelAppended) {
+      if (isOpen) this.updateAppendedPanelPosition();
+      return;
+    }
+    // 非 appendTo 场景：每次打开都重新测量并定位。
+    // 面板初始渲染时可能还没有渐变等后续插件插入的内容，尺寸偏小会导致定位偏差；
+    // 打开时再算一次能保证面板完整落在可视区内。
+    if (isOpen) this.handleAutoPosition();
   };
 
   private handleReposition = () => {
@@ -201,11 +207,14 @@ export default class ewColorPickerPanelPlugin {
       return;
     }
 
-    // 清理旧的 top-row（update 重绘时避免重复 panel）
-    const oldTopRow = $(`.${this.prefix}color-picker-top-row`, panelContainer);
-    if (oldTopRow && oldTopRow.parentNode) {
-      removeElement(oldTopRow);
-    }
+    // 复用已存在的 top-row：hue / alpha 插件的滑块是 panel 的兄弟节点，
+    // 每次重建 top-row 会把它们一起删掉（切换 panelMode 后滑块消失）。
+    // 因此首次渲染才创建 top-row，更新时只替换其中的饱和度面板。
+    const existingTopRow = $(
+      `.${this.prefix}color-picker-top-row`,
+      panelContainer
+    ) as HTMLElement | null;
+    const oldPanel = existingTopRow ? this.panel : null;
 
     // 从 panelMode 取基础宽高
     const modeSizes = PANEL_MODE_SIZES[this.panelMode];
@@ -241,11 +250,16 @@ export default class ewColorPickerPanelPlugin {
       "--color-inputs-min-width": "auto",
     });
 
-    // 创建顶部 row wrapper：panel + vertical hue slider + vertical alpha slider 永远在一行
+    // 创建（或复用）顶部 row wrapper：panel + vertical hue slider + vertical alpha slider 永远在一行
     // hue/alpha 插件用 panel.parentNode.insertBefore(nextSibling) 插入 vertical slider，
     // 此时 panel.parentNode 就是这个 wrapper，vertical slider 会自动插进 wrapper 里
-    const topRowWrapper = create("div");
-    addClass(topRowWrapper, `${this.prefix}color-picker-top-row`);
+    const topRowWrapper = existingTopRow || create("div");
+    if (!existingTopRow) {
+      addClass(topRowWrapper, `${this.prefix}color-picker-top-row`);
+      // 首次渲染放在容器最前面；更新时容器里已有 mode-container / gradient-container /
+      // bottom-row，直接 append 会让饱和度面板跑到最底部
+      insertNode(panelContainer, topRowWrapper, null, panelContainer.firstChild);
+    }
     this.topRow = topRowWrapper;
 
     // 颜色面板本体，加 panelMode 类让 CSS 变量覆盖生效
@@ -262,9 +276,8 @@ export default class ewColorPickerPanelPlugin {
       "--panel-height": panelHeight + "px",
     });
 
-    // 组装面板结构：panel 先进 topRowWrapper，wrapper 再进 panelContainer
-    insertNode(topRowWrapper, this.panel);
-    insertNode(panelContainer, topRowWrapper);
+    // 组装面板结构：新 panel 原位替换旧 panel（保留 top-row 里的 hue/alpha 滑块顺序）
+    insertNode(topRowWrapper, this.panel, oldPanel);
 
     // 创建颜色面板
     this.whitePanel = create("div");
@@ -280,10 +293,17 @@ export default class ewColorPickerPanelPlugin {
     addClass(this.cursor, `${this.prefix}color-picker-panel-cursor`);
     insertNode(this.panel, this.cursor);
 
-    // 创建底部行容器
-    const bottomRow = create("div");
-    addClass(bottomRow, `${this.prefix}color-picker-bottom-row`);
-    insertNode(panelContainer, bottomRow);
+    // 创建（或复用）底部行容器：颜色模式 / 按钮等插件会把内容渲染进这一行，
+    // 更新时重建会让它们的内容丢失，因此已存在时直接复用
+    let bottomRow = $(
+      `.${this.prefix}color-picker-bottom-row`,
+      panelContainer
+    ) as HTMLElement | null;
+    if (!bottomRow) {
+      bottomRow = create("div");
+      addClass(bottomRow, `${this.prefix}color-picker-bottom-row`);
+      insertNode(panelContainer, bottomRow);
+    }
     this.bottomRow = bottomRow;
 
     // 使用 setTimeout 确保容器完全渲染后再计算尺寸
@@ -827,8 +847,13 @@ export default class ewColorPickerPanelPlugin {
     right: number;
     bottom: number;
   } {
-    const vw = window.innerWidth || document.documentElement.clientWidth;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
+    // 用 documentElement 的 client 尺寸而不是 window.innerWidth/innerHeight：
+    // inner 尺寸包含滚动条宽度，页面存在纵向滚动条时会把面板推到滚动条下方，
+    // 进而产生横向滚动条（经典滚动条样式下尤其明显）。
+    const vw =
+      document.documentElement.clientWidth || window.innerWidth || 0;
+    const vh =
+      document.documentElement.clientHeight || window.innerHeight || 0;
     const viewport = { left: 0, top: 0, right: vw, bottom: vh };
     const { boundary } = this.options;
     if (!boundary) return viewport;
