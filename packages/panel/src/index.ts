@@ -29,11 +29,20 @@ import {
   DEFAULT_PANEL_HEIGHT,
   PANEL_MODE_SIZES,
   DEFAULT_PANEL_MODE,
+  isPlacement,
+  computePlacementCoords,
+  resolvePlacement,
+  type Placement,
   type PanelMode,
   throttle,
 } from "@ew-color-picker/utils";
 
 import { ewColorPickerOptions } from "@ew-color-picker/core";
+
+// 面板与色块之间的间距
+const PANEL_GAP = 5;
+// 面板与视口 / 边界边缘的最小留白
+const PANEL_MARGIN = 8;
 
 export interface PanelOptions {
   hue?: boolean;
@@ -666,7 +675,7 @@ export default class ewColorPickerPanelPlugin {
       return;
     }
 
-    const { autoPanelPosition, ewColorPickerBox, panelPlacement } =
+    const { autoPanelPosition, ewColorPickerBox } =
       this.ewColorPicker?.options || {};
 
     if (!autoPanelPosition || !ewColorPickerBox) return;
@@ -678,23 +687,10 @@ export default class ewColorPickerPanelPlugin {
     // 重新计算容器尺寸
     this.calculateContainerSize();
 
-    const [position = "bottom", align = "center"] = (
-      panelPlacement || "bottom"
-    ).split("-");
-
-    // 以 box 视口坐标为锚点，算出面板期望的视口 rect，再按边界夹取，
-    // 最后换算回面板 offsetParent 坐标系（position:absolute 下 left/top 相对包含块）
+    // 以 box 视口坐标为锚点，按 12 方位算出面板位置，再换算回面板
+    // offsetParent 坐标系（position:absolute 下 left/top 相对包含块）
     const boxRect = getRect(colorBox);
-    const viewportRect = this.computePanelViewportRect(
-      boxRect,
-      position,
-      align
-    );
-    const bounds = this.getBoundaryRect();
-    const { left: vpLeft, top: vpTop } = this.clampToBounds(
-      viewportRect,
-      bounds
-    );
+    const { left: vpLeft, top: vpTop } = this.resolvePanelPosition(boxRect);
 
     // 应用位置
     const panelContainer = this.ewColorPicker.getMountPoint("panelContainer");
@@ -750,16 +746,11 @@ export default class ewColorPickerPanelPlugin {
       $(`.${this.prefix}color-picker-box`, rootElement) ||
       userContainer ||
       rootElement;
-    const [position = "bottom", align = "center"] = (
-      this.options.panelPlacement || "bottom"
-    ).split("-");
 
     // appendTo 下面板是 position:fixed，直接用视口坐标，无需 offsetParent 换算；
     // 但仍按 boundary 夹取，避免越出指定容器可视区
     const boxRect = getRect(colorBox);
-    const viewportRect = this.computePanelViewportRect(boxRect, position, align);
-    const bounds = this.getBoundaryRect();
-    const { left, top } = this.clampToBounds(viewportRect, bounds);
+    const { left, top } = this.resolvePanelPosition(boxRect);
 
     setStyle(panelContainer, {
       position: "fixed",
@@ -770,65 +761,45 @@ export default class ewColorPickerPanelPlugin {
     });
   }
 
-  // 计算面板位置（相对于 box）
-  // 计算面板相对 box 左上角的偏移。
-  // 面板先按方位摆到 box 的上/下/左/右，再按 align 与 box 的起边对齐（start）、
-  // 居中（center）或与 box 的止边对齐（end），并统一留出 gap。
-  calculatePosition(
-    position: string,
-    align: string,
-    boxWidth: number,
-    boxHeight: number
-  ) {
-    const gap = 5; // box 和 panel 之间的间距
-
-    // 垂直方位的水平对齐：start 与 box 左边对齐，end 与 box 右边对齐
-    const alignX =
-      align === "start"
-        ? 0
-        : align === "end"
-        ? boxWidth - this.containerWidth
-        : (boxWidth - this.containerWidth) / 2;
-    // 水平方位的垂直对齐：start 与 box 上边对齐，end 与 box 下边对齐
-    const alignY =
-      align === "start"
-        ? 0
-        : align === "end"
-        ? boxHeight - this.containerHeight
-        : (boxHeight - this.containerHeight) / 2;
-
-    const positions: Record<string, { left: number; top: number }> = {
-      // 顶部
-      top: { left: alignX, top: -this.containerHeight - gap },
-      // 底部
-      bottom: { left: alignX, top: boxHeight + gap },
-      // 左侧
-      left: { left: -this.containerWidth - gap, top: alignY },
-      // 右侧
-      right: { left: boxWidth + gap, top: alignY },
-    };
-
-    return positions[position] || positions.bottom;
+  // 归一化 panelPlacement，非法值回退到 bottom
+  private getPanelPlacement(): Placement {
+    const placement = this.options.panelPlacement ?? "bottom";
+    return isPlacement(placement) ? placement : "bottom";
   }
 
-  // 由 box 视口 rect 推导出面板期望的视口 rect
-  private computePanelViewportRect(
-    boxRect: DOMRect,
-    position: string,
-    align: string
-  ): { left: number; top: number; right: number; bottom: number } {
-    const { left, top } = this.calculatePosition(
-      position,
-      align,
-      boxRect.width,
-      boxRect.height
-    );
-    return {
-      left: boxRect.left + left,
-      top: boxRect.top + top,
-      right: boxRect.left + left + this.containerWidth,
-      bottom: boxRect.top + top + this.containerHeight,
+  // 基于 box 的位置与宽高计算面板最终位置（视口坐标）：
+  // 先按方位得到期望位置，主方向放不下时翻转到反方向，最后夹进边界
+  private resolvePanelPosition(boxRect: DOMRect): { left: number; top: number } {
+    const bounds = this.getBoundaryRect();
+    const size = {
+      width: this.containerWidth,
+      height: this.containerHeight,
     };
+    const placement = resolvePlacement(
+      this.getPanelPlacement(),
+      boxRect,
+      size,
+      bounds,
+      [],
+      PANEL_GAP,
+      PANEL_MARGIN
+    );
+    const coords = computePlacementCoords(
+      placement,
+      boxRect,
+      size,
+      PANEL_GAP
+    );
+
+    return this.clampToBounds(
+      {
+        left: coords.left,
+        top: coords.top,
+        right: coords.left + size.width,
+        bottom: coords.top + size.height,
+      },
+      bounds
+    );
   }
 
   // 解析边界：boundary 元素 rect 与视口的交集；未配置则为视口

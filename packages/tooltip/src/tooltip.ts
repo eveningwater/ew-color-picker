@@ -13,7 +13,6 @@ import {
   isFunction,
   isHTMLElement,
   isNull,
-  isPlacement,
   isString,
   isUndefined,
   off,
@@ -25,9 +24,14 @@ import {
   toStyleStr,
   DEFAULT_PREFIX,
   applyExtraAttrs,
+  computePlacementCoords as computePopperCoords,
+  fitsBounds as fitsPopperBounds,
+  getViewportBounds,
+  resolvePlacement as resolvePopperPlacement,
+  shiftIntoBounds as shiftPopperIntoBounds,
+  POPPER_PADDING,
   type AttrRecord,
   type Placement,
-  type PlacementSide,
   onClickOutside,
 } from "@ew-color-picker/utils";
 
@@ -177,16 +181,6 @@ interface Size {
 }
 
 const TRIGGERS: TooltipTrigger[] = ["hover", "click", "focus", "contextmenu"];
-
-const OPPOSITE_SIDE: Record<PlacementSide, PlacementSide> = {
-  top: "bottom",
-  bottom: "top",
-  left: "right",
-  right: "left",
-};
-
-// 浮层与视口边缘的最小留白
-const VIEWPORT_PADDING = 5;
 // 箭头尺寸（与样式中的宽高保持一致）
 const ARROW_SIZE = 8;
 
@@ -449,57 +443,21 @@ export default class Tooltip {
     anchorRect: AnchorRect,
     size: Size
   ): { left: number; top: number } {
-    const { side, align } = parsePlacement(placement);
-    const offset = this.options.offset;
-    let left = 0;
-    let top = 0;
-
-    const alignX = () => {
-      if (align === "start") return anchorRect.left;
-      if (align === "end") return anchorRect.right - size.width;
-      return anchorRect.left + (anchorRect.width - size.width) / 2;
-    };
-    const alignY = () => {
-      if (align === "start") return anchorRect.top;
-      if (align === "end") return anchorRect.bottom - size.height;
-      return anchorRect.top + (anchorRect.height - size.height) / 2;
-    };
-
-    switch (side) {
-      case "top":
-        top = anchorRect.top - offset - size.height;
-        left = alignX();
-        break;
-      case "bottom":
-        top = anchorRect.bottom + offset;
-        left = alignX();
-        break;
-      case "left":
-        left = anchorRect.left - offset - size.width;
-        top = alignY();
-        break;
-      case "right":
-        left = anchorRect.right + offset;
-        top = alignY();
-        break;
-    }
-
-    // 视口边界位移（shift）
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    if (side === "top" || side === "bottom") {
-      left = clamp(
-        left,
-        VIEWPORT_PADDING,
-        Math.max(VIEWPORT_PADDING, vw - size.width - VIEWPORT_PADDING)
-      );
-    } else {
-      top = clamp(
-        top,
-        VIEWPORT_PADDING,
-        Math.max(VIEWPORT_PADDING, vh - size.height - VIEWPORT_PADDING)
-      );
-    }
+    const bounds = getViewportBounds();
+    const coords = computePopperCoords(
+      placement,
+      anchorRect,
+      size,
+      this.options.offset
+    );
+    // 视口边界位移（shift）：只夹交叉轴，保持浮层贴着锚点
+    let { left, top } = shiftPopperIntoBounds(
+      placement,
+      coords,
+      size,
+      bounds,
+      POPPER_PADDING
+    );
 
     if (this.strategy === "absolute") {
       left += window.scrollX || window.pageXOffset || 0;
@@ -514,55 +472,29 @@ export default class Tooltip {
     anchorRect: AnchorRect,
     size: Size
   ): boolean {
-    const { side } = parsePlacement(placement);
-    const offset = this.options.offset;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-
-    switch (side) {
-      case "top":
-        return (
-          anchorRect.top - offset - size.height >= VIEWPORT_PADDING
-        );
-      case "bottom":
-        return (
-          anchorRect.bottom + offset + size.height <=
-          vh - VIEWPORT_PADDING
-        );
-      case "left":
-        return (
-          anchorRect.left - offset - size.width >= VIEWPORT_PADDING
-        );
-      case "right":
-        return (
-          anchorRect.right + offset + size.width <=
-          vw - VIEWPORT_PADDING
-        );
-    }
+    return fitsPopperBounds(
+      placement,
+      anchorRect,
+      size,
+      getViewportBounds(),
+      this.options.offset,
+      POPPER_PADDING
+    );
   }
 
   private resolvePlacement(
     anchorRect: AnchorRect,
     size: Size
   ): TooltipPlacement {
-    const preferred = this.options.placement;
-    if (this.fitsViewport(preferred, anchorRect, size)) return preferred;
-
-    const { side, align } = parsePlacement(preferred);
-    const opposite = OPPOSITE_SIDE[side];
-    const fallback = (
-      align === "center" ? opposite : `${opposite}-${align}`
-    ) as TooltipPlacement;
-    const fallbacks = this.options.fallbackPlacements.length
-      ? this.options.fallbackPlacements
-      : [fallback];
-
-    for (const placement of fallbacks) {
-      if (isPlacement(placement) && this.fitsViewport(placement, anchorRect, size)) {
-        return placement;
-      }
-    }
-    return preferred;
+    return resolvePopperPlacement(
+      this.options.placement,
+      anchorRect,
+      size,
+      getViewportBounds(),
+      this.options.fallbackPlacements,
+      this.options.offset,
+      POPPER_PADDING
+    );
   }
 
   private updateArrow(

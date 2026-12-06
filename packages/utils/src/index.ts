@@ -8,6 +8,7 @@ export * from "./eyedropper";
 export * from "./classnames";
 export * from "./clickOutside";
 export * from "./placement";
+export * from "./popper";
 export * from "./drag";
 export {
   DEFAULT_PANEL_WIDTH,
