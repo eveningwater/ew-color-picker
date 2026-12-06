@@ -12,6 +12,7 @@ import {
   $,
   create,
   addClass,
+  removeClass,
   insertNode,
   removeElement,
   isObject,
@@ -246,7 +247,11 @@ export default class ewColorPickerPanelPlugin {
       panelWidth = modeSizes.width + horizontalExtra - 4 - 12;
     }
 
-    // 面板容器也加 panelMode 类，使容器级 CSS 变量（padding/radius 等）能被子元素的 mode 类覆盖
+    // 面板容器也加 panelMode 类，使容器级 CSS 变量（padding/radius 等）能被子元素的 mode 类覆盖。
+    // 切换档位时先移除旧档位类，否则 large 与 mini 会同时留在容器上，尺寸变量互相覆盖
+    Object.keys(PANEL_MODE_SIZES).forEach((mode) => {
+      removeClass(panelContainer, `${this.prefix}color-picker-panel-${mode}`);
+    });
     addClass(panelContainer, `${this.prefix}color-picker-panel-${this.panelMode}`);
 
     // panel-container 是 inline-flex flex-col，top-row width = 内容实际宽度（flex shrink-to-fit）

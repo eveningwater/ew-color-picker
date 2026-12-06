@@ -174,7 +174,7 @@ import { Select } from '@ew-color-picker/select'
 
 `SelectOption` is `{ label: string | HTMLElement; value: string | number; disabled?: boolean; html?: boolean }`.
 
-`appendTo` moves the dropdown out of the component root and positions it with `position: fixed`, so a parent with `overflow: hidden` no longer clips it; when there is not enough space below, it flips above the trigger. `popperClass` / `dropdownClass` are added to the dropdown and to the internal tooltip, giving hosts a theming hook. `name` renders a hidden input for form submission; `required` adds `aria-required` and toggles `aria-invalid` when empty. Passing `open` sets the initial open state; use `setOpen()` or `open()` / `close()` at runtime and listen to `onOpenChange`.
+`appendTo` moves the dropdown out of the component root and positions it with `position: fixed`, so a parent with `overflow: hidden` no longer clips it; when there is not enough space below, it flips above the trigger, and near the left or right viewport edge it is shifted horizontally so the dropdown stays fully visible. `popperClass` / `dropdownClass` are added to the dropdown and to the internal tooltip, giving hosts a theming hook. `name` renders a hidden input for form submission; `required` adds `aria-required` and toggles `aria-invalid` when empty. Passing `open` sets the initial open state; use `setOpen()` or `open()` / `close()` at runtime and listen to `onOpenChange`.
 
 The clear icon only appears when `clearable` is `true` and a value is selected. Clicking it resets the value to `undefined`, restores the placeholder text, closes the dropdown and fires `onClear`. Disabled selects never show the clear icon.
 

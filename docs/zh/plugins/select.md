@@ -182,7 +182,7 @@ import { Select } from '@ew-color-picker/select'
 
 `SelectOption` 为 `{ label: string | HTMLElement; value: string | number; disabled?: boolean; html?: boolean }`。
 
-`appendTo` 会把下拉层移出组件根节点并用 `position: fixed` 定位，父容器 `overflow: hidden` 不再裁切；下方空间不足时自动翻转到触发器上方。`popperClass` / `dropdownClass` 同时作用于下拉层与内部 Tooltip，便于宿主按自己的类名收口主题。`name` 会渲染隐藏 input 供表单提交；`required` 会补充 `aria-required`，空值时切换 `aria-invalid`。`open` 用于设置初始展开状态，运行时用 `setOpen()` 或 `open()` / `close()`，并通过 `onOpenChange` 监听。
+`appendTo` 会把下拉层移出组件根节点并用 `position: fixed` 定位，父容器 `overflow: hidden` 不再裁切；下方空间不足时自动翻转到触发器上方，贴近视口左右边缘时会水平夹取，保证下拉层完整可见。`popperClass` / `dropdownClass` 同时作用于下拉层与内部 Tooltip，便于宿主按自己的类名收口主题。`name` 会渲染隐藏 input 供表单提交；`required` 会补充 `aria-required`，空值时切换 `aria-invalid`。`open` 用于设置初始展开状态，运行时用 `setOpen()` 或 `open()` / `close()`，并通过 `onOpenChange` 监听。
 
 清空图标仅在 `clearable` 为 `true` 且已有选中值时显示。点击后会把值重置为 `undefined`、恢复占位文案、关闭下拉层并触发 `onClear`。禁用状态下不显示清空图标。
 

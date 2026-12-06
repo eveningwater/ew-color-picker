@@ -1,6 +1,10 @@
 import { createContentPlugin, defineDocsConfig } from 'ew-solid-press'
 import type { DocsConfig } from 'ew-solid-press'
 import { createHreflangPlugin } from './plugins/content'
+import { fileURLToPath } from 'node:url'
+
+// 工作区包根目录：文档站需要演示当前工作区代码，而不是依赖里带的已发布版本
+const PACKAGES_DIR = fileURLToPath(new URL('../packages/', import.meta.url))
 
 const BASE = (process.env.DOCS_SOLID_BASE || '/ew-color-picker/').replace(/\/?$/, '/')
 const SITE = process.env.DOCS_SITE || 'https://eveningwater.github.io'
@@ -313,7 +317,15 @@ const config = {
   ],
   // 显式声明解析条件：避免 vite-plugin-solid 在混合 Vite 版本的工作区里读取默认条件失败
   vite: {
-    resolve: { conditions: ['module', 'browser', 'development|production'] },
+    resolve: {
+      conditions: ['module', 'browser', 'development|production'],
+      alias: {
+        // 主题包 ew-solid-press-theme-skins 自带一份已发布的 @ew-color-picker 依赖，
+        // 不固定到工作区的话，线上文档会一直加载发布版（面板定位等修复不生效）
+        '@ew-color-picker/style': `${PACKAGES_DIR}style`,
+        '@ew-color-picker/ew-color-picker': `${PACKAGES_DIR}ew-color-picker`,
+      },
+    },
     // 运行时以源码发布并引用 virtual 模块，不能交给 esbuild 预构建
     optimizeDeps: { exclude: ['ew-solid-press'] },
     ssr: { resolve: { conditions: ['module', 'node', 'development|production'] } },

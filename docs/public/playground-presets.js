@@ -595,4 +595,71 @@ document.getElementById('check').onclick = function () {
 }`,
     }
   ),
+  createPreset(
+    'select-position',
+    '29 Select 下拉定位（appendTo / 翻转 / 边界夹取）',
+    `var items = [
+  { label: '线性渐变', value: 'linear' },
+  { label: '径向渐变', value: 'radial' },
+  { label: '锥形渐变', value: 'conic' },
+  { label: '重复线性渐变', value: 'repeating-linear' },
+  { label: '重复径向渐变', value: 'repeating-radial' },
+  { label: '自定义', value: 'custom' }
+];
+
+// appendTo: document.body 时浮层用 fixed 定位，父容器 overflow 不再裁切，
+// 下方空间不足会翻转到触发器上方，贴近左右边缘会水平夹取
+function mount(id, placeholder) {
+  var select = new Select.Select({
+    items: items,
+    appendTo: document.body,
+    placeholder: placeholder,
+    onChange: function (value) { out(id + ': ' + value); }
+  });
+  document.getElementById(id).appendChild(select.getElement());
+  return select;
+}
+
+var normal = mount('normal', '空间充足，向下展开');
+var bottom = mount('bottom', '贴近底部，向上翻转');
+var edge = mount('edge', '贴近右边缘，向左夹取');
+
+// 底部与右边缘两处固定在视口边缘，用按钮展开便于观察
+document.getElementById('open-normal').onclick = function () { normal.setOpen(true); };
+document.getElementById('open-bottom').onclick = function () { bottom.setOpen(true); };
+document.getElementById('open-edge').onclick = function () { edge.setOpen(true); };`,
+    {
+      packages: [
+        '@ew-color-picker/utils',
+        '@ew-color-picker/tooltip',
+        '@ew-color-picker/select',
+      ],
+      styles: ['select.css', 'tooltip.css'],
+      html: `<div class="row">
+  <div id="normal"></div>
+  <button id="open-normal">打开</button>
+</div>
+<div class="row">
+  <div id="bottom"></div>
+  <button id="open-bottom">打开（应向上翻转）</button>
+</div>
+<div class="row">
+  <div id="edge"></div>
+  <button id="open-edge">打开（应向左夹取）</button>
+</div>
+<p class="out" id="out">选择一项查看 onChange 结果</p>`,
+      css: `#bottom {
+  position: fixed;
+  left: 24px;
+  bottom: 16px;
+  width: 180px;
+}
+#edge {
+  position: fixed;
+  top: 140px;
+  right: -6px;
+  width: 180px;
+}`,
+    }
+  ),
 ]
