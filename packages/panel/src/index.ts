@@ -3,6 +3,7 @@ import {
   on,
   setStyle,
   getRect,
+  toContainingBlockCoords,
   getElementSize,
   isFunction,
   ApplyOrder,
@@ -33,6 +34,7 @@ import {
   isPlacement,
   computePlacementCoords,
   resolvePlacement,
+  getOppositePlacement,
   type Placement,
   type PanelMode,
   throttle,
@@ -68,6 +70,12 @@ export default class ewColorPickerPanelPlugin {
   private bottomRow: HTMLElement | null = null;
   // 首帧定位的定时器，销毁时需要清理，避免销毁后回调再操作 DOM
   private initTimer: ReturnType<typeof setTimeout> | null = null;
+  // 监听面板尺寸变化（渐变控件等异步渲染），尺寸变化后重新定位
+  private resizeObserver: ResizeObserver | null = null;
+  private resizeRaf: number | null = null;
+  // 上一次定位使用的尺寸，避免尺寸未变时重复定位形成循环
+  private lastContainerWidth = 0;
+  private lastContainerHeight = 0;
   cursor: HTMLElement | null = null;
   whitePanel: HTMLElement | null = null;
   blackPanel: HTMLElement | null = null;
@@ -319,6 +327,10 @@ export default class ewColorPickerPanelPlugin {
       insertNode(panelContainer, bottomRow);
     }
     this.bottomRow = bottomRow;
+
+    // 面板内容会在首帧后继续变化（渐变控件、输入组等异步渲染），
+    // 监听尺寸变化并重新定位，避免用旧的宽高算出错误位置
+    this.observePanelResize(panelContainer);
 
     // 使用 setTimeout 确保容器完全渲染后再计算尺寸
     this.initTimer = setTimeout(() => {
@@ -673,6 +685,67 @@ export default class ewColorPickerPanelPlugin {
     }
   }
 
+  // 监听面板容器尺寸变化：内容异步渲染（如渐变控件）导致高度变化后重新定位
+  private observePanelResize(panelContainer: HTMLElement) {
+    if (typeof ResizeObserver === "undefined") return;
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = new ResizeObserver(() => {
+      if (!this.panel || this.resizeRaf !== null) return;
+      const run = () => {
+        this.resizeRaf = null;
+        if (!this.panel) return;
+        this.calculateContainerSize();
+        // 宽高都没变说明只是定位本身引起的变化，无需重新定位
+        if (
+          this.containerWidth === this.lastContainerWidth &&
+          this.containerHeight === this.lastContainerHeight
+        ) {
+          return;
+        }
+        this.handleAutoPosition();
+      };
+      this.resizeRaf =
+        typeof requestAnimationFrame === "function"
+          ? requestAnimationFrame(run)
+          : (setTimeout(run, 0) as unknown as number);
+    });
+    this.resizeObserver.observe(panelContainer);
+  }
+
+  // 面板比可用区域还高时限制高度并允许内部滚动，避免夹取后压住色块
+  private applyMaxHeight(panelContainer: HTMLElement) {
+    const bounds = this.getBoundaryRect();
+    const maxBox = Math.max(0, bounds.bottom - bounds.top - PANEL_MARGIN * 2);
+    if (this.containerHeight <= maxBox) {
+      setStyle(panelContainer, { maxHeight: "", overflowY: "" });
+      if (panelContainer.offsetWidth > 0) {
+        this.containerWidth = panelContainer.offsetWidth;
+      }
+      this.lastContainerWidth = this.containerWidth;
+      this.lastContainerHeight = this.containerHeight;
+      return;
+    }
+    setStyle(panelContainer, { maxHeight: `${maxBox}px`, overflowY: "auto" });
+    // 容器是 content-box，maxHeight 限制的是内容盒，外框还要加上内边距与边框，
+    // 按实际溢出量回扣，保证外框也不越出边界
+    const overflow = panelContainer.offsetHeight - maxBox;
+    if (overflow > 0) {
+      setStyle(panelContainer, {
+        maxHeight: `${Math.max(0, maxBox - overflow)}px`,
+      });
+    }
+    // 限制后高度变小，后续定位以实际外框尺寸为准
+    // 同时出现纵向滚动条会让宽度增加，需要一并更新，避免横向错位
+    if (panelContainer.offsetWidth > 0) {
+      this.containerWidth = panelContainer.offsetWidth;
+    }
+    if (panelContainer.offsetHeight > 0) {
+      this.containerHeight = panelContainer.offsetHeight;
+    }
+    this.lastContainerWidth = this.containerWidth;
+    this.lastContainerHeight = this.containerHeight;
+  }
+
   handleAutoPosition() {
     // 面板挂载到外部容器时由 appendTo 的定位逻辑统一处理
     if (this.isPanelAppended) {
@@ -692,15 +765,20 @@ export default class ewColorPickerPanelPlugin {
     // 重新计算容器尺寸
     this.calculateContainerSize();
 
+    const panelContainer = this.ewColorPicker.getMountPoint("panelContainer");
+    // 可用区域放不下时先限制高度并内部滚动
+    if (panelContainer) {
+      this.applyMaxHeight(panelContainer);
+    }
+
     // 以 box 视口坐标为锚点，按 12 方位算出面板位置，再换算回面板
     // offsetParent 坐标系（position:absolute 下 left/top 相对包含块）
     const boxRect = getRect(colorBox);
     const { left: vpLeft, top: vpTop } = this.resolvePanelPosition(boxRect);
 
     // 应用位置
-    const panelContainer = this.ewColorPicker.getMountPoint("panelContainer");
     if (panelContainer) {
-      const { left, top } = this.toContainingBlockCoords(
+      const { left, top } = toContainingBlockCoords(
         vpLeft,
         vpTop,
         panelContainer,
@@ -754,6 +832,7 @@ export default class ewColorPickerPanelPlugin {
 
     // appendTo 下面板是 position:fixed，直接用视口坐标，无需 offsetParent 换算；
     // 但仍按 boundary 夹取，避免越出指定容器可视区
+    this.applyMaxHeight(panelContainer);
     const boxRect = getRect(colorBox);
     const { left, top } = this.resolvePanelPosition(boxRect);
 
@@ -780,12 +859,15 @@ export default class ewColorPickerPanelPlugin {
       width: this.containerWidth,
       height: this.containerHeight,
     };
+    const preferred = this.getPanelPlacement();
+    // 备用方位：先反方向，再左右两侧。上下都放不下时（例如渐变面板很高、
+    // 色块又贴近视口底部），夹取会把面板压到色块上方形成遮挡，侧向放置可以避开
     const placement = resolvePlacement(
-      this.getPanelPlacement(),
+      preferred,
       boxRect,
       size,
       bounds,
-      [],
+      [getOppositePlacement(preferred), "right-end", "left-end"],
       PANEL_GAP,
       PANEL_MARGIN
     );
@@ -855,26 +937,22 @@ export default class ewColorPickerPanelPlugin {
   }
 
   // 把视口坐标换算成面板 offsetParent（包含块）坐标系下的 left/top
-  private toContainingBlockCoords(
-    viewportLeft: number,
-    viewportTop: number,
-    panelContainer: HTMLElement,
-    fallback: HTMLElement
-  ): { left: number; top: number } {
-    const offsetParent =
-      (panelContainer.offsetParent as HTMLElement | null) || fallback;
-    const parentRect = getRect(offsetParent);
-    return {
-      left: viewportLeft - parentRect.left - (offsetParent.clientLeft || 0),
-      top: viewportTop - parentRect.top - (offsetParent.clientTop || 0),
-    };
-  }
 
   destroy() {
     // 清理首帧定位定时器
     if (this.initTimer) {
       clearTimeout(this.initTimer);
       this.initTimer = null;
+    }
+
+    // 清理尺寸监听
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+    if (this.resizeRaf !== null) {
+      if (typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(this.resizeRaf);
+      }
+      this.resizeRaf = null;
     }
 
     // 清理事件监听器

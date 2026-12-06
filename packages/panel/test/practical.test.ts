@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { toContainingBlockCoords } from '@ew-color-picker/utils';
 import PanelPlugin from '../src/index';
 
 describe('Panel Plugin 实用功能测试', () => {
@@ -474,9 +475,25 @@ describe('Panel Plugin 实用功能测试', () => {
       expect(top).toBe(-20);
     });
 
-    it('toContainingBlockCoords 把视口坐标换算到 offsetParent', () => {
-      mockCore.options.boundary = null;
+    it('上下都放不下时面板改放左侧，避免遮挡色块', () => {
+      const boundary = document.createElement('div');
+      boundary.getBoundingClientRect = () => mockRect(0, 0, 1024, 768);
+      mockCore.options.boundary = boundary;
+      mockCore.options.panelPlacement = 'bottom-end';
       plugin = new PanelPlugin(mockCore);
+      plugin.containerWidth = 342;
+      plugin.containerHeight = 464;
+
+      // 色块贴近视口底部：下方 370、上方 358，都放不下 464 高的面板
+      const box = { left: 700, top: 366, right: 724, bottom: 390 };
+      const { left, top } = (plugin as any).resolvePanelPosition(box);
+
+      // 侧向放左侧：left = 700 - 5 - 342；纵向夹到边界内 margin 8
+      expect(left).toBe(353);
+      expect(top).toBe(8);
+    });
+
+    it('toContainingBlockCoords 把视口坐标换算到 offsetParent', () => {
       const panelContainer = document.createElement('div');
       const offsetParent = document.createElement('div');
       offsetParent.getBoundingClientRect = () => mockRect(100, 50, 0, 0);
@@ -485,7 +502,7 @@ describe('Panel Plugin 实用功能测试', () => {
       Object.defineProperty(panelContainer, 'offsetParent', {
         value: offsetParent,
       });
-      const { left, top } = (plugin as any).toContainingBlockCoords(
+      const { left, top } = toContainingBlockCoords(
         200,
         150,
         panelContainer,

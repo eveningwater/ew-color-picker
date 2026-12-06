@@ -255,6 +255,23 @@ export function getElementSize(el: HTMLElement) {
 
 export const getRect = (el: Element) => el.getBoundingClientRect();
 
+// 把视口坐标换算成元素包含块（offsetParent）坐标系下的 left/top。
+// position:absolute 的浮层写 left/top 时是相对包含块的，不能直接套用视口坐标。
+export const toContainingBlockCoords = (
+  viewportLeft: number,
+  viewportTop: number,
+  el: HTMLElement,
+  fallback?: HTMLElement | null
+) => {
+  const containing =
+    (el.offsetParent as HTMLElement | null) || fallback || el.parentElement || el;
+  const rect = getRect(containing);
+  return {
+    left: viewportLeft - rect.left - (containing.clientLeft || 0),
+    top: viewportTop - rect.top - (containing.clientTop || 0),
+  };
+};
+
 // 取事件的完整传播路径；Shadow DOM 下 event.target 会被重定向，只能靠 composedPath 拿到真实节点
 export const getEventPath = (event: Event): EventTarget[] => {
   if (isFunction(event.composedPath)) {
