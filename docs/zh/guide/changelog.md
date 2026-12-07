@@ -5,6 +5,32 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.27
+
+### 新增
+
+- 新增 `changeComplete` 事件：拖拽结束、输入提交、色板点击、确定按钮与渐变预设各触发一次，拖拽过程不再每帧触发，适合「保存」「最近使用」类逻辑
+- 色板搜索：`predefineSearch` 打开搜索框，支持十六进制前缀与色块 `label` 匹配
+- 分组色板：`predefineColor` 支持 `{ label, colors, limit, showIn }` 分组；扁平数组会自动补默认标题「颜色预设」
+- 最近使用：`recentColors: boolean | number` + `storageKey`，按 `changeComplete` 时机去重入栈并置顶，SSR 与隐私模式安全降级
+- 渐变预设：`gradientPresets: true | Array<string | { value, label }>`，一键套用后同步主面板色值；与色板搜索共用同一个搜索框
+- 预设区改为「单行 + 浮层」：预设色块与渐变预设都不再撑高面板，浮层贴近预设按钮弹出
+- 内置多语言：新增 `locale` / `messages` 选项与实例方法 `t()`，9 个插件的文案统一走字典；内置 `zh-CN` / `en-US` 语言包，语言包按语言拆分为独立文件，支持 `registerLocale()` 注册第三方语言包与缺失翻译回退
+- `isClickOutside` 支持函数形式 `(event) => boolean`：可用于排除自定义触发按钮（如语言切换器），返回 `false` 时不关闭面板
+
+### 修复
+
+- 渐变预设套用后主面板色值不同步：现在会选中第一个色标并提交颜色
+- 英文或 `messages` 覆盖下按钮的「清空 / 确认」不生效：渲染兜底文案之前硬编码为中文
+- 点击语言切换按钮会被判定为「点击外部」并关闭颜色面板
+- `examples/29-i18n.html` 样式引入不完整，部分按钮缺少样式
+
+### 示例
+
+- 新增多语言示例 `examples/29-i18n.html`，含中英切换、`messages` 覆盖与 `predefineTexts` 自定义文案
+- 在线 Playground 补充「预设增强」「多语言」两个预设；示例导航同步新增入口
+- 中英文档补充 `locale` / `messages` / `t()`、`isClickOutside` 函数形式，以及色板搜索、分组、最近使用、渐变预设的用法
+
 ## 2.0.26
 
 ### 修复

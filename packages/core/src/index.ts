@@ -28,6 +28,8 @@ import {
   DEFAULT_PREFIX,
   onClickOutside,
   createConsoleLogger,
+  createTranslator,
+  type Translator,
 } from "@ew-color-picker/utils";
 import ewColorPickerMergeOptions from "./mergeOptions";
 import type {
@@ -36,6 +38,8 @@ import type {
   ewColorPickerOptions,
   ewColorPickerConstructorOptions,
   WrapperElement,
+  PredefineColor,
+  PredefineColorGroup,
 } from "./mergeOptions";
 
 // 插件构造函数接口
@@ -77,6 +81,8 @@ export type {
   ewColorPickerConstructorOptions,
   ewColorPickerMergeOptionsData,
   WrapperElement,
+  PredefineColor,
+  PredefineColorGroup,
 };
 
 // 动态获取已注册的插件配置
@@ -123,6 +129,7 @@ const DEFAULT_STRUCTURE_PRIORITY = 2;
 const EVENT_TYPES = [
   "destroy",
   "change",
+  "changeComplete",
   "sure",
   "clear",
   "toggle",
@@ -137,6 +144,7 @@ export const DEFAULT_ANIMATION_TIME = 200;
 const alwaysWarn = createConsoleLogger({ dev: false }).warn;
 
 // 热更新配置类型：所有顶层选项均可选，插件自定义选项通过索引签名宽松放行
+// Hot-update options: every top-level option is optional, plugin options pass through the index signature
 export type ewColorPickerUpdateOptions = Partial<ewColorPickerOptions> &
   Record<string, any>;
 
@@ -168,6 +176,10 @@ const OPTION_PLUGIN_MAP: Record<string, string[]> = {
     "predefineColor",
     "disabled",
     "ewColorPickerPredefine",
+    "predefineSearch",
+    "recentColors",
+    "storageKey",
+    "gradientPresets",
   ],
   ewColorPickerInput: ["defaultColor", "hasInput", "disabled"],
   ewColorPickerButton: [
@@ -228,6 +240,14 @@ const OPTION_PLUGIN_MAP: Record<string, string[]> = {
   ],
 };
 
+// locale / messages 影响所有插件的文案，变更时统一重渲染 / locale and messages affect every plugin, so all of them re-render
+Object.keys(OPTION_PLUGIN_MAP).forEach((name) => {
+  const keys = OPTION_PLUGIN_MAP[name];
+  if (!keys.includes("locale")) {
+    keys.push("locale", "messages");
+  }
+});
+
 export default class ewColorPicker extends EventEmitter {
   // 静态属性
   static plugins: ewColorPickerPluginItem[] = [];
@@ -257,6 +277,9 @@ export default class ewColorPicker extends EventEmitter {
 
   // 事件处理状态
   private isDestroyed: boolean = false;
+
+  // 文案翻译器：随 locale / messages 变化重建
+  private translator!: Translator;
 
   // 外部点击监听的解绑函数
   private clickOutsideUnbind: (() => void) | null = null;
@@ -302,6 +325,12 @@ export default class ewColorPicker extends EventEmitter {
     super(EVENT_TYPES);
 
     this.options = this.normalizeOptions(options, secondOptions);
+
+    // 初始化文案翻译器
+    this.translator = createTranslator(
+      this.options.locale,
+      this.options.messages
+    );
 
     // 初始化实例
     this.init();
@@ -635,9 +664,16 @@ export default class ewColorPicker extends EventEmitter {
     if (this.clickOutsideUnbind) return;
     this.clickOutsideUnbind = onClickOutside({
       targets: () => [this.wrapper, this.mountPoints.get("panelContainer")],
-      handler: () => {
-        if (this.isDestroyed || !this.options.isClickOutside) return;
-        const { togglePickerAnimation, pickerAnimationTime } = this.options;
+      handler: (event: Event) => {
+        if (this.isDestroyed) return;
+        const { isClickOutside, togglePickerAnimation, pickerAnimationTime } =
+          this.options;
+        // 函数形式可按点击目标决定是否关闭，便于宿主放自己的工具按钮
+        // A function decides per target, so hosts can keep their own controls outside the picker
+        const shouldClose = isFunction(isClickOutside)
+          ? isClickOutside(event)
+          : isClickOutside !== false;
+        if (!shouldClose) return;
         this.hidePanel(togglePickerAnimation, pickerAnimationTime);
       },
       rectFallback: true,
@@ -837,6 +873,14 @@ export default class ewColorPicker extends EventEmitter {
 
     this.options = nextOptions as ewColorPickerMergeOptionsData;
 
+    // locale / messages 变化时重建翻译器，插件重渲染后即可生效
+    if (changedKeys.includes("locale") || changedKeys.includes("messages")) {
+      this.translator = createTranslator(
+        this.options.locale,
+        this.options.messages
+      );
+    }
+
     // defaultColor 变化时同步当前颜色，但不走 setColor，避免触发 change / changeColor
     if (changedKeys.includes("defaultColor")) {
       this.applyDefaultColorChange();
@@ -968,6 +1012,43 @@ export default class ewColorPicker extends EventEmitter {
 
   public getColor(): string {
     return this.currentColor;
+  }
+
+  /**
+   * 取当前语言的界面文案 / Resolve UI copy by the current locale
+   * @param key 文案键，如 `gradient.type` / Message key, e.g. `gradient.type`
+   * @param params 插值参数，如 `{ count: 6 }` / Interpolation params, e.g. `{ count: 6 }`
+   * @returns 翻译后的文案，缺失 key 时回退中文 / Translated copy, falling back to Chinese when the key is missing
+   */
+  public t(key: string, params?: Record<string, string | number>): string {
+    if (!this.translator) {
+      this.translator = createTranslator(
+        this.options?.locale,
+        this.options?.messages
+      );
+    }
+    return this.translator(key, params);
+  }
+
+  /**
+   * 结束一次改色交互：只触发一次 changeComplete / changeCompleteColor。
+   * 供各插件在「拖拽结束 / 输入提交 / 色板点击 / 确定按钮」处调用，
+   * 避免调用方为了「保存」再去自己防抖 change。
+   * Finishes one color interaction and fires changeComplete only once.
+   * Plugins call it on drag end, input commit, swatch click and the confirm button,
+   * so hosts no longer need to debounce the continuous change event.
+   * @param color 结束时的颜色，缺省取当前颜色 / Color at the end of the interaction, defaults to the current color
+   */
+  public commitColor(color?: string): void {
+    const target = color === undefined ? this.currentColor : color;
+    // 空颜色（如清空）不作为一次有效改色，避免污染最近使用与撤销栈
+    if (!target) return;
+
+    this.trigger("changeComplete", target);
+
+    if (isFunction(this.options?.changeCompleteColor)) {
+      this.options.changeCompleteColor(target);
+    }
   }
 
   public getHsvaColor(): HsvaColor {

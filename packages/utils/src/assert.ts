@@ -80,11 +80,11 @@ export const error = assertObj.error;
 export const log = assertObj.log;
 
 export type ewConsoleLoggerOptions = {
-  /** 日志前缀，默认不显示 */
+  /** 日志前缀，默认不显示 / Log prefix, hidden by default */
   prefix?: string;
-  /** 是否追加时间戳，默认 true */
+  /** 是否追加时间戳，默认 true / Append a timestamp, defaults to true */
   timestamp?: boolean;
-  /** 是否只在开发环境输出，默认 true；传 false 时由调用方自行控制 */
+  /** 是否只在开发环境输出，默认 true；传 false 时由调用方自行控制 / Log in development only, defaults to true; pass false to control it yourself */
   dev?: boolean;
 };
 

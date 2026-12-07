@@ -53,6 +53,14 @@
             <div class="result" id="result4"></div>
             <div class="hint">同一组色标在 OKLab 与 sRGB 插值下的中点颜色不同；编辑器中的「插值」下拉框可切换。</div>
         </div>
+
+        <div class="item">
+            <div class="title">5. 渐变预设（gradientPresets）</div>
+            <div id="picker5"></div>
+            <div class="preview" id="preview5"></div>
+            <div class="result" id="result5"></div>
+            <div class="hint">gradientPresets 由 predefine 插件渲染在色板区域，点击后走渐变插件统一的 setGradient 路径；传 true 使用内置集合，也可以传自定义数组。开启 predefineSearch 时搜索框会同时过滤纯色与渐变预设。</div>
+        </div>
     </div>
     <script type="module">
         import ewColorPicker from '../packages/ew-color-picker/src/index.ts';
@@ -111,6 +119,24 @@
             }
         });
         bindResult('result4', picker4.plugins.ewColorPickerGradient.getGradient());
+
+        // 渐变预设：与色板共用搜索框，点击后套用整条渐变
+        const picker5 = new ewColorPicker({
+            el: '#picker5',
+            defaultColor: '#6366f1',
+            gradientStops: ['#6366f1', '#a855f7'],
+            gradientPresets: true,
+            predefineSearch: true,
+            predefineColor: [
+                { color: '#6366f1', label: '品牌靛蓝' },
+                { color: '#22d3ee', label: '青色' },
+                { color: '#f472b6', label: '粉色' }
+            ],
+            gradientChange(css) {
+                bindResult('result5', css);
+            }
+        });
+        bindResult('result5', picker5.plugins.ewColorPickerGradient.getGradient());
     </script>
 </body>
 </html>

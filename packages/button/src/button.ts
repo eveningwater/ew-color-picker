@@ -87,30 +87,31 @@ const resolveButtonContent = (options: ButtonComponentOptions): string => {
 };
 
 export interface ButtonComponentOptions {
-  // 字符串按纯文本渲染；传 HTMLElement 可插入图标等节点
+  /** 字符串按纯文本渲染；传 HTMLElement 可插入图标等节点 / Strings render as plain text; pass an HTMLElement to embed icons or other nodes */
   text?: string | HTMLElement;
-  // text 为字符串时是否按 HTML 解析（存在 XSS 风险，仅限可信内容）
+  /** text 为字符串时是否按 HTML 解析（存在 XSS 风险，仅限可信内容）/ Parse a string text as HTML (XSS risk, trusted content only) */
   html?: boolean;
   type?: ButtonType;
   size?: ButtonSize;
   disabled?: boolean;
   block?: boolean;
   nativeType?: "button" | "submit" | "reset";
-  // 传入 href 时渲染 <a>，否则渲染 <button>
+  /** 传入 href 时渲染 <a>，否则渲染 <button> / Renders an <a> when href is set, otherwise a <button> */
   href?: string;
   target?: string;
   rel?: string;
   prefix?: string;
-  // 追加到根节点的类名，不替换组件内部类名
+  /** 追加到根节点的类名，不替换组件内部类名 / Extra classes for the root node; internal classes are kept */
   className?: string | string[];
-  // 透传到根节点（button / a）的原生属性，null / 空字符串表示移除
+  /** 透传到根节点（button / a）的原生属性，null / 空字符串表示移除 / Native attributes forwarded to the root (button or a); null or an empty string removes them */
   attrs?: AttrRecord;
   onClick?: (event: MouseEvent) => void;
 }
 
 /**
- * 可独立使用的按钮组件。
- * 颜色选择器里的 Button 插件仍负责清空/确定逻辑，这里是通用按钮。
+ * 可独立使用的按钮组件 / Standalone button component
+ * 颜色选择器里的 Button 插件仍负责清空/确定逻辑，这里是通用按钮
+ * The Button plugin inside the picker still owns clear/confirm logic, this is a generic button
  */
 export default class Button {
   private options: ButtonComponentOptions;

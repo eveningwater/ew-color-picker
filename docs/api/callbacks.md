@@ -12,6 +12,7 @@ Callbacks are functions passed through options. Unlike events, they are bound to
 | Callback | Signature | Triggered by |
 | --- | --- | --- |
 | `changeColor` | `(color: string) => void` | `core.setColor()` |
+| `changeCompleteColor` | `(color: string) => void` | `core.commitColor()` — once per interaction |
 | `sure` | `(color: string, picker) => void` | Sure button |
 | `clear` | `(picker) => void` | Clear button |
 | `togglePicker` | `(isOpen: boolean) => void` | `showPanel()` / `hidePanel()` |
@@ -28,6 +29,8 @@ const picker = new ewColorPicker({
 
 ::: tip Callback vs event
 `changeColor` runs **inside** `setColor()` in addition to the `change` event. `sure` / `clear` are invoked by the Button plugin with arguments, while `core.emit('sure')` invokes them without arguments.
+
+`changeCompleteColor` runs once per interaction (drag end, input commit, swatch click, confirm button) right after the `changeComplete` event. Empty colors are skipped.
 :::
 
 ## Plugin-level callbacks

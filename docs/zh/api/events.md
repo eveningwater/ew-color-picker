@@ -1,6 +1,6 @@
 ---
 title: 事件
-description: change、toggle、sure、clear、options-update、mode-change、destroy 七个事件的触发时机、参数与监听规则。
+description: change、changeComplete、toggle、sure、clear、options-update、mode-change、destroy 八个事件的触发时机、参数与监听规则。
 ---
 
 # 事件
@@ -12,6 +12,7 @@ description: change、toggle、sure、clear、options-update、mode-change、des
 | 事件 | 参数 | 触发时机 |
 | --- | --- | --- |
 | `change` | `(color: string)` | `setColor()` 执行后（每次颜色变化） |
+| `changeComplete` | `(color: string)` | 一次交互结束时（拖拽结束 / 输入提交 / 色板点击 / 确定按钮） |
 | `toggle` | `(isOpen: boolean)` | 面板展开 / 收起完成后 |
 | `sure` | `(color: string, picker: ewColorPicker)` | 点击“确定”按钮 |
 | `clear` | `()` | 点击“清空”按钮 |
@@ -47,6 +48,24 @@ picker.on('change', (color) => {
   document.querySelector('#value')!.textContent = color
 })
 ```
+
+## changeComplete
+
+一次改色交互结束时触发，用于「保存 / 写入最近使用 / 入历史栈」这类只需要一次的场景。
+
+```ts
+picker.on('changeComplete', (color: string) => {
+  save(color) // 不会在拖拽过程中反复执行
+})
+```
+
+- 由 `core.commitColor(color?)` 统一派发，以下交互各触发一次：
+  - 面板 / 色相条 / 透明度条拖拽结束与点击；
+  - 输入框回车、失焦提交；
+  - 色板点击；
+  - 确定按钮；
+- 空颜色（如清空）不会触发，避免污染最近使用与撤销栈；
+- 与配置项 `changeCompleteColor` 同时存在：先触发事件，再调用回调。
 
 ## toggle
 

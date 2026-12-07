@@ -26,16 +26,22 @@ new ewColorPicker({ el: '#picker', defaultColor: '#6366f1' })
 | `defaultColor` | `string` | `''` | 初始颜色 |
 | `size` | `string \| number \| { width, height }` | `'normal'` | 颜色盒尺寸 |
 | `panelMode` | `'mini' \| 'small' \| 'medium' \| 'large'` | `'large'` | 面板尺寸档位，面板及其内部控件整体缩放，移动端建议 `'mini'` |
-| `predefineColor` | `(string \| { color, disabled? })[]` | `[]` | 预定义颜色 |
-| `isClickOutside` | `boolean` | `true` | 点击容器外部时收起面板 |
+| `predefineColor` | `string[] \| { color, label?, disabled? }[] \| 分组数组` | `[]` | 预定义颜色，支持分组、单色 label |
+| `predefineSearch` | `boolean` | `false` | 色板顶部搜索框，同时匹配 hex 前缀与 label |
+| `recentColors` | `boolean \| number` | `false` | 最近使用颜色，数字表示保留条数（依赖 `changeComplete`） |
+| `storageKey` | `string` | `'ew-color-picker-recent-colors'` | 最近使用写入的 localStorage 键 |
+| `gradientPresets` | `boolean \| (string \| { value, label? })[]` | `false` | 渐变预设，`true` 使用内置集合（需 predefine + gradient 插件） |
+| `isClickOutside` | `boolean \| ((event: Event) => boolean)` | `true` | 点击容器外部时收起面板；传函数可按目标决定 |
 | `hueDirection` | `'vertical' \| 'horizontal'` | `'vertical'` | 色相滑块方向 |
 | `alphaDirection` | `'vertical' \| 'horizontal'` | `'vertical'` | 透明度滑块方向 |
-| `clearText` | `string \| HTMLElement` | `'清空'` | 清空按钮文本；传节点可插入图标 |
-| `sureText` | `string \| HTMLElement` | `'确定'` | 确定按钮文本；传节点可插入图标 |
+| `clearText` | `string \| HTMLElement` | 字典 `common.clear` | 清空按钮文本；传节点可插入图标 |
+| `sureText` | `string \| HTMLElement` | 字典 `common.sure` | 确定按钮文本；传节点可插入图标 |
 | `clearTextHtml` | `boolean` | `false` | `clearText` 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容） |
 | `sureTextHtml` | `boolean` | `false` | `sureText` 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容） |
 | `togglePickerAnimation` | `'default' \| 'height' \| 'opacity'` | `'default'` | 面板开合动画 |
 | `pickerAnimationTime` | `number` | `200` | 动画时长（毫秒，上限 10000） |
+| `locale` | `'zh-CN' \| 'en-US'` | `'zh-CN'` | 界面语言，所有插件文案统一取自内置字典 |
+| `messages` | `Record<string, string>` | — | 全局文案覆盖，逐项优先于内置字典 |
 | `autoPanelPosition` | `boolean` | `false` | 面板自动定位（需注册 Box 插件且未关闭 `hasBox`） |
 | `panelPlacement` | 见下文 | `'bottom'` | 面板相对盒子的位置 |
 | `appendTo` | `string \| HTMLElement` | `undefined` | 面板容器挂载目标（弹窗 / 滚动容器场景用 `document.body`） |
@@ -179,15 +185,22 @@ new ewColorPicker({ el: '#picker', size: { width: 56, height: 40 } })
 
 ## predefineColor
 
-- **类型**：`(string | { color: string; disabled?: boolean })[]`
+- **类型**：`string[] | { color: string; label?: string; disabled?: boolean }[] | { label?, colors, limit?, showIn? }[]`
 - **默认值**：`[]`
 
-预定义色板数据。字符串数组会自动归一化；对象形式可以单独禁用某个色块（禁用后置灰且不可点击）。点击任意色块后会调用顶层的 `changeColor` 回调。
+预定义色板数据。字符串数组会自动归一化；对象形式可以给单个色块加悬停提示（`label`）或禁用（`disabled`，禁用后置灰且不可点击）。分组写法用 `colors` 声明一组颜色，`limit` 控制折叠条数，`showIn` 限定只在纯色 / 渐变模式下显示。点击任意色块后会调用顶层的 `changeColor` 回调，并触发一次 `changeComplete`。
 
 ```ts
 new ewColorPicker({
   el: '#picker',
-  predefineColor: ['#6366f1', '#8b5cf6', { color: '#ef4444', disabled: true }],
+  predefineSearch: true,
+  predefineColor: [
+    { label: '品牌色', limit: 4, colors: [
+      { color: '#6366f1', label: '靛蓝' },
+      { color: '#8b5cf6', label: '紫色' },
+    ] },
+    { label: '语义色', colors: [{ color: '#ef4444', disabled: true }] },
+  ],
   changeColor(color) {
     console.log('选择预定义颜色：', color)
   },
@@ -202,10 +215,21 @@ picker.plugins.ewColorPickerPredefine.updatePredefineColors(['#000000', '#ffffff
 
 ## isClickOutside
 
-- **类型**：`boolean`
+- **类型**：`boolean | ((event: Event) => boolean)`
 - **默认值**：`true`
 
-是否在点击容器外部时自动收起面板。内部监听 `document` 的 `mousedown`（捕获阶段），并判断事件目标是否位于当前实例容器内，因此多实例互不影响。
+是否在点击容器外部时自动收起面板。内部监听 `document` 的 `mousedown`，并判断事件目标是否位于当前实例容器内，因此多实例互不影响。
+
+传函数时可以按点击目标决定是否关闭，适合把语言切换、主题切换等宿主自己的控件放在面板外：
+
+```ts
+new ewColorPicker({
+  el: '#picker',
+  isClickOutside: (event) =>
+    !(event.target instanceof Element &&
+      event.target.closest('.locale-switcher')),
+})
+```
 
 ## hueDirection / alphaDirection
 
@@ -225,13 +249,55 @@ new ewColorPicker({
 ## clearText / sureText
 
 - **类型**：`string`
-- **默认值**：`'清空'` / `'确定'`
+- **默认值**：字典 `common.clear` / `common.sure`（中文为「清空」「确定」）
 
-底部按钮文案。运行时可通过插件方法修改：
+底部按钮文案。不传时按 `locale` 从字典取值；传了则以传入值为准。运行时可通过插件方法修改：
 
 ```ts
 picker.plugins.ewColorPickerButton.setClearText('重置')
 picker.plugins.ewColorPickerButton.setSureText('应用')
+```
+
+## locale / messages
+
+所有内置文案集中在 `@ew-color-picker/utils` 的字典中，按「命名空间.名称」组织：
+
+| 命名空间 | 覆盖的包 |
+| --- | --- |
+| `common` | core / button（清空、确定） |
+| `input` | input / color-mode（输入占位符） |
+| `colorMode` | color-mode（上一个 / 下一个模式） |
+| `select` | select（加载中 / 无匹配 / 暂无数据） |
+| `copyColor` | copy-color（复制提示、已复制） |
+| `eyedropper` | eyedropper（取色） |
+| `gradient` | gradient（类型、角度、插值、停靠点等） |
+| `predefine` | predefine（预设、搜索、分组标题、最近使用、渐变预设等） |
+
+```ts
+const picker = new ewColorPicker({
+  el: '#picker',
+  locale: 'en-US',
+  messages: { 'common.clear': 'Reset' }, // 逐项覆盖，优先级最高
+})
+
+picker.t('common.clear') // 'Reset'
+picker.updateOptions({ locale: 'zh-CN' }) // 热切换，插件自动重渲染
+```
+
+单项文案既有插件级配置（如 `clearText`、`copyColorText`、`eyedropperText`、`predefineTexts`）时，插件级配置优先于 `messages`。
+
+语言数据按语言拆分在 `packages/utils/src/i18n/locales/` 下（`zh-CN.ts`、`en-US.ts`），一种语言一个文件。新增语言：
+
+1. 复制一个语言文件，按 key 翻译（可只翻译部分 key，缺失项自动回退中文）；
+2. 在 `i18n/index.ts` 的注册表登记，或运行时注入：
+
+```ts
+import { registerLocale } from '@ew-color-picker/utils'
+
+registerLocale('ja-JP', {
+  'common.clear': 'クリア',
+  'common.sure': 'OK',
+})
 ```
 
 ## togglePickerAnimation

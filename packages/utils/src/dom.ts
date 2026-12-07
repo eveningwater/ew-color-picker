@@ -9,7 +9,6 @@ import {
   tryErrorHandler,
 } from "./type";
 import { canUseDOM } from "./env";
-import { extend } from "./base";
 import { warn } from "./assert";
 
 export type SafeCSSStyleDeclaration = {
@@ -143,12 +142,38 @@ export const setAttr = <T>(el: HTMLElement, values: Record<string, T>) => {
 };
 export const getAttr = (el: HTMLElement, key: string) => el.getAttribute(key);
 
-// 组件透传属性值：null / 空字符串表示移除
+/**
+ * 下一帧执行 / Run a callback on the next frame
+ * 优先 requestAnimationFrame，缺失时降级为 setTimeout / Falls back to setTimeout when rAF is unavailable
+ * 全局 API 用 typeof 判断，SSR 下未声明也不会抛 ReferenceError / typeof keeps host API probing SSR-safe
+ */
+export const nextFrame = (callback: () => void): number =>
+  typeof requestAnimationFrame === "function"
+    ? requestAnimationFrame(callback)
+    : (setTimeout(callback, 0) as unknown as number);
+
+/**
+ * 取消 nextFrame 排定的回调 / Cancel a callback scheduled by nextFrame
+ * 降级策略与 nextFrame 保持一致 / Uses the same fallback strategy as nextFrame
+ */
+export const cancelFrame = (id: number) => {
+  if (typeof cancelAnimationFrame === "function") {
+    cancelAnimationFrame(id);
+  } else {
+    clearTimeout(id);
+  }
+};
+
+/** 组件透传属性值，null / 空字符串表示移除 / Pass-through attribute value; null or empty string removes it */
 export type AttrValue = string | number | boolean | null | undefined;
+/** 组件透传属性集合 / Pass-through attribute record */
 export type AttrRecord = Record<string, AttrValue>;
 
-// 把透传属性写到目标节点，并返回本次实际写入的键，便于下一次做差异清理。
-// previous 中存在但本次未传入的键会被移除。
+/**
+ * 把透传属性写到目标节点 / Write pass-through attributes onto the target element
+ * 返回本次实际写入的键，便于下一次做差异清理 / Returns applied keys so the next call can diff
+ * previous 中存在但本次未传入的键会被移除 / Keys present in previous but absent now are removed
+ */
 export const applyExtraAttrs = (
   el: HTMLElement | null | undefined,
   attrs: AttrRecord = {},
@@ -174,7 +199,10 @@ export const applyExtraAttrs = (
   return applied;
 };
 
-// 归一化 className 选项：字符串或数组统一成类名列表
+/**
+ * 归一化 className 选项 / Normalize the className option
+ * 字符串或数组统一成类名列表 / Turns a string or an array into a class list
+ */
 export const normalizeClassName = (
   className?: string | string[]
 ): string[] => {
@@ -182,7 +210,10 @@ export const normalizeClassName = (
   return (isArray(className) ? className : [className]).filter(Boolean);
 };
 
-// 宽松读取 className 选项：attrs.class 可能是任意类型，非字符串 / 数组一律忽略
+/**
+ * 宽松读取 className 选项 / Leniently read the className option
+ * attrs.class 可能是任意类型，非字符串 / 数组一律忽略 / Ignores anything that is not a string or array
+ */
 export const readClassName = (value: unknown): string[] =>
   isString(value) || isArray(value)
     ? normalizeClassName(value as string | string[])
@@ -198,7 +229,7 @@ export const removeElement = (el: HTMLElement) => {
     el?.remove();
   }
 };
-// 是否可以通过父节点移除该元素
+/** 是否可以通过父节点移除该元素 / Whether the element can be removed through its parent */
 export const isRemoveNode = (el: HTMLElement) =>
   isDom(el) &&
   isDom(el.parentElement) &&
@@ -214,7 +245,11 @@ export const insertNode = (el: HTMLElement, node: Node | null | undefined, oldNo
     el?.appendChild(node);
   }
 };
-// 调用方可以传入自定义 logger（如 createConsoleLogger({ prefix: 'ew-message' })）
+/**
+ * 自定义告警输出 / Custom warning sink
+ * 调用方可传入自定义 logger / Callers may inject their own logger,
+ * e.g. createConsoleLogger({ prefix: 'ew-message' })
+ */
 export interface CheckContainerLogger {
   warn: (message: string) => void;
 }
@@ -255,8 +290,11 @@ export function getElementSize(el: HTMLElement) {
 
 export const getRect = (el: Element) => el.getBoundingClientRect();
 
-// 把视口坐标换算成元素包含块（offsetParent）坐标系下的 left/top。
-// position:absolute 的浮层写 left/top 时是相对包含块的，不能直接套用视口坐标。
+/**
+ * 把视口坐标换算成包含块坐标 / Convert viewport coordinates into containing-block coordinates
+ * position:absolute 的浮层写 left/top 时相对包含块，不能直接套用视口坐标
+ * Absolute layers resolve left/top against their offsetParent, so viewport coords cannot be used directly
+ */
 export const toContainingBlockCoords = (
   viewportLeft: number,
   viewportTop: number,
@@ -272,7 +310,11 @@ export const toContainingBlockCoords = (
   };
 };
 
-// 取事件的完整传播路径；Shadow DOM 下 event.target 会被重定向，只能靠 composedPath 拿到真实节点
+/**
+ * 取事件的完整传播路径 / Get the full event propagation path
+ * Shadow DOM 下 event.target 会被重定向，只能靠 composedPath 拿到真实节点
+ * Inside Shadow DOM, event.target is retargeted, so composedPath is the reliable source
+ */
 export const getEventPath = (event: Event): EventTarget[] => {
   if (isFunction(event.composedPath)) {
     return event.composedPath();
@@ -296,9 +338,11 @@ export const getOffset = (el: HTMLElement | null) => {
   };
 };
 
-// 内容是否被容器横向截断。
-// 用 Range 的宽度判断比 scrollWidth 更可靠，可规避 Firefox 的已知问题：
-// https://bugzilla.mozilla.org/show_bug.cgi?id=1074543#c3
+/**
+ * 内容是否被容器横向截断 / Whether the content is horizontally truncated
+ * 用 Range 宽度判断比 scrollWidth 更可靠，规避 Firefox 已知问题 / Range width is more reliable than scrollWidth
+ * https://bugzilla.mozilla.org/show_bug.cgi?id=1074543#c3
+ */
 export const isTextTruncated = (
   el: HTMLElement | null | undefined
 ): boolean => {
@@ -362,9 +406,10 @@ export const off = (
 };
 
 /**
- * 写入元素内容。
+ * 写入元素内容 / Write content into an element
  * - 字符串：默认按纯文本写入；`html: true` 时按 HTML 解析（存在 XSS 风险，仅限可信内容）
- * - HTMLElement：直接插入，`clone: true` 时插入副本（同一节点需要在多处同时展示时必须克隆）
+ *   String input is written as plain text; `html: true` parses it as HTML (XSS risk, trusted content only)
+ * - HTMLElement：直接插入；`clone: true` 时插入副本 / Element input is inserted directly; `clone: true` inserts a copy
  */
 export const setContent = (
   target: HTMLElement,

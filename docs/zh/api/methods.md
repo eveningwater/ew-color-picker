@@ -185,6 +185,50 @@ picker.setColor('rgba(0, 0, 0, 0.5)')
 
 ---
 
+## commitColor
+
+结束一次改色交互，只触发一次 `changeComplete` / `changeCompleteColor`。
+
+```ts
+picker.commitColor(color?: string): void
+```
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `color` | `string` | 可选，结束时的颜色；缺省取 `currentColor` |
+
+- 拖拽结束、输入提交、色板点击、确定按钮处由各插件自动调用；
+- 传入空字符串（或当前颜色为空）时直接返回，不触发事件，避免污染最近使用与撤销栈；
+- 宿主主动结束时也可以自行调用，例如自定义控件改色后：
+
+```ts
+picker.setColor('rgba(99, 102, 241, 1)')
+picker.commitColor()
+```
+
+## t
+
+按当前 `locale` 与 `messages` 取界面文案，供插件与宿主复用同一份字典。
+
+```ts
+picker.t(key: string, params?: Record<string, string | number>): string
+```
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `key` | `string` | 文案键，如 `'common.clear'`、`'gradient.type'` |
+| `params` | `Record<string, string \| number>` | 可选，插值参数，如 `{ count: 6 }` |
+
+```ts
+picker.t('common.clear')                 // '清空'（locale: zh-CN）
+picker.t('predefine.expand', { count: 6 }) // '展开（6）'
+```
+
+- 缺失的 key 回退中文；`locale` / `messages` 热更新后会重建翻译器；
+- 各插件默认文案也走同一字典，插件级文本配置（如 `clearText`）仍优先。
+
+---
+
 ## getColor
 
 获取当前颜色字符串。

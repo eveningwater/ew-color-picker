@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>29. 国际化（locale / messages）</title>
+    <link rel="stylesheet" href="../packages/style/dist/index.css">
+    <link rel="stylesheet" href="../packages/style/dist/input.css">
+    <link rel="stylesheet" href="../packages/style/dist/input-number.css">
+    <link rel="stylesheet" href="../packages/style/dist/button.css">
+    <link rel="stylesheet" href="../packages/style/dist/select.css">
+    <link rel="stylesheet" href="../packages/style/dist/tooltip.css">
+    <link rel="stylesheet" href="../packages/style/dist/checkbox.css">
+    <link rel="stylesheet" href="../packages/style/dist/eyedropper.css">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; background: #f5f5f5; }
+        .demo { max-width: 860px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; }
+        .item { margin-bottom: 24px; padding: 15px; border: 1px solid #e8e8e8; border-radius: 6px; }
+        .title { font-weight: 600; margin-bottom: 10px; }
+        .result { margin-top: 10px; padding: 8px; background: #f8f9fa; border-radius: 4px; font-family: monospace; font-size: 13px; }
+        .hint { color: #999; font-size: 12px; margin-top: 8px; line-height: 1.6; }
+        .switcher { display: flex; gap: 8px; margin-bottom: 10px; }
+        .switcher button { padding: 6px 14px; border: 1px solid #d9d9d9; border-radius: 4px; background: #fff; cursor: pointer; }
+        .switcher button.active { border-color: #4096ef; color: #4096ef; }
+    </style>
+</head>
+<body>
+    <div class="demo">
+        <h2>29. 国际化 locale / messages</h2>
+        <div class="item">
+            <div class="title">1. 中文（默认 locale: 'zh-CN'）</div>
+            <div id="picker1"></div>
+            <div class="result" id="result1">颜色: 无</div>
+            <div class="hint">按钮「清空 / 确定」、输入占位符、渐变标签、预设区文案都取自 utils 内置字典。</div>
+        </div>
+        <div class="item">
+            <div class="title">2. English（locale: 'en-US'）</div>
+            <div id="picker2"></div>
+            <div class="result" id="result2">Color: none</div>
+            <div class="hint">同一套配置只改 locale，Clear / Confirm、Enter a color value、Type / Angle / Interpolation、Presets / Colors / Gradients 全部切换为英文。</div>
+        </div>
+        <div class="item">
+            <div class="title">3. 覆盖文案（messages + predefineTexts）</div>
+            <div id="picker3"></div>
+            <div class="result" id="result3">Color: none</div>
+            <div class="hint">messages 是全局逐项覆盖；predefineTexts 只作用于预设区，优先级更高，键可写插件名或字典键。</div>
+        </div>
+        <div class="item">
+            <div class="title">4. 运行时热切换（updateOptions）</div>
+            <div class="switcher">
+                <button data-locale="zh-CN" class="active">中文</button>
+                <button data-locale="en-US">English</button>
+            </div>
+            <div id="picker4"></div>
+            <div class="result" id="result4">颜色: 无</div>
+            <div class="hint">picker.updateOptions({ locale }) 会重建翻译器并让所有插件重渲染，面板与预设浮层里的文案一起更新。</div>
+        </div>
+    </div>
+    <script type="module">
+        import ewColorPicker from '../packages/ew-color-picker/src/index.ts';
+
+        // 公共配置：覆盖预设、搜索、最近使用、渐变预设，便于观察各处文案
+        // 分组标题是业务文案，由使用方自行按语言提供
+        const presetGroups = (locale) => [
+            {
+                label: locale === 'en-US' ? 'Brand' : '品牌色',
+                colors: ['#6366f1', '#8b5cf6', '#ec4899']
+            },
+            {
+                label: locale === 'en-US' ? 'Semantic' : '语义色',
+                colors: ['#22c55e', '#ef4444', '#f59e0b']
+            }
+        ];
+
+        const sharedOptions = (locale = 'zh-CN') => ({
+            defaultColor: '#6366f1',
+            predefineSearch: true,
+            recentColors: 5,
+            predefineColor: presetGroups(locale),
+            gradientPresets: true,
+            gradientStops: ['#6366f1', '#ec4899']
+        });
+
+        const bindResult = (picker, id, prefix) => {
+            picker.on('change', (color) => {
+                document.getElementById(id).textContent = prefix + color;
+            });
+        };
+
+        // 1. 中文
+        const p1 = new ewColorPicker({ el: '#picker1', ...sharedOptions() });
+        bindResult(p1, 'result1', '颜色: ');
+
+        // 2. English
+        const p2 = new ewColorPicker({
+            el: '#picker2',
+            ...sharedOptions('en-US'),
+            locale: 'en-US'
+        });
+        bindResult(p2, 'result2', 'Color: ');
+
+        // 3. 覆盖文案：messages 全局覆盖，predefineTexts 只覆盖预设区
+        const p3 = new ewColorPicker({
+            el: '#picker3',
+            ...sharedOptions('en-US'),
+            locale: 'en-US',
+            messages: {
+                'common.clear': 'Reset',
+                'common.sure': 'Apply',
+                'gradient.type': 'Mode'
+            },
+            predefineTexts: {
+                trigger: 'Swatches',
+                'predefine.recentLabel': 'Latest'
+            }
+        });
+        bindResult(p3, 'result3', 'Color: ');
+
+        // 4. 热切换
+        // isClickOutside 传函数：点示例自己的切换按钮时不关闭面板
+        const p4 = new ewColorPicker({
+            el: '#picker4',
+            ...sharedOptions(),
+            isClickOutside: (event) =>
+                !(event.target instanceof Element && event.target.closest('.switcher'))
+        });
+        bindResult(p4, 'result4', '颜色: ');
+
+        const buttons = document.querySelectorAll('.switcher button');
+        buttons.forEach((button) => {
+            button.addEventListener('click', () => {
+                const locale = button.getAttribute('data-locale');
+                // 业务分组标题不属于内置字典，切换语言时一并更新
+                p4.updateOptions({
+                    locale,
+                    predefineColor: presetGroups(locale)
+                });
+                buttons.forEach((item) => item.classList.toggle('active', item === button));
+                document.getElementById('result4').textContent =
+                    (locale === 'en-US' ? 'Color: ' : '颜色: ') + p4.getColor();
+            });
+        });
+    </script>
+</body>
+</html>

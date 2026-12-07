@@ -609,23 +609,217 @@ $prefix: "ew-" !default;
   color: var(--ewcp-color-primary, #4096ef);
 }
 
-// 预定义颜色容器
+// 预定义颜色容器：常驻单行 + 弹出层，不随色板数量撑高面板
 .#{$prefix}color-picker-predefine-container {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--predefine-gap);
+  flex-direction: column;
   width: 100%;
   font-size: var(--predefine-font-size);
   margin-top: var(--predefine-margin-top);
 }
 
+// 渐变模式：预设区高度归零，入口借用工具行的剩余空间
+.#{$prefix}color-picker-predefine-container-floating {
+  margin-top: 0;
+  height: 0;
+}
+
+.#{$prefix}color-picker-predefine-trigger-inline {
+  margin-left: auto;
+}
+
+// 常驻单行：固定高度，超出横向滚动
+.#{$prefix}color-picker-predefine-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.#{$prefix}color-picker-predefine-row-list {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--predefine-gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.#{$prefix}color-picker-predefine-row-list::-webkit-scrollbar {
+  height: 4px;
+}
+
+.#{$prefix}color-picker-predefine-row-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.16);
+  border-radius: 2px;
+}
+
+.#{$prefix}color-picker-predefine-row-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+// 预设弹出层入口
+.#{$prefix}color-picker-predefine-trigger {
+  flex: none;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  background: #fff;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.#{$prefix}color-picker-predefine-trigger:hover {
+  border-color: var(--ewcp-color-primary, #4096ef);
+  color: var(--ewcp-color-primary, #4096ef);
+}
+
+// 弹出层：absolute 覆盖在面板之上，不参与布局高度
+.#{$prefix}color-picker-predefine-popover {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 30;
+  box-sizing: border-box;
+  max-height: 220px;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+
+.#{$prefix}color-picker-predefine-popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// 色板搜索框
+.#{$prefix}color-picker-predefine-search {
+  width: 100%;
+}
+
+.#{$prefix}color-picker-predefine-search-input {
+  width: 100%;
+  height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font-size: var(--predefine-font-size);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.#{$prefix}color-picker-predefine-search-input:focus {
+  border-color: var(--ewcp-color-primary, #4096ef);
+}
+
+// 弹出层内容区
+.#{$prefix}color-picker-predefine-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+// 分组：标题独占一行，色块另起一行
+.#{$prefix}color-picker-predefine-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.#{$prefix}color-picker-predefine-group-label {
+  flex: none;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.#{$prefix}color-picker-predefine-group-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--predefine-gap);
+  width: 100%;
+  min-width: 0;
+}
+
+.#{$prefix}color-picker-predefine-group-more {
+  flex: none;
+  margin: 0;
+  padding: 0 2px;
+  border: none;
+  background: none;
+  color: var(--ewcp-color-primary, #4096ef);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.#{$prefix}color-picker-predefine-empty {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+// 渐变预设色块
+.#{$prefix}color-picker-predefine-gradient {
+  width: 40px;
+  height: var(--predefine-item-size);
+  padding: 0;
+  border: 1px solid #9b979b;
+  border-radius: var(--predefine-item-radius);
+  background-color: #fff;
+  background-size: 100% 100%;
+  cursor: pointer;
+}
+
 // 预定义颜色项
 .#{$prefix}color-picker-predefine-color {
+  position: relative;
   margin: 0;
   width: var(--predefine-item-size);
   height: var(--predefine-item-size);
   border-radius: var(--predefine-item-radius);
   border: 1px solid #9b979b;
+}
+
+// 单色 label：悬停时展示 data-label 文案
+.#{$prefix}color-picker-predefine-color[data-label]:hover::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 10;
 }
 
 // 预定义颜色项内容

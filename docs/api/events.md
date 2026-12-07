@@ -1,6 +1,6 @@
 ---
 title: Events
-description: 'Change, toggle, sure, clear, options-update, mode-change and destroy events: payloads, timing and listener rules.'
+description: 'Change, changeComplete, toggle, sure, clear, options-update, mode-change and destroy events: payloads, timing and listener rules.'
 ---
 
 # Events
@@ -8,7 +8,7 @@ description: 'Change, toggle, sure, clear, options-update, mode-change and destr
 Every instance has its own event bus. The following types are registered:
 
 ```ts
-['destroy', 'change', 'sure', 'clear', 'toggle', 'options-update', 'mode-change']
+['destroy', 'change', 'changeComplete', 'sure', 'clear', 'toggle', 'options-update', 'mode-change']
 ```
 
 Using an unknown type logs a warning; it does not throw.
@@ -18,6 +18,7 @@ Using an unknown type logs a warning; it does not throw.
 | Event | Payload | Emitted when |
 | --- | --- | --- |
 | `change` | `(color: string)` | `setColor()` is called |
+| `changeComplete` | `(color: string)` | One interaction ends (drag end, input commit, swatch click, confirm button) |
 | `toggle` | `(isOpen: boolean)` | Panel opened/closed |
 | `sure` | `(color: string, picker)` | Sure button clicked |
 | `clear` | `()` | Clear button clicked |
@@ -34,6 +35,21 @@ picker.on('change', (color) => console.log(color))
 Emitted synchronously by `setColor()`, after `currentColor` and `hsvaColor` are updated. Every UI plugin listens to this event to stay in sync.
 
 Calling `setColor('')` also emits `change('')` (used when clearing).
+
+## changeComplete
+
+```ts
+picker.on('changeComplete', (color) => save(color))
+```
+
+Emitted once when an interaction ends, so hosts no longer need to debounce `change` for saving. It is dispatched by `core.commitColor(color?)` from:
+
+- panel / hue / alpha drag end and click;
+- input commit (Enter or blur);
+- swatch click;
+- confirm button.
+
+Empty colors (such as clearing) are skipped. The `changeCompleteColor` callback runs right after the event.
 
 ## toggle
 

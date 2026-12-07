@@ -159,6 +159,8 @@ export class EventRegister {
     });
   }
 
+  // 实例本身作为 listener 传给 addEventListener 时，DOM 会调用 handleEvent 来分发事件。
+  // 这是隐式接口，静态检查看不到调用点，不能按未使用删除。
   private handleEvent(e: UIEvent) {
     const eventType = e.type;
     this.events.some((event: EventData) => {

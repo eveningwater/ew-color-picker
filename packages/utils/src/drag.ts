@@ -1,7 +1,14 @@
 import { off, on } from "./dom";
 import { clamp } from "./base";
 
-// 计算指针相对起点的进度（0~1），invert 为 true 时反向
+/**
+ * 计算指针相对起点的进度 / Compute drag progress relative to the start point
+ * @param current 当前坐标 / current coordinate
+ * @param start 起点坐标 / start coordinate
+ * @param size 轨道长度 / track length
+ * @param invert 是否反向 / whether to invert the ratio
+ * @returns 0~1 的进度 / progress in the 0-1 range
+ */
 export const getRatio = (
   current: number,
   start: number,
@@ -33,14 +40,20 @@ const bindDrag = (
   return handleEnd;
 };
 
-// 在 document 上绑定 mousemove/mouseup，返回解绑函数
+/**
+ * 在 document 上绑定 mousemove/mouseup / Bind mousemove and mouseup on document
+ * @returns 解绑函数 / unbind function
+ */
 export const bindMouseDrag = (
   move: (event: MouseEvent) => void,
   end?: () => void
 ): (() => void) =>
   bindDrag("mousemove", "mouseup", (event) => move(event as MouseEvent), end);
 
-// 在 document 上绑定 touchmove/touchend，返回解绑函数
+/**
+ * 在 document 上绑定 touchmove/touchend / Bind touchmove and touchend on document
+ * @returns 解绑函数 / unbind function
+ */
 export const bindTouchDrag = (
   move: (event: TouchEvent) => void,
   end?: () => void

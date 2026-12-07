@@ -1,12 +1,15 @@
-// 浮层方位词表，供 tooltip / panel 等需要 12 方位定位的模块复用
+/**
+ * 浮层方位词表 / Placement vocabulary
+ * 供 tooltip / panel 等需要 12 方位定位的模块复用 / Shared by tooltip, panel and other 12-placement layers
+ */
 
-// 主方向
+/** 主方向 / Main side of a placement */
 export type PlacementSide = "top" | "bottom" | "left" | "right";
 
-// 对齐方式，默认 center
+/** 对齐方式，默认 center / Alignment along the main axis, defaults to center */
 export type PlacementAlign = "start" | "center" | "end";
 
-// 12 种方位，与 el-tooltip 的 placement 保持一致
+/** 12 种方位，与 el-tooltip 的 placement 保持一致 / Twelve placements, mirroring el-tooltip */
 export type Placement =
   | "top"
   | "top-start"

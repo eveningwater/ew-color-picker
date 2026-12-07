@@ -18,13 +18,14 @@ import {
   eyedropperIcon,
   isEyeDropperSupported,
   pickColor,
+  translateWith,
 } from "@ew-color-picker/utils";
 
 export interface EyedropperOptions {
   showEyedropper?: boolean;
-  // 按钮文字；字符串按纯文本渲染，传 HTMLElement 可插入图标等节点
+  /** 按钮文字；字符串按纯文本渲染，传 HTMLElement 可插入图标等节点 / Button text; strings render as plain text, pass an HTMLElement to embed icons */
   eyedropperText?: string | HTMLElement;
-  // eyedropperText 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容）
+  /** eyedropperText 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容）/ Parse a string eyedropperText as HTML (XSS risk, trusted content only) */
   eyedropperTextHtml?: boolean;
   onEyedropperPick?: (color: string) => void;
 }
@@ -86,12 +87,13 @@ export default class ewColorPickerEyedropperPlugin {
     addClass(this.container, `${this.prefix}color-picker-eyedropper-group`);
 
     const label = this.options.eyedropperText;
+    const fallbackText = translateWith(this.ewColorPicker, "eyedropper.text");
     // title / aria-label 只接受纯文本，节点取其 textContent
     const labelText = label
       ? isString(label)
         ? label
-        : label.textContent || "取色"
-      : "取色";
+        : label.textContent || fallbackText
+      : fallbackText;
 
     this.button = create<HTMLButtonElement>("button");
     addClass(this.button, `${this.prefix}color-picker-eyedropper-btn`);

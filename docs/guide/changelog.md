@@ -5,6 +5,32 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.27
+
+### Features
+
+- New `changeComplete` event: fires once on drag end, input commit, swatch click, the confirm button and gradient presets, instead of on every frame while dragging, making "save" and "recent colors" style logic cheap
+- Predefine search: `predefineSearch` renders a search box that matches hex prefixes and swatch `label`s
+- Grouped swatches: `predefineColor` accepts `{ label, colors, limit, showIn }` groups; a flat array gets the default title "Color presets"
+- Recent colors: `recentColors: boolean | number` plus `storageKey`, written on `changeComplete`, de-duplicated and moved to the front; degrades safely under SSR and private mode
+- Gradient presets: `gradientPresets: true | Array<string | { value, label }>`, applied in one click and synced back to the panel color; shares the search box with the swatch search
+- The predefine area is now a single row plus a popover: preset swatches and gradient presets no longer grow the panel, and the popover opens next to the preset trigger
+- Built-in localization: new `locale` / `messages` options and a `t()` method; the copy of nine plugins now goes through dictionaries. Ships `zh-CN` / `en-US` language packs, split into one file per language, plus `registerLocale()` for third-party packs with fallback for missing keys
+- `isClickOutside` accepts a predicate `(event) => boolean`, so custom triggers (such as a language switcher) can be excluded; returning `false` keeps the panel open
+
+### Fixes
+
+- The panel color did not follow an applied gradient preset; it now selects the first stop and commits the color
+- Clear / confirm button labels ignored English or `messages` overrides because the render fallback was hardcoded to Chinese
+- Clicking the language switcher was treated as an outside click and closed the panel
+- `examples/29-i18n.html` did not import every stylesheet, leaving some buttons unstyled
+
+### Examples
+
+- Added the localization example `examples/29-i18n.html` with a zh / en switcher, `messages` overrides and `predefineTexts`
+- The online playground gains "predefine enhancements" and "localization" presets; the example index links the new page
+- Chinese and English docs now cover `locale` / `messages` / `t()`, the `isClickOutside` predicate form, and the swatch search, groups, recent colors and gradient presets
+
 ## 2.0.26
 
 ### Fixes

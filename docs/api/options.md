@@ -11,7 +11,7 @@ Every option below can be passed to the constructor. Defaults come from `default
 
 | Group | Options |
 | --- | --- |
-| Core | `el`, `disabled`, `defaultColor`, `size`, `predefineColor`, `isClickOutside` |
+| Core | `el`, `disabled`, `defaultColor`, `size`, `predefineColor`, `predefineSearch`, `recentColors`, `storageKey`, `gradientPresets`, `isClickOutside` |
 | Layout | `panelMode`, `hueDirection`, `alphaDirection`, `autoPanelPosition`, `panelPlacement`, `appendTo`, `boundary`, `prefix` |
 | Labels | `clearText`, `sureText` |
 | Animation | `togglePickerAnimation`, `pickerAnimationTime` |
@@ -101,17 +101,27 @@ new ewColorPicker({ el: '#app' })
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `predefineColor` | `(string \| { color: string; disabled?: boolean })[]` | `[]` | Predefined swatches. Empty array renders nothing. Clicking a swatch calls the top-level `changeColor` callback. |
+| `predefineColor` | `string[] \| { color, label?, disabled? }[] \| groups` | `[]` | Predefined swatches. Empty array renders nothing. Clicking a swatch calls the top-level `changeColor` callback and emits one `changeComplete`. |
+| `predefineSearch` | `boolean` | `false` | Renders a search box that matches hex prefixes and labels |
+| `recentColors` | `boolean \| number` | `false` | Recently used colors; a number sets the kept limit (depends on `changeComplete`) |
+| `storageKey` | `string` | `'ew-color-picker-recent-colors'` | localStorage key for recent colors |
+| `gradientPresets` | `boolean \| (string \| { value, label? })[]` | `false` | Gradient presets; `true` uses the built-in set (requires predefine + gradient) |
 
 ```ts
 predefineColor: ['#ef4444', '#22c55e', { color: '#0f172a', disabled: true }]
+
+// grouped form
+predefineColor: [
+  { label: 'Brand', limit: 4, colors: [{ color: '#6366f1', label: 'Indigo' }] },
+  { label: 'Semantic', colors: ['#16a34a', '#dc2626'] },
+]
 ```
 
 ### isClickOutside
 
 | Type | Default | Description |
 | --- | --- | --- |
-| `boolean` | `true` | Clicking outside the picker closes the panel. |
+| `boolean \| ((event: Event) => boolean)` | `true` | Clicking outside the picker closes the panel. Pass a function to decide per target, e.g. keep your own locale/theme switchers outside the panel from closing it. |
 
 ## Layout options
 
@@ -193,15 +203,62 @@ Gap is 5px; out-of-viewport positions are adjusted automatically.
 
 | Option | Type | Default |
 | --- | --- | --- |
-| `clearText` | `string \| HTMLElement` | `'清空'` |
-| `sureText` | `string \| HTMLElement` | `'确定'` |
+| `clearText` | `string \| HTMLElement` | dictionary `common.clear` |
+| `sureText` | `string \| HTMLElement` | dictionary `common.sure` |
 | `clearTextHtml` | `boolean` | `false` |
 | `sureTextHtml` | `boolean` | `false` |
 
-Change them for i18n:
+When omitted, the labels come from the dictionary according to `locale`; pass a value to override them:
 
 ```ts
 new ewColorPicker({ clearText: 'Reset', sureText: 'Apply' })
+```
+
+## i18n
+
+All built-in copy lives in the `@ew-color-picker/utils` dictionary, keyed as `namespace.name`:
+
+| Namespace | Covers |
+| --- | --- |
+| `common` | core / button (clear, confirm) |
+| `input` | input / color-mode (placeholder) |
+| `colorMode` | color-mode (previous / next mode) |
+| `select` | select (loading, no match, empty) |
+| `copyColor` | copy-color (copy hint, copied) |
+| `eyedropper` | eyedropper (pick color) |
+| `gradient` | gradient (type, angle, interpolation, stops, …) |
+| `predefine` | predefine (presets, search, group titles, recent, gradients, …) |
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `locale` | `'zh-CN' \| 'en-US'` | `'zh-CN'` | UI locale shared by every plugin |
+| `messages` | `Record<string, string>` | — | Global per-key overrides, highest priority |
+
+```ts
+const picker = new ewColorPicker({
+  el: '#picker',
+  locale: 'en-US',
+  messages: { 'common.clear': 'Reset' },
+})
+
+picker.t('common.clear') // 'Reset'
+picker.updateOptions({ locale: 'zh-CN' }) // hot switch, plugins re-render
+```
+
+Plugin-level text options (`clearText`, `copyColorText`, `eyedropperText`, `predefineTexts`, …) still win over `messages`.
+
+Locale data is split per language under `packages/utils/src/i18n/locales/` (`zh-CN.ts`, `en-US.ts`). To add a language:
+
+1. Copy a locale file and translate the keys (partial packs are fine — missing keys fall back to Chinese);
+2. Register it in the `i18n/index.ts` registry, or inject it at runtime:
+
+```ts
+import { registerLocale } from '@ew-color-picker/utils'
+
+registerLocale('ja-JP', {
+  'common.clear': 'クリア',
+  'common.sure': 'OK',
+})
 ```
 
 ## Animation

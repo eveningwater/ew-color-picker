@@ -20,20 +20,24 @@ import {
   copyIcon,
   getContrastColor,
   copyText,
+  translateWith,
 } from "@ew-color-picker/utils";
 
 export interface CopyColorOptions {
   showCopyColor?: boolean;
   copyColorText?: string;
-  // 复制成功提示；字符串按纯文本渲染，传 HTMLElement 可插入图标等节点
+  /** 复制成功提示；字符串按纯文本渲染，传 HTMLElement 可插入图标等节点 / Copied-state notice; strings render as plain text, pass an HTMLElement to embed icons */
   copiedText?: string | HTMLElement;
-  // copiedText 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容）
+  /** copiedText 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容）/ Parse a string copiedText as HTML (XSS risk, trusted content only) */
   copiedTextHtml?: boolean;
   onCopyColor?: (color: string) => void;
 }
 
-const DEFAULT_COPY_TEXT = "复制颜色到剪贴板";
-const DEFAULT_COPIED_TEXT = "已复制";
+// 默认文案取自 utils 字典 / Default copy comes from the utils dictionary
+const getDefaultCopyText = (core: ewColorPicker) =>
+  translateWith(core, "copyColor.copy");
+const getDefaultCopiedText = (core: ewColorPicker) =>
+  translateWith(core, "copyColor.copied");
 
 // title / aria-label 只接受纯文本，节点取其 textContent
 const toText = (value: string | HTMLElement): string =>
@@ -51,7 +55,7 @@ export default class ewColorPickerCopyColorPlugin {
   private destroyed = false;
   private listening = false;
   private resetTitleTimer: ReturnType<typeof setTimeout> | null = null;
-  private defaultTitle = DEFAULT_COPY_TEXT;
+  private defaultTitle = "";
 
   private get prefix(): string {
     return getPrefix(this.ewColorPicker);
@@ -93,7 +97,8 @@ export default class ewColorPickerCopyColorPlugin {
     // 单独的工具栏行，避免和输入框 / 清空确定按钮挤在同一行
     const extraRow = this.getExtraRow(panelContainer);
 
-    this.defaultTitle = this.options.copyColorText || DEFAULT_COPY_TEXT;
+    this.defaultTitle =
+      this.options.copyColorText || getDefaultCopyText(this.ewColorPicker);
 
     this.container = create<HTMLDivElement>("div");
     addClass(this.container, `${this.prefix}color-picker-copy-group`);
@@ -114,7 +119,10 @@ export default class ewColorPickerCopyColorPlugin {
     addClass(this.tip, `${this.prefix}color-picker-copy-tip`);
     setAttr(this.tip, { role: "status", "aria-live": "polite" });
     this.tip.textContent = "";
-    setContent(this.tip, this.options.copiedText || DEFAULT_COPIED_TEXT, {
+    setContent(
+      this.tip,
+      this.options.copiedText || getDefaultCopiedText(this.ewColorPicker),
+      {
       html: this.options.copiedTextHtml,
     });
 
@@ -191,7 +199,8 @@ export default class ewColorPickerCopyColorPlugin {
   private showCopiedState() {
     if (!this.button) return;
 
-    const copiedText = this.options.copiedText || DEFAULT_COPIED_TEXT;
+    const copiedText =
+      this.options.copiedText || getDefaultCopiedText(this.ewColorPicker);
     const copiedTextStr = toText(copiedText);
     setAttr(this.button, { title: copiedTextStr, "aria-label": copiedTextStr });
     addClass(this.button, `${this.prefix}color-picker-copy-btn-copied`);

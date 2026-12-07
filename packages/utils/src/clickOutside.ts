@@ -2,21 +2,23 @@ import { getEventPath, getRect, on, off } from "./dom";
 import { isNumber } from "./type";
 
 /**
- * 统一的外部点击判定配置
+ * 统一的外部点击判定配置 / Shared outside-click configuration
  */
 export interface ClickOutsideOptions {
-  /** 需要视为内部的元素，允许返回 teleport 到页面其他位置的节点 */
+  /** 需要视为内部的元素，允许返回 teleport 到页面其他位置的节点 / Elements treated as inside; may return teleported nodes */
   targets: () => Array<Element | null | undefined>;
-  /** 判定为外部点击时触发 */
+  /** 判定为外部点击时触发 / Fires when the click is considered outside */
   handler: (event: Event) => void;
-  /** 监听的事件名，默认 mousedown */
+  /** 监听的事件名，默认 mousedown / Event to listen to, defaults to mousedown */
   eventName?: "mousedown" | "pointerdown" | "click";
-  /** 是否在捕获阶段监听，默认 false */
+  /** 是否在捕获阶段监听，默认 false / Listen in the capture phase, defaults to false */
   capture?: boolean;
   /**
-   * DOM 归属判断失败时，是否再用点击坐标兜底。
-   * 适用于 appendTo / teleport / Shadow DOM 等元素归属不可靠的场景，
-   * 代价是两个浮层几何重叠时可能把外部点击误判为内部。
+   * DOM 归属判断失败时，是否再用点击坐标兜底 / Fall back to hit-testing coordinates when ownership is unreliable
+   * 适用于 appendTo / teleport / Shadow DOM 等元素归属不可靠的场景
+   * Useful for appendTo, teleport and Shadow DOM scenarios
+   * 代价是两个浮层几何重叠时可能把外部点击误判为内部
+   * Trade-off: overlapping poppers may turn an outside click into an inside one
    */
   rectFallback?: boolean;
 }

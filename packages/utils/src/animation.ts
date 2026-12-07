@@ -2,7 +2,9 @@ import { addClass, off, on, removeClass, setStyle } from "./dom";
 import { isFunction } from "./type";
 import type ewColorPicker from "@ew-color-picker/core";
 
-// 动画工具模块
+/** 动画工具模块 / Animation helpers */
+
+/** 动画参数 / Animation parameters */
 export interface AnimationOptions {
   duration?: number;
   easing?: string;

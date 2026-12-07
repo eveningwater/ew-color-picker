@@ -110,6 +110,35 @@ describe('ewColorPicker', () => {
       // 直接检查事件是否被触发
       expect(eventEmitted).toBe(true);
     });
+
+    it('should emit changeComplete once per commit', () => {
+      const onComplete = vi.fn();
+      core = new ewColorPicker({
+        el: container,
+        defaultColor: '#4096ef',
+        changeCompleteColor: onComplete,
+      });
+
+      const handler = vi.fn();
+      core.on('changeComplete', handler);
+
+      core.commitColor('#00ff00');
+
+      expect(handler).toHaveBeenCalledTimes(1);
+      expect(handler).toHaveBeenCalledWith('#00ff00');
+      expect(onComplete).toHaveBeenCalledWith('#00ff00');
+    });
+
+    it('should ignore empty color when committing', () => {
+      core = new ewColorPicker({ el: container });
+
+      const handler = vi.fn();
+      core.on('changeComplete', handler);
+
+      core.commitColor('');
+
+      expect(handler).not.toHaveBeenCalled();
+    });
   });
 
   describe('lifecycle methods', () => {
@@ -512,7 +541,9 @@ describe('ewColorPicker', () => {
     it('should use default clearText value when not specified', () => {
       core = new ewColorPicker({ el: container });
 
-      expect(core.options.clearText).toBeDefined();
+      // 默认文案改由字典提供，options 不再注入中文常量
+      expect(core.options.clearText).toBeUndefined();
+      expect(core.t('common.clear')).toBe('清空');
     });
   });
 
@@ -529,7 +560,9 @@ describe('ewColorPicker', () => {
     it('should use default sureText value when not specified', () => {
       core = new ewColorPicker({ el: container });
 
-      expect(core.options.sureText).toBeDefined();
+      // 默认文案改由字典提供，options 不再注入中文常量
+      expect(core.options.sureText).toBeUndefined();
+      expect(core.t('common.sure')).toBe('确定');
     });
   });
 
@@ -952,6 +985,75 @@ describe('ewColorPicker', () => {
       
       core.updateOptions({ clearText: '清空' });
       expect(eventTriggered).toBe(true);
+    });
+  });
+
+  describe('国际化 / i18n', () => {
+    it('should translate copy by locale and allow message overrides', () => {
+      core = new ewColorPicker({
+        el: container,
+        locale: 'en-US',
+        messages: { 'common.sure': 'OK' }
+      });
+
+      expect(core.t('common.clear')).toBe('Clear');
+      expect(core.t('common.sure')).toBe('OK');
+    });
+
+    it('should rebuild the translator when updateOptions changes locale', () => {
+      core = new ewColorPicker({ el: container });
+
+      expect(core.t('common.clear')).toBe('清空');
+
+      core.updateOptions({ locale: 'en-US' });
+      expect(core.t('common.clear')).toBe('Clear');
+
+      core.updateOptions({ locale: 'zh-CN' });
+      expect(core.t('common.clear')).toBe('清空');
+    });
+
+    it('should keep the panel open when isClickOutside predicate returns false', () => {
+      const keep = document.createElement('button');
+      keep.className = 'keep-open';
+      document.body.appendChild(keep);
+
+      const predicate = vi.fn(
+        (event: Event) =>
+          !(event.target instanceof Element &&
+            event.target.closest('.keep-open'))
+      );
+
+      core = new ewColorPicker({
+        el: container,
+        isClickOutside: predicate
+      });
+      // 外部点击监听在面板打开后才绑定，这里直接绑定以聚焦判定逻辑
+      (core as unknown as { bindClickOutside: () => void }).bindClickOutside();
+      const hideSpy = vi.spyOn(core, 'hidePanel');
+
+      keep.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      expect(predicate).toHaveBeenCalledTimes(1);
+      expect(predicate.mock.results[0]?.value).toBe(false);
+      expect(hideSpy).not.toHaveBeenCalled();
+
+      document.body.dispatchEvent(
+        new MouseEvent('mousedown', { bubbles: true })
+      );
+      expect(predicate).toHaveBeenCalledTimes(2);
+      expect(predicate.mock.results[1]?.value).toBe(true);
+      expect(hideSpy).toHaveBeenCalledTimes(1);
+
+      (core as unknown as { unbindClickOutside: () => void }).unbindClickOutside();
+      keep.remove();
+    });
+
+    it('should not close the panel when updateOptions switches locale', () => {
+      core = new ewColorPicker({ el: container });
+      core.showPanel();
+      const hideSpy = vi.spyOn(core, 'hidePanel');
+
+      core.updateOptions({ locale: 'en-US' });
+      expect(hideSpy).not.toHaveBeenCalled();
     });
   });
 }); 

@@ -156,6 +156,22 @@ describe("Gradient plugin", () => {
     expect(gradientChange).not.toHaveBeenCalled();
   });
 
+  it("syncs the picker color when applying a preset", () => {
+    mockCore.options.gradientStops = STOPS;
+    plugin = new GradientPlugin(mockCore);
+    mockCore.setColor.mockClear();
+
+    plugin.applyPreset(
+      "linear-gradient(90deg, #00ff00 0%, #0000ff 100%)"
+    );
+
+    // 预设套用后主面板色值应同步到第一个停靠点
+    const applied = mockCore.setColor.mock.calls.at(-1)?.[0];
+    expect(String(applied).toLowerCase()).toContain("#00ff00");
+    expect(plugin.getGradient()).toContain("#00ff00");
+    expect(plugin.getStops()[0].color).toBe("#00ff00");
+  });
+
   it("adds a stop and keeps them sorted by position", () => {
     mockCore.options.gradientStops = [
       "#ff0000",

@@ -5,7 +5,7 @@ description: Edit and run every ew-color-picker example right in the browser.
 
 # Online Playground
 
-28 presets cover the basics, layout and orientation, events, panel placement, plugins, the standalone Input / Button / Select / InputNumber / Checkbox / Tooltip components, and the standalone Eyedropper / copyText / checkContainer tools. The playground runs in its own window: pick a preset, edit the HTML / CSS / JS, and check the preview on the right.
+32 presets cover the basics, layout and orientation, events, panel placement, plugins, the standalone Input / Button / Select / InputNumber / Checkbox / Tooltip components, the standalone Eyedropper / copyText / checkContainer tools, the enhanced predefine panel and localization. The playground runs in its own window: pick a preset, edit the HTML / CSS / JS, and check the preview on the right.
 
 <PlaygroundEntry label="Open the Playground" />
 
@@ -26,6 +26,8 @@ description: Edit and run every ew-color-picker example right in the browser.
 | 16 - 20 | Gradient, Checkbox, panel boundary, panel mode, standalone Tooltip |
 | 21 - 24 | Standalone Select / Input / Button, UMD bundle |
 | 25 | Standalone Checkbox |
+| 26 - 29 | Full InputNumber, Select search, standalone tools and component mounting, Select dropdown placement |
+| 31 - 32 | Enhanced predefine (search / groups / recents / gradient presets), localization |
 
 ## Powered by ew-iframe-editor
 

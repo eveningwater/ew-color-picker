@@ -2,7 +2,6 @@ import {
   on,
   setStyle,
   addClass,
-  removeClass,
   isFunction,
   isArray,
   insertNode,
@@ -22,6 +21,7 @@ import {
 import { colorRgbaToHsva, colorHsvaToRgba } from "@ew-color-picker/utils";
 import ewColorPicker, { ewColorPickerOptions } from "@ew-color-picker/core";
 
+/** 透明度条插件选项 / Alpha bar plugin options */
 export interface AlphaOptions {
   direction?: "horizontal" | "vertical";
   alpha?: boolean;
@@ -214,6 +214,7 @@ export default class ewColorPickerAlphaPlugin {
       ? getRatio(event.clientX, rect.left, rect.width, true)
       : getRatio(event.clientY, rect.top, rect.height, true);
     this.updateAlpha(alpha);
+    this.commitColor();
   }
 
   handleAlphaSliderMouseDown(event: MouseEvent) {
@@ -232,7 +233,17 @@ export default class ewColorPickerAlphaPlugin {
         ? getRatio(e.clientX, rect.left, rect.width, true)
         : getRatio(e.clientY, rect.top, rect.height, true);
       this.throttledUpdateAlpha(alpha);
+    }, () => {
+      // 拖拽结束：一次交互只提交一次
+      this.commitColor();
     });
+  }
+
+  // 一次拖拽 / 点击结束后由 core 统一触发 changeComplete
+  private commitColor() {
+    if (isFunction(this.ewColorPicker?.commitColor)) {
+      this.ewColorPicker.commitColor();
+    }
   }
 
   updateAlpha(alpha: number) {

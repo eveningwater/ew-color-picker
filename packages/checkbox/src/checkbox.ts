@@ -26,24 +26,24 @@ import {
 
 export interface CheckboxOptions {
   checked?: boolean;
-  // 半选态：视觉显示横杠，aria-checked 输出 mixed
+  /** 半选态：视觉显示横杠，aria-checked 输出 mixed / Indeterminate state: renders a dash and reports aria-checked="mixed" */
   indeterminate?: boolean;
-  // 自定义半选图标，字符串按 HTML 解析
+  /** 自定义半选图标，字符串按 HTML 解析 / Custom indeterminate icon; strings are parsed as HTML */
   indeterminateIcon?: string | HTMLElement;
-  // 字符串按纯文本渲染；传 HTMLElement 可插入图标等节点
+  /** 字符串按纯文本渲染；传 HTMLElement 可插入图标等节点 / Strings render as plain text; pass an HTMLElement to embed icons or other nodes */
   label?: string | HTMLElement;
-  // label 为字符串时是否按 HTML 解析（存在 XSS 风险，仅限可信内容）
+  /** label 为字符串时是否按 HTML 解析（存在 XSS 风险，仅限可信内容）/ Parse a string label as HTML (XSS risk, trusted content only) */
   html?: boolean;
   disabled?: boolean;
   size?: "small" | "default" | "large";
-  // 表单提交相关
+  /** 表单提交相关 / Form submission attributes */
   name?: string;
   value?: string;
   required?: boolean;
   prefix?: string;
-  // 追加到根节点的类名，不替换组件内部类名
+  /** 追加到根节点的类名，不替换组件内部类名 / Extra classes for the root node; internal classes are kept */
   className?: string | string[];
-  // 透传到隐藏 input（aria-* / data-* 同时镜像到根节点）
+  /** 透传到隐藏 input（aria-* / data-* 同时镜像到根节点）/ Forwarded to the hidden input; aria-* and data-* are mirrored onto the root */
   attrs?: AttrRecord;
   onChange?: (checked: boolean) => void;
 }

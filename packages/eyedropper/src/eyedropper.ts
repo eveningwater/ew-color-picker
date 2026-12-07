@@ -17,32 +17,42 @@ import {
   eyedropperIcon,
   isEyeDropperSupported,
   pickColor,
+  createTranslator,
+  type Locale,
+  type MessageOverrides,
 } from "@ew-color-picker/utils";
 
 export interface EyedropperComponentOptions {
-  /** 挂载目标；不传时可先创建实例，再手动插入 getElement() */
+  /** 挂载目标；不传时可先创建实例，再手动插入 getElement() / Mount target; omit it to create the instance first and insert getElement() manually */
   target?: HTMLElement | string;
-  // 按钮文字；字符串按纯文本渲染，传 HTMLElement 可插入图标等节点
+  /** 按钮文字；字符串按纯文本渲染，传 HTMLElement 可插入图标等节点 / Button text; strings render as plain text, pass an HTMLElement to embed icons */
   text?: string | HTMLElement;
-  // text 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容）
+  /** text 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容）/ Parse a string text as HTML (XSS risk, trusted content only) */
   textHtml?: boolean;
-  /** 额外类名，便于宿主覆盖样式 */
+  /** 额外类名，便于宿主覆盖样式 / Extra classes so the host can override styles */
   className?: string | string[];
-  /** 类名前缀，默认 ew- */
+  /** 类名前缀，默认 ew- / Class name prefix, defaults to ew- */
   prefix?: string;
   disabled?: boolean;
   onPick?: (color: string) => void;
-  /** 用户按 Esc 取消取色 */
+  /** 用户按 Esc 取消取色 / The user cancelled picking with Esc */
   onCancel?: () => void;
-  /** EyeDropper 不可用或取色失败 */
+  /** EyeDropper 不可用或取色失败 / EyeDropper is unavailable or picking failed */
   onError?: (error: Error) => void;
+  /** 界面语言，默认 zh-CN / UI locale, defaults to zh-CN */
+  locale?: Locale;
+  /** 逐项覆盖内置文案 / Per-key copy overrides */
+  messages?: MessageOverrides;
 }
 
-const DEFAULT_TEXT = "取色";
+/** 组件内部取文案：locale / messages 由外部传入 / Resolve copy inside the component from locale and messages */
+const translateText = (options: EyedropperComponentOptions): string =>
+  createTranslator(options.locale, options.messages)("eyedropper.text");
 
 /**
- * 独立的吸管取色按钮组件
+ * 独立的吸管取色按钮组件 / Standalone eyedropper button
  * 只依赖 EyeDropper API 与 DOM，不需要颜色选择器实例
+ * Depends on the EyeDropper API and DOM only, no picker instance required
  */
 export default class Eyedropper {
   private options: EyedropperComponentOptions;
@@ -73,12 +83,13 @@ export default class Eyedropper {
     if (!isBrowser) return;
 
     const label = this.options.text;
+    const fallbackText = translateText(this.options);
     // title / aria-label 只接受纯文本，节点取其 textContent
     const labelText = label
       ? isString(label)
         ? label
-        : label.textContent || DEFAULT_TEXT
-      : DEFAULT_TEXT;
+        : label.textContent || fallbackText
+      : fallbackText;
 
     const button = create<HTMLButtonElement>("button");
     addClass(button, this.buttonClass);

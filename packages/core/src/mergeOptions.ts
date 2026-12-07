@@ -3,48 +3,107 @@ import {
   extend,
   DEFAULT_PREFIX,
   DEFAULT_PANEL_MODE,
+  DEFAULT_LOCALE,
   type PanelMode,
+  type Locale,
+  type MessageOverrides,
 } from "@ew-color-picker/utils";
 
 export interface WrapperElement extends HTMLElement {
   isEwColorPickerContainer?: boolean;
 }
 
+/** 构造时传入的选项 / Options accepted by the constructor */
 export interface ewColorPickerConstructorOptions extends ewColorPickerOptions {
   el?: WrapperElement | string;
 }
 
 export interface PredefineColor {
   color: string;
+  /** 悬停提示文案 / Hover label */
+  label?: string;
   disabled?: boolean;
 }
 
+/** 预定义颜色分组 / Preset swatch group */
+export interface PredefineColorGroup {
+  /** 分组标题 / Group title */
+  label?: string;
+  colors: Array<string | PredefineColor>;
+  /** 折叠时最多显示的色块数 / Swatches shown while collapsed */
+  limit?: number;
+  /** 仅在指定模式下显示 / Only render in the given mode */
+  showIn?: "solid" | "gradient";
+}
+
 export interface ewColorPickerOptions {
+  /** 挂载元素或选择器 / Mount element or selector */
   el?: WrapperElement | string;
+  /** 是否禁用 / Whether the picker is disabled */
   disabled?: boolean;
-  predefineColor?: PredefineColor | string [];
+  /** 预定义颜色：扁平数组或分组数组 / Preset colors: a flat array or grouped entries */
+  predefineColor?: string[] | PredefineColor[] | PredefineColorGroup[];
+  /** 组件尺寸，默认 normal / Component size, defaults to normal */
   size?: string;
+  /** 初始颜色 / Initial color */
   defaultColor?: string;
-  isClickOutside?: boolean;
+  /** 点击组件外部是否关闭面板，默认 true；可传函数按点击目标决定 / Close on outside click, defaults to true; a function decides per target */
+  isClickOutside?: boolean | ((event: Event) => boolean);
+  /** 色相条方向，默认 vertical / Hue bar direction, defaults to vertical */
   hueDirection?: string;
+  /** 透明度条方向，默认 vertical / Alpha bar direction, defaults to vertical */
   alphaDirection?: string;
+  /** 清空按钮文字，默认「清空」 / Clear button text, defaults to 清空 */
   clearText?: string | HTMLElement;
+  /** 确定按钮文字，默认「确定」 / Confirm button text, defaults to 确定 */
   sureText?: string | HTMLElement;
-  // clearText / sureText 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容）
+  /** clearText / sureText 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容）/ Parse clearText and sureText as HTML when they are strings (XSS risk, trusted content only) */
   clearTextHtml?: boolean;
+  /** 同 clearTextHtml，作用于 sureText / Same as clearTextHtml, applied to sureText */
   sureTextHtml?: boolean;
+  /** 面板开合动画名，默认 default / Open and close animation name, defaults to default */
   togglePickerAnimation?: string;
+  /** 动画时长（ms），默认 200 / Animation duration in ms, defaults to 200 */
   pickerAnimationTime?: number;
+  /** 界面语言，默认 zh-CN / UI locale, defaults to zh-CN */
+  locale?: Locale;
+  /** 全局文案覆盖，逐项优先于内置字典 / Global copy overrides, each item wins over the built-in dictionary */
+  messages?: MessageOverrides;
+  /** 面板是否自动选择方位，默认 false / Let the panel choose its own placement, defaults to false */
   autoPanelPosition?: boolean;
+  /** 面板挂载的父元素，可传选择器 / Parent for the panel, selector or DOM node */
   appendTo?: string | HTMLElement;
+  /** 自动定位的边界，可传选择器；null 表示视口 / Boundary for auto placement, selector or DOM node; null means the viewport */
   boundary?: string | HTMLElement | null;
+  /** 类名前缀，默认 ew- / Class name prefix, defaults to ew- */
   prefix?: string;
+  /** 面板尺寸档位 / Panel size preset */
   panelMode?: PanelMode;
+  /** 首选方位，默认 bottom / Preferred placement, defaults to bottom */
   panelPlacement?: 'top-start' | 'top' | 'top-end' | 'left-start' | 'left' | 'left-end' | 'right-start' | 'right' | 'right-end' | 'bottom-start' | 'bottom' | 'bottom-end';
+  /** 点击确定时触发 / Fires when the confirm button is pressed
+   * @param color 当前颜色 / current color
+   * @param instance 选择器实例 / picker instance
+   */
   sure?: Function;
+  /** 点击清空时触发 / Fires when the clear button is pressed
+   * @param instance 选择器实例 / picker instance
+   */
   clear?: Function;
+  /** 面板开合时触发 / Fires when the panel opens or closes
+   * @param open 是否打开 / whether the panel is open
+   */
   togglePicker?: Function;
+  /** 颜色变化时触发 / Fires when the color changes
+   * @param color 当前颜色 / current color
+   */
   changeColor?: Function;
+  /** 一次交互结束时触发（拖拽结束 / 输入提交 / 色板点击 / 确定按钮）
+   * Fires once an interaction ends (drag end, input commit, swatch click, confirm button)
+   * @param color 当前颜色 / current color
+   */
+  changeCompleteColor?: Function;
+  /** 允许插件扩展自定义选项 / Extra options contributed by plugins */
   [key: string]: any;
 }
 
@@ -56,8 +115,7 @@ export const defaultConfig: Omit<ewColorPickerOptions, "el"> = {
   isClickOutside: true,
   hueDirection: "vertical",
   alphaDirection: "vertical",
-  clearText: "清空",
-  sureText: "确定",
+  locale: DEFAULT_LOCALE,
   togglePickerAnimation: "default",
   pickerAnimationTime: 200,
   autoPanelPosition: false,
@@ -69,19 +127,24 @@ export const defaultConfig: Omit<ewColorPickerOptions, "el"> = {
   clear: () => {},
   togglePicker: () => {},
   changeColor: () => {},
+  changeCompleteColor: () => {},
 };
 
+/** 预留的自定义选项扩展点 / Extension point for custom options */
 export interface ewColorPickerCustomOptions {}
 export class CustomOptions {}
+/** 挂载后的容器元素 / Mounted container element */
 export interface ewColorPickerMountedElement extends HTMLElement {
   isEwColorPickerContainer?: boolean;
 }
+/** 合并后的最终选项 / Fully merged options */
 export interface ewColorPickerMergeOptionsData
   extends Omit<ewColorPickerOptions, "el">,
     ewColorPickerCustomOptions {
   el: ewColorPickerMountedElement;
 }
 
+/** 插件绑定时可用的选项 / Options available when a plugin binds */
 export interface ewColorPickerBindPluginOptions {
   [k: string]: any;
 }

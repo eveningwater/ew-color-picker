@@ -19,6 +19,7 @@ export {
 export type { PanelMode } from "./const";
 export * from "./env";
 export * from "./base";
+export * from "./i18n";
 
 export * from "./enum";
 export * from "./event";

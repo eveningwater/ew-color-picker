@@ -1,10 +1,8 @@
 import ewColorPicker, { HsvaColor } from "@ew-color-picker/core";
 import {
   on,
-  setStyle,
   addClass,
   removeClass,
-  hasClass,
   isFunction,
   isArray,
   insertNode,
@@ -20,14 +18,15 @@ import {
   colorToRgba,
   colorRgbaToHsva,
   getPrefix,
+  translateWith,
 } from "@ew-color-picker/utils";
 import { ewColorPickerOptions } from "@ew-color-picker/core";
 
 export interface ButtonOptions {
-  // 字符串按纯文本渲染；传 HTMLElement 可插入图标等节点
+  /** 字符串按纯文本渲染；传 HTMLElement 可插入图标等节点 / Strings render as plain text; pass an HTMLElement to embed icons or other nodes */
   clearText?: string | HTMLElement;
   sureText?: string | HTMLElement;
-  // 对应文案为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容）
+  /** 对应文案为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容）/ Parse the matching text as HTML when it is a string (XSS risk, trusted content only) */
   clearTextHtml?: boolean;
   sureTextHtml?: boolean;
   clear?: Function;
@@ -143,13 +142,24 @@ export default class ewColorPickerButtonPlugin {
     }
 
     if (changedKeys.includes("clearText")) {
-      this.setClearText(this.options.clearText || "清空");
+      this.setClearText(this.options.clearText || translateWith(this.ewColorPicker, "common.clear"));
     }
     if (changedKeys.includes("sureText")) {
-      this.setSureText(this.options.sureText || "确认");
+      this.setSureText(this.options.sureText || translateWith(this.ewColorPicker, "common.sure"));
     }
     if (changedKeys.includes("disabled")) {
       this.setDisabled(this.options.disabled === true);
+    }
+    // 语言变化时按钮文案跟着字典走 / Refresh button copy when the locale or messages change
+    if (changedKeys.includes("locale") || changedKeys.includes("messages")) {
+      this.setClearText(
+        this.options.clearText ||
+          translateWith(this.ewColorPicker, "common.clear")
+      );
+      this.setSureText(
+        this.options.sureText ||
+          translateWith(this.ewColorPicker, "common.sure")
+      );
     }
   }
 
@@ -199,7 +209,9 @@ export default class ewColorPickerButtonPlugin {
     if (this.hasClear) {
       this.clearButton = create<HTMLButtonElement>('button');
       addClass(this.clearButton, `${this.prefix}color-picker-clear-btn ${this.prefix}color-picker-drop-btn`);
-      this.setClearText(this.options.clearText || '清空');
+      this.setClearText(
+        this.options.clearText || translateWith(this.ewColorPicker, "common.clear")
+      );
       insertNode(btnGroup, this.clearButton);
     }
     
@@ -207,7 +219,9 @@ export default class ewColorPickerButtonPlugin {
     if (this.hasSure) {
       this.sureButton = create<HTMLButtonElement>('button');
       addClass(this.sureButton, `${this.prefix}color-picker-sure-btn ${this.prefix}color-picker-drop-btn`);
-      this.setSureText(this.options.sureText || '确认');
+      this.setSureText(
+        this.options.sureText || translateWith(this.ewColorPicker, "common.sure")
+      );
       insertNode(btnGroup, this.sureButton);
     }
     
@@ -279,6 +293,11 @@ export default class ewColorPickerButtonPlugin {
     // 触发事件
     this.ewColorPicker.trigger('sure', this.ewColorPicker.currentColor, this.ewColorPicker);
     
+    // 确定按钮是一次显式提交，触发 changeComplete
+    if (isFunction(this.ewColorPicker.commitColor)) {
+      this.ewColorPicker.commitColor();
+    }
+
     // 隐藏面板
     this.ewColorPicker.hidePanel();
   }

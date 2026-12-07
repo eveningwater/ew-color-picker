@@ -12,6 +12,7 @@
         .item { margin-bottom: 24px; padding: 15px; border: 1px solid #e8e8e8; border-radius: 6px; }
         .title { font-weight: 600; margin-bottom: 10px; }
         .result { margin-top: 10px; padding: 8px; background: #f8f9fa; border-radius: 4px; font-family: monospace; font-size: 13px; }
+        .hint { color: #999; font-size: 12px; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -31,6 +32,18 @@
             <div class="title">3. rgba 颜色（配合透明度滑杆）</div>
             <div id="picker3"></div>
             <div class="result" id="result3">颜色: 无</div>
+        </div>
+        <div class="item">
+            <div class="title">4. 分组 + 搜索 + 单色 label（predefineSearch）</div>
+            <div id="picker4"></div>
+            <div class="result" id="result4">颜色: 无</div>
+            <div class="hint">分组通过 colors 数组声明，limit 控制折叠条数，label 会作为悬停提示；predefineSearch 在顶部渲染搜索框，同时匹配 hex 前缀与 label。</div>
+        </div>
+        <div class="item">
+            <div class="title">5. 最近使用（recentColors + changeComplete）</div>
+            <div id="picker5"></div>
+            <div class="result" id="result5">颜色: 无</div>
+            <div class="hint">拖拽结束 / 输入提交 / 色板点击 / 确定按钮时各触发一次 changeComplete，最近使用按该时机写入 localStorage，去重后置顶。</div>
         </div>
     </div>
     <script type="module">
@@ -58,6 +71,52 @@
             predefineColor: ['rgba(255,77,79,0.8)', 'rgba(24,144,255,0.5)', 'rgba(82,196,26,1)']
         });
         p3.on('change', c => document.getElementById('result3').textContent = '颜色: ' + c);
+
+        // 分组写法：label 作为分组标题，单色 label 作为悬停提示
+        const p4 = new ewColorPicker({
+            el: '#picker4',
+            defaultColor: '#2563eb',
+            predefineSearch: true,
+            predefineColor: [
+                {
+                    label: '品牌色',
+                    limit: 4,
+                    colors: [
+                        { color: '#2563eb', label: '主品牌蓝' },
+                        { color: '#1d4ed8', label: '深品牌蓝' },
+                        { color: '#60a5fa', label: '浅品牌蓝' },
+                        { color: '#93c5fd', label: '更浅品牌蓝' },
+                        { color: '#dbeafe', label: '品牌蓝背景' },
+                        { color: '#eff6ff', label: '品牌蓝浅底' }
+                    ]
+                },
+                {
+                    label: '语义色',
+                    colors: [
+                        { color: '#16a34a', label: '成功' },
+                        { color: '#f59e0b', label: '警告' },
+                        { color: '#dc2626', label: '错误' },
+                        { color: '#64748b', label: '禁用' }
+                    ]
+                }
+            ]
+        });
+        p4.on('change', c => document.getElementById('result4').textContent = '颜色: ' + c);
+        p4.on('changeComplete', c => console.log('p4 changeComplete:', c));
+
+        // 最近使用：commit 时写入，SSR 与隐私模式下自动降级
+        const p5 = new ewColorPicker({
+            el: '#picker5',
+            defaultColor: '#111827',
+            recentColors: 6,
+            storageKey: 'ewcp-predefine-demo-recent',
+            predefineSearch: true,
+            predefineColor: ['#111827', '#ef4444', '#22c55e', '#3b82f6', '#a855f7']
+        });
+        p5.on('change', c => document.getElementById('result5').textContent = '颜色: ' + c);
+        p5.on('changeComplete', c => {
+            document.getElementById('result5').textContent = 'changeComplete: ' + c;
+        });
     </script>
 </body>
 </html>

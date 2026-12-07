@@ -15,6 +15,7 @@ import {
   off,
   removeElement,
   getPrefix,
+  translateWith,
 } from "@ew-color-picker/utils";
 import { 
   colorToRgba, 
@@ -30,10 +31,12 @@ import { InputNumber } from "@ew-color-picker/input-number";
 // 颜色模式类型 - 只支持三种模式
 export type ColorMode = 'hex' | 'rgb' | 'hsl';
 
+/** 颜色模式插件选项 / Color mode plugin options */
 export interface ColorModeOptions {
   defaultMode?: ColorMode;
   changeMode?: Function;
-  showColorMode?: boolean; // 是否显示颜色模式切换器
+  /** 是否显示颜色模式切换器 / Whether to render the color mode switcher */
+  showColorMode?: boolean;
 }
 
 export default class ewColorPickerColorModePlugin {
@@ -218,7 +221,7 @@ export default class ewColorPickerColorModePlugin {
     addClass(this.upButton, `${p}color-picker-mode-up-btn`);
     setAttr(this.upButton, {
       type: 'button',
-      title: '上一个模式'
+      title: translateWith(this.ewColorPicker, 'colorMode.prev')
     });
     this.upButton.innerHTML = upArrowIcon('', 16, p);
 
@@ -231,7 +234,7 @@ export default class ewColorPickerColorModePlugin {
     addClass(this.downButton, `${p}color-picker-mode-down-btn`);
     setAttr(this.downButton, {
       type: 'button',
-      title: '下一个模式'
+      title: translateWith(this.ewColorPicker, 'colorMode.next')
     });
     this.downButton.innerHTML = downArrowIcon('', 16, p);
 
@@ -628,6 +631,8 @@ export default class ewColorPickerColorModePlugin {
     if (this.alphaPlugin && this.alphaPlugin.updateAlphaThumbPosition) {
       this.alphaPlugin.updateAlphaThumbPosition(a);
     }
+
+    this.commitColor(color);
   }
 
   updateColorFromHslInputs() {
@@ -658,6 +663,15 @@ export default class ewColorPickerColorModePlugin {
     // 确保 alpha 滑块位置同步更新
     if (this.alphaPlugin && this.alphaPlugin.updateAlphaThumbPosition) {
       this.alphaPlugin.updateAlphaThumbPosition(a);
+    }
+
+    this.commitColor(color);
+  }
+
+  // 输入提交后由 core 统一触发 changeComplete
+  private commitColor(color: string) {
+    if (isFunction(this.ewColorPicker.commitColor)) {
+      this.ewColorPicker.commitColor(color);
     }
   }
 
@@ -710,7 +724,7 @@ export default class ewColorPickerColorModePlugin {
     setAttr(input, {
       type: 'text',
       name: `${p}color-picker-input`,
-      placeholder: '请输入颜色值'
+      placeholder: translateWith(this.ewColorPicker, 'input.placeholder')
     });
 
     // 插入到容器中
@@ -781,6 +795,7 @@ export default class ewColorPickerColorModePlugin {
         this.ewColorPicker.setColor(value);
         // 同步更新其他插件的状态
         this.syncOtherPlugins(value);
+        this.commitColor(value);
       }
     };
     
@@ -796,6 +811,7 @@ export default class ewColorPickerColorModePlugin {
           this.ewColorPicker.setColor(value);
           // 同步更新其他插件的状态
           this.syncOtherPlugins(value);
+          this.commitColor(value);
         }
       }
     };

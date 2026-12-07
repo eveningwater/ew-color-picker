@@ -17,7 +17,7 @@ export const colorRegHSL =
 export const colorRegHSLA =
   /^[hH][Ss][Ll][Aa][\(]([\\s]*(2[0-9][0-9]|360｜3[0-5][0-9]|[01]?[0-9][0-9]?)[\\s]*,)([\\s]*((100|[0-9][0-9]?)%|0)[\\s]*,){2}([\\s]*(1|1.0|0|0?.[0-9]{1,2})[\\s]*)[\)]$/;
 
-// 颜色接口定义
+/** HSVA 颜色对象 / HSVA color object */
 export interface HsvaColor {
   h: number;
   s: number;
@@ -25,6 +25,7 @@ export interface HsvaColor {
   a: number;
 }
 
+/** HSLA 颜色对象 / HSLA color object */
 export interface HslaColor {
   h: number;
   s: number;
@@ -32,6 +33,7 @@ export interface HslaColor {
   a: number;
 }
 
+/** RGBA 颜色对象 / RGBA color object */
 export interface RgbaColor {
   r: number;
   g: number;
@@ -40,9 +42,9 @@ export interface RgbaColor {
 }
 
 /**
- * hex to rgba
- * @param {*} hex
- * @param {*} alpha
+ * 十六进制转 rgba / Convert hex to rgba
+ * @param hex 十六进制颜色值 / hex color string
+ * @param alpha 透明度，默认 1 / alpha, defaults to 1
  */
 export function colorHexToRgba(hex: string, alpha: number = 1): string {
   let a = alpha || 1;
@@ -71,8 +73,8 @@ export function colorHexToRgba(hex: string, alpha: number = 1): string {
   }
 }
 /**
- * rgba to hex
- * @param {*} rgba
+ * rgba 转十六进制 / Convert rgba to hex
+ * @param rgba rgba 颜色字符串 / rgba color string
  */
 export function colorRgbaToHex(rgba: string): string {
   const hexObject: Record<number, string> = {
@@ -107,9 +109,9 @@ export function colorRgbaToHex(rgba: string): string {
   return rgba;
 }
 /**
- * hsva to rgba
- * @param {*} hsva
- * @param {*} alpha
+ * hsva 转 rgba / Convert hsva to rgba
+ * @param hsva hsva 颜色对象 / hsva color object
+ * @param alpha 透明度，传入时覆盖 hsva.a / optional alpha override
  */
 export function colorHsvaToRgba(hsva: HsvaColor, alpha?: number): string {
   let r,
@@ -162,9 +164,9 @@ export function colorHsvaToRgba(hsva: HsvaColor, alpha?: number): string {
   return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${a})`;
 }
 /**
- * hsla to rgba
- * 换算公式:https://zh.wikipedia.org/wiki/HSL%E5%92%8CHSV%E8%89%B2%E5%BD%A9%E7%A9%BA%E9%97%B4#%E4%BB%8EHSL%E5%88%B0RGB%E7%9A%84%E8%BD%AC%E6%8D%A2
- * @param {*} hsla
+ * hsla 转 rgba / Convert hsla to rgba
+ * 换算公式 / formula: https://zh.wikipedia.org/wiki/HSL%E5%92%8CHSV%E8%89%B2%E5%BD%A9%E7%A9%BA%E9%97%B4#%E4%BB%8EHSL%E5%88%B0RGB%E7%9A%84%E8%BD%AC%E6%8D%A2
+ * @param hsla hsla 颜色对象 / hsla color object
  */
 export function colorHslaToRgba(hsla: HslaColor): string {
   let h = hsla.h,
@@ -195,9 +197,9 @@ export function colorHslaToRgba(hsla: HslaColor): string {
   return `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${a})`;
 }
 /**
- * rgba to hsla
- * 换算公式:https://zh.wikipedia.org/wiki/HSL%E5%92%8CHSV%E8%89%B2%E5%BD%A9%E7%A9%BA%E9%97%B4#%E4%BB%8EHSL%E5%88%B0RGB%E7%9A%84%E8%BD%AC%E6%8D%A2
- * @param {*} rgba
+ * rgba 转 hsla / Convert rgba to hsla
+ * 换算公式 / formula: https://zh.wikipedia.org/wiki/HSL%E5%92%8CHSV%E8%89%B2%E5%BD%A9%E7%A9%BA%E9%97%B4#%E4%BB%8EHSL%E5%88%B0RGB%E7%9A%84%E8%BD%AC%E6%8D%A2
+ * @param rgba rgba 颜色字符串 / rgba color string
  */
 export function colorRgbaToHsla(rgba: string): { colorStr: string; colorObj: HslaColor } {
   const rgbaArr = rgba
@@ -254,8 +256,9 @@ export function colorRgbaToHsla(rgba: string): { colorStr: string; colorObj: Hsl
   };
 }
 /**
- * rgba to hsva
- * @param {*} rgba
+ * rgba 转 hsva / Convert rgba to hsva
+ * 兼容 hex、rgb 与颜色关键字输入 / Accepts hex, rgb and color keywords as well
+ * @param rgba rgba 颜色字符串 / rgba color string
  */
 export function colorRgbaToHsva(rgba: string): HsvaColor {
   // 处理 undefined 或 null 值
@@ -358,6 +361,12 @@ const COLOR_KEYWORDS: Record<string, string> = {
   // 可扩展更多
 };
 
+/**
+ * 任意颜色字符串转 rgba / Normalize any color string to rgba
+ * 支持 hex、rgb、rgba 与常见颜色关键字 / Supports hex, rgb, rgba and common color keywords
+ * @param color 颜色字符串 / color string
+ * @returns 统一格式的 rgba 字符串，无法解析时返回空串 / normalized rgba, empty string when unparsable
+ */
 export function colorToRgba(color: string): string {
   // 处理空值
   if (!color || !isString(color)) {
@@ -413,8 +422,8 @@ export function colorToRgba(color: string): string {
   return '';
 }
 /**
- * 判断是否是合格的颜色值
- * @param {*} color
+ * 判断是否是合格的颜色值 / Check whether a string is a valid color
+ * @param color 颜色字符串 / color string
  */
 export function isValidColor(color: string): boolean {
   // https://developer.mozilla.org/zh-CN/docs/Web/CSS/color_value#%E8%89%B2%E5%BD%A9%E5%85%B3%E9%94%AE%E5%AD%97
@@ -477,9 +486,8 @@ export function isValidColor(color: string): boolean {
   }
 }
 /**
- * 判断是否为带 alpha 的颜色
- * @param {*} color
- * @returns
+ * 判断是否为带 alpha 的颜色 / Check whether a color carries alpha
+ * @param color 颜色字符串 / color string
  */
 export function isAlphaColor(color: string): boolean {
   // 允许空格的 rgba/hsla 正则
@@ -493,14 +501,9 @@ export function isAlphaColor(color: string): boolean {
 }
 
 /**
- * 克隆颜色对象
- */
-export function cloneColor(color: HsvaColor): HsvaColor {
-  return { ...color };
-}
-
-/**
- * 获取颜色亮度
+ * 获取颜色亮度 / Get perceived brightness of a color
+ * 权重参考 W3C 亮度公式（0-255）/ Uses the W3C luminance weights, result in 0-255
+ * @param color 颜色字符串 / color string
  */
 export function getColorBrightness(color: string): number {
   const rgba = colorToRgba(color);
@@ -512,7 +515,8 @@ export function getColorBrightness(color: string): number {
 }
 
 /**
- * 判断颜色是否为深色
+ * 判断颜色是否为深色 / Check whether a color is dark
+ * @param color 颜色字符串 / color string
  */
 export function isDarkColor(color: string): boolean {
   return getColorBrightness(color) < 128;
@@ -521,7 +525,11 @@ export function isDarkColor(color: string): boolean {
 // 颜色转换缓存
 const colorCache = new Map<string, any>();
 
-// 带缓存的颜色转换函数
+/**
+ * 带缓存的 rgba 转 hsva / Convert rgba to hsva with a cache
+ * 缓存上限 1000 条，超出后淘汰最早写入的一条 / Evicts the oldest entry once the cache exceeds 1000
+ * @param color rgba 颜色字符串 / rgba color string
+ */
 export function colorRgbaToHsvaWithCache(color: string) {
   if (colorCache.has(color)) {
     return colorCache.get(color);
@@ -541,19 +549,12 @@ export function colorRgbaToHsvaWithCache(color: string) {
   return result;
 }
 
-/**
- * 清除颜色缓存
- */
-export function clearColorCache() {
-  // 清除缓存的实现
-}
-
 // ========== 新增：从 colorMode 包迁移的颜色转换函数 ========== //
 
 /**
- * RGBA 对象转 HEX 字符串
- * @param rgba RGBA 颜色对象
- * @returns HEX 颜色字符串
+ * RGBA 对象转 HEX 字符串 / Convert an RGBA object to a hex string
+ * @param rgba RGBA 颜色对象 / RGBA color object
+ * @returns HEX 颜色字符串 / hex color string
  */
 export function rgbaToHex(rgba: RgbaColor): string {
   const toHex = (n: number) => Math.round(n).toString(16).padStart(2, '0');
@@ -561,11 +562,11 @@ export function rgbaToHex(rgba: RgbaColor): string {
 }
 
 /**
- * RGB 转 HSL
- * @param r 红色值 (0-255)
- * @param g 绿色值 (0-255)
- * @param b 蓝色值 (0-255)
- * @returns HSL 颜色对象
+ * RGB 转 HSL / Convert RGB to HSL
+ * @param r 红色值 / red, 0-255
+ * @param g 绿色值 / green, 0-255
+ * @param b 蓝色值 / blue, 0-255
+ * @returns HSL 颜色对象 / HSL color object
  */
 export function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: number } {
   r /= 255;
@@ -596,9 +597,9 @@ export function rgbToHsl(r: number, g: number, b: number): { h: number; s: numbe
 }
 
 /**
- * 解析 RGBA 字符串为对象
- * @param rgbaString RGBA 字符串，如 "rgba(255, 0, 0, 1)"
- * @returns RGBA 对象或 null
+ * 解析 RGBA 字符串为对象 / Parse an RGBA string into an object
+ * @param rgbaString RGBA 字符串，如 "rgba(255, 0, 0, 1)" / rgba string such as "rgba(255, 0, 0, 1)"
+ * @returns RGBA 对象或 null / RGBA object, or null when unparsable
  */
 export function parseRgbaString(rgbaString: string): RgbaColor | null {
   try {
@@ -620,10 +621,10 @@ export function parseRgbaString(rgbaString: string): RgbaColor | null {
 }
 
 /**
- * 根据背景色亮度返回对比度更高的前景色
- * @param color 背景色
- * @param lightColor 浅色背景下使用的前景色
- * @param darkColor 深色背景下使用的前景色
+ * 根据背景色亮度返回对比度更高的前景色 / Pick a foreground color with better contrast
+ * @param color 背景色 / background color
+ * @param lightColor 浅色背景下使用的前景色 / foreground used on light backgrounds
+ * @param darkColor 深色背景下使用的前景色 / foreground used on dark backgrounds
  */
 export function getContrastColor(
   color?: string,
@@ -654,7 +655,9 @@ export function getContrastColor(
 }
 
 /**
- * 严格校验颜色字符串是否为标准格式（hex、rgb、rgba、hsl、hsla、transparent）
+ * 严格校验颜色字符串是否为标准格式 / Strictly validate a color string
+ * 仅接受 hex、rgb、rgba、hsl、hsla、transparent / Accepts hex, rgb, rgba, hsl, hsla and transparent only
+ * @param color 颜色字符串 / color string
  */
 export function isStrictColorFormat(color: string): boolean {
   if (!color || !isString(color)) return false;

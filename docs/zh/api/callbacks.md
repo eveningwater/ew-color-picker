@@ -28,6 +28,25 @@ new ewColorPicker({
 
 执行顺序：`trigger('change', color)` → `options.changeColor(color)`。
 
+### changeCompleteColor
+
+一次改色交互结束时调用，由 `core.commitColor()` 在触发 `changeComplete` 事件之后执行。
+
+```ts
+new ewColorPicker({
+  el: '#picker',
+  changeCompleteColor(color: string) {
+    console.log('一次交互结束：', color)
+  },
+})
+```
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `color` | `string` | 结束时的颜色字符串 |
+
+与 `changeColor` 的区别：`changeColor` 每帧都会触发（拖拽过程中持续执行），`changeCompleteColor` 只在拖拽结束、输入提交、色板点击、确定按钮时各触发一次，适合做自动保存。
+
 ### sure
 
 点击“确定”时调用，由 Button 插件在触发 `sure` 事件之前调用。

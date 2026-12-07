@@ -246,6 +246,58 @@ test('小视口限高后渐变与底部操作区仍可通过滚动到达', async
   await expect(hexInput).toBeFocused()
 })
 
+test('面板打开后缩小窗口会重新定位并启用滚动', async ({ page }) => {
+  // 大窗口打开时面板完整；缩小窗口后必须按新视口重算，否则停在原坐标被挤出视口
+  await gotoFixture(page, 1280, 900)
+  await placePicker(page, 500, 200)
+  await openPicker(page)
+
+  const before = await page.locator(PANEL).evaluate((el) => ({
+    maxHeight: el.style.maxHeight,
+    clientHeight: el.clientHeight,
+  }))
+  expect(before.maxHeight).toBe('')
+
+  await page.setViewportSize({ width: 640, height: 480 })
+  // 等 resize 后的重定位完成（maxHeight 被写入），固定等待会偶发失败
+  await page.waitForFunction(
+    (selector) => {
+      const el = document.querySelector(selector) as HTMLElement | null
+      return Boolean(el && el.style.maxHeight)
+    },
+    PANEL,
+    { timeout: 3000 }
+  )
+
+  const box = await rect(page, BOX)
+  const panel = await rect(page, PANEL)
+  expect(overlapArea(panel, box)).toBe(0)
+  expect(panel.y).toBeGreaterThanOrEqual(7)
+  expect(panel.y + panel.height).toBeLessThanOrEqual(480 - 8 + 1)
+
+  const after = await page.locator(PANEL).evaluate((el) => ({
+    maxHeight: el.style.maxHeight,
+    overflowY: el.style.overflowY,
+    scrollHeight: el.scrollHeight,
+    clientHeight: el.clientHeight,
+  }))
+  expect(after.overflowY).toBe('auto')
+  expect(after.maxHeight).not.toBe('')
+  expect(after.scrollHeight).toBeGreaterThan(after.clientHeight)
+
+  // 窗口放大回去应恢复完整高度，不残留限高
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.waitForFunction(
+    (selector) => {
+      const el = document.querySelector(selector) as HTMLElement | null
+      return Boolean(el && !el.style.maxHeight)
+    },
+    PANEL,
+    { timeout: 3000 }
+  )
+  expect(await page.locator(PANEL).evaluate((el) => el.style.maxHeight)).toBe('')
+})
+
 test('打开带渐变的取色面板不产生横向滚动条', async ({ page }) => {
   await gotoFixture(page, 1024, 919)
   await openPicker(page)

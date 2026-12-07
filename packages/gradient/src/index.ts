@@ -22,6 +22,7 @@ import {
   colorToRgba,
   clamp,
   ApplyOrder,
+  translateWith,
 } from "@ew-color-picker/utils";
 import { Select } from "@ew-color-picker/select";
 import type { SelectOptions } from "@ew-color-picker/select";
@@ -50,21 +51,21 @@ export { parseGradient, serializeGradient } from "./parse";
 export { interpolateStops, resolveGradientPositions } from "./interpolate";
 
 export interface GradientPluginOptions {
-  /** 默认 false；传 gradient / gradientStops 或显式 true 时渲染 */
+  /** 默认 false；传 gradient / gradientStops 或显式 true 时渲染 / Defaults to false; renders when gradient or gradientStops is set, or when explicitly true */
   showGradient?: boolean;
-  /** 初始渐变，CSS 字符串或结构化数据 */
+  /** 初始渐变，CSS 字符串或结构化数据 / Initial gradient, a CSS string or structured data */
   gradient?: string | GradientValue;
   gradientType?: GradientType;
   gradientRepeating?: boolean;
   gradientStops?: Array<string | GradientStop>;
-  /** 线性渐变的初始角度（度） */
+  /** 线性渐变的初始角度（度）/ Initial angle of a linear gradient, in degrees */
   gradientAngle?: number;
   gradientInterpolation?: string | null;
-  /** 默认 2 */
+  /** 默认 2 / Defaults to 2 */
   minGradientStops?: number;
-  /** 默认 8 */
+  /** 默认 8 / Defaults to 8 */
   maxGradientStops?: number;
-  /** 默认 true，主面板改色时写回当前选中的 stop */
+  /** 默认 true，主面板改色时写回当前选中的 stop / Defaults to true; writes panel edits back to the selected stop */
   syncStopsOnChange?: boolean;
   gradientChange?: (css: string, value: GradientValue) => void;
 }
@@ -370,6 +371,11 @@ export default class ewColorPickerGradientPlugin {
     return row;
   }
 
+  // 文案翻译：实例缺失时回退内置字典 / Resolve copy, falling back to the built-in dictionary
+  private translate(key: string): string {
+    return translateWith(this.ewColorPicker, key);
+  }
+
   private createLabel(text: string): HTMLSpanElement {
     const label = create<HTMLSpanElement>("span");
     addClass(label, `${this.prefix}gradient-label`);
@@ -390,6 +396,10 @@ export default class ewColorPickerGradientPlugin {
       prefix: this.prefix,
       size: "small",
       clearable: false,
+      // 让下拉的空态 / 加载态文案跟随选择器语言
+      // Keep select empty and loading copy in sync with the picker locale
+      locale: this.ewColorPicker?.options?.locale,
+      messages: this.ewColorPicker?.options?.messages,
       ...options,
     });
     this.selects.push(select);
@@ -536,7 +546,7 @@ export default class ewColorPickerGradientPlugin {
   private buildTypeRow(container: HTMLElement) {
     const p = this.prefix;
     const row = this.createRow(`${p}gradient-row-type`);
-    insertNode(row, this.createLabel("类型"));
+    insertNode(row, this.createLabel(this.translate("gradient.type")));
 
     const selectWrap = create<HTMLDivElement>("div");
     addClass(selectWrap, `${p}gradient-select`);
@@ -569,7 +579,14 @@ export default class ewColorPickerGradientPlugin {
 
     if (this.value.type !== "radial") {
       const isConic = this.value.type === "conic";
-      insertNode(row, this.createLabel(isConic ? "起始角" : "角度"));
+      insertNode(
+        row,
+        this.createLabel(
+          this.translate(
+            isConic ? "gradient.startAngle" : "gradient.angle"
+          )
+        )
+      );
       this.angleInput = this.createNumber({
         value: angleToDegrees(
           isConic ? this.value.conicFrom : this.value.angle
@@ -598,7 +615,7 @@ export default class ewColorPickerGradientPlugin {
     const p = this.prefix;
     const row = this.createRow(`${p}gradient-row-radial`);
 
-    insertNode(row, this.createLabel("形状"));
+    insertNode(row, this.createLabel(this.translate("gradient.shape")));
     const shapeWrap = create<HTMLDivElement>("div");
     addClass(shapeWrap, `${p}gradient-select`);
     const shapeSelect = this.createSelect({
@@ -615,7 +632,7 @@ export default class ewColorPickerGradientPlugin {
     insertNode(shapeWrap, shapeSelect.getElement());
     insertNode(row, shapeWrap);
 
-    insertNode(row, this.createLabel("尺寸"));
+    insertNode(row, this.createLabel(this.translate("gradient.size")));
     const sizeWrap = create<HTMLDivElement>("div");
     addClass(sizeWrap, `${p}gradient-select`);
     const sizeKeywords = [
@@ -645,7 +662,7 @@ export default class ewColorPickerGradientPlugin {
     addClass(sizeInput, `${p}gradient-text`);
     setAttr(sizeInput, {
       type: "text",
-      placeholder: "自定义尺寸",
+      placeholder: this.translate("gradient.customSize"),
     });
     sizeInput.value = sizeKeywords.includes(this.value.radialSize)
       ? ""
@@ -664,7 +681,7 @@ export default class ewColorPickerGradientPlugin {
   private buildPositionRow(container: HTMLElement) {
     const p = this.prefix;
     const row = this.createRow(`${p}gradient-row-position`);
-    insertNode(row, this.createLabel("位置"));
+    insertNode(row, this.createLabel(this.translate("gradient.position")));
 
     this.atXInput = this.createNumber({
       value: this.value.position.x,
@@ -698,7 +715,10 @@ export default class ewColorPickerGradientPlugin {
   private buildInterpolationRow(container: HTMLElement) {
     const p = this.prefix;
     const row = this.createRow(`${p}gradient-row-interp`);
-    insertNode(row, this.createLabel("插值"));
+    insertNode(
+      row,
+      this.createLabel(this.translate("gradient.interpolation"))
+    );
 
     const wrap = create<HTMLDivElement>("div");
     addClass(wrap, `${p}gradient-select`);
@@ -729,7 +749,7 @@ export default class ewColorPickerGradientPlugin {
   private buildStopRow(container: HTMLElement) {
     const p = this.prefix;
     const row = this.createRow(`${p}gradient-row-stop`);
-    insertNode(row, this.createLabel("停靠点"));
+    insertNode(row, this.createLabel(this.translate("gradient.stops")));
 
     const stop = this.value.stops[this.selectedIndex];
     const primary = this.getResolvedPositions()[this.selectedIndex] ?? 0;
@@ -774,13 +794,15 @@ export default class ewColorPickerGradientPlugin {
     });
     insertNode(row, this.pos2Input.getElement());
 
-    const removeBtn = this.createButton("删除");
+    const removeBtn = this.createButton(
+      this.translate("gradient.remove")
+    );
     on(removeBtn, "click", () => {
       this.removeStopInternal(this.selectedIndex);
     });
     insertNode(row, removeBtn);
 
-    const addBtn = this.createButton("新增");
+    const addBtn = this.createButton(this.translate("gradient.add"));
     on(addBtn, "click", () => {
       this.addStopInternal(
         interpolateStops(
@@ -946,6 +968,28 @@ export default class ewColorPickerGradientPlugin {
       Math.max(this.value.stops.length - 1, 0)
     );
     this.render();
+  }
+
+  /**
+   * 套用预设渐变并通知变更，供色板预设等外部入口调用。
+   * Apply a preset gradient and notify the change; used by external entries such as swatch presets.
+   * @param input 渐变 CSS 字符串或结构化数据 / Gradient CSS string or structured data
+   */
+  public applyPreset(input: string | Partial<GradientValue>) {
+    this.setGradient(input);
+    // 预设套用后选中第一个停靠点，把主面板色值同步过去，否则 HSV / 输入框仍是旧色
+    // Select the first stop after applying a preset so the main panel color follows it
+    this.selectStop(0);
+    this.commitPresetColor();
+    this.emitChange();
+  }
+
+  // 预设是一次完整操作，提交一次 changeComplete 供最近使用 / 自动保存使用
+  // A preset is one complete operation, so commit a single changeComplete
+  private commitPresetColor() {
+    const core = this.ewColorPicker;
+    if (!core || !isFunction(core.commitColor)) return;
+    core.commitColor();
   }
 
   public setStops(stops: Array<string | GradientStop>) {

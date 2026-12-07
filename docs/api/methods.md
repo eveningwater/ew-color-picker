@@ -126,6 +126,33 @@ The only supported way to change color:
 
 Does nothing special for empty strings: `setColor('')` clears `currentColor` and emits `change('')`.
 
+### commitColor
+
+```ts
+commitColor(color?: string): void
+```
+
+Ends one interaction and emits `changeComplete` / `changeCompleteColor` exactly once. Plugins call it on drag end, input commit, swatch click and the confirm button. Empty colors are ignored.
+
+```ts
+picker.setColor('rgba(99, 102, 241, 1)')
+picker.commitColor()
+```
+
+### t
+
+```ts
+t(key: string, params?: Record<string, string | number>): string
+```
+
+Resolves UI copy through the shared dictionary with the current `locale` and `messages`. Missing keys fall back to Chinese; the translator is rebuilt when `locale` or `messages` change.
+
+```ts
+picker.t('common.clear')                  // '清空' with locale: zh-CN
+picker.t('common.clear')                  // 'Clear' with locale: en-US
+picker.t('predefine.expand', { count: 6 }) // '展开（6）'
+```
+
 ### getColor
 
 ```ts

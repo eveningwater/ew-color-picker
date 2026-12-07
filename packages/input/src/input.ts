@@ -5,7 +5,6 @@ import {
   addClass,
   removeClass,
   setAttr,
-  setContent,
   removeElement,
   insertNode,
   extend,
@@ -53,23 +52,23 @@ export interface InputComponentOptions {
   readonly?: boolean;
   size?: "small" | "default" | "large";
   type?: "text" | "password" | "number" | "search";
-  // 表单提交相关
+  /** 表单提交相关 / Form submission attributes */
   name?: string;
   required?: boolean;
   autocomplete?: string;
   maxLength?: number;
   minLength?: number;
   pattern?: string;
-  // 悬停/聚焦时显示清除按钮，清空后触发 onChange('')
+  /** 悬停/聚焦时显示清除按钮，清空后触发 onChange('') / Shows a clear button on hover or focus and emits onChange('') when cleared */
   clearable?: boolean;
   prefix?: string;
-  // 追加到根节点的类名，不替换组件内部类名
+  /** 追加到根节点的类名，不替换组件内部类名 / Extra classes for the root node; internal classes are kept */
   className?: string | string[];
-  // 透传到内部 input
+  /** 透传到内部 input / Forwarded to the inner input element */
   attrs?: AttrRecord;
-  // 每次键入触发
+  /** 每次键入触发 / Fires on every keystroke */
   onInput?: (value: string, event?: Event) => void;
-  // 值变化回调（保持既有语义：输入时触发）
+  /** 值变化回调（保持既有语义：输入时触发）/ Value change callback, kept as firing on input */
   onChange?: (value: string, event?: Event) => void;
   onFocus?: (value: string, event?: FocusEvent) => void;
   onBlur?: (value: string, event?: FocusEvent) => void;
@@ -77,8 +76,9 @@ export interface InputComponentOptions {
 }
 
 /**
- * 可独立使用的文本输入框。
- * 颜色选择器里的 Input 插件仍负责颜色校验与同步，这里是通用输入框。
+ * 可独立使用的文本输入框 / Standalone text input
+ * 颜色选择器里的 Input 插件仍负责颜色校验与同步，这里是通用输入框
+ * The Input plugin inside the picker still owns color validation, this is a generic input
  */
 export default class Input {
   private options: InputComponentOptions;

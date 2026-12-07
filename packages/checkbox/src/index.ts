@@ -4,7 +4,7 @@ import type { CheckboxOptions } from "./checkbox";
 import ewColorPicker from "@ew-color-picker/core";
 
 export interface CheckboxPluginOptions {
-  // 默认 true，仅在提供了 checkboxLabel 时才渲染
+  /** 默认 true，仅在提供了 checkboxLabel 时才渲染 / Defaults to true; renders only when checkboxLabel is provided */
   showCheckbox?: boolean;
   checkboxLabel?: string;
   checkboxChecked?: boolean;

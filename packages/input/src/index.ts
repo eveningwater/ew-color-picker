@@ -1,7 +1,6 @@
 import ewColorPicker from "@ew-color-picker/core";
 import {
   on,
-  setStyle,
   addClass,
   removeClass,
   hasClass,
@@ -18,6 +17,7 @@ import {
   off,
   removeElement,
   getPrefix,
+  translateWith,
 } from "@ew-color-picker/utils";
 import { 
   colorRgbaToHsva, 
@@ -30,6 +30,7 @@ import {
 } from "@ew-color-picker/utils";
 import { ewColorPickerOptions } from "@ew-color-picker/core";
 
+/** 输入框插件选项 / Input plugin options */
 export interface InputOptions {
   disabled?: boolean;
   changeColor?: Function;
@@ -121,6 +122,16 @@ export default class ewColorPickerInputPlugin {
     if (changedKeys.includes("disabled")) {
       this.setDisabled(this.options.disabled === true);
     }
+    // 语言变化时同步占位符 / Keep the placeholder in sync with the locale
+    if (
+      (changedKeys.includes("locale") || changedKeys.includes("messages")) &&
+      this.input
+    ) {
+      this.input.placeholder = translateWith(
+        this.ewColorPicker,
+        "input.placeholder"
+      );
+    }
   }
 
   run() {
@@ -174,7 +185,7 @@ export default class ewColorPickerInputPlugin {
         setAttr(this.input, {
           type: 'text',
           name: `${this.prefix}color-picker-input`,
-          placeholder: '请输入颜色值'
+          placeholder: translateWith(this.ewColorPicker, "input.placeholder")
         });
         
         // 组装DOM结构
@@ -256,6 +267,11 @@ export default class ewColorPickerInputPlugin {
     // 触发颜色改变回调
     if (isFunction(this.options.changeColor)) {
       this.options.changeColor?.(rgbaColor);
+    }
+
+    // 输入提交：一次交互只提交一次
+    if (isFunction(this.ewColorPicker.commitColor)) {
+      this.ewColorPicker.commitColor(rgbaColor);
     }
   }
 

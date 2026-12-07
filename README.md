@@ -11,7 +11,7 @@
 
 Event-driven, plugin-based modern color picker. The core only keeps color state and an event bus — all UI is assembled from plugins that can be composed, replaced, or extended.
 
-**[Playground — 25 editable examples →](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[Live demo](https://eveningwater.github.io/ew-color-picker/examples/demo)** · **[Documentation](https://eveningwater.github.io/ew-color-picker/)**
+**[Playground — 32 editable examples →](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[Live demo](https://eveningwater.github.io/ew-color-picker/examples/demo)** · **[Documentation](https://eveningwater.github.io/ew-color-picker/)**
 
 ![ew-color-picker demo](./docs/public/demo-preview.gif)
 
@@ -19,7 +19,7 @@ Event-driven, plugin-based modern color picker. The core only keeps color state 
 pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 ```
 
-Latest release: `2.0.26` · [Changelog](https://eveningwater.github.io/ew-color-picker/guide/changelog)
+Latest release: `2.0.27` · [Changelog](https://eveningwater.github.io/ew-color-picker/guide/changelog)
 
 - Documentation: https://eveningwater.github.io/ew-color-picker/
 - China mirror (Alibaba Cloud ESA): https://ew-color-picker.eveningwater.com/

@@ -58,6 +58,19 @@ new ewColorPicker({
 
 `GradientStop` 为 `{ color: string; position?: number; position2?: number }`。带 `position2` 的色标是双位置色标，会在这段区间内保持同一颜色。
 
+### 渐变预设
+
+`gradientPresets` 由 [Predefine 插件](./predefine.md) 渲染在色板区域，点击后调用本插件的 `applyPreset()`：
+
+```ts
+new ewColorPicker({
+  el: '#picker',
+  gradientStops: ['#6366f1', '#a855f7'],
+  gradientPresets: true,                 // 或自定义数组
+  predefineSearch: true,                 // 搜索框同时过滤纯色与渐变预设
+})
+```
+
 ## 实例方法
 
 | 方法 | 签名 | 说明 |
@@ -66,6 +79,7 @@ new ewColorPicker({
 | `getGradientValue` | `() => GradientValue` | 获取结构化渐变数据副本 |
 | `getStops` | `() => GradientStop[]` | 获取色标副本 |
 | `setGradient` | `(string \| Partial<GradientValue>) => void` | 替换渐变并重新渲染 |
+| `applyPreset` | `(string \| Partial<GradientValue>) => void` | 套用预设渐变，并在渲染后触发 `gradientChange` |
 | `setStops` | `(stops) => void` | 替换色标 |
 | `addStop` | `(color, position?) => number` | 新增色标并返回索引（达到上限返回 `-1`） |
 | `removeStop` | `(index?) => boolean` | 删除选中或指定色标 |

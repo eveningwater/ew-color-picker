@@ -2,7 +2,6 @@ import {
   on,
   setStyle,
   addClass,
-  removeClass,
   isFunction,
   isArray,
   insertNode,
@@ -22,6 +21,7 @@ import {
 import { colorRgbaToHsva, colorHsvaToRgba } from "@ew-color-picker/utils";
 import ewColorPicker, { ewColorPickerOptions } from "@ew-color-picker/core";
 
+/** 色相条插件选项 / Hue bar plugin options */
 export interface HueOptions {
   direction?: "horizontal" | "vertical";
   hue?: boolean;
@@ -205,6 +205,7 @@ export default class ewColorPickerHuePlugin {
       ? getRatio(event.clientX, rect.left, rect.width) * 360
       : getRatio(event.clientY, rect.top, rect.height) * 360;
     this.updateHue(hue);
+    this.commitColor();
   }
 
   handleHueSliderMouseDown(event: MouseEvent) {
@@ -223,7 +224,17 @@ export default class ewColorPickerHuePlugin {
         ? getRatio(e.clientX, rect.left, rect.width) * 360
         : getRatio(e.clientY, rect.top, rect.height) * 360;
       this.throttledUpdateHue(hue);
+    }, () => {
+      // 拖拽结束：一次交互只提交一次
+      this.commitColor();
     });
+  }
+
+  // 一次拖拽 / 点击结束后由 core 统一触发 changeComplete
+  private commitColor() {
+    if (isFunction(this.ewColorPicker?.commitColor)) {
+      this.ewColorPicker.commitColor();
+    }
   }
 
   updateHue(hue: number) {

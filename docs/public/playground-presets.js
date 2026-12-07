@@ -662,4 +662,67 @@ document.getElementById('open-edge').onclick = function () { edge.setOpen(true);
 }`,
     }
   ),
+  createPreset(
+    'predefine-plus',
+    '31 预设增强：搜索 / 分组 / 最近使用 / 渐变预设',
+    `const picker = new ewColorPicker({
+  el: '#app',
+  defaultColor: '#6366f1',
+  predefineSearch: true,
+  recentColors: 6,
+  storageKey: 'ewcp-playground-recent',
+  gradientPresets: true,
+  predefineColor: [
+    {
+      label: '品牌色',
+      limit: 4,
+      colors: [
+        { color: '#6366f1', label: '靛蓝' },
+        { color: '#4f46e5', label: '深靛蓝' },
+        { color: '#818cf8', label: '浅靛蓝' },
+        { color: '#c7d2fe', label: '靛蓝背景' },
+        { color: '#eef2ff', label: '靛蓝浅底' }
+      ]
+    },
+    {
+      label: '语义色',
+      colors: [
+        { color: '#16a34a', label: '成功' },
+        { color: '#f59e0b', label: '警告' },
+        { color: '#dc2626', label: '错误' }
+      ]
+    }
+  ]
+});
+picker.on('change', function (color) { out('颜色: ' + color); });
+picker.on('changeComplete', function (color) { out('一次交互结束: ' + color); });`,
+    {
+      html: `<div class="wrap"><div class="card"><h3>预设增强：搜索 / 分组 / 最近使用 / 渐变预设</h3>
+<div class="row"><div id="app"></div></div>
+<p class="out" id="out">交互结束后展示 changeComplete</p></div></div>`,
+    }
+  ),
+  createPreset(
+    'i18n',
+    '32 多语言：中英切换 / 自定义文案',
+    `const picker = new ewColorPicker({
+  el: '#app',
+  defaultColor: '#4096efff',
+  locale: 'en-US',
+  messages: { 'common.sure': 'Apply' },
+  predefineSearch: true,
+  predefineColor: [
+    { label: 'Brand', colors: ['#6366f1', '#22c55e', '#0f172a'] }
+  ]
+});
+document.getElementById('toggle').onclick = function () {
+  var next = picker.options.locale === 'en-US' ? 'zh-CN' : 'en-US';
+  picker.updateOptions({ locale: next });
+  out('locale: ' + next);
+};`,
+    {
+      html: `<div class="row"><div id="app"></div><button id="toggle">切换语言 / Toggle</button></div>
+<p class="out" id="out">locale / messages 会影响所有插件文案</p>`,
+    }
+  ),
 ]

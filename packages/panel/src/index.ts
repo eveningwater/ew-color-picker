@@ -27,6 +27,8 @@ import {
   getPrefix,
   bindMouseDrag,
   bindTouchDrag,
+  nextFrame,
+  cancelFrame,
   DEFAULT_PANEL_WIDTH,
   DEFAULT_PANEL_HEIGHT,
   PANEL_MODE_SIZES,
@@ -58,7 +60,7 @@ export interface PanelOptions {
   hasPanel?: boolean;
   hueDirection?: "horizontal" | "vertical";
   alphaDirection?: "horizontal" | "vertical";
-  /** 面板尺寸档位，决定面板整体宽高及子元素缩放 */
+  /** 面板尺寸档位，决定面板整体宽高及子元素缩放 / Panel size preset that scales the panel and its children */
   panelMode?: PanelMode;
 }
 
@@ -83,6 +85,8 @@ export default class ewColorPickerPanelPlugin {
   private lastContainerHeight = 0;
   // 空间过窄的提示只打印一次，避免每次重定位都刷屏
   private hasWarnedTightSpace = false;
+  // 非 appendTo 场景下 window resize 监听的绑定标记，避免重复注册
+  private hasWindowResizeBound = false;
   // 面板内容自然尺寸：限高后 offsetHeight / offsetWidth 会带上滚动条与裁切，
   // 单独记录未受限时的尺寸，保证窗口变大或内容变化后能恢复原始高度
   private naturalContainerWidth = 0;
@@ -134,6 +138,23 @@ export default class ewColorPickerPanelPlugin {
 
   private handleReposition = () => {
     if (this.isPanelAppended) this.updateAppendedPanelPosition();
+  };
+
+  // 窗口尺寸变化时重新定位：面板打开状态下缩小窗口，原坐标会被挤出视口，
+  // 既看不到下方内容也不会触发限高滚动
+  private handleWindowResize = () => {
+    if (this.isPanelAppended || this.resizeRaf !== null) return;
+    const run = () => {
+      this.resizeRaf = null;
+      const panelContainer =
+        this.ewColorPicker?.getMountPoint?.("panelContainer");
+      if (!panelContainer || getStyle(panelContainer, "display") === "none") {
+        return;
+      }
+      this.calculateContainerSize();
+      this.handleAutoPosition();
+    };
+    this.resizeRaf = nextFrame(run);
   };
 
   // 节流更新，用于优化拖拽性能
@@ -219,6 +240,11 @@ export default class ewColorPickerPanelPlugin {
 
     this.render();
     this.movePanelContainer();
+    // 非 appendTo 场景也要跟随窗口尺寸变化重新定位
+    if (!this.isPanelAppended && !this.hasWindowResizeBound) {
+      on(window, "resize", this.handleWindowResize);
+      this.hasWindowResizeBound = true;
+    }
     // 延迟绑定事件，确保DOM完全渲染
     setTimeout(() => {
       this.bindEvents();
@@ -416,6 +442,7 @@ export default class ewColorPickerPanelPlugin {
       },
       () => {
         this.isDragging = false;
+        this.commitColor();
       }
     );
   }
@@ -481,6 +508,16 @@ export default class ewColorPickerPanelPlugin {
     // 更新光标位置和颜色
     this.updateCursorPosition(saturation, value);
     this.updateColor(saturation, value);
+    // 点击是一次完整交互，立即提交
+    this.commitColor();
+  }
+
+  // 一次拖拽 / 点击结束后由 core 统一触发 changeComplete
+  private commitColor() {
+    const core = this.ewColorPicker;
+    if (isFunction(core?.commitColor)) {
+      core.commitColor();
+    }
   }
 
   handlePanelMouseDown() {
@@ -503,6 +540,7 @@ export default class ewColorPickerPanelPlugin {
       },
       () => {
         this.isDragging = false;
+        this.commitColor();
       }
     );
   }
@@ -722,10 +760,7 @@ export default class ewColorPickerPanelPlugin {
         }
         this.handleAutoPosition();
       };
-      this.resizeRaf =
-        typeof requestAnimationFrame === "function"
-          ? requestAnimationFrame(run)
-          : (setTimeout(run, 0) as unknown as number);
+      this.resizeRaf = nextFrame(run);
     });
     this.resizeObserver.observe(panelContainer);
   }
@@ -1041,9 +1076,7 @@ export default class ewColorPickerPanelPlugin {
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
     if (this.resizeRaf !== null) {
-      if (typeof cancelAnimationFrame === "function") {
-        cancelAnimationFrame(this.resizeRaf);
-      }
+      cancelFrame(this.resizeRaf);
       this.resizeRaf = null;
     }
 
@@ -1054,6 +1087,8 @@ export default class ewColorPickerPanelPlugin {
     }
     off(window, "scroll", this.handleReposition, { capture: true });
     off(window, "resize", this.handleReposition);
+    off(window, "resize", this.handleWindowResize);
+    this.hasWindowResizeBound = false;
     if (isFunction(this.ewColorPicker?.off)) {
       this.ewColorPicker.off("toggle", this.handleToggle);
     }

@@ -66,6 +66,7 @@ The editor needs the panel: with `hasPanel: false` (or `ewColorPickerPanel: fals
 | `getGradientValue` | `() => GradientValue` | Structured copy of the current gradient |
 | `getStops` | `() => GradientStop[]` | Copy of the current stops |
 | `setGradient` | `(string \| Partial<GradientValue>) => void` | Replace the gradient and re-render |
+| `applyPreset` | `(string \| Partial<GradientValue>) => void` | Apply a preset gradient and emit `gradientChange` |
 | `setStops` | `(stops) => void` | Replace the stops |
 | `addStop` | `(color, position?) => number` | Add a stop and return its index (`-1` when full) |
 | `removeStop` | `(index?) => boolean` | Remove the selected or given stop |
