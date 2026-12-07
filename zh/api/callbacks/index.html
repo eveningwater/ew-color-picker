@@ -54,15 +54,40 @@
 </tbody>
 </table>
 </div><div data-hk="000000303030170" class="ew-doc-block"><p>执行顺序：<code>trigger('change', color)</code> → <code>options.changeColor(color)</code>。</p>
-</div><div data-hk="000000303030180" class="ew-doc-block"><h3 id="sure">sure</h3>
-</div><div data-hk="000000303030190" class="ew-doc-block"><p>点击“确定”时调用，由 Button 插件在触发 <code>sure</code> 事件之前调用。</p>
+</div><div data-hk="000000303030180" class="ew-doc-block"><h3 id="changecompletecolor">changeCompleteColor</h3>
+</div><div data-hk="000000303030190" class="ew-doc-block"><p>一次改色交互结束时调用，由 <code>core.commitColor()</code> 在触发 <code>changeComplete</code> 事件之后执行。</p>
 </div><div data-hk="0000003030301a100" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  el: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#picker'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">  changeCompleteColor</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">color</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> string</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    console.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">log</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'一次交互结束：'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, color)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a110" class="ew-doc-block"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>color</code></td>
+<td><code>string</code></td>
+<td>结束时的颜色字符串</td>
+</tr>
+</tbody>
+</table>
+</div><div data-hk="0000003030301a120" class="ew-doc-block"><p>与 <code>changeColor</code> 的区别：<code>changeColor</code> 每帧都会触发（拖拽过程中持续执行），<code>changeCompleteColor</code> 只在拖拽结束、输入提交、色板点击、确定按钮时各触发一次，适合做自动保存。</p>
+</div><div data-hk="0000003030301a130" class="ew-doc-block"><h3 id="sure">sure</h3>
+</div><div data-hk="0000003030301a140" class="ew-doc-block"><p>点击“确定”时调用，由 Button 插件在触发 <code>sure</code> 事件之前调用。</p>
+</div><div data-hk="0000003030301a150" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  el: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#picker'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
 <span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">  sure</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">color</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> string</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">picker</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    console.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">log</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'确定：'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, color)</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
-<span class="line"></span></code></pre></div><div data-hk="0000003030301a110" class="ew-doc-block"><table>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a160" class="ew-doc-block"><table>
 <thead>
 <tr>
 <th>参数</th>
@@ -83,15 +108,15 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a120" class="ew-doc-block"><h3 id="clear">clear</h3>
-</div><div data-hk="0000003030301a130" class="ew-doc-block"><p>点击“清空”时调用，由 Button 插件在触发 <code>clear</code> 事件之前调用。</p>
-</div><div data-hk="0000003030301a140" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+</div><div data-hk="0000003030301a170" class="ew-doc-block"><h3 id="clear">clear</h3>
+</div><div data-hk="0000003030301a180" class="ew-doc-block"><p>点击“清空”时调用，由 Button 插件在触发 <code>clear</code> 事件之前调用。</p>
+</div><div data-hk="0000003030301a190" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  el: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#picker'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
 <span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">  clear</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">picker</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    console.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">log</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'清空'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
-<span class="line"></span></code></pre></div><div data-hk="0000003030301a150" class="ew-doc-block"><table>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a200" class="ew-doc-block"><table>
 <thead>
 <tr>
 <th>参数</th>
@@ -107,15 +132,15 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a160" class="ew-doc-block"><h3 id="togglepicker">togglePicker</h3>
-</div><div data-hk="0000003030301a170" class="ew-doc-block"><p>面板开合时调用，分别在 <code>showPanel()</code> / <code>hidePanel()</code> 动画完成后执行。</p>
-</div><div data-hk="0000003030301a180" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+</div><div data-hk="0000003030301a210" class="ew-doc-block"><h3 id="togglepicker">togglePicker</h3>
+</div><div data-hk="0000003030301a220" class="ew-doc-block"><p>面板开合时调用，分别在 <code>showPanel()</code> / <code>hidePanel()</code> 动画完成后执行。</p>
+</div><div data-hk="0000003030301a230" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  el: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#picker'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
 <span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">  togglePicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">isOpen</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> boolean</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    console.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">log</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(isOpen </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">?</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '打开'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> :</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '关闭'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
-<span class="line"></span></code></pre></div><div data-hk="0000003030301a190" class="ew-doc-block"><table>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a240" class="ew-doc-block"><table>
 <thead>
 <tr>
 <th>参数</th>
@@ -131,16 +156,16 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a200" class="ew-doc-block"><h2 id="插件级回调">插件级回调</h2>
-</div><div data-hk="0000003030301a210" class="ew-doc-block"><h3 id="box">Box</h3>
-</div><div data-hk="0000003030301a220" class="ew-doc-block"><p>颜色盒回调是顶层配置项（没有 <code>ewColorPickerBox</code> 嵌套对象写法）。</p>
-</div><div data-hk="0000003030301a230" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+</div><div data-hk="0000003030301a250" class="ew-doc-block"><h2 id="插件级回调">插件级回调</h2>
+</div><div data-hk="0000003030301a260" class="ew-doc-block"><h3 id="box">Box</h3>
+</div><div data-hk="0000003030301a270" class="ew-doc-block"><p>颜色盒回调是顶层配置项（没有 <code>ewColorPickerBox</code> 嵌套对象写法）。</p>
+</div><div data-hk="0000003030301a280" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  el: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#picker'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
 <span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">  onClick</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">plugin</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {},      </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 点击颜色盒</span></span>
 <span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">  onMouseEnter</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">plugin</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {}, </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 鼠标移入</span></span>
 <span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">  onMouseLeave</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">plugin</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {}, </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 鼠标移出</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
-<span class="line"></span></code></pre></div><div data-hk="0000003030301a240" class="ew-doc-block"><table>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a290" class="ew-doc-block"><table>
 <thead>
 <tr>
 <th>回调</th>
@@ -166,16 +191,16 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a250" class="ew-doc-block"><h3 id="input">Input</h3>
-</div><div data-hk="0000003030301a260" class="ew-doc-block"><p>通过 <code>changeColor</code> 配置（与核心 <code>changeColor</code> 同名，Input 插件会在用户输入合法颜色后调用）。</p>
-</div><div data-hk="0000003030301a270" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+</div><div data-hk="0000003030301a300" class="ew-doc-block"><h3 id="input">Input</h3>
+</div><div data-hk="0000003030301a310" class="ew-doc-block"><p>通过 <code>changeColor</code> 配置（与核心 <code>changeColor</code> 同名，Input 插件会在用户输入合法颜色后调用）。</p>
+</div><div data-hk="0000003030301a320" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  el: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#picker'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
 <span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">  changeColor</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">color</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    console.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">log</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'输入框提交：'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, color) </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// rgba 字符串</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
-<span class="line"></span></code></pre></div><div data-hk="0000003030301a280" class="ew-doc-block"><h3 id="inputnumber">InputNumber</h3>
-</div><div data-hk="0000003030301a290" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { InputNumber } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/input-number'</span></span>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a330" class="ew-doc-block"><h3 id="inputnumber">InputNumber</h3>
+</div><div data-hk="0000003030301a340" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { InputNumber } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/input-number'</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> input</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> InputNumber</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  value: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">128</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
@@ -192,7 +217,7 @@
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    console.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">log</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'聚焦：'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, event)</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
-<span class="line"></span></code></pre></div><div data-hk="0000003030301a300" class="ew-doc-block"><table>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a350" class="ew-doc-block"><table>
 <thead>
 <tr>
 <th>回调</th>
@@ -218,14 +243,14 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a310" class="ew-doc-block"><h3 id="colormode">ColorMode</h3>
-</div><div data-hk="0000003030301a320" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+</div><div data-hk="0000003030301a360" class="ew-doc-block"><h3 id="colormode">ColorMode</h3>
+</div><div data-hk="0000003030301a370" class="ew-doc-block ew-doc-code"><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  el: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#picker'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
 <span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">  changeMode</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">mode</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">picker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    console.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">log</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'模式：'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, mode) </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 'hex' | 'rgb' | 'hsl'</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
-<span class="line"></span></code></pre></div><div data-hk="0000003030301a330" class="ew-doc-block"><table>
+<span class="line"></span></code></pre></div><div data-hk="0000003030301a380" class="ew-doc-block"><table>
 <thead>
 <tr>
 <th>参数</th>
@@ -246,8 +271,8 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a340" class="ew-doc-block"><h2 id="回调-vs-事件">回调 vs 事件</h2>
-</div><div data-hk="0000003030301a350" class="ew-doc-block"><table>
+</div><div data-hk="0000003030301a390" class="ew-doc-block"><h2 id="回调-vs-事件">回调 vs 事件</h2>
+</div><div data-hk="0000003030301a400" class="ew-doc-block"><table>
 <thead>
 <tr>
 <th>维度</th>
@@ -283,13 +308,13 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a360" class="ew-doc-block"><p>推荐：插件与核心内部同步使用事件；业务侧单一入口使用回调即可。</p>
-</div><div data-hk="0000003030301a370" class="ew-doc-block"><h2 id="相关链接">相关链接</h2>
-</div><div data-hk="0000003030301a380" class="ew-doc-block"><ul>
+</div><div data-hk="0000003030301a410" class="ew-doc-block"><p>推荐：插件与核心内部同步使用事件；业务侧单一入口使用回调即可。</p>
+</div><div data-hk="0000003030301a420" class="ew-doc-block"><h2 id="相关链接">相关链接</h2>
+</div><div data-hk="0000003030301a430" class="ew-doc-block"><ul>
 <li><a href="/ew-color-picker/zh/api/events">事件</a></li>
 <li><a href="/ew-color-picker/zh/api/options">配置项</a></li>
 </ul>
-</div></div><!--/--><!--$--><!--/--><nav class="ew-doc-prevnext"><!--$--><a data-hk="000000303050" class="ew-doc-prevnext__link ew-doc-prevnext__link--prev" href="/ew-color-picker/zh/api/events"><span class="ew-doc-prevnext__label">上一页</span><span class="ew-doc-prevnext__title">事件</span></a><!--/--><!--$--><a data-hk="000000303060" class="ew-doc-prevnext__link ew-doc-prevnext__link--next" href="/ew-color-picker/zh/api/styles"><span class="ew-doc-prevnext__label">下一页</span><span class="ew-doc-prevnext__title">样式与类名</span></a><!--/--></nav></article></main><!--$--><aside data-hk="000000400" class="ew-doc-aside"><!--$--><p data-hk="0000004010" class="ew-doc-aside__title">本页目录</p><!--/--><ul class="ew-doc-toc"><li data-hk="0000004020" class=""><a href="#核心回调">核心回调</a></li><li data-hk="0000004021" class="ew-doc-toc__item--3"><a href="#changecolor">changeColor</a></li><li data-hk="0000004022" class="ew-doc-toc__item--3"><a href="#sure">sure</a></li><li data-hk="0000004023" class="ew-doc-toc__item--3"><a href="#clear">clear</a></li><li data-hk="0000004024" class="ew-doc-toc__item--3"><a href="#togglepicker">togglePicker</a></li><li data-hk="0000004025" class=""><a href="#插件级回调">插件级回调</a></li><li data-hk="0000004026" class="ew-doc-toc__item--3"><a href="#box">Box</a></li><li data-hk="0000004027" class="ew-doc-toc__item--3"><a href="#input">Input</a></li><li data-hk="0000004028" class="ew-doc-toc__item--3"><a href="#inputnumber">InputNumber</a></li><li data-hk="0000004029" class="ew-doc-toc__item--3"><a href="#colormode">ColorMode</a></li><li data-hk="000000402a10" class=""><a href="#回调-vs-事件">回调 vs 事件</a></li><li data-hk="000000402a11" class=""><a href="#相关链接">相关链接</a></li></ul></aside><!--/--></div><!--$--><footer data-hk="00000050" class="ew-doc-footer"><div class="ew-doc-footer__inner"><p>基于 MIT 许可发布 · <a href="/ew-color-picker/llms.txt">llms.txt</a> · <a href="https://ew-color-picker.eveningwater.com/zh/" target="_blank" rel="noopener">国内访问</a></p><!--$--><p data-hk="000000510" class="ew-doc-footer__copy">Copyright © 2024-present eveningwater</p><!--/--><!--$--><div data-hk="000000520" class="ew-doc-footer__links"><span class="ew-doc-footer__links-label">友情链接</span><!--$--><a data-hk="0000005210" href="https://www.eveningwater.com/canxiaoman/website/#/" target="_blank" rel="noreferrer">餐小满（小微餐饮点餐系统）</a><a data-hk="0000005211" href="https://aspoem.eveningwater.com" target="_blank" rel="noreferrer">夕水文学网（纯净古诗词站）</a><a data-hk="0000005212" href="https://article.eveningwater.com/public" target="_blank" rel="noreferrer">夕水原创诗词作品</a><a data-hk="0000005213" href="https://www.eveningwater.com/snack-convenient/website/#/" target="_blank" rel="noreferrer">零食批发订货，一个应用就够了</a><a data-hk="0000005214" href="https://eveningwater.github.io/ew-solid-ui/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press（Solid 文档框架）</a><a data-hk="0000005215" href="https://ew-solid-ui.eveningwater.com/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press（国内访问）</a><a data-hk="0000005216" href="https://www.eveningwater.com" target="_blank" rel="noreferrer">夕水的个人主页</a><!--/--></div><!--/--></div></footer><!--/--><!--$--><!--/--><!--$--><!--/--><!--$--><!--/--></div></div>
-    <script type="module" src="/ew-color-picker/assets/app-BJqMBMzn.js"></script>
+</div></div><!--/--><!--$--><!--/--><nav class="ew-doc-prevnext"><!--$--><a data-hk="000000303050" class="ew-doc-prevnext__link ew-doc-prevnext__link--prev" href="/ew-color-picker/zh/api/events"><span class="ew-doc-prevnext__label">上一页</span><span class="ew-doc-prevnext__title">事件</span></a><!--/--><!--$--><a data-hk="000000303060" class="ew-doc-prevnext__link ew-doc-prevnext__link--next" href="/ew-color-picker/zh/api/styles"><span class="ew-doc-prevnext__label">下一页</span><span class="ew-doc-prevnext__title">样式与类名</span></a><!--/--></nav></article></main><!--$--><aside data-hk="000000400" class="ew-doc-aside"><!--$--><p data-hk="0000004010" class="ew-doc-aside__title">本页目录</p><!--/--><ul class="ew-doc-toc"><li data-hk="0000004020" class=""><a href="#核心回调">核心回调</a></li><li data-hk="0000004021" class="ew-doc-toc__item--3"><a href="#changecolor">changeColor</a></li><li data-hk="0000004022" class="ew-doc-toc__item--3"><a href="#changecompletecolor">changeCompleteColor</a></li><li data-hk="0000004023" class="ew-doc-toc__item--3"><a href="#sure">sure</a></li><li data-hk="0000004024" class="ew-doc-toc__item--3"><a href="#clear">clear</a></li><li data-hk="0000004025" class="ew-doc-toc__item--3"><a href="#togglepicker">togglePicker</a></li><li data-hk="0000004026" class=""><a href="#插件级回调">插件级回调</a></li><li data-hk="0000004027" class="ew-doc-toc__item--3"><a href="#box">Box</a></li><li data-hk="0000004028" class="ew-doc-toc__item--3"><a href="#input">Input</a></li><li data-hk="0000004029" class="ew-doc-toc__item--3"><a href="#inputnumber">InputNumber</a></li><li data-hk="000000402a10" class="ew-doc-toc__item--3"><a href="#colormode">ColorMode</a></li><li data-hk="000000402a11" class=""><a href="#回调-vs-事件">回调 vs 事件</a></li><li data-hk="000000402a12" class=""><a href="#相关链接">相关链接</a></li></ul></aside><!--/--></div><!--$--><footer data-hk="00000050" class="ew-doc-footer"><div class="ew-doc-footer__inner"><p>基于 MIT 许可发布 · <a href="/ew-color-picker/llms.txt">llms.txt</a> · <a href="https://ew-color-picker.eveningwater.com/zh/" target="_blank" rel="noopener">国内访问</a></p><!--$--><p data-hk="000000510" class="ew-doc-footer__copy">Copyright © 2024-present eveningwater</p><!--/--><!--$--><div data-hk="000000520" class="ew-doc-footer__links"><span class="ew-doc-footer__links-label">友情链接</span><!--$--><a data-hk="0000005210" href="https://www.eveningwater.com/canxiaoman/website/#/" target="_blank" rel="noreferrer">餐小满（小微餐饮点餐系统）</a><a data-hk="0000005211" href="https://aspoem.eveningwater.com" target="_blank" rel="noreferrer">夕水文学网（纯净古诗词站）</a><a data-hk="0000005212" href="https://article.eveningwater.com/public" target="_blank" rel="noreferrer">夕水原创诗词作品</a><a data-hk="0000005213" href="https://www.eveningwater.com/snack-convenient/website/#/" target="_blank" rel="noreferrer">零食批发订货，一个应用就够了</a><a data-hk="0000005214" href="https://eveningwater.github.io/ew-solid-ui/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press（Solid 文档框架）</a><a data-hk="0000005215" href="https://ew-solid-ui.eveningwater.com/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press（国内访问）</a><a data-hk="0000005216" href="https://www.eveningwater.com" target="_blank" rel="noreferrer">夕水的个人主页</a><!--/--></div><!--/--></div></footer><!--/--><!--$--><!--/--><!--$--><!--/--><!--$--><!--/--></div></div>
+    <script type="module" src="/ew-color-picker/assets/app-Dz9HvO8O.js"></script>
   </body>
 </html>

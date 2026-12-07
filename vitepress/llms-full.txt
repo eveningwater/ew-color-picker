@@ -23,6 +23,7 @@ Callbacks are functions passed through options. Unlike events, they are bound to
 | Callback | Signature | Triggered by |
 | --- | --- | --- |
 | `changeColor` | `(color: string) => void` | `core.setColor()` |
+| `changeCompleteColor` | `(color: string) => void` | `core.commitColor()` — once per interaction |
 | `sure` | `(color: string, picker) => void` | Sure button |
 | `clear` | `(picker) => void` | Clear button |
 | `togglePicker` | `(isOpen: boolean) => void` | `showPanel()` / `hidePanel()` |
@@ -39,6 +40,8 @@ const picker = new ewColorPicker({
 
 ::: tip Callback vs event
 `changeColor` runs **inside** `setColor()` in addition to the `change` event. `sure` / `clear` are invoked by the Button plugin with arguments, while `core.emit('sure')` invokes them without arguments.
+
+`changeCompleteColor` runs once per interaction (drag end, input commit, swatch click, confirm button) right after the `changeComplete` event. Empty colors are skipped.
 :::
 
 ## Plugin-level callbacks
@@ -146,7 +149,7 @@ Source: https://eveningwater.github.io/ew-color-picker/api/events
 Every instance has its own event bus. The following types are registered:
 
 ```ts
-['destroy', 'change', 'sure', 'clear', 'toggle', 'options-update', 'mode-change']
+['destroy', 'change', 'changeComplete', 'sure', 'clear', 'toggle', 'options-update', 'mode-change']
 ```
 
 Using an unknown type logs a warning; it does not throw.
@@ -156,6 +159,7 @@ Using an unknown type logs a warning; it does not throw.
 | Event | Payload | Emitted when |
 | --- | --- | --- |
 | `change` | `(color: string)` | `setColor()` is called |
+| `changeComplete` | `(color: string)` | One interaction ends (drag end, input commit, swatch click, confirm button) |
 | `toggle` | `(isOpen: boolean)` | Panel opened/closed |
 | `sure` | `(color: string, picker)` | Sure button clicked |
 | `clear` | `()` | Clear button clicked |
@@ -172,6 +176,21 @@ picker.on('change', (color) => console.log(color))
 Emitted synchronously by `setColor()`, after `currentColor` and `hsvaColor` are updated. Every UI plugin listens to this event to stay in sync.
 
 Calling `setColor('')` also emits `change('')` (used when clearing).
+
+## changeComplete
+
+```ts
+picker.on('changeComplete', (color) => save(color))
+```
+
+Emitted once when an interaction ends, so hosts no longer need to debounce `change` for saving. It is dispatched by `core.commitColor(color?)` from:
+
+- panel / hue / alpha drag end and click;
+- input commit (Enter or blur);
+- swatch click;
+- confirm button.
+
+Empty colors (such as clearing) are skipped. The `changeCompleteColor` callback runs right after the event.
 
 ## toggle
 
@@ -391,6 +410,33 @@ The only supported way to change color:
 
 Does nothing special for empty strings: `setColor('')` clears `currentColor` and emits `change('')`.
 
+### commitColor
+
+```ts
+commitColor(color?: string): void
+```
+
+Ends one interaction and emits `changeComplete` / `changeCompleteColor` exactly once. Plugins call it on drag end, input commit, swatch click and the confirm button. Empty colors are ignored.
+
+```ts
+picker.setColor('rgba(99, 102, 241, 1)')
+picker.commitColor()
+```
+
+### t
+
+```ts
+t(key: string, params?: Record<string, string | number>): string
+```
+
+Resolves UI copy through the shared dictionary with the current `locale` and `messages`. Missing keys fall back to Chinese; the translator is rebuilt when `locale` or `messages` change.
+
+```ts
+picker.t('common.clear')                  // '清空' with locale: zh-CN
+picker.t('common.clear')                  // 'Clear' with locale: en-US
+picker.t('predefine.expand', { count: 6 }) // '展开（6）'
+```
+
 ### getColor
 
 ```ts
@@ -550,7 +596,7 @@ Every option below can be passed to the constructor. Defaults come from `default
 
 | Group | Options |
 | --- | --- |
-| Core | `el`, `disabled`, `defaultColor`, `size`, `predefineColor`, `isClickOutside` |
+| Core | `el`, `disabled`, `defaultColor`, `size`, `predefineColor`, `predefineSearch`, `recentColors`, `storageKey`, `gradientPresets`, `isClickOutside` |
 | Layout | `panelMode`, `hueDirection`, `alphaDirection`, `autoPanelPosition`, `panelPlacement`, `appendTo`, `boundary`, `prefix` |
 | Labels | `clearText`, `sureText` |
 | Animation | `togglePickerAnimation`, `pickerAnimationTime` |
@@ -640,17 +686,27 @@ new ewColorPicker({ el: '#app' })
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `predefineColor` | `(string \| { color: string; disabled?: boolean })[]` | `[]` | Predefined swatches. Empty array renders nothing. Clicking a swatch calls the top-level `changeColor` callback. |
+| `predefineColor` | `string[] \| { color, label?, disabled? }[] \| groups` | `[]` | Predefined swatches. Empty array renders nothing. Clicking a swatch calls the top-level `changeColor` callback and emits one `changeComplete`. |
+| `predefineSearch` | `boolean` | `false` | Renders a search box that matches hex prefixes and labels |
+| `recentColors` | `boolean \| number` | `false` | Recently used colors; a number sets the kept limit (depends on `changeComplete`) |
+| `storageKey` | `string` | `'ew-color-picker-recent-colors'` | localStorage key for recent colors |
+| `gradientPresets` | `boolean \| (string \| { value, label? })[]` | `false` | Gradient presets; `true` uses the built-in set (requires predefine + gradient) |
 
 ```ts
 predefineColor: ['#ef4444', '#22c55e', { color: '#0f172a', disabled: true }]
+
+// grouped form
+predefineColor: [
+  { label: 'Brand', limit: 4, colors: [{ color: '#6366f1', label: 'Indigo' }] },
+  { label: 'Semantic', colors: ['#16a34a', '#dc2626'] },
+]
 ```
 
 ### isClickOutside
 
 | Type | Default | Description |
 | --- | --- | --- |
-| `boolean` | `true` | Clicking outside the picker closes the panel. |
+| `boolean \| ((event: Event) => boolean)` | `true` | Clicking outside the picker closes the panel. Pass a function to decide per target, e.g. keep your own locale/theme switchers outside the panel from closing it. |
 
 ## Layout options
 
@@ -732,15 +788,62 @@ Gap is 5px; out-of-viewport positions are adjusted automatically.
 
 | Option | Type | Default |
 | --- | --- | --- |
-| `clearText` | `string \| HTMLElement` | `'清空'` |
-| `sureText` | `string \| HTMLElement` | `'确定'` |
+| `clearText` | `string \| HTMLElement` | dictionary `common.clear` |
+| `sureText` | `string \| HTMLElement` | dictionary `common.sure` |
 | `clearTextHtml` | `boolean` | `false` |
 | `sureTextHtml` | `boolean` | `false` |
 
-Change them for i18n:
+When omitted, the labels come from the dictionary according to `locale`; pass a value to override them:
 
 ```ts
 new ewColorPicker({ clearText: 'Reset', sureText: 'Apply' })
+```
+
+## i18n
+
+All built-in copy lives in the `@ew-color-picker/utils` dictionary, keyed as `namespace.name`:
+
+| Namespace | Covers |
+| --- | --- |
+| `common` | core / button (clear, confirm) |
+| `input` | input / color-mode (placeholder) |
+| `colorMode` | color-mode (previous / next mode) |
+| `select` | select (loading, no match, empty) |
+| `copyColor` | copy-color (copy hint, copied) |
+| `eyedropper` | eyedropper (pick color) |
+| `gradient` | gradient (type, angle, interpolation, stops, …) |
+| `predefine` | predefine (presets, search, group titles, recent, gradients, …) |
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `locale` | `'zh-CN' \| 'en-US'` | `'zh-CN'` | UI locale shared by every plugin |
+| `messages` | `Record<string, string>` | — | Global per-key overrides, highest priority |
+
+```ts
+const picker = new ewColorPicker({
+  el: '#picker',
+  locale: 'en-US',
+  messages: { 'common.clear': 'Reset' },
+})
+
+picker.t('common.clear') // 'Reset'
+picker.updateOptions({ locale: 'zh-CN' }) // hot switch, plugins re-render
+```
+
+Plugin-level text options (`clearText`, `copyColorText`, `eyedropperText`, `predefineTexts`, …) still win over `messages`.
+
+Locale data is split per language under `packages/utils/src/i18n/locales/` (`zh-CN.ts`, `en-US.ts`). To add a language:
+
+1. Copy a locale file and translate the keys (partial packs are fine — missing keys fall back to Chinese);
+2. Register it in the `i18n/index.ts` registry, or inject it at runtime:
+
+```ts
+import { registerLocale } from '@ew-color-picker/utils'
+
+registerLocale('ja-JP', {
+  'common.clear': 'クリア',
+  'common.sure': 'OK',
+})
 ```
 
 ## Animation
@@ -1400,7 +1503,7 @@ Source: https://eveningwater.github.io/ew-color-picker/examples/playground
 
 # Online Playground
 
-28 presets cover the basics, layout and orientation, events, panel placement, plugins, the standalone Input / Button / Select / InputNumber / Checkbox / Tooltip components, and the standalone Eyedropper / copyText / checkContainer tools. The playground runs in its own window: pick a preset, edit the HTML / CSS / JS, and check the preview on the right.
+32 presets cover the basics, layout and orientation, events, panel placement, plugins, the standalone Input / Button / Select / InputNumber / Checkbox / Tooltip components, the standalone Eyedropper / copyText / checkContainer tools, the enhanced predefine panel and localization. The playground runs in its own window: pick a preset, edit the HTML / CSS / JS, and check the preview on the right.
 
 <PlaygroundEntry label="Open the Playground" />
 
@@ -1421,6 +1524,8 @@ Source: https://eveningwater.github.io/ew-color-picker/examples/playground
 | 16 - 20 | Gradient, Checkbox, panel boundary, panel mode, standalone Tooltip |
 | 21 - 24 | Standalone Select / Input / Button, UMD bundle |
 | 25 | Standalone Checkbox |
+| 26 - 29 | Full InputNumber, Select search, standalone tools and component mounting, Select dropdown placement |
+| 31 - 32 | Enhanced predefine (search / groups / recents / gradient presets), localization |
 
 ## Powered by ew-iframe-editor
 
@@ -1454,6 +1559,32 @@ const { iframe, destroy } = createEditor({
 Source: https://eveningwater.github.io/ew-color-picker/guide/changelog
 
 # Changelog
+
+## 2.0.27
+
+### Features
+
+- New `changeComplete` event: fires once on drag end, input commit, swatch click, the confirm button and gradient presets, instead of on every frame while dragging, making "save" and "recent colors" style logic cheap
+- Predefine search: `predefineSearch` renders a search box that matches hex prefixes and swatch `label`s
+- Grouped swatches: `predefineColor` accepts `{ label, colors, limit, showIn }` groups; a flat array gets the default title "Color presets"
+- Recent colors: `recentColors: boolean | number` plus `storageKey`, written on `changeComplete`, de-duplicated and moved to the front; degrades safely under SSR and private mode
+- Gradient presets: `gradientPresets: true | Array<string | { value, label }>`, applied in one click and synced back to the panel color; shares the search box with the swatch search
+- The predefine area is now a single row plus a popover: preset swatches and gradient presets no longer grow the panel, and the popover opens next to the preset trigger
+- Built-in localization: new `locale` / `messages` options and a `t()` method; the copy of nine plugins now goes through dictionaries. Ships `zh-CN` / `en-US` language packs, split into one file per language, plus `registerLocale()` for third-party packs with fallback for missing keys
+- `isClickOutside` accepts a predicate `(event) => boolean`, so custom triggers (such as a language switcher) can be excluded; returning `false` keeps the panel open
+
+### Fixes
+
+- The panel color did not follow an applied gradient preset; it now selects the first stop and commits the color
+- Clear / confirm button labels ignored English or `messages` overrides because the render fallback was hardcoded to Chinese
+- Clicking the language switcher was treated as an outside click and closed the panel
+- `examples/29-i18n.html` did not import every stylesheet, leaving some buttons unstyled
+
+### Examples
+
+- Added the localization example `examples/29-i18n.html` with a zh / en switcher, `messages` overrides and `predefineTexts`
+- The online playground gains "predefine enhancements" and "localization" presets; the example index links the new page
+- Chinese and English docs now cover `locale` / `messages` / `t()`, the `isClickOutside` predicate form, and the swatch search, groups, recent colors and gradient presets
 
 ## 2.0.26
 
@@ -3799,6 +3930,7 @@ The editor needs the panel: with `hasPanel: false` (or `ewColorPickerPanel: fals
 | `getGradientValue` | `() => GradientValue` | Structured copy of the current gradient |
 | `getStops` | `() => GradientStop[]` | Copy of the current stops |
 | `setGradient` | `(string \| Partial<GradientValue>) => void` | Replace the gradient and re-render |
+| `applyPreset` | `(string \| Partial<GradientValue>) => void` | Apply a preset gradient and emit `gradientChange` |
 | `setStops` | `(stops) => void` | Replace the stops |
 | `addStop` | `(color, position?) => number` | Add a stop and return its index (`-1` when full) |
 | `removeStop` | `(index?) => boolean` | Remove the selected or given stop |
@@ -4574,19 +4706,94 @@ Source: https://eveningwater.github.io/ew-color-picker/plugins/predefine
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `predefineColor` | `(string \| { color: string; disabled?: boolean })[]` | `[]` | Swatches; empty renders nothing |
+| `predefineColor` | `string[] \| { color, label?, disabled? }[] \| groups` | `[]` | Swatches; empty renders nothing |
+| `predefineSearch` | `boolean` | `false` | Renders a search box matching hex prefixes and labels |
+| `recentColors` | `boolean \| number` | `false` | Recently used colors; a number sets the limit, written on `changeComplete` |
+| `storageKey` | `string` | `'ew-color-picker-recent-colors'` | localStorage key for recent colors |
+| `gradientPresets` | `boolean \| (string \| { value, label? })[]` | `false` | Gradient presets; `true` uses the built-in set |
+| `predefineLocale` | `'zh-CN' \| 'en-US'` | `'zh-CN'` | Built-in copy locale |
+| `predefineTexts` | `Partial<PredefineTexts>` | — | Per-key copy overrides, highest priority |
 | `changeColor` | `(rgba: string) => void` | — | Swatch applied |
 | `disabled` | `boolean` | `false` | Block all clicks |
+
+### Copy and i18n
+
+Every string in the preset area comes from the shared `@ew-color-picker/utils` dictionary and follows the global `locale` by default. Use `predefineLocale` to change only this plugin, and `predefineTexts` to override single keys (either the plugin key `trigger` or the dictionary key `predefine.trigger`):
+
+```ts
+predefineLocale: 'en-US',            // Presets / Search color or label / Colors / Gradients …
+predefineTexts: {
+  trigger: 'Swatches',               // entry button
+  triggerTitle: 'Open swatches',     // entry aria-label and title
+  searchPlaceholder: 'Search color or label',
+  searchLabel: 'Search preset colors',
+  empty: 'No matching color',
+  solidLabel: 'Colors',              // default title of a flat array
+  recentLabel: 'Recent',
+  gradientLabel: 'Gradients',
+  expand: 'Show all ({count})',      // {count} is replaced with the real number
+  collapse: 'Collapse',
+}
+```
+
+Built-in gradient preset labels follow the locale too (`蜜桃 / Peach`, `午夜 / Midnight`, …); custom `gradientPresets` use your own `label`s.
+
+### Layout: one fixed row + popover
+
+The panel always renders a single fixed-height row of swatches (recent colors first, horizontally scrollable) plus a “预设” button. Group titles, `limit` collapsing, the search box, the recent group and gradient presets live inside a popover that is absolutely positioned above the panel, so **the panel height never grows**.
+
+Inside the popover every group title takes its own line with swatches below: a flat array is titled “颜色预设”, recent colors “最近使用” and gradient presets “渐变预设”.
+
+In gradient mode (when the gradient plugin actually renders), the row collapses and the trigger moves to the right side of the eyedropper/copy tool row: the preset area takes zero height, while solid swatches, recent colors, gradient presets and search stay available in the popover.
 
 ```ts
 predefineColor: [
   '#ef4444',
   { color: '#22c55e', disabled: true },
-  '#3b82f6',
+  { color: '#3b82f6', label: 'Primary' },
+]
+
+// grouped form
+predefineColor: [
+  { label: 'Brand', limit: 4, colors: [{ color: '#6366f1', label: 'Indigo' }, '#8b5cf6'] },
+  { label: 'Semantic', showIn: 'solid', colors: ['#16a34a', '#dc2626'] },
 ]
 ```
 
-Strict color validation: invalid entries are filtered out before rendering and re-checked on click.
+- Grouped arrays must be homogeneous: every entry is `{ colors: [] }`;
+- `limit` collapses a group and renders an expand button;
+- `showIn` limits a group to `solid` or `gradient` mode;
+- A single swatch `label` is shown as a hover tooltip (`data-label`) and mirrored to `aria-label` / `title`.
+
+### Search
+
+`predefineSearch: true` renders a search box at the top of the popover. It filters hex prefixes (`ff00` matches `#ff0000`), swatch labels and gradient preset labels/CSS. The input lives outside the rebuilt content, so filtering never drops focus. No match renders “无匹配颜色”.
+
+### Recent colors
+
+```ts
+new ewColorPicker({
+  el: '#picker',
+  predefineColor: ['#6366f1', '#8b5cf6'],
+  recentColors: 6,
+  storageKey: 'my-picker-recent',
+})
+```
+
+Written once per interaction through `changeComplete` (never per drag frame), deduplicated by rgba, newest first, rendered as a “最近使用” group. Storage access is SSR-safe and silently ignores private-mode write errors.
+
+### Gradient presets
+
+```ts
+new ewColorPicker({
+  el: '#picker',
+  gradientStops: ['#6366f1', '#a855f7'],
+  gradientPresets: true,
+  predefineSearch: true,
+})
+```
+
+Presets are rendered by the predefine plugin and applied through the gradient plugin's `applyPreset()`, so the gradient editor and `gradientChange` callback stay in sync. Both plugins must be registered; otherwise clicks warn and are ignored.
 
 ## Methods
 
@@ -5071,6 +5278,25 @@ new ewColorPicker({
 
 执行顺序：`trigger('change', color)` → `options.changeColor(color)`。
 
+### changeCompleteColor
+
+一次改色交互结束时调用，由 `core.commitColor()` 在触发 `changeComplete` 事件之后执行。
+
+```ts
+new ewColorPicker({
+  el: '#picker',
+  changeCompleteColor(color: string) {
+    console.log('一次交互结束：', color)
+  },
+})
+```
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `color` | `string` | 结束时的颜色字符串 |
+
+与 `changeColor` 的区别：`changeColor` 每帧都会触发（拖拽过程中持续执行），`changeCompleteColor` 只在拖拽结束、输入提交、色板点击、确定按钮时各触发一次，适合做自动保存。
+
 ### sure
 
 点击“确定”时调用，由 Button 插件在触发 `sure` 事件之前调用。
@@ -5231,6 +5457,7 @@ Source: https://eveningwater.github.io/ew-color-picker/zh/api/events
 | 事件 | 参数 | 触发时机 |
 | --- | --- | --- |
 | `change` | `(color: string)` | `setColor()` 执行后（每次颜色变化） |
+| `changeComplete` | `(color: string)` | 一次交互结束时（拖拽结束 / 输入提交 / 色板点击 / 确定按钮） |
 | `toggle` | `(isOpen: boolean)` | 面板展开 / 收起完成后 |
 | `sure` | `(color: string, picker: ewColorPicker)` | 点击“确定”按钮 |
 | `clear` | `()` | 点击“清空”按钮 |
@@ -5266,6 +5493,24 @@ picker.on('change', (color) => {
   document.querySelector('#value')!.textContent = color
 })
 ```
+
+## changeComplete
+
+一次改色交互结束时触发，用于「保存 / 写入最近使用 / 入历史栈」这类只需要一次的场景。
+
+```ts
+picker.on('changeComplete', (color: string) => {
+  save(color) // 不会在拖拽过程中反复执行
+})
+```
+
+- 由 `core.commitColor(color?)` 统一派发，以下交互各触发一次：
+  - 面板 / 色相条 / 透明度条拖拽结束与点击；
+  - 输入框回车、失焦提交；
+  - 色板点击；
+  - 确定按钮；
+- 空颜色（如清空）不会触发，避免污染最近使用与撤销栈；
+- 与配置项 `changeCompleteColor` 同时存在：先触发事件，再调用回调。
 
 ## toggle
 
@@ -5581,6 +5826,50 @@ picker.setColor('rgba(0, 0, 0, 0.5)')
 
 ---
 
+## commitColor
+
+结束一次改色交互，只触发一次 `changeComplete` / `changeCompleteColor`。
+
+```ts
+picker.commitColor(color?: string): void
+```
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `color` | `string` | 可选，结束时的颜色；缺省取 `currentColor` |
+
+- 拖拽结束、输入提交、色板点击、确定按钮处由各插件自动调用；
+- 传入空字符串（或当前颜色为空）时直接返回，不触发事件，避免污染最近使用与撤销栈；
+- 宿主主动结束时也可以自行调用，例如自定义控件改色后：
+
+```ts
+picker.setColor('rgba(99, 102, 241, 1)')
+picker.commitColor()
+```
+
+## t
+
+按当前 `locale` 与 `messages` 取界面文案，供插件与宿主复用同一份字典。
+
+```ts
+picker.t(key: string, params?: Record<string, string | number>): string
+```
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `key` | `string` | 文案键，如 `'common.clear'`、`'gradient.type'` |
+| `params` | `Record<string, string \| number>` | 可选，插值参数，如 `{ count: 6 }` |
+
+```ts
+picker.t('common.clear')                 // '清空'（locale: zh-CN）
+picker.t('predefine.expand', { count: 6 }) // '展开（6）'
+```
+
+- 缺失的 key 回退中文；`locale` / `messages` 热更新后会重建翻译器；
+- 各插件默认文案也走同一字典，插件级文本配置（如 `clearText`）仍优先。
+
+---
+
 ## getColor
 
 获取当前颜色字符串。
@@ -5849,16 +6138,22 @@ new ewColorPicker({ el: '#picker', defaultColor: '#6366f1' })
 | `defaultColor` | `string` | `''` | 初始颜色 |
 | `size` | `string \| number \| { width, height }` | `'normal'` | 颜色盒尺寸 |
 | `panelMode` | `'mini' \| 'small' \| 'medium' \| 'large'` | `'large'` | 面板尺寸档位，面板及其内部控件整体缩放，移动端建议 `'mini'` |
-| `predefineColor` | `(string \| { color, disabled? })[]` | `[]` | 预定义颜色 |
-| `isClickOutside` | `boolean` | `true` | 点击容器外部时收起面板 |
+| `predefineColor` | `string[] \| { color, label?, disabled? }[] \| 分组数组` | `[]` | 预定义颜色，支持分组、单色 label |
+| `predefineSearch` | `boolean` | `false` | 色板顶部搜索框，同时匹配 hex 前缀与 label |
+| `recentColors` | `boolean \| number` | `false` | 最近使用颜色，数字表示保留条数（依赖 `changeComplete`） |
+| `storageKey` | `string` | `'ew-color-picker-recent-colors'` | 最近使用写入的 localStorage 键 |
+| `gradientPresets` | `boolean \| (string \| { value, label? })[]` | `false` | 渐变预设，`true` 使用内置集合（需 predefine + gradient 插件） |
+| `isClickOutside` | `boolean \| ((event: Event) => boolean)` | `true` | 点击容器外部时收起面板；传函数可按目标决定 |
 | `hueDirection` | `'vertical' \| 'horizontal'` | `'vertical'` | 色相滑块方向 |
 | `alphaDirection` | `'vertical' \| 'horizontal'` | `'vertical'` | 透明度滑块方向 |
-| `clearText` | `string \| HTMLElement` | `'清空'` | 清空按钮文本；传节点可插入图标 |
-| `sureText` | `string \| HTMLElement` | `'确定'` | 确定按钮文本；传节点可插入图标 |
+| `clearText` | `string \| HTMLElement` | 字典 `common.clear` | 清空按钮文本；传节点可插入图标 |
+| `sureText` | `string \| HTMLElement` | 字典 `common.sure` | 确定按钮文本；传节点可插入图标 |
 | `clearTextHtml` | `boolean` | `false` | `clearText` 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容） |
 | `sureTextHtml` | `boolean` | `false` | `sureText` 为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容） |
 | `togglePickerAnimation` | `'default' \| 'height' \| 'opacity'` | `'default'` | 面板开合动画 |
 | `pickerAnimationTime` | `number` | `200` | 动画时长（毫秒，上限 10000） |
+| `locale` | `'zh-CN' \| 'en-US'` | `'zh-CN'` | 界面语言，所有插件文案统一取自内置字典 |
+| `messages` | `Record<string, string>` | — | 全局文案覆盖，逐项优先于内置字典 |
 | `autoPanelPosition` | `boolean` | `false` | 面板自动定位（需注册 Box 插件且未关闭 `hasBox`） |
 | `panelPlacement` | 见下文 | `'bottom'` | 面板相对盒子的位置 |
 | `appendTo` | `string \| HTMLElement` | `undefined` | 面板容器挂载目标（弹窗 / 滚动容器场景用 `document.body`） |
@@ -6002,15 +6297,22 @@ new ewColorPicker({ el: '#picker', size: { width: 56, height: 40 } })
 
 ## predefineColor
 
-- **类型**：`(string | { color: string; disabled?: boolean })[]`
+- **类型**：`string[] | { color: string; label?: string; disabled?: boolean }[] | { label?, colors, limit?, showIn? }[]`
 - **默认值**：`[]`
 
-预定义色板数据。字符串数组会自动归一化；对象形式可以单独禁用某个色块（禁用后置灰且不可点击）。点击任意色块后会调用顶层的 `changeColor` 回调。
+预定义色板数据。字符串数组会自动归一化；对象形式可以给单个色块加悬停提示（`label`）或禁用（`disabled`，禁用后置灰且不可点击）。分组写法用 `colors` 声明一组颜色，`limit` 控制折叠条数，`showIn` 限定只在纯色 / 渐变模式下显示。点击任意色块后会调用顶层的 `changeColor` 回调，并触发一次 `changeComplete`。
 
 ```ts
 new ewColorPicker({
   el: '#picker',
-  predefineColor: ['#6366f1', '#8b5cf6', { color: '#ef4444', disabled: true }],
+  predefineSearch: true,
+  predefineColor: [
+    { label: '品牌色', limit: 4, colors: [
+      { color: '#6366f1', label: '靛蓝' },
+      { color: '#8b5cf6', label: '紫色' },
+    ] },
+    { label: '语义色', colors: [{ color: '#ef4444', disabled: true }] },
+  ],
   changeColor(color) {
     console.log('选择预定义颜色：', color)
   },
@@ -6025,10 +6327,21 @@ picker.plugins.ewColorPickerPredefine.updatePredefineColors(['#000000', '#ffffff
 
 ## isClickOutside
 
-- **类型**：`boolean`
+- **类型**：`boolean | ((event: Event) => boolean)`
 - **默认值**：`true`
 
-是否在点击容器外部时自动收起面板。内部监听 `document` 的 `mousedown`（捕获阶段），并判断事件目标是否位于当前实例容器内，因此多实例互不影响。
+是否在点击容器外部时自动收起面板。内部监听 `document` 的 `mousedown`，并判断事件目标是否位于当前实例容器内，因此多实例互不影响。
+
+传函数时可以按点击目标决定是否关闭，适合把语言切换、主题切换等宿主自己的控件放在面板外：
+
+```ts
+new ewColorPicker({
+  el: '#picker',
+  isClickOutside: (event) =>
+    !(event.target instanceof Element &&
+      event.target.closest('.locale-switcher')),
+})
+```
 
 ## hueDirection / alphaDirection
 
@@ -6048,13 +6361,55 @@ new ewColorPicker({
 ## clearText / sureText
 
 - **类型**：`string`
-- **默认值**：`'清空'` / `'确定'`
+- **默认值**：字典 `common.clear` / `common.sure`（中文为「清空」「确定」）
 
-底部按钮文案。运行时可通过插件方法修改：
+底部按钮文案。不传时按 `locale` 从字典取值；传了则以传入值为准。运行时可通过插件方法修改：
 
 ```ts
 picker.plugins.ewColorPickerButton.setClearText('重置')
 picker.plugins.ewColorPickerButton.setSureText('应用')
+```
+
+## locale / messages
+
+所有内置文案集中在 `@ew-color-picker/utils` 的字典中，按「命名空间.名称」组织：
+
+| 命名空间 | 覆盖的包 |
+| --- | --- |
+| `common` | core / button（清空、确定） |
+| `input` | input / color-mode（输入占位符） |
+| `colorMode` | color-mode（上一个 / 下一个模式） |
+| `select` | select（加载中 / 无匹配 / 暂无数据） |
+| `copyColor` | copy-color（复制提示、已复制） |
+| `eyedropper` | eyedropper（取色） |
+| `gradient` | gradient（类型、角度、插值、停靠点等） |
+| `predefine` | predefine（预设、搜索、分组标题、最近使用、渐变预设等） |
+
+```ts
+const picker = new ewColorPicker({
+  el: '#picker',
+  locale: 'en-US',
+  messages: { 'common.clear': 'Reset' }, // 逐项覆盖，优先级最高
+})
+
+picker.t('common.clear') // 'Reset'
+picker.updateOptions({ locale: 'zh-CN' }) // 热切换，插件自动重渲染
+```
+
+单项文案既有插件级配置（如 `clearText`、`copyColorText`、`eyedropperText`、`predefineTexts`）时，插件级配置优先于 `messages`。
+
+语言数据按语言拆分在 `packages/utils/src/i18n/locales/` 下（`zh-CN.ts`、`en-US.ts`），一种语言一个文件。新增语言：
+
+1. 复制一个语言文件，按 key 翻译（可只翻译部分 key，缺失项自动回退中文）；
+2. 在 `i18n/index.ts` 的注册表登记，或运行时注入：
+
+```ts
+import { registerLocale } from '@ew-color-picker/utils'
+
+registerLocale('ja-JP', {
+  'common.clear': 'クリア',
+  'common.sure': 'OK',
+})
 ```
 
 ## togglePickerAnimation
@@ -6870,7 +7225,7 @@ Source: https://eveningwater.github.io/ew-color-picker/zh/examples/playground
 
 # 在线 Playground
 
-内置 28 个示例，覆盖基础用法、布局与朝向、事件、面板定位、插件、Input / Button / Select / InputNumber / Checkbox / Tooltip 等独立组件，以及独立 Eyedropper / copyText / checkContainer 工具。Playground 在独立窗口中运行，选择示例后可直接修改 HTML / CSS / JS，并在右侧查看预览。
+内置 32 个示例，覆盖基础用法、布局与朝向、事件、面板定位、插件、Input / Button / Select / InputNumber / Checkbox / Tooltip 等独立组件，以及独立 Eyedropper / copyText / checkContainer 工具、预设增强与多语言。Playground 在独立窗口中运行，选择示例后可直接修改 HTML / CSS / JS，并在右侧查看预览。
 
 <PlaygroundEntry label="打开在线 Playground" />
 
@@ -6891,6 +7246,8 @@ Source: https://eveningwater.github.io/ew-color-picker/zh/examples/playground
 | 16 - 20 | 渐变、Checkbox、面板边界、面板模式、Tooltip 独立使用 |
 | 21 - 24 | Select / Input / Button 独立使用、UMD 全量引入 |
 | 25 | Checkbox 独立使用 |
+| 26 - 29 | InputNumber 全能力、Select 搜索、独立工具与组件挂载、Select 下拉定位 |
+| 31 - 32 | 预设增强（搜索 / 分组 / 最近使用 / 渐变预设）、多语言 |
 
 ## 由 ew-iframe-editor 提供编辑能力
 
@@ -6924,6 +7281,32 @@ const { iframe, destroy } = createEditor({
 Source: https://eveningwater.github.io/ew-color-picker/zh/guide/changelog
 
 # 更新日志
+
+## 2.0.27
+
+### 新增
+
+- 新增 `changeComplete` 事件：拖拽结束、输入提交、色板点击、确定按钮与渐变预设各触发一次，拖拽过程不再每帧触发，适合「保存」「最近使用」类逻辑
+- 色板搜索：`predefineSearch` 打开搜索框，支持十六进制前缀与色块 `label` 匹配
+- 分组色板：`predefineColor` 支持 `{ label, colors, limit, showIn }` 分组；扁平数组会自动补默认标题「颜色预设」
+- 最近使用：`recentColors: boolean | number` + `storageKey`，按 `changeComplete` 时机去重入栈并置顶，SSR 与隐私模式安全降级
+- 渐变预设：`gradientPresets: true | Array<string | { value, label }>`，一键套用后同步主面板色值；与色板搜索共用同一个搜索框
+- 预设区改为「单行 + 浮层」：预设色块与渐变预设都不再撑高面板，浮层贴近预设按钮弹出
+- 内置多语言：新增 `locale` / `messages` 选项与实例方法 `t()`，9 个插件的文案统一走字典；内置 `zh-CN` / `en-US` 语言包，语言包按语言拆分为独立文件，支持 `registerLocale()` 注册第三方语言包与缺失翻译回退
+- `isClickOutside` 支持函数形式 `(event) => boolean`：可用于排除自定义触发按钮（如语言切换器），返回 `false` 时不关闭面板
+
+### 修复
+
+- 渐变预设套用后主面板色值不同步：现在会选中第一个色标并提交颜色
+- 英文或 `messages` 覆盖下按钮的「清空 / 确认」不生效：渲染兜底文案之前硬编码为中文
+- 点击语言切换按钮会被判定为「点击外部」并关闭颜色面板
+- `examples/29-i18n.html` 样式引入不完整，部分按钮缺少样式
+
+### 示例
+
+- 新增多语言示例 `examples/29-i18n.html`，含中英切换、`messages` 覆盖与 `predefineTexts` 自定义文案
+- 在线 Playground 补充「预设增强」「多语言」两个预设；示例导航同步新增入口
+- 中英文档补充 `locale` / `messages` / `t()`、`isClickOutside` 函数形式，以及色板搜索、分组、最近使用、渐变预设的用法
 
 ## 2.0.26
 
@@ -9461,6 +9844,19 @@ new ewColorPicker({
 
 `GradientStop` 为 `{ color: string; position?: number; position2?: number }`。带 `position2` 的色标是双位置色标，会在这段区间内保持同一颜色。
 
+### 渐变预设
+
+`gradientPresets` 由 [Predefine 插件](./predefine.md) 渲染在色板区域，点击后调用本插件的 `applyPreset()`：
+
+```ts
+new ewColorPicker({
+  el: '#picker',
+  gradientStops: ['#6366f1', '#a855f7'],
+  gradientPresets: true,                 // 或自定义数组
+  predefineSearch: true,                 // 搜索框同时过滤纯色与渐变预设
+})
+```
+
 ## 实例方法
 
 | 方法 | 签名 | 说明 |
@@ -9469,6 +9865,7 @@ new ewColorPicker({
 | `getGradientValue` | `() => GradientValue` | 获取结构化渐变数据副本 |
 | `getStops` | `() => GradientStop[]` | 获取色标副本 |
 | `setGradient` | `(string \| Partial<GradientValue>) => void` | 替换渐变并重新渲染 |
+| `applyPreset` | `(string \| Partial<GradientValue>) => void` | 套用预设渐变，并在渲染后触发 `gradientChange` |
 | `setStops` | `(stops) => void` | 替换色标 |
 | `addStop` | `(color, position?) => number` | 新增色标并返回索引（达到上限返回 `-1`） |
 | `removeStop` | `(index?) => boolean` | 删除选中或指定色标 |
@@ -10476,23 +10873,119 @@ Source: https://eveningwater.github.io/ew-color-picker/zh/plugins/predefine
 
 | 配置 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `predefineColor` | `(string \| { color: string; disabled?: boolean })[]` | `[]` | 预定义颜色列表；**为空时不渲染** |
+| `predefineColor` | `string[] \| { color, label?, disabled? }[] \| 分组数组` | `[]` | 预定义颜色列表；**为空时不渲染** |
+| `predefineSearch` | `boolean` | `false` | 弹出层内搜索框，同时匹配 hex 前缀与 label |
+| `recentColors` | `boolean \| number` | `false` | 最近使用颜色，数字为保留条数；按 `changeComplete` 时机写入 |
+| `storageKey` | `string` | `'ew-color-picker-recent-colors'` | 最近使用的 localStorage 键 |
+| `gradientPresets` | `boolean \| (string \| { value, label? })[]` | `false` | 渐变预设，`true` 使用内置集合 |
+| `predefineLocale` | `'zh-CN' \| 'en-US'` | `'zh-CN'` | 内置文案语言 |
+| `predefineTexts` | `Partial<PredefineTexts>` | — | 逐项覆盖内置文案，优先级最高 |
 | `changeColor` | `(rgba: string) => void` | — | 点击色块后的回调，参数为 `rgba()` 字符串 |
 | `disabled` | `boolean` | `false` | 全局禁用后点击无效 |
 
-### 两种数组写法
+### 文案与国际化
+
+预设区的全部文案都走 `@ew-color-picker/utils` 的统一字典，默认跟随全局 `locale`（默认中文）；只想改预设区时用 `predefineLocale`，个别文案用 `predefineTexts` 覆盖（键可用插件名 `trigger`，也可用字典键 `predefine.trigger`）：
 
 ```ts
-// 纯字符串
+predefineLocale: 'en-US',            // Presets / Search color or label / Colors / Gradients …
+predefineTexts: {
+  trigger: '色板',                    // 入口按钮
+  triggerTitle: '打开色板',            // 入口 aria-label 与 title
+  searchPlaceholder: '搜索颜色或标签',
+  searchLabel: '搜索预定义颜色',
+  empty: '无匹配颜色',
+  solidLabel: '颜色预设',              // 扁平数组的默认标题
+  recentLabel: '最近使用',
+  gradientLabel: '渐变预设',
+  expand: '展开（{count}）',           // {count} 会被替换成实际数量
+  collapse: '收起',
+}
+```
+
+内置渐变预设的 `label` 也会跟随语言（`蜜桃 / Peach`、`午夜 / Midnight` 等）；传自定义 `gradientPresets` 时使用你自己的 `label`。
+
+### 布局：常驻单行 + 弹出层
+
+面板内始终只渲染**一行固定高度**的色块（最近使用在前，超出部分横向滚动），右侧「预设」按钮打开弹出层。分组标题、`limit` 折叠、搜索框、最近使用分组、渐变预设都只在弹出层内显示，弹出层用 `absolute` 覆盖在面板之上，**不改变面板高度**。
+
+弹出层内每个分组的标题独占一行，色块另起一行：扁平数组默认标题为「颜色预设」，最近使用为「最近使用」，渐变预设为「渐变预设」。
+
+进入渐变模式（渐变插件实际渲染时）后，常驻单行会收起，「预设」入口浮到吸管 / 复制工具行右侧，预设区高度归零，因此渐变场景不会额外增加任何高度；纯色色板、最近使用、渐变预设、搜索都仍可在弹出层内使用。
+
+### 三种数组写法
+
+```ts
+// 1. 纯字符串
 predefineColor: ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#a855f7']
 
-// 带禁用项
+// 2. 带禁用项 / 悬停提示
 predefineColor: [
-  { color: '#ef4444' },
+  { color: '#ef4444', label: '危险' },
   { color: '#22c55e', disabled: true },
-  { color: '#3b82f6' },
+  { color: '#3b82f6', label: '主色' },
+]
+
+// 3. 分组：label 为分组标题，limit 折叠条数，showIn 限定模式
+predefineColor: [
+  {
+    label: '品牌色',
+    limit: 4,
+    colors: [
+      { color: '#6366f1', label: '靛蓝' },
+      { color: '#8b5cf6', label: '紫色' },
+      { color: '#06b6d4', label: '青色' },
+      { color: '#22c55e', label: '绿色' },
+      { color: '#eab308', label: '黄色' },
+    ],
+  },
+  { label: '语义色', showIn: 'solid', colors: ['#16a34a', '#f59e0b', '#dc2626'] },
 ]
 ```
+
+- 分组写法要求每一项都是 `{ colors: [] }`，与扁平写法不能混用；
+- `limit` 生效时默认折叠，点击「展开」后在展开态与折叠态之间切换；
+- `showIn: 'gradient'` 只在渐变插件真正渲染时显示，`'solid'` 反之；
+- 单色 `label` 通过悬停提示展示（`data-label`），同时写入 `aria-label` 与 `title`。
+
+### 搜索
+
+`predefineSearch: true` 会在弹出层顶部渲染搜索框，输入时同时过滤：
+
+- 颜色的 hex 前缀（`ff00` 能命中 `#ff0000`）；
+- 单色 `label`、渐变预设的 `label` 与 CSS 文本。
+
+搜索框节点独立于色板内容，过滤时只重建色块区域，不会丢焦点。无匹配时展示「无匹配颜色」。
+
+### 最近使用
+
+```ts
+new ewColorPicker({
+  el: '#picker',
+  predefineColor: ['#6366f1', '#8b5cf6'],
+  recentColors: 6,                       // 保留 6 条
+  storageKey: 'my-picker-recent',
+})
+```
+
+- 依赖 `changeComplete`：拖拽结束 / 输入提交 / 色板点击 / 确定按钮时各写入一次，拖拽过程不会每帧写盘；
+- 颜色按 `rgba` 去重，命中已存在的颜色会置顶；
+- SSR 下不读取 `localStorage`，隐私模式写入失败会被静默忽略；
+- 最近使用的颜色自动排到常驻单行最前面，并在弹出层里以「最近使用」分组展示。
+
+### 渐变预设
+
+```ts
+new ewColorPicker({
+  el: '#picker',
+  gradientStops: ['#6366f1', '#a855f7'],
+  gradientPresets: true, // 或 ['linear-gradient(90deg, #f00, #0f0)']
+  predefineSearch: true, // 与纯色共用同一个搜索框
+})
+```
+
+- 预设由 predefine 插件渲染在色板区域，点击后调用渐变插件的 `applyPreset()`，走统一的渲染与 `gradientChange` 回调；
+- 必须同时注册 predefine 与 gradient 插件，缺失时会 `warn` 并忽略点击。
 
 ### 校验规则
 
@@ -10544,21 +11037,39 @@ picker.on('change', (color) => console.log('预定义色块：', color))
 
 ```html
 <div class="ew-color-picker-predefine-container">
-  <div class="ew-color-picker-predefine-color">
-    <div class="ew-color-picker-predefine-color-item" style="background:#ef4444"></div>
+  <!-- 常驻单行：固定高度，横向滚动 -->
+  <div class="ew-color-picker-predefine-row">
+    <div class="ew-color-picker-predefine-row-list">
+      <div class="ew-color-picker-predefine-color" data-color="#ef4444">
+        <div class="ew-color-picker-predefine-color-item" style="background:#ef4444"></div>
+      </div>
+    </div>
+    <button class="ew-color-picker-predefine-trigger" aria-expanded="false">预设</button>
   </div>
-  <div class="ew-color-picker-predefine-color ew-color-picker-predefine-color-disabled">…</div>
-  <div class="ew-color-picker-predefine-color ew-color-picker-predefine-color-active">…</div>
+  <!-- 弹出层：不参与布局高度 -->
+  <div class="ew-color-picker-predefine-popover">
+    <div class="ew-color-picker-predefine-search">…</div>
+    <div class="ew-color-picker-predefine-content">…分组 / 渐变预设…</div>
+  </div>
 </div>
 ```
 
 | 类名 | 说明 |
 | --- | --- |
-| `.ew-color-picker-predefine-container` | 色块容器 |
-| `.ew-color-picker-predefine-color` | 单个色块外层 |
+| `.ew-color-picker-predefine-container` | 色板容器（`position: relative`） |
+| `.ew-color-picker-predefine-container-floating` | 渐变模式：高度 0，入口借用工具行 |
+| `.ew-color-picker-predefine-row(-list)` | 常驻单行与横向滚动列表 |
+| `.ew-color-picker-predefine-trigger` | 「预设」入口，切换弹出层 |
+| `.ew-color-picker-predefine-trigger-inline` | 渐变模式下浮到工具行右侧的入口 |
+| `.ew-color-picker-predefine-popover` / `-popover-open` | 弹出层与其展开态 |
+| `.ew-color-picker-predefine-search(-input)` | 弹出层内的搜索框 |
+| `.ew-color-picker-predefine-group(-label / -list / -more)` | 分组、分组标题、色块行、展开按钮 |
+| `.ew-color-picker-predefine-empty` | 搜索无匹配 |
+| `.ew-color-picker-predefine-color` | 单个色块外层，带 `data-color`（可选 `data-label`） |
 | `.ew-color-picker-predefine-color-item` | 颜色填充层 |
 | `.ew-color-picker-predefine-color-disabled` | 禁用态 |
 | `.ew-color-picker-predefine-color-active` | 当前选中态 |
+| `.ew-color-picker-predefine-gradient` | 渐变预设色块 |
 
 ## 完整示例
 
