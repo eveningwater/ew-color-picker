@@ -82,6 +82,7 @@ const enNav: NavItem[] = [
       { text: 'Use cases', link: '/examples/use-cases' },
     ],
   },
+  { text: 'Blog', link: '/blog/' },
   { text: 'GitHub', link: GITHUB, target: '_blank', rel: 'noopener' },
   {
     text: 'More',
@@ -127,6 +128,7 @@ const zhNav: NavItem[] = [
       { text: '使用案例', link: '/zh/examples/use-cases' },
     ],
   },
+  { text: '博客', link: '/zh/blog/' },
   { text: 'GitHub', link: GITHUB, target: '_blank', rel: 'noopener' },
   {
     text: '更多',
@@ -203,6 +205,15 @@ const enSidebar = {
       ],
     },
   ],
+  '/blog/': [
+    {
+      text: 'Blog',
+      items: [
+        { text: 'All Posts', link: '/blog/' },
+        { text: '2.0.27: one event per interaction', link: '/blog/2.0.27' },
+      ],
+    },
+  ],
 }
 
 // ew-solid-press 的 sidebar key 相对语言前缀，中文站与英文站共用同一组 key。
@@ -267,6 +278,15 @@ const zhSidebar = {
         { text: '在线 Playground', link: '/zh/examples/playground' },
         { text: '在线演示', link: '/zh/examples/demo' },
         { text: '使用案例', link: '/zh/examples/use-cases' },
+      ],
+    },
+  ],
+  '/blog/': [
+    {
+      text: '博客',
+      items: [
+        { text: '全部文章', link: '/zh/blog/' },
+        { text: '2.0.27：一次交互一个事件', link: '/zh/blog/2.0.27' },
       ],
     },
   ],
