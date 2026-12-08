@@ -18,6 +18,18 @@ description: ew-color-picker 的版本说明、功能解读与实践文章。
 
 [阅读全文 →](/zh/blog/2.0.29)
 
+## 2026-12-08 · ew-color-picker 2.0.28
+
+主题切换包、Tabs 包，以及更丰富的 utils。
+
+- 新增 `@ew-color-picker/theme`：浅色 / 深色 / 跟随系统 / 自定义主题，三种 UI 形态
+- 新增 `@ew-color-picker/tabs`：零依赖 core + 原生 DOM 渲染器
+- 主题切换器复用库内 `Select` / `Checkbox`，自定义编辑区默认收起，新增渐变预览与渐变预设开关
+- utils 新增存储封装与 4 个 HTML 工具
+- 修复点击触发的 Tooltip 被 `mouseleave` 误关，面板空间不足时自动降到 mini 档位，低高度提示接入多语言
+
+[阅读全文 →](/zh/blog/2.0.28)
+
 ## 2026-12-07 · ew-color-picker 2.0.27
 
 一次交互一个事件、可搜索的色板，以及完整的多语言支持。

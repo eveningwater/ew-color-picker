@@ -27,7 +27,7 @@ No new components; this release fixes what the 2.0.28 packages exposed in real p
 
 ### Docs
 
-- The 2.0.28 release post is merged into 2.0.29, labelling what was introduced in 2.0.28 and what was fixed in 2.0.29
+- Added a 2.0.29 release post that summarizes the 2.0.28 capabilities and labels what was introduced in 2.0.28 versus fixed in 2.0.29; the 2.0.28 post is kept
 - The Playground theme demo drops the right-alignment workaround; the positioning fix makes extra layout unnecessary
 
 ### Release

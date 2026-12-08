@@ -18,6 +18,18 @@ The theme, tabs and switch packages from 2.0.28, plus fixes for what they expose
 
 [Read the full article →](/blog/2.0.29)
 
+## 2026-12-08 · ew-color-picker 2.0.28
+
+A theme package, a tabs package, and richer utils.
+
+- New `@ew-color-picker/theme`: light / dark / system / custom themes with three UI variants
+- New `@ew-color-picker/tabs`: a zero-dependency core plus a native DOM renderer
+- The theme switcher reuses the library `Select` / `Checkbox`, keeps the custom editor collapsed, and adds a gradient preview plus a gradient-preset switch
+- utils gains a storage wrapper and four HTML helpers
+- Click-triggered tooltips are no longer closed by `mouseleave`; the panel drops to the mini mode when space is tight, and the tight-space hint is localized
+
+[Read the full article →](/blog/2.0.28)
+
 ## 2026-12-07 · ew-color-picker 2.0.27
 
 One event per interaction, searchable presets, and full localization.
