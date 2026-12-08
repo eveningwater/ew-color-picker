@@ -21,11 +21,11 @@ import type {
  * 不必再单独安装一份 `ew-responsive-store`，也避免出现两个版本的存储注册表。
  * Downstream code can reach the manager registry, one-off helpers and custom adapters
  * straight from utils, so it never installs a second copy (which would split the registry).
- * 框架适配器（`ew-responsive-store/solid` 等）不在透传范围内：utils 保持零框架依赖，
- * 需要框架响应式封装的宿主直接从 `ew-responsive-store` 取用。
- * Framework adapters (`ew-responsive-store/solid` and friends) are intentionally not
- * re-exported, so utils stays framework-free; hosts needing reactive bindings should
- * import them from `ew-responsive-store` directly.
+ * 框架适配器走单独子入口（`@ew-color-picker/utils/solid` 等），主入口因此保持零框架依赖；
+ * 子入口转发的是上游适配器 bundle，自带注册表，只适合独立 key，不要与这里混用同一个 key。
+ * Framework adapters live on sub paths (`@ew-color-picker/utils/solid` and friends), so the
+ * main entry stays framework-free. Those sub paths forward upstream bundles with their own
+ * registry, so they suit independent keys only — do not reuse the same key here.
  */
 export {
   GlobalStorageManager,

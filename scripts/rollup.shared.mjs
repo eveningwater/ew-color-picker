@@ -57,6 +57,44 @@ export const PACKAGES = {
     // utils depends on the framework-free ew-responsive-store; inline it so UMD
     // consumers need no extra global script
     resolveDeps: true,
+    // 框架适配器各自一个子入口，仅供打包器使用（ESM-only），上游包与框架运行时都作外部依赖。
+    // 注意：转发的是上游适配器 bundle，它自带一份管理器注册表，与主入口不共享状态；
+    // 需要与取色器内部共享存储时，宿主应直接用同一来源读写同一个 key
+    // Framework adapters get one sub entry each (ESM only) with the upstream package and
+    // framework runtime external. They forward upstream bundles with their own manager
+    // registry, so they do not share state with the main entry's createStorage
+    extraEntries: [
+      {
+        distName: 'solid',
+        input: 'packages/utils/src/adapters/solid.ts',
+        esmOnly: true,
+        external: [`${EW_RESPONSIVE_STORE}/solid`, 'solid-js'],
+      },
+      {
+        distName: 'react',
+        input: 'packages/utils/src/adapters/react.ts',
+        esmOnly: true,
+        external: [`${EW_RESPONSIVE_STORE}/react`, 'react'],
+      },
+      {
+        distName: 'vue',
+        input: 'packages/utils/src/adapters/vue.ts',
+        esmOnly: true,
+        external: [`${EW_RESPONSIVE_STORE}/vue`, 'vue', '@vue/reactivity', '@vue/shared'],
+      },
+      {
+        distName: 'preact',
+        input: 'packages/utils/src/adapters/preact.ts',
+        esmOnly: true,
+        external: [`${EW_RESPONSIVE_STORE}/preact`, 'preact'],
+      },
+      {
+        distName: 'angular',
+        input: 'packages/utils/src/adapters/angular.ts',
+        esmOnly: true,
+        external: [`${EW_RESPONSIVE_STORE}/angular`, '@angular/core'],
+      },
+    ],
   },
   core: { pkgName: 'core', globalName: 'Core', external: [UTILS] },
   alpha: { pkgName: 'alpha', globalName: 'Alpha', external: [CORE, UTILS], exports: 'default' },
@@ -268,6 +306,10 @@ export function createPackageConfigs(pkgDir) {
     ...(spec.extraEntries || []).map((entry) => ({
       input: path.join(rootDir, entry.input),
       distName: entry.distName,
+      // 子入口可以只产出 ESM（如框架适配器），并提供自己的外部依赖
+      // A sub entry may emit ESM only (framework adapters) with its own externals
+      esmOnly: entry.esmOnly === true,
+      external: entry.external,
     })),
   ];
 
@@ -276,7 +318,9 @@ export function createPackageConfigs(pkgDir) {
     : BUILD_TYPES;
 
   return entries.flatMap((entry) =>
-    formats.map(({ format, ext, minify }) => {
+    formats
+      .filter(({ format }) => !entry.esmOnly || format === 'es')
+      .map(({ format, ext, minify }) => {
       // 允许个别包覆盖 ESM 产物扩展名（如 utils 的 .esm.mjs）
       const outputExt = format === 'es' && spec.esmExt ? spec.esmExt : ext;
       const plugins = [
@@ -308,7 +352,9 @@ export function createPackageConfigs(pkgDir) {
       ];
       if (minify) plugins.push(uglify());
 
-      const externals = spec.resolveDeps
+      const externals = entry.external
+        ? entry.external
+        : spec.resolveDeps
         ? format === 'es' && spec.esmExternal
           ? spec.esmExternal
           : spec.external
