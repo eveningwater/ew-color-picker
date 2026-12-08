@@ -197,6 +197,37 @@ Please do not paste credentials, tokens or private data into issues.
 4. Commit the version bump.
 5. Create and push a tag `vX.Y.Z` that matches the root `package.json` version. The `Publish` workflow re-runs tests, the build and the e2e gate, then publishes unpublished packages to npm.
 
+### Pre-release channel
+
+Tags with a hyphen are published to the `next` dist-tag and skip the docs deploy, so a release can be validated before it becomes `latest`:
+
+```bash
+node scripts/bump-version.js 2.0.30-beta.1
+pnpm release:check
+git commit -am "chore(release): 2.0.30-beta.1"
+git push
+git tag v2.0.30-beta.1 && git push origin v2.0.30-beta.1
+```
+
+Install and validate it:
+
+```bash
+pnpm add @ew-color-picker/theme@next
+npm view @ew-color-picker/theme dist-tags
+```
+
+When the beta looks good, bump to the stable version and push the stable tag; that publishes to `latest` and deploys the docs:
+
+```bash
+node scripts/bump-version.js 2.0.30
+pnpm release:check
+git commit -am "chore(release): 2.0.30"
+git push
+git tag v2.0.30 && git push origin v2.0.30
+```
+
+Prerelease bumps do not touch `README.md` / `README.zh-CN.md`; those always advertise the latest stable version.
+
 ## License
 
 By contributing, you agree that your contributions are licensed under the [MIT License](./LICENSE).

@@ -16,6 +16,10 @@ jobs:
   publish:
     name: Publish to npm
     runs-on: ubuntu-latest
+    env:
+      # 预发布 tag（如 v2.0.30-beta.1）发布到 next，正式 tag 发布到 latest
+      # Prerelease tags (v2.0.30-beta.1) go to next; stable tags go to latest
+      DIST_TAG: ${{ contains(github.ref_name, '-') && 'next' || 'latest' }}
 
     steps:
       - name: Checkout
@@ -89,7 +93,7 @@ jobs:
               skipped=$((skipped + 1))
             else
               echo "publish $name@$version"
-              (cd "$dir" && pnpm publish --access public --no-git-checks)
+              (cd "$dir" && pnpm publish --access public --no-git-checks --tag "$DIST_TAG")
               published=$((published + 1))
             fi
           done
@@ -98,6 +102,9 @@ jobs:
   docs:
     name: Deploy docs
     needs: publish
+    # 预发布只验证 npm 包，不动线上文档；正式版才部署
+    # Prereleases only validate the npm packages; docs deploy on stable tags
+    if: ${{ !contains(github.ref_name, '-') }}
     permissions:
       contents: write
     uses: ./.github/workflows/docs.yml

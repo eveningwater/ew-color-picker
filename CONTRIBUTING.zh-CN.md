@@ -197,6 +197,37 @@ pnpm docs:build
 4. 提交版本号变更。
 5. 创建并推送与根 `package.json` 版本一致的 tag：`vX.Y.Z`。`Publish` workflow 会再次运行测试、构建与 e2e 门禁，并发布尚未发布的包到 npm。
 
+### 预发布通道
+
+带连字符的 tag 会发布到 `next` dist-tag，并跳过文档部署，因此可以先在小范围验证，再升级为 `latest`：
+
+```bash
+node scripts/bump-version.js 2.0.30-beta.1
+pnpm release:check
+git commit -am "chore(release): 2.0.30-beta.1"
+git push
+git tag v2.0.30-beta.1 && git push origin v2.0.30-beta.1
+```
+
+安装并验证：
+
+```bash
+pnpm add @ew-color-picker/theme@next
+npm view @ew-color-picker/theme dist-tags
+```
+
+确认无误后，改为正式版本并推送正式 tag；此时会发布到 `latest` 并部署文档：
+
+```bash
+node scripts/bump-version.js 2.0.30
+pnpm release:check
+git commit -am "chore(release): 2.0.30"
+git push
+git tag v2.0.30 && git push origin v2.0.30
+```
+
+预发布升级不会改动 `README.md` / `README.zh-CN.md`，它们始终展示最新稳定版。
+
 ## 许可证
 
 提交贡献即表示你同意贡献内容按 [MIT License](./LICENSE) 授权。

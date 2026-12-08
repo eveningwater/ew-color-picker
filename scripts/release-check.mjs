@@ -41,13 +41,19 @@ artifacts.forEach((relative) => {
 })
 
 const rootPkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-const readme = readFileSync(join(root, 'README.md'), 'utf8')
-if (!readme.includes(rootPkg.version)) {
-  fail(`README.md 未包含当前版本 ${rootPkg.version}`)
-}
-const readmeZh = readFileSync(join(root, 'README.zh-CN.md'), 'utf8')
-if (!readmeZh.includes(rootPkg.version)) {
-  fail(`README.zh-CN.md 未包含当前版本 ${rootPkg.version}`)
+const isPrerelease = rootPkg.version.includes('-')
+
+// README 只展示最新稳定版；预发布版本跳过这两项检查
+// The README advertises the latest stable release, so prereleases skip it
+if (!isPrerelease) {
+  const readme = readFileSync(join(root, 'README.md'), 'utf8')
+  if (!readme.includes(rootPkg.version)) {
+    fail(`README.md 未包含当前版本 ${rootPkg.version}`)
+  }
+  const readmeZh = readFileSync(join(root, 'README.zh-CN.md'), 'utf8')
+  if (!readmeZh.includes(rootPkg.version)) {
+    fail(`README.zh-CN.md 未包含当前版本 ${rootPkg.version}`)
+  }
 }
 
 const packagesDir = join(root, 'packages')

@@ -9,13 +9,19 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const root = path.resolve(__dirname, '..');
 
-// 解析版本号参数
+// 解析版本号参数：支持 2.0.30 与 2.0.30-beta.1 这类预发布版本
+// Parse the version: accept both 2.0.30 and prerelease forms such as 2.0.30-beta.1
 const version = process.argv[2];
-if (!version || !/^\d+\.\d+\.\d+$/.test(version)) {
+if (!version || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
   console.error(chalk.red('Usage: node scripts/bump-version.js <version>'));
   console.error(chalk.gray('Example: node scripts/bump-version.js 2.0.6'));
+  console.error(chalk.gray('Prerelease: node scripts/bump-version.js 2.0.7-beta.1'));
   process.exit(1);
 }
+
+// 预发布版本不更新 README：README 始终展示最新稳定版
+// Prereleases leave the README alone; it always advertises the latest stable release
+const isPrerelease = version.includes('-');
 
 const results = [];
 
@@ -46,7 +52,7 @@ for (const dir of dirs) {
 
 // 3. 更新 README.md
 const readmePath = path.join(root, 'README.md');
-if (fs.existsSync(readmePath)) {
+if (!isPrerelease && fs.existsSync(readmePath)) {
   let content = fs.readFileSync(readmePath, 'utf8');
   const updated = content.replace(
     /Latest release: `[\d.]+`/,
@@ -60,7 +66,7 @@ if (fs.existsSync(readmePath)) {
 
 // 4. 更新 README.zh-CN.md
 const readmeZhPath = path.join(root, 'README.zh-CN.md');
-if (fs.existsSync(readmeZhPath)) {
+if (!isPrerelease && fs.existsSync(readmeZhPath)) {
   let content = fs.readFileSync(readmeZhPath, 'utf8');
   const updated = content.replace(
     /最新版本：`[\d.]+`/,
