@@ -23,9 +23,12 @@ import type {
  * straight from utils, so it never installs a second copy (which would split the registry).
  * 框架适配器走单独子入口（`@ew-color-picker/utils/solid` 等），主入口因此保持零框架依赖；
  * 子入口转发的是上游适配器 bundle，自带注册表，只适合独立 key，不要与这里混用同一个 key。
+ * 不提供 preact 子入口：上游 preact 产物内联了另一套 hooks，会与 `preact/hooks` 争用 __H 槽位。
  * Framework adapters live on sub paths (`@ew-color-picker/utils/solid` and friends), so the
  * main entry stays framework-free. Those sub paths forward upstream bundles with their own
  * registry, so they suit independent keys only — do not reuse the same key here.
+ * No preact sub path: the upstream preact bundle inlines its own hooks and clashes with
+ * `preact/hooks` over the same __H slots.
  */
 export {
   GlobalStorageManager,

@@ -83,12 +83,6 @@ export const PACKAGES = {
         external: [`${EW_RESPONSIVE_STORE}/vue`, 'vue', '@vue/reactivity', '@vue/shared'],
       },
       {
-        distName: 'preact',
-        input: 'packages/utils/src/adapters/preact.ts',
-        esmOnly: true,
-        external: [`${EW_RESPONSIVE_STORE}/preact`, 'preact'],
-      },
-      {
         distName: 'angular',
         input: 'packages/utils/src/adapters/angular.ts',
         esmOnly: true,
