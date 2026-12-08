@@ -260,8 +260,10 @@ git push -u origin release/2.0.30
 # 合并 PR 后
 git checkout master && git pull
 git tag v2.0.30 && git push origin v2.0.30
-gh release create v2.0.30 --title "v2.0.30" --notes-file <notes.md>
+gh release create v2.0.30 --title "v2.0.30" --notes-file /tmp/release-notes.md
 ```
+
+创建 Release 前，把该版本的更新日志写到临时文件 `/tmp/release-notes.md`，避免把说明文件提交进仓库。
 
 预发布升级不会改动 `README.md` / `README.zh-CN.md`，它们始终展示最新稳定版。
 

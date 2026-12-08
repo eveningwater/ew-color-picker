@@ -260,8 +260,10 @@ git push -u origin release/2.0.30
 # after the pull request is merged
 git checkout master && git pull
 git tag v2.0.30 && git push origin v2.0.30
-gh release create v2.0.30 --title "v2.0.30" --notes-file <notes.md>
+gh release create v2.0.30 --title "v2.0.30" --notes-file /tmp/release-notes.md
 ```
+
+Before creating the Release, write that version's changelog to `/tmp/release-notes.md` so the notes file never lands in the repository.
 
 Prerelease bumps do not touch `README.md` / `README.zh-CN.md`; those always advertise the latest stable version.
 

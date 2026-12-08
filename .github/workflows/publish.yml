@@ -7,7 +7,8 @@ on:
     types: [published]
 
 concurrency:
-  group: npm-publish
+  # 按 Release 区分并发组，避免排队的发布被后续 Release 替换
+  group: npm-publish-${{ github.event.release.tag_name }}
   cancel-in-progress: false
 
 permissions:
@@ -144,12 +145,19 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Push master and tag to Gitee
+      - name: Push tag to Gitee
         if: env.GITEE_TOKEN != ''
         run: |
           set -euo pipefail
           remote="https://eveningwater:${GITEE_TOKEN}@gitee.com/eveningwater/ew-color-picker.git"
-          git fetch origin "master:refs/remotes/origin/master"
-          # master 快进推送；tag 允许覆盖，便于失败后重跑
-          git push "$remote" "refs/remotes/origin/master:refs/heads/master"
+          # 正式版与预发布都同步 tag；允许覆盖，便于失败后重跑
           git push --force "$remote" "refs/tags/${TAG_NAME}:refs/tags/${TAG_NAME}"
+
+      # 预发布只同步 tag，master 保持不变
+      - name: Push master to Gitee
+        if: ${{ env.GITEE_TOKEN != '' && !github.event.release.prerelease && !contains(github.event.release.tag_name, '-') }}
+        run: |
+          set -euo pipefail
+          remote="https://eveningwater:${GITEE_TOKEN}@gitee.com/eveningwater/ew-color-picker.git"
+          git fetch origin "master:refs/remotes/origin/master"
+          git push "$remote" "refs/remotes/origin/master:refs/heads/master"
