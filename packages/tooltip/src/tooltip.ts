@@ -7,6 +7,7 @@ import {
   getAttr,
   getElementSize,
   getRect,
+  hasOwn,
   insertNode,
   isArray,
   isBoolean,
@@ -268,8 +269,7 @@ export default class Tooltip {
     this.options.popperOptions = options.popperOptions || {};
     this.options.triggerKeys = options.triggerKeys || ["Enter", "Space"];
     this.controlled =
-      Object.prototype.hasOwnProperty.call(options, "visible") &&
-      isBoolean(options.visible);
+      hasOwn(options, "visible") && isBoolean(options.visible);
     this.currentContent = options.content;
 
     this.bindTriggerEvents();
@@ -1016,7 +1016,7 @@ export default class Tooltip {
     if (options.content !== undefined) {
       this.currentContent = options.content;
     }
-    if (Object.prototype.hasOwnProperty.call(options, "visible")) {
+    if (hasOwn(options, "visible")) {
       this.controlled = isBoolean(options.visible);
     }
     if (options.attrs !== undefined) {
