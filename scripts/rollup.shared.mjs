@@ -57,10 +57,11 @@ export const PACKAGES = {
     // utils depends on the framework-free ew-responsive-store; inline it so UMD
     // consumers need no extra global script
     resolveDeps: true,
-    // ESM 产物把上游存储包交给打包工具解析，保证与框架适配器子入口共用同一份
-    // 管理器注册表；UMD 仍内联，CDN 场景保持零额外脚本
-    // ESM leaves the store package external so adapters share one registry; UMD still inlines
-    esmExternal: [EW_RESPONSIVE_STORE],
+    // 注意：不要把 ew-responsive-store 设为外部依赖。utils 的 ESM 产物会被
+    // 无打包器的场景直接加载（e2e fixture / CDN importmap / 文档 demo），
+    // 裸包名在浏览器里无法解析；框架适配器子入口仍按各自外部依赖处理
+    // Keep the store inlined: utils' ESM build is loaded directly by non-bundler
+    // pages (e2e fixtures, CDN import maps, docs demos) where bare specifiers fail
     // 框架适配器各自一个子入口，仅供打包器使用（ESM-only），框架运行时作外部依赖
     // Framework adapters get one sub entry each, ESM-only, with framework runtimes external
     extraEntries: [
