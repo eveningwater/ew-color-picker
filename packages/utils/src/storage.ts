@@ -21,9 +21,9 @@ import type {
  * 不必再单独安装一份 `ew-responsive-store`，也避免出现两个版本的存储注册表。
  * Downstream code can reach the manager registry, one-off helpers and custom adapters
  * straight from utils, so it never installs a second copy (which would split the registry).
- * 框架适配器（`ew-responsive-store/react` 等）不在透传范围内，避免 utils 引入框架依赖。
- * Framework adapters (`ew-responsive-store/react` and friends) are intentionally not
- * re-exported, so utils stays framework-free.
+ * 框架适配器走子入口（`@ew-color-picker/utils/solid` 等），主入口因此保持零框架依赖。
+ * Framework adapters live on sub paths (`@ew-color-picker/utils/solid` and friends),
+ * so the main entry stays framework-free.
  */
 export {
   GlobalStorageManager,

@@ -12,7 +12,31 @@
       "require": "./dist/utils.min.js",
       "default": "./dist/utils.min.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./solid": {
+      "types": "./dist/packages/utils/src/adapters/solid.d.ts",
+      "import": "./dist/solid.esm.mjs"
+    },
+    "./react": {
+      "types": "./dist/packages/utils/src/adapters/react.d.ts",
+      "import": "./dist/react.esm.mjs"
+    },
+    "./vue": {
+      "types": "./dist/packages/utils/src/adapters/vue.d.ts",
+      "import": "./dist/vue.esm.mjs"
+    },
+    "./preact": {
+      "types": "./dist/packages/utils/src/adapters/preact.d.ts",
+      "import": "./dist/preact.esm.mjs"
+    },
+    "./svelte": {
+      "types": "./dist/packages/utils/src/adapters/svelte.d.ts",
+      "import": "./dist/svelte.esm.mjs"
+    },
+    "./angular": {
+      "types": "./dist/packages/utils/src/adapters/angular.d.ts",
+      "import": "./dist/angular.esm.mjs"
+    }
   },
   "sideEffects": false,
   "files": [
@@ -56,6 +80,24 @@
   },
   "peerDependenciesMeta": {
     "@ew-color-picker/core": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "preact": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    },
+    "@angular/core": {
       "optional": true
     }
   },
