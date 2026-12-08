@@ -7,8 +7,8 @@ on:
     types: [published]
 
 concurrency:
-  # 按 Release 区分并发组，避免排队的发布被后续 Release 替换
-  group: npm-publish-${{ github.event.release.tag_name }}
+  # 共享同一把锁：npm 频道与 gh-pages 是共享写入目标，发布必须串行
+  group: npm-publish
   cancel-in-progress: false
 
 permissions:
