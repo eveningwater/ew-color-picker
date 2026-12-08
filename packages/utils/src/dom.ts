@@ -240,6 +240,21 @@ export const $ = <T extends HTMLElement>(selector: string, el: HTMLElement | Doc
   el.querySelector<T>(selector);
 export const $$ = <T extends HTMLElement>(selector: string, el: HTMLElement | Document = document) =>
   el.querySelectorAll<T>(selector);
+/**
+ * 把选择器或元素统一解析成元素 / Resolve a selector or an element into an element
+ * 空值返回 null，调用方可直接当成存在性判断，避免各处重复 `isString(x) ? $(x) : x`
+ * Returns null for empty input so callers can use it as an existence check instead of
+ * repeating `isString(x) ? $(x) : x`
+ * @example
+ * resolveElement("#app"); // document.querySelector("#app")
+ * resolveElement(el); // el
+ */
+export const resolveElement = (
+  target?: HTMLElement | string | null
+): HTMLElement | null => {
+  if (!target) return null;
+  return isString(target) ? $(target) : target;
+};
 export const removeElement = (el: HTMLElement) => {
   if (el?.parentElement) {
     el?.parentElement?.removeChild(el);
@@ -274,18 +289,16 @@ export interface CheckContainerLogger {
 
 export const checkContainer = (
   el: string | HTMLElement | undefined,
-  logger?: CheckContainerLogger
+  logger: CheckContainerLogger = { warn }
 ): HTMLElement => {
+  // resolveElement 已完成选择器查询，结果只可能是元素或 null
+  // resolveElement already performs the lookup, so the result is either an element or null
+  const element = resolveElement(el);
+  if (element) return element;
+  // 只有传了选择器却没解析到才提示，未传值时静默回落到 body
+  // Warn only when a selector was provided but resolved to nothing
   if (isString(el)) {
-    const element = $(el);
-    if (!element) {
-      (logger?.warn ?? warn)(`Cannot find element with selector: ${el}`);
-      return document.body;
-    }
-    return element;
-  }
-  if (isHTMLElement(el)) {
-    return el;
+    logger.warn(`Cannot find element with selector: ${el}`);
   }
   return document.body;
 };

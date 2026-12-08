@@ -17,7 +17,7 @@ import {
   isUndefined,
   isHTMLElement,
   DEFAULT_PREFIX,
-  $,
+  resolveElement,
   closeIcon,
   downArrowIcon,
   applyExtraAttrs,
@@ -244,7 +244,7 @@ export default class Select {
     if (!this.container) {
       this.init();
     }
-    const target = isString(el) ? $(el) : el;
+    const target = resolveElement(el);
     if (target && this.container && this.container.parentElement !== target) {
       insertNode(target, this.container);
     }
@@ -1092,10 +1092,7 @@ export default class Select {
     const { appendTo } = this.options;
     if (!appendTo) return;
 
-    const container =
-      isString(appendTo)
-        ? ($<HTMLElement>(appendTo) as HTMLElement | null)
-        : appendTo;
+    const container = resolveElement(appendTo);
     if (!container) return;
 
     if (this.dropdown.parentElement !== container) {

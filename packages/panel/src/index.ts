@@ -21,6 +21,7 @@ import {
   isString,
   isHTMLElement,
   checkContainer,
+  resolveElement,
   colorRgbaToHsva,
   colorHsvaToRgba,
   getStyle,
@@ -1370,7 +1371,7 @@ export default class ewColorPickerPanelPlugin {
     const viewport = { left: 0, top: 0, right: vw, bottom: vh };
     const { boundary } = this.options;
     if (!boundary) return viewport;
-    const el = isString(boundary) ? $(boundary) : boundary;
+    const el = resolveElement(boundary);
     if (!isHTMLElement(el)) return viewport;
     const r = getRect(el);
     return {
