@@ -1,0 +1,43 @@
+name: Package Size Report
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: size-report-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  size-report:
+    name: Report gzip size
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # compressed-size-action 会自行跑 pnpm install 与 build:all，先把 pnpm 装上
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      # 自动识别 pnpm、安装依赖，并分别构建 base 与 head 后对比 gzip 体积
+      - name: Compressed size
+        id: compressed-size
+        uses: preactjs/compressed-size-action@v2
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          # 固定到事件记录的基线提交，避免对比期间 master 前进导致漂移
+          base-ref: ${{ github.event.pull_request.base.sha }}
+          build-script: build:all
+          # 两次构建之间清掉 dist，避免 head 产物残留影响 base 统计
+          clean-script: clean:dist
+          pattern: 'packages/*/dist/*.{js,mjs,css}'
+          exclude: '**/*.map'
+          # fork PR 无法直接评论时，报告会打印在日志里
+          comment-key: package-size

@@ -199,25 +199,49 @@ pnpm docs:build
 
 请勿在 issue 中粘贴密钥、token 或隐私数据。
 
+## 仓库自动化
+
+| 自动化 | 触发 | 说明 |
+| --- | --- | --- |
+| CodeRabbit | PR | 自动代码审查，`major` 及以上问题阻塞合并 |
+| PR Title | PR | 校验标题符合 Conventional Commits，带 `skip-title-check` 标签可跳过 |
+| Package Size Report | PR | 对比 base 与 head 的 gzip 体积并评论到 PR |
+| CI / E2E | push、PR | `Test & Build` 与 `Playwright` 两个必需检查 |
+| Publish | 创建 GitHub Release | 发布 npm（带 provenance）、部署文档、同步 Gitee |
+| Nightly | 每天 00:00（GMT+8） | 发布 `0.0.YYYYMMDD` 到 `nightly` dist-tag |
+
+仓库 Secrets 需要 `NPM_TOKEN`（发布必需）与 `GITEE_TOKEN`（同步 Gitee，未配置时该步骤自动跳过）。
+
 ## 发布流程（维护者）
 
 1. 所有改动通过 PR 合入 `master`，确认 `Test & Build` 与 `CodeRabbit` 通过。
-2. 执行 `pnpm bump` 更新工作区版本号。
-3. 执行 `pnpm release:check`（依赖校验、单元测试、构建、e2e 冒烟、产物与版本一致性），全部通过后再打 tag。
-4. 提交版本号变更。
-5. 创建并推送与根 `package.json` 版本一致的 tag：`vX.Y.Z`。`Publish` workflow 会再次运行测试、构建与 e2e 门禁，并发布尚未发布的包到 npm。
+2. 更新更新日志与对应版本的博客文章。
+3. 执行 `node scripts/bump-version.js X.Y.Z` 更新工作区版本号（正式版会同时更新两份 README 的版本串）。
+4. 执行 `pnpm release:check`（依赖校验、单元测试、构建、e2e 冒烟、产物与版本一致性），全部通过后再继续。
+5. 在发布分支提交版本号、更新日志与新增的博客文章，向 `master` 提 PR（标题 `chore(release): X.Y.Z`），合并后再打 tag。
+6. 推送与根 `package.json` 版本一致的 tag `vX.Y.Z`，然后用该 tag 发布 GitHub Release（正文使用更新日志）。
+7. `Publish` workflow 由 Release 创建触发：校验 tag 在 `master` 上且与版本一致，把 tag 版本与提交注入包清单，运行单测、构建与 e2e 门禁，带 npm provenance 发布尚未发布的包；正式版随后部署文档并同步 Gitee。
 
 ### 预发布通道
 
 带连字符的 tag 会发布到 `next` dist-tag，并跳过文档部署，因此可以先在小范围验证，再升级为 `latest`：
 
 ```bash
+git checkout -b release/2.0.30-beta.1
 node scripts/bump-version.js 2.0.30-beta.1
 pnpm release:check
-git commit -am "chore(release): 2.0.30-beta.1"
-git push
+git add package.json packages README.md README.zh-CN.md docs/content
+git commit -m "chore(release): 2.0.30-beta.1"
+git push -u origin release/2.0.30-beta.1
+# 合并 PR 后
+git checkout master && git pull
 git tag v2.0.30-beta.1 && git push origin v2.0.30-beta.1
+gh release create v2.0.30-beta.1 --prerelease --title "v2.0.30-beta.1"
 ```
+
+发布 Release 时勾选 “Set as a pre-release”（tag 含 `-` 也会自动识别）。预发布只把 tag 同步到 Gitee，不部署文档，`master` 保持不变。
+
+注意：更新日志、博客等文档改动合入 `master` 就会触发文档部署。如果不想在 beta 验证前上线这些内容，把文档改动与正式版一起合并。
 
 安装并验证：
 
@@ -226,17 +250,26 @@ pnpm add @ew-color-picker/theme@next
 npm view @ew-color-picker/theme dist-tags
 ```
 
-确认无误后，改为正式版本并推送正式 tag；此时会发布到 `latest` 并部署文档：
+确认无误后，改为正式版本并推送正式 tag，再同样创建 Release；此时发布到 `latest` 并部署文档：
 
 ```bash
+git checkout -b release/2.0.30
 node scripts/bump-version.js 2.0.30
 pnpm release:check
-git commit -am "chore(release): 2.0.30"
-git push
+git add package.json packages README.md README.zh-CN.md docs/content
+git commit -m "chore(release): 2.0.30"
+git push -u origin release/2.0.30
+# 合并 PR 后
+git checkout master && git pull
 git tag v2.0.30 && git push origin v2.0.30
+gh release create v2.0.30 --title "v2.0.30" --notes-file /tmp/release-notes.md
 ```
 
+创建 Release 前，把该版本的更新日志写到临时文件 `/tmp/release-notes.md`，避免把说明文件提交进仓库。
+
 预发布升级不会改动 `README.md` / `README.zh-CN.md`，它们始终展示最新稳定版。
+
+需要试最新代码时不必发版：每天 00:00 会自动把当天快照发到 `nightly`，用 `pnpm add @ew-color-picker/theme@nightly` 安装。
 
 ## 许可证
 

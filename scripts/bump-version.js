@@ -11,11 +11,17 @@ const root = path.resolve(__dirname, '..');
 
 // 解析版本号参数：支持 2.0.30 与 2.0.30-beta.1 这类预发布版本
 // Parse the version: accept both 2.0.30 and prerelease forms such as 2.0.30-beta.1
-const version = process.argv[2];
+// 额外参数：--no-readme 跳过 README；--git-head <sha> 把提交写入包清单（CI 注入用）
+const args = process.argv.slice(2);
+const version = args.find((arg) => !arg.startsWith('--'));
+const noReadme = args.includes('--no-readme');
+const gitHeadIndex = args.indexOf('--git-head');
+const gitHead = gitHeadIndex >= 0 ? args[gitHeadIndex + 1] : undefined;
 if (!version || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
-  console.error(chalk.red('Usage: node scripts/bump-version.js <version>'));
+  console.error(chalk.red('Usage: node scripts/bump-version.js <version> [--no-readme] [--git-head <sha>]'));
   console.error(chalk.gray('Example: node scripts/bump-version.js 2.0.6'));
   console.error(chalk.gray('Prerelease: node scripts/bump-version.js 2.0.7-beta.1'));
+  console.error(chalk.gray('CI injection: node scripts/bump-version.js 2.0.7 --no-readme --git-head "$GITHUB_SHA"'));
   process.exit(1);
 }
 
@@ -46,13 +52,15 @@ for (const dir of dirs) {
   const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
   const oldVersion = pkg.version;
   pkg.version = version;
+  // CI 注入时把发布提交写进清单，npm 包与源码版本可互相追溯
+  if (gitHead) pkg.gitHead = gitHead;
   fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
   results.push({ name: pkg.name, old: oldVersion, new: version });
 }
 
 // 3. 更新 README.md
 const readmePath = path.join(root, 'README.md');
-if (!isPrerelease && fs.existsSync(readmePath)) {
+if (!isPrerelease && !noReadme && fs.existsSync(readmePath)) {
   let content = fs.readFileSync(readmePath, 'utf8');
   const updated = content.replace(
     /Latest release: `[\d.]+`/,
@@ -66,7 +74,7 @@ if (!isPrerelease && fs.existsSync(readmePath)) {
 
 // 4. 更新 README.zh-CN.md
 const readmeZhPath = path.join(root, 'README.zh-CN.md');
-if (!isPrerelease && fs.existsSync(readmeZhPath)) {
+if (!isPrerelease && !noReadme && fs.existsSync(readmeZhPath)) {
   let content = fs.readFileSync(readmeZhPath, 'utf8');
   const updated = content.replace(
     /最新版本：`[\d.]+`/,

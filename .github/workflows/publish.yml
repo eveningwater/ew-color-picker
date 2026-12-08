@@ -1,38 +1,48 @@
 name: Publish
 
 on:
-  push:
-    tags:
-      - "v*"
+  # 与 Element Plus 一致：发布 GitHub Release 才发版，避免误推 tag 就发版
+  # 用 published 而不是 created，草稿 Release 发布时也能触发，且不会重复触发
+  release:
+    types: [published]
 
 concurrency:
+  # 共享同一把锁：npm 频道与 gh-pages 是共享写入目标，发布必须串行
   group: npm-publish
   cancel-in-progress: false
 
 permissions:
   contents: read
 
+env:
+  TAG_NAME: ${{ github.event.release.tag_name }}
+
 jobs:
   publish:
     name: Publish to npm
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # npm provenance 需要 OIDC token
+      id-token: write
     env:
-      # 预发布 tag（如 v2.0.30-beta.1）发布到 next，正式 tag 发布到 latest
-      # Prerelease tags (v2.0.30-beta.1) go to next; stable tags go to latest
-      DIST_TAG: ${{ contains(github.ref_name, '-') && 'next' || 'latest' }}
+      # 预发布：Release 勾选 pre-release，或 tag 含 "-"（如 v2.0.30-beta.1）→ next
+      DIST_TAG: ${{ (github.event.release.prerelease || contains(github.event.release.tag_name, '-')) && 'next' || 'latest' }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          # 用事件 SHA，保证检出提交、gitHead 与校验对象是同一个 commit
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Ensure tag is on master
         run: |
           git fetch origin master
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
-            echo "::error::Tag ${GITHUB_REF_NAME} is not reachable from master."
-            echo "Please merge your PR to master first, then create the tag on master and push it."
+            echo "::error::Tag ${TAG_NAME} is not reachable from master."
+            echo "Please merge your PR to master first, then create the tag on master and create the release."
             exit 1
           fi
 
@@ -58,12 +68,18 @@ jobs:
 
       - name: Verify tag matches package version
         run: |
-          tag_version="${GITHUB_REF_NAME#v}"
+          tag_version="${TAG_NAME#v}"
           pkg_version="$(node -p "require('./package.json').version")"
           if [ "$tag_version" != "$pkg_version" ]; then
-            echo "::error::tag ${GITHUB_REF_NAME} does not match package.json version ${pkg_version}"
+            echo "::error::tag ${TAG_NAME} does not match package.json version ${pkg_version}"
             exit 1
           fi
+
+      # 与 Element Plus 的 update-version 等价：发布时把 tag 版本与提交写入包清单，不提交
+      - name: Inject release version and gitHead
+        run: |
+          set -euo pipefail
+          node scripts/bump-version.js "${TAG_NAME#v}" --no-readme --git-head "$GITHUB_SHA"
 
       - name: Run tests
         run: pnpm test:run
@@ -92,8 +108,8 @@ jobs:
               echo "skip $name@$version (already published)"
               skipped=$((skipped + 1))
             else
-              echo "publish $name@$version"
-              (cd "$dir" && pnpm publish --access public --no-git-checks --tag "$DIST_TAG")
+              echo "publish $name@$version (tag: $DIST_TAG)"
+              (cd "$dir" && pnpm publish --access public --no-git-checks --tag "$DIST_TAG" --provenance)
               published=$((published + 1))
             fi
           done
@@ -103,8 +119,45 @@ jobs:
     name: Deploy docs
     needs: publish
     # 预发布只验证 npm 包，不动线上文档；正式版才部署
-    # Prereleases only validate the npm packages; docs deploy on stable tags
-    if: ${{ !contains(github.ref_name, '-') }}
+    if: ${{ !github.event.release.prerelease && !contains(github.event.release.tag_name, '-') }}
     permissions:
       contents: write
     uses: ./.github/workflows/docs.yml
+
+  gitee:
+    name: Sync to Gitee
+    needs: publish
+    runs-on: ubuntu-latest
+    env:
+      GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+    steps:
+      - name: Check token
+        if: env.GITEE_TOKEN == ''
+        run: |
+          set -euo pipefail
+          echo "::notice::GITEE_TOKEN 未配置，跳过 Gitee 同步；配置后会自动同步 master 与 tag。"
+
+      - name: Checkout
+        if: env.GITEE_TOKEN != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push tag to Gitee
+        if: env.GITEE_TOKEN != ''
+        run: |
+          set -euo pipefail
+          remote="https://eveningwater:${GITEE_TOKEN}@gitee.com/eveningwater/ew-color-picker.git"
+          # 正式版与预发布都同步 tag；允许覆盖，便于失败后重跑
+          git push --force "$remote" "refs/tags/${TAG_NAME}:refs/tags/${TAG_NAME}"
+
+      # 预发布只同步 tag，master 保持不变
+      - name: Push master to Gitee
+        if: ${{ env.GITEE_TOKEN != '' && !github.event.release.prerelease && !contains(github.event.release.tag_name, '-') }}
+        run: |
+          set -euo pipefail
+          remote="https://eveningwater:${GITEE_TOKEN}@gitee.com/eveningwater/ew-color-picker.git"
+          git fetch origin "master:refs/remotes/origin/master"
+          git push "$remote" "refs/remotes/origin/master:refs/heads/master"

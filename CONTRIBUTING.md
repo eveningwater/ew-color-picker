@@ -199,25 +199,49 @@ Include:
 
 Please do not paste credentials, tokens or private data into issues.
 
+## Repository automation
+
+| Automation | Trigger | What it does |
+| --- | --- | --- |
+| CodeRabbit | Pull request | Automated review; findings of `major` severity block the merge |
+| PR Title | Pull request | Validates the title against Conventional Commits; add the `skip-title-check` label to bypass |
+| Package Size Report | Pull request | Compares gzip sizes between base and head and comments on the pull request |
+| CI / E2E | Push, pull request | Required `Test & Build` and `Playwright` checks |
+| Publish | GitHub Release created | Publishes to npm with provenance, deploys docs and syncs Gitee |
+| Nightly | Daily at 00:00 (GMT+8) | Publishes `0.0.YYYYMMDD` to the `nightly` dist-tag |
+
+The repository needs the `NPM_TOKEN` secret (required) and the `GITEE_TOKEN` secret (Gitee sync; the step is skipped automatically when it is missing).
+
 ## Release process (maintainers)
 
 1. Merge all changes to `master` through pull requests and confirm `Test & Build` and `CodeRabbit` are green.
-2. Run `pnpm bump` to update versions across the workspace.
-3. Run `pnpm release:check` (install, unit tests, build, e2e smoke, artifacts and version consistency) before tagging.
-4. Commit the version bump.
-5. Create and push a tag `vX.Y.Z` that matches the root `package.json` version. The `Publish` workflow re-runs tests, the build and the e2e gate, then publishes unpublished packages to npm.
+2. Update the changelog and the blog post for the version.
+3. Run `node scripts/bump-version.js X.Y.Z` to update versions across the workspace (stable releases also update the version strings in both READMEs).
+4. Run `pnpm release:check` (install, unit tests, build, e2e smoke, artifacts and version consistency) before continuing.
+5. Commit the version bump, changelog and new blog posts on a release branch, open a pull request against `master` (title `chore(release): X.Y.Z`), and tag after it merges.
+6. Push the tag `vX.Y.Z` that matches the root `package.json` version, then publish a GitHub Release from that tag using the changelog as the body.
+7. The `Publish` workflow is triggered by the Release: it verifies the tag is on `master` and matches the version, injects the tag version and commit into the package manifests, runs tests, build and the e2e gate, then publishes unpublished packages with npm provenance. Stable releases afterwards deploy the docs and sync Gitee.
 
 ### Pre-release channel
 
 Tags with a hyphen are published to the `next` dist-tag and skip the docs deploy, so a release can be validated before it becomes `latest`:
 
 ```bash
+git checkout -b release/2.0.30-beta.1
 node scripts/bump-version.js 2.0.30-beta.1
 pnpm release:check
-git commit -am "chore(release): 2.0.30-beta.1"
-git push
+git add package.json packages README.md README.zh-CN.md docs/content
+git commit -m "chore(release): 2.0.30-beta.1"
+git push -u origin release/2.0.30-beta.1
+# after the pull request is merged
+git checkout master && git pull
 git tag v2.0.30-beta.1 && git push origin v2.0.30-beta.1
+gh release create v2.0.30-beta.1 --prerelease --title "v2.0.30-beta.1"
 ```
+
+Tick “Set as a pre-release” when publishing the Release (a hyphen in the tag is detected as well). A prerelease only mirrors its tag to Gitee; it skips the docs deploy and leaves `master` untouched.
+
+Note that changelog and blog changes merged into `master` do trigger a docs deploy. Merge those docs changes together with the stable release if they should not go live before the beta is validated.
 
 Install and validate it:
 
@@ -226,17 +250,26 @@ pnpm add @ew-color-picker/theme@next
 npm view @ew-color-picker/theme dist-tags
 ```
 
-When the beta looks good, bump to the stable version and push the stable tag; that publishes to `latest` and deploys the docs:
+When the beta looks good, bump to the stable version, push the stable tag and create another Release; that publishes to `latest` and deploys the docs:
 
 ```bash
+git checkout -b release/2.0.30
 node scripts/bump-version.js 2.0.30
 pnpm release:check
-git commit -am "chore(release): 2.0.30"
-git push
+git add package.json packages README.md README.zh-CN.md docs/content
+git commit -m "chore(release): 2.0.30"
+git push -u origin release/2.0.30
+# after the pull request is merged
+git checkout master && git pull
 git tag v2.0.30 && git push origin v2.0.30
+gh release create v2.0.30 --title "v2.0.30" --notes-file /tmp/release-notes.md
 ```
 
+Before creating the Release, write that version's changelog to `/tmp/release-notes.md` so the notes file never lands in the repository.
+
 Prerelease bumps do not touch `README.md` / `README.zh-CN.md`; those always advertise the latest stable version.
+
+To try the newest code without cutting a release, use the daily snapshot published at 00:00 to the `nightly` dist-tag: `pnpm add @ew-color-picker/theme@nightly`.
 
 ## License
 
