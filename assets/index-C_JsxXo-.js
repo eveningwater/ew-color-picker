@@ -1,0 +1,22 @@
+const e=[{id:"2026-12-08-ew-color-picker-2029",level:2,text:"2026-12-08 · ew-color-picker 2.0.29"},{id:"2026-12-07-ew-color-picker-2027",level:2,text:"2026-12-07 · ew-color-picker 2.0.27"}],o=[{type:"html",html:`<h1 id="博客">博客</h1>
+`},{type:"html",html:`<p>记录 ew-color-picker 的版本更新、功能设计与实践用法。文章里的示例都可以直接复制成 HTML 运行，通过 CDN 引入已发布的产物。</p>
+`},{type:"html",html:`<h2 id="2026-12-08-ew-color-picker-2029">2026-12-08 · ew-color-picker 2.0.29</h2>
+`},{type:"html",html:`<p>2.0.28 引入的主题切换包、Tabs 包与 Switch，以及针对它们暴露问题的修复。</p>
+`},{type:"html",html:`<ul>
+<li><strong>2.0.28 引入</strong>：<code>@ew-color-picker/theme</code>（四种模式 / 三种形态）、<code>@ew-color-picker/tabs</code>、<code>@ew-color-picker/switch</code></li>
+<li><strong>2.0.29 修复</strong>：主题面板靠边被裁切，改用 utils 浮层定位自动翻转并夹进视口</li>
+<li><strong>2.0.29 新增</strong>：<code>storageType: 'local' | 'session'</code>，持久化统一交给 <code>ew-responsive-store</code></li>
+<li><strong>2.0.29 重构</strong>：新包的 DOM、事件、类型判断与存储统一收敛到 utils</li>
+</ul>
+`},{type:"html",html:`<p><a href="/ew-color-picker/zh/blog/2.0.29">阅读全文 →</a></p>
+`},{type:"html",html:`<h2 id="2026-12-07-ew-color-picker-2027">2026-12-07 · ew-color-picker 2.0.27</h2>
+`},{type:"html",html:`<p>一次交互一个事件、可搜索的色板，以及完整的多语言支持。</p>
+`},{type:"html",html:`<ul>
+<li><code>changeComplete</code>：拖拽结束、输入提交、色板点击、确定按钮与渐变预设各触发一次</li>
+<li>色板支持搜索、分组（<code>label</code> / <code>limit</code> / <code>showIn</code>）与最近使用</li>
+<li>渐变预设内置 6 组，也支持自定义</li>
+<li>9 个插件接入多语言，内置 <code>zh-CN</code> / <code>en-US</code>，支持运行时切换与第三方语言包</li>
+<li><code>isClickOutside</code> 支持函数形式，点击自定义触发按钮不再误关面板</li>
+</ul>
+`},{type:"html",html:`<p><a href="/ew-color-picker/zh/blog/2.0.27">阅读全文 →</a></p>
+`}];export{o as blocks,e as toc};
