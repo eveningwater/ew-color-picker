@@ -745,6 +745,8 @@ out('切换明暗模式，刷新后状态保持');`,
       ],
       styles: ['tooltip.css', 'select.css', 'checkbox.css', 'switch.css', 'theme.css'],
       html: '<div id="app"></div><p class="out" id="out"></p>',
+      // 2.0.28 面板是相对挂载点右对齐的 320px 浮层，挂载点靠右才不会被预览区裁切
+      css: '#app { display: flex; justify-content: flex-end; }',
     }
   ),
   createPreset(
