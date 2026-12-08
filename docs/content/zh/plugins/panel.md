@@ -22,6 +22,8 @@ description: Panel 插件渲染饱和度/明度二维选择面板，支持拖拽
 | `hasPanel` | `boolean` | `true` | `false` 时不渲染二维面板 |
 | `ewColorPickerPanel` | `boolean` | `true` | 兼容写法：`false` 等价于关闭面板，其余面板配置请直接放在顶层 |
 | `panelMode` | `'mini' \| 'small' \| 'medium' \| 'large'` | `'large'` | 面板尺寸档位，面板及其内部控件整体缩放 |
+| `compare` | `boolean` | `false` | 在操作行上方显示修改前后两个色块，点「之前」还原到打开面板时的颜色 |
+| `contrastWith` | `string` | `''` | WCAG 对比度徽标的参照背景色，只比纯色，不传则不显示 |
 | `hueDirection` | `'horizontal' \| 'vertical'` | `'vertical'` | 影响面板计算宽度（水平布局更宽） |
 | `alphaDirection` | `'horizontal' \| 'vertical'` | `'vertical'` | 同上，两者都水平时面板宽 320px |
 | `autoPanelPosition` | `boolean` | `false` | 是否根据触发器位置自动定位面板 |

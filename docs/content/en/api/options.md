@@ -12,7 +12,7 @@ Every option below can be passed to the constructor. Defaults come from `default
 | Group | Options |
 | --- | --- |
 | Core | `el`, `disabled`, `defaultColor`, `size`, `predefineColor`, `predefineSearch`, `recentColors`, `storageKey`, `gradientPresets`, `isClickOutside` |
-| Layout | `panelMode`, `hueDirection`, `alphaDirection`, `autoPanelPosition`, `panelPlacement`, `appendTo`, `boundary`, `prefix` |
+| Layout | `panelMode`, `compare`, `contrastWith`, `hueDirection`, `alphaDirection`, `autoPanelPosition`, `panelPlacement`, `appendTo`, `boundary`, `prefix` |
 | Labels | `clearText`, `sureText` |
 | Animation | `togglePickerAnimation`, `pickerAnimationTime` |
 | Plugin switches | `hasBox`, `hasPanel`, `hasInput`, `hasClear`, `hasSure`, `hue`, `alpha`, `showButton`, `showColorMode`, `showInputNumber`, `showEyedropper`, `showCopyColor` |
@@ -96,6 +96,22 @@ new ewColorPicker({ el: '#app' })
 ```
 
 `panelMode` is not the same as `size`: `size` controls the trigger box (the small swatch button), while `panelMode` controls the panel that opens from it. They can be combined freely.
+
+### compare / contrastWith
+
+Both options add a row above the panel's bottom action row, rendered by the Panel plugin, and are off by default.
+
+```ts
+new ewColorPicker({
+  el: '#app',
+  compare: true,          // before / after swatches, click "before" to restore
+  contrastWith: '#ffffff' // contrast badge computed against this background
+})
+```
+
+- `compare`: the current color is snapshotted whenever the panel opens; clicking "before" restores it and emits one `changeComplete`. In `mini` the labels are dropped and only the swatches remain.
+- `contrastWith`: the badge shows a ratio and level such as `4.52:1 · AA`. `AAA` (≥ 7:1) and `AA` (≥ 4.5:1) render as passing, anything below AA renders as a warning. Gradients use the current solid value (the first stop), and the badge hides itself when a color cannot be parsed.
+- Both options support `updateOptions()` hot updates; turning them off removes the row immediately.
 
 ### predefineColor
 

@@ -168,6 +168,10 @@ const OPTION_PLUGIN_MAP: Record<string, string[]> = {
     "hasPanel",
     "ewColorPickerPanel",
     "showPanel",
+    // 前后对比与对比度徽标由 Panel 渲染，热更新需要通知到它
+    // The compare row and contrast badge are rendered by the Panel plugin
+    "compare",
+    "contrastWith",
   ],
   ewColorPickerHue: ["hueDirection", "disabled", "showHue"],
   ewColorPickerAlpha: ["alphaDirection", "disabled", "showAlpha"],

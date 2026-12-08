@@ -79,4 +79,11 @@ export default {
 
   // 面板开发提示 / Panel dev warnings
   "panel.tightSpace": "面板可用高度仅 {height}px，mini 档位下仍需内部滚动。建议调整 boundary 或精简面板内容。",
+
+  // 前后对比与对比度 / Before-after comparison and contrast
+  "panel.compareBefore": "之前",
+  "panel.compareAfter": "现在",
+  "panel.compareRestore": "还原到修改前的颜色",
+  "panel.contrastLabel": "对比度",
+  "panel.contrastFail": "未达 AA",
 } satisfies Record<string, string>;

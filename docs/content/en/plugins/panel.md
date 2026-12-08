@@ -22,6 +22,8 @@ description: The Panel plugin renders the saturation/value area with drag, touch
 | `hasPanel` | `boolean` | `true` | Hide the 2D panel |
 | `ewColorPickerPanel` | `boolean` | `true` | Legacy switch: `false` disables the panel; pass other panel options at the top level |
 | `panelMode` | `'mini' \| 'small' \| 'medium' \| 'large'` | `'large'` | Panel size preset; scales the panel and every inner control |
+| `compare` | `boolean` | `false` | Shows before/after swatches above the action row; clicking "before" restores the color captured when the panel opened |
+| `contrastWith` | `string` | `''` | Background color for the WCAG contrast badge; solid colors only, hidden when omitted |
 | `hueDirection` | `'horizontal' \| 'vertical'` | `'vertical'` | Affects width |
 | `alphaDirection` | `'horizontal' \| 'vertical'` | `'vertical'` | Affects width |
 | `autoPanelPosition` | `boolean` | `false` | Auto placement |

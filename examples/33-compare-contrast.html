@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>33. 前后对比 + WCAG 对比度徽标</title>
+    <link rel="stylesheet" href="../packages/style/dist/index.css">
+    <link rel="stylesheet" href="../packages/style/dist/input-number.css">
+    <link rel="stylesheet" href="../packages/style/dist/select.css">
+    <link rel="stylesheet" href="../packages/style/dist/tooltip.css">
+    <link rel="stylesheet" href="../packages/style/dist/checkbox.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            margin: 0;
+        }
+        .demo {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        }
+        h2 { margin-top: 0; color: #1a1a1a; font-size: 24px; }
+        .subtitle { color: #666; margin-bottom: 24px; font-size: 14px; line-height: 1.7; }
+        h3 {
+            margin: 32px 0 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #1890ff;
+            color: #1890ff;
+            font-size: 16px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .item {
+            padding: 20px;
+            border: 1px solid #e8e8e8;
+            border-radius: 10px;
+            background: #fafbfc;
+        }
+        .mode-label { font-size: 15px; font-weight: 600; color: #1890ff; margin-bottom: 4px; }
+        .mode-opt { font-size: 11px; color: #888; margin-bottom: 14px; font-family: monospace; word-break: break-all; }
+        .picker-wrap { display: flex; justify-content: center; padding: 24px 10px 10px; }
+        .result {
+            margin-top: 14px; padding: 6px 10px; background: #fff; border-radius: 4px;
+            font-family: monospace; font-size: 12px; border: 1px solid #eee; color: #555;
+            word-break: break-all; min-height: 16px;
+        }
+        .info {
+            margin-top: 30px; padding: 16px 20px; background: #fffbe6;
+            border: 1px solid #ffe58f; border-radius: 6px; font-size: 13px;
+            color: #614700; line-height: 1.9;
+        }
+        .info code { background: #fff; padding: 2px 6px; border-radius: 3px; border: 1px solid #ffd666; font-size: 12px; }
+        .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 12px; font-size: 13px; color: #555; }
+        .controls label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .controls input[type="color"] { width: 32px; height: 24px; padding: 0; border: 1px solid #dcdfe6; border-radius: 4px; }
+        .log {
+            margin-top: 16px; padding: 10px 12px; background: #0f172a; color: #cbd5e1;
+            border-radius: 6px; font-family: monospace; font-size: 12px; line-height: 1.7;
+            max-height: 140px; overflow: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo">
+        <h2>33. 前后对比 + WCAG 对比度徽标</h2>
+        <div class="subtitle">
+            面板底部操作行上方新增一行：<code>compare: true</code> 显示「之前 / 现在」两个色块（点「之前」还原并提交一次
+            <code>changeComplete</code>）；<code>contrastWith: '#ffffff'</code> 显示当前颜色对该背景的 WCAG 比值与 AA / AAA 判定。
+        </div>
+
+        <h3>① 白底参照（红 → 未达 AA）</h3>
+        <div class="grid">
+            <div class="item">
+                <div class="mode-label">compare + contrastWith 白</div>
+                <div class="mode-opt">compare: true, contrastWith: '#ffffff'</div>
+                <div class="picker-wrap"><div id="p-both"></div></div>
+                <div class="result" id="r-both">#ff0000</div>
+            </div>
+            <div class="item">
+                <div class="mode-label">深底参照（黑 → AAA）</div>
+                <div class="mode-opt">compare: true, contrastWith: '#111827'</div>
+                <div class="picker-wrap"><div id="p-dark"></div></div>
+                <div class="result" id="r-dark">#ffffff</div>
+            </div>
+            <div class="item">
+                <div class="mode-label">只开前后对比</div>
+                <div class="mode-opt">compare: true</div>
+                <div class="picker-wrap"><div id="p-compare"></div></div>
+                <div class="result" id="r-compare">#4096ef</div>
+            </div>
+            <div class="item">
+                <div class="mode-label">只开对比度徽标</div>
+                <div class="mode-opt">contrastWith: '#ffffff'</div>
+                <div class="picker-wrap"><div id="p-contrast"></div></div>
+                <div class="result" id="r-contrast">#777777</div>
+            </div>
+        </div>
+
+        <h3>② 档位适配（mini 只保留色块，隐藏文字）</h3>
+        <div class="grid">
+            <div class="item">
+                <div class="mode-label">mini</div>
+                <div class="mode-opt">panelMode: 'mini' + compare + contrastWith</div>
+                <div class="picker-wrap"><div id="p-mini"></div></div>
+                <div class="result" id="r-mini">#f5222d</div>
+            </div>
+            <div class="item">
+                <div class="mode-label">small</div>
+                <div class="mode-opt">panelMode: 'small' + compare + contrastWith</div>
+                <div class="picker-wrap"><div id="p-small"></div></div>
+                <div class="result" id="r-small">#52c41a</div>
+            </div>
+            <div class="item">
+                <div class="mode-label">渐变模式（只比纯色）</div>
+                <div class="mode-opt">showGradient: true, contrastWith: '#ffffff'</div>
+                <div class="picker-wrap"><div id="p-gradient"></div></div>
+                <div class="result" id="r-gradient"></div>
+            </div>
+        </div>
+
+        <h3>③ 热更新（updateOptions）</h3>
+        <div class="grid">
+            <div class="item" style="grid-column: 1 / -1;">
+                <div class="mode-label">运行时开关与改参照色</div>
+                <div class="mode-opt">picker.updateOptions({ compare, contrastWith })</div>
+                <div class="controls">
+                    <label><input type="checkbox" id="toggle-compare" checked /> compare</label>
+                    <label>contrastWith <input type="color" id="contrast-color" value="#ffffff" /></label>
+                    <label>setColor <input type="color" id="set-color" value="#2b8a3e" /></label>
+                </div>
+                <div class="picker-wrap"><div id="p-live"></div></div>
+                <div class="result" id="r-live">#2b8a3e</div>
+                <div class="log" id="log">等待交互…</div>
+            </div>
+        </div>
+
+        <div class="info">
+            <strong>验证要点：</strong><br>
+            1. 打开面板后拖动颜色，右侧「现在」色块跟随，「之前」保持打开面板时的颜色；点「之前」颜色还原，并在日志里看到一次
+            <code>changeComplete</code>。<br>
+            2. 徽标格式为 <code>4.52:1 · AA</code>：≥ 7 显示 <code>AAA</code>，≥ 4.5 显示 <code>AA</code>，低于 4.5 显示「未达 AA」，通过为绿色、未通过为红色。<br>
+            3. mini 档位只保留两个色块，文字标签隐藏；small 及以上显示文字。<br>
+            4. 渐变模式下徽标按当前纯色（渐变首色）计算，颜色解析失败时徽标自动隐藏。<br>
+            5. 取消勾选 <code>compare</code> 后整行只剩徽标，改参照色徽标立即刷新。
+        </div>
+    </div>
+
+    <script type="module">
+        import ewColorPicker from '../packages/ew-color-picker/src/index.ts';
+
+        const logEl = document.getElementById('log');
+        const log = (text) => {
+            const time = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+            logEl.textContent = `${time}  ${text}\n` + logEl.textContent;
+        };
+
+        const bindResult = (id) => (color) => {
+            const el = document.getElementById(`r-${id}`);
+            if (el) el.textContent = typeof color === 'string' ? color : JSON.stringify(color);
+        };
+
+        // ① 白底 / 深底 / 单独开启
+        new ewColorPicker({
+            el: '#p-both',
+            defaultColor: '#ff0000',
+            compare: true,
+            contrastWith: '#ffffff',
+            autoPanelPosition: true,
+            predefine: true,
+        }).on('change', bindResult('both'));
+
+        new ewColorPicker({
+            el: '#p-dark',
+            defaultColor: '#ffffff',
+            compare: true,
+            contrastWith: '#111827',
+            autoPanelPosition: true,
+        }).on('change', bindResult('dark'));
+
+        new ewColorPicker({
+            el: '#p-compare',
+            defaultColor: '#4096ef',
+            compare: true,
+            autoPanelPosition: true,
+        }).on('change', bindResult('compare'));
+
+        new ewColorPicker({
+            el: '#p-contrast',
+            defaultColor: '#777777',
+            contrastWith: '#ffffff',
+            autoPanelPosition: true,
+        }).on('change', bindResult('contrast'));
+
+        // ② 档位适配
+        new ewColorPicker({
+            el: '#p-mini',
+            defaultColor: '#f5222d',
+            panelMode: 'mini',
+            compare: true,
+            contrastWith: '#ffffff',
+            autoPanelPosition: true,
+            predefine: true,
+        }).on('change', bindResult('mini'));
+
+        new ewColorPicker({
+            el: '#p-small',
+            defaultColor: '#52c41a',
+            panelMode: 'small',
+            compare: true,
+            contrastWith: '#ffffff',
+            autoPanelPosition: true,
+            predefine: true,
+        }).on('change', bindResult('small'));
+
+        // 渐变：徽标按纯色（首色）计算
+        new ewColorPicker({
+            el: '#p-gradient',
+            defaultColor: '#ef4444',
+            showGradient: true,
+            gradientChange: (css) => {
+                document.getElementById('r-gradient').textContent = css;
+            },
+            contrastWith: '#ffffff',
+            autoPanelPosition: true,
+            predefine: true,
+        });
+
+        // ③ 热更新
+        const livePicker = new ewColorPicker({
+            el: '#p-live',
+            defaultColor: '#2b8a3e',
+            compare: true,
+            contrastWith: '#ffffff',
+            autoPanelPosition: true,
+            predefine: true,
+            changeCompleteColor: (color) => log(`changeComplete → ${color}`),
+        });
+        livePicker.on('change', bindResult('live'));
+
+        document.getElementById('toggle-compare').addEventListener('change', (event) => {
+            livePicker.updateOptions({ compare: event.target.checked });
+            log(`updateOptions({ compare: ${event.target.checked} })`);
+        });
+
+        document.getElementById('contrast-color').addEventListener('input', (event) => {
+            livePicker.updateOptions({ contrastWith: event.target.value });
+            log(`updateOptions({ contrastWith: '${event.target.value}' })`);
+        });
+
+        document.getElementById('set-color').addEventListener('input', (event) => {
+            livePicker.setColor(event.target.value);
+            log(`setColor('${event.target.value}')`);
+        });
+
+        log('示例已加载');
+    </script>
+</body>
+</html>
