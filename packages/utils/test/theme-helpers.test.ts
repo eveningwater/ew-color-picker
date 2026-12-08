@@ -41,6 +41,18 @@ describe("color helpers", () => {
     expect(getContrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 0);
     expect(getContrastRatio("invalid", "#ffffff")).toBe(1);
   });
+
+  // 半透明前景必须先叠加到参照背景，否则透明色会被当成纯黑
+  // Translucent foregrounds must be composited over the reference background first
+  it("composites translucent foregrounds over the given background", () => {
+    expect(getContrastRatio("rgba(0,0,0,0)", "#000000")).toBeCloseTo(1, 2);
+    // 全透明前景叠加后与背景同色，对比度恒为 1（不是 21）
+    expect(getContrastRatio("rgba(0,0,0,0)", "#ffffff")).toBeCloseTo(1, 2);
+    // 50% 黑叠在白底上得到 #808080，对比度约 3.95:1
+    expect(getContrastRatio("rgba(0,0,0,0.5)", "#ffffff")).toBeCloseTo(3.95, 1);
+    // 不透明颜色不受影响 / Opaque colors stay unchanged
+    expect(getContrastRatio("#000000", "#000000")).toBeCloseTo(1, 2);
+  });
 });
 
 describe("gradient helpers", () => {

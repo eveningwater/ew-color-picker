@@ -693,7 +693,28 @@ export function getRelativeLuminance(color: string | RgbaColor): number {
 }
 
 /**
+ * 将半透明前景叠加到背景上 / Composite a translucent foreground over a background
+ * @param foreground 前景色 / foreground color
+ * @param background 背景色 / background color
+ */
+const compositeOver = (foreground: RgbaColor, background: RgbaColor): RgbaColor => {
+  const alpha = Math.min(1, Math.max(0, foreground.a));
+  const channel = (x: number, y: number) => Math.round(x * alpha + y * (1 - alpha));
+  return {
+    r: channel(foreground.r, background.r),
+    g: channel(foreground.g, background.g),
+    b: channel(foreground.b, background.b),
+    a: 1,
+  };
+};
+
+/**
  * 计算 WCAG 对比度 / Compute the WCAG contrast ratio
+ * 半透明前景先叠加到给定背景再计算，因此 `rgba(0,0,0,0)` 配黑底得到 1:1，
+ * 而不是被当成纯黑算出 21:1；背景自身半透明时先按白底铺平。
+ * Translucent foregrounds are composited over the given background first, so
+ * `rgba(0,0,0,0)` on black yields 1:1 instead of a bogus 21:1; translucent
+ * backgrounds are flattened over white beforehand.
  * 任一颜色无法解析时返回 1 / Returns 1 when either color is unparsable
  * @param foreground 前景色 / foreground color
  * @param background 背景色 / background color
@@ -705,8 +726,11 @@ export function getContrastRatio(
   const fg = parseColor(foreground);
   const bg = parseColor(background);
   if (!fg || !bg) return 1;
-  const l1 = getRelativeLuminance(fg);
-  const l2 = getRelativeLuminance(bg);
+  const flatBg =
+    bg.a < 1 ? compositeOver(bg, { r: 255, g: 255, b: 255, a: 1 }) : bg;
+  const flatFg = fg.a < 1 ? compositeOver(fg, flatBg) : fg;
+  const l1 = getRelativeLuminance(flatFg);
+  const l2 = getRelativeLuminance(flatBg);
   const lighter = Math.max(l1, l2);
   const darker = Math.min(l1, l2);
   return (lighter + 0.05) / (darker + 0.05);
