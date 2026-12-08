@@ -91,7 +91,7 @@ pnpm test:run
 pnpm build
 ```
 
-6. Commit, push and open a pull request against `master`. The `Test & Build` check must pass.
+6. Commit, push and open a pull request against `master`. Both the `Test & Build` and `CodeRabbit` checks must pass; `master` only accepts merges through pull requests.
 
 ## Commit messages
 
@@ -105,6 +105,16 @@ test(panel): cover outside-click closing
 ```
 
 Recent history uses this style, for example `docs(nav): 指南 / API / 示例收成下拉`. Keep the subject under ~72 characters and use the body to explain the why when needed.
+
+## Code review
+
+Every pull request is reviewed automatically by CodeRabbit. Reviews are written in Chinese and follow [.coderabbit.yaml](./.coderabbit.yaml), which focuses on reuse of `@ew-color-picker/utils`, SSR safety, popover boundaries, the release workflow and bilingual docs.
+
+- Findings of `major` severity or above block the pull request until they are resolved; it then passes automatically.
+- Comment `@coderabbitai review` to re-run the review, `@coderabbitai ignore` to stop reviews for that pull request, and `@coderabbitai help` to list the available commands.
+- Run `pnpm test:run` and `pnpm build:all` before pushing, plus `pnpm test:e2e` when popovers or theming change.
+
+Maintainers should require both the `Test & Build` and `CodeRabbit` checks in branch protection and disallow direct pushes to `master`.
 
 ## Pull request checklist
 
@@ -191,7 +201,7 @@ Please do not paste credentials, tokens or private data into issues.
 
 ## Release process (maintainers)
 
-1. Merge all changes to `master` and confirm `Test & Build` is green.
+1. Merge all changes to `master` through pull requests and confirm `Test & Build` and `CodeRabbit` are green.
 2. Run `pnpm bump` to update versions across the workspace.
 3. Run `pnpm release:check` (install, unit tests, build, e2e smoke, artifacts and version consistency) before tagging.
 4. Commit the version bump.
