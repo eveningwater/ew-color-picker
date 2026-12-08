@@ -241,6 +241,8 @@ gh release create v2.0.30-beta.1 --prerelease --title "v2.0.30-beta.1"
 
 发布 Release 时勾选 “Set as a pre-release”（tag 含 `-` 也会自动识别）。预发布只把 tag 同步到 Gitee，不部署文档，`master` 保持不变。
 
+注意：更新日志、博客等文档改动合入 `master` 就会触发文档部署。如果不想在 beta 验证前上线这些内容，把文档改动与正式版一起合并。
+
 安装并验证：
 
 ```bash

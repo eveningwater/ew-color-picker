@@ -241,6 +241,8 @@ gh release create v2.0.30-beta.1 --prerelease --title "v2.0.30-beta.1"
 
 Tick “Set as a pre-release” when publishing the Release (a hyphen in the tag is detected as well). A prerelease only mirrors its tag to Gitee; it skips the docs deploy and leaves `master` untouched.
 
+Note that changelog and blog changes merged into `master` do trigger a docs deploy. Merge those docs changes together with the stable release if they should not go live before the beta is validated.
+
 Install and validate it:
 
 ```bash
