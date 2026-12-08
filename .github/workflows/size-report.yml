@@ -20,6 +20,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # compressed-size-action 会自行跑 pnpm install 与 build:all，先把 pnpm 装上
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
       # 自动识别 pnpm、安装依赖，并分别构建 base 与 head 后对比 gzip 体积
       - name: Compressed size
         id: compressed-size
