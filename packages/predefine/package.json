@@ -1,6 +1,6 @@
 {
   "name": "@ew-color-picker/predefine",
-  "version": "2.0.27",
+  "version": "2.0.28",
   "description": "EW Color Picker Predefine Plugin",
   "main": "dist/predefine.min.js",
   "module": "dist/predefine.esm.mjs",

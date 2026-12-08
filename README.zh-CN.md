@@ -11,7 +11,7 @@
 
 事件驱动 + 插件化的现代颜色选择器。核心只维护颜色状态与事件，界面全部由插件组装，可按需组合、替换与扩展。
 
-**[在线 Playground（32 个可编辑示例）→](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[在线演示](https://eveningwater.github.io/ew-color-picker/zh/examples/demo)** · **[中文文档](https://eveningwater.github.io/ew-color-picker/zh/)**
+**[在线 Playground（34 个可编辑示例）→](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[在线演示](https://eveningwater.github.io/ew-color-picker/zh/examples/demo)** · **[中文文档](https://eveningwater.github.io/ew-color-picker/zh/)**
 
 ![ew-color-picker demo](./docs/public/demo-preview.gif)
 
@@ -19,7 +19,7 @@
 pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 ```
 
-最新版本：`2.0.27` · [更新日志](https://eveningwater.github.io/ew-color-picker/zh/guide/changelog)
+最新版本：`2.0.28` · [更新日志](https://eveningwater.github.io/ew-color-picker/zh/guide/changelog)
 
 - 官网文档：https://eveningwater.github.io/ew-color-picker/zh/
 - 国内访问（阿里云 ESA）：https://ew-color-picker.eveningwater.com/zh/
@@ -88,7 +88,10 @@ pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 | `@ew-color-picker/gradient` | 多停靠点渐变编辑器（线性 / 径向 / 圆锥） |
 | `@ew-color-picker/select` | 主题化下拉选择，截断时自动展示 tooltip |
 | `@ew-color-picker/checkbox` | 主题化复选框，供渐变编辑器使用 |
+| `@ew-color-picker/switch` | 通用开关（`role="switch"`）：受控 / 非受控、尺寸、禁用、SSR 静态标记 |
 | `@ew-color-picker/tooltip` | 独立悬浮提示工具包（也可用于自己的组件） |
+| `@ew-color-picker/theme` | 主题切换：浅色 / 深色 / 跟随系统 / 自定义主题，三种 UI 形态 |
+| `@ew-color-picker/tabs` | 框架无关的标签页：零依赖 core + 原生 DOM 渲染器 |
 | `@ew-color-picker/eyedropper` | 屏幕吸管取色（原生 EyeDropper API，Chromium） |
 | `@ew-color-picker/copy-color` | 复制当前颜色到剪贴板 |
 | `@ew-color-picker/vue` | Vue 3 封装组件（`v-model`、类型化 props、暴露实例 API） |

@@ -132,6 +132,24 @@ export const getStyle = (
   return result || el.style[styleName];
 };
 
+/**
+ * 读取 CSS 变量在当前元素上的计算值 / Read the computed value of a CSS variable
+ * 与 getStyle 不同，这里返回 `--*` 自定义属性的实际取值；SSR 下返回空串。
+ * Unlike getStyle this returns the resolved value of a `--*` custom property; returns '' under SSR.
+ * @param name 变量名，如 `'--ewcp-color-primary'` / variable name such as `'--ewcp-color-primary'`
+ * @param el 目标元素，默认 documentElement / target element, defaults to the document element
+ */
+export const readCssVar = (name: string, el?: HTMLElement | null): string => {
+  if (!name || !canUseDOM() || typeof getComputedStyle !== "function") return "";
+  try {
+    return getComputedStyle(el || document.documentElement)
+      .getPropertyValue(name)
+      .trim();
+  } catch {
+    return "";
+  }
+};
+
 export const setAttr = <T>(el: HTMLElement, values: Record<string, T>) => {
   if (!isShallowObject(values)) {
     return;

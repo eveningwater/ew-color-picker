@@ -43,6 +43,57 @@ export const checkIcon = (className?: string, size?: number, prefix = DEFAULT_PR
   )}" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" fill="currentColor"${sizeAttr}><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path></svg>`;
 };
 
+// 主题切换 / 明暗模式图标：描边月亮，供 theme 等上层包复用
+// Theme / light-dark icon: a stroked moon shared by upper packages such as theme
+export const themeIcon = (className?: string, size?: number, prefix = DEFAULT_PREFIX) => {
+  const sizeAttr = size && size > 0 ? ` width="${size}" height="${size}"` : "";
+  return `<svg class="${prefix}color-picker-icon${handleClassName(
+    className
+  )}" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"${sizeAttr}><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"></path></svg>`;
+};
+
+// 半选图标：一条横杠，供 checkbox 半选态复用
+// Indeterminate icon: a single dash used by the checkbox indeterminate state
+export const indeterminateIcon = (
+  className?: string,
+  size: number = 10,
+  prefix = DEFAULT_PREFIX
+) =>
+  `<svg class="${prefix}color-picker-icon${handleClassName(
+    className
+  )}" viewBox="0 0 10 10" version="1.1" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path d="M2 5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>`;
+
+// 清除图标：12 视口细线 X，与实心风格的 closeIcon 区分
+// Clear icon: a thin X in a 12 viewBox, distinct from the filled closeIcon
+export const clearIcon = (
+  className?: string,
+  size: number = 10,
+  prefix = DEFAULT_PREFIX
+) =>
+  `<svg class="${prefix}color-picker-icon${handleClassName(
+    className
+  )}" viewBox="0 0 12 12" version="1.1" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>`;
+
+// 加号图标：横向步进按钮复用 / Plus icon for horizontal stepper buttons
+export const plusIcon = (
+  className?: string,
+  size: number = 12,
+  prefix = DEFAULT_PREFIX
+) =>
+  `<svg class="${prefix}color-picker-icon${handleClassName(
+    className
+  )}" viewBox="0 0 12 12" version="1.1" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path d="M2.5 6h7M6 2.5v7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>`;
+
+// 减号图标：横向步进按钮复用 / Minus icon for horizontal stepper buttons
+export const minusIcon = (
+  className?: string,
+  size: number = 12,
+  prefix = DEFAULT_PREFIX
+) =>
+  `<svg class="${prefix}color-picker-icon${handleClassName(
+    className
+  )}" viewBox="0 0 12 12" version="1.1" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path d="M2.5 6h7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>`;
+
 export const copyIcon = (className?: string, size?: number, prefix = DEFAULT_PREFIX) => {
   const sizeAttr = size && size > 0 ? ` width="${size}" height="${size}"` : "";
   return `<svg class="${prefix}color-picker-icon${handleClassName(

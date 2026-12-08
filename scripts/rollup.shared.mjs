@@ -3,6 +3,7 @@
 import typescript from 'rollup-plugin-typescript2';
 import { uglify } from 'rollup-plugin-uglify';
 import replace from '@rollup/plugin-replace';
+import nodeResolve from '@rollup/plugin-node-resolve';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -15,10 +16,16 @@ const UTILS = '@ew-color-picker/utils';
 const SELECT = '@ew-color-picker/select';
 const INPUT_NUMBER = '@ew-color-picker/input-number';
 const CHECKBOX = '@ew-color-picker/checkbox';
+const SWITCH = '@ew-color-picker/switch';
 const TOOLTIP = '@ew-color-picker/tooltip';
+const TABS = '@ew-color-picker/tabs';
 const AGGREGATE = '@ew-color-picker/ew-color-picker';
+const THEME = '@ew-color-picker/theme';
 const VUE = 'vue';
 const REACT = 'react';
+// utils 的第三方依赖：只有 utils 自己内联构建，其它包一律视为外部，
+// 避免声明收集阶段出现「未解析依赖」告警
+const EW_RESPONSIVE_STORE = 'ew-responsive-store';
 // external 依赖对应的 UMD 全局变量
 const GLOBAL_NAMES = {
   [CORE]: 'Core',
@@ -26,8 +33,11 @@ const GLOBAL_NAMES = {
   [SELECT]: 'Select',
   [INPUT_NUMBER]: 'InputNumber',
   [CHECKBOX]: 'Checkbox',
+  [SWITCH]: 'Switch',
   [TOOLTIP]: 'Tooltip',
+  [TABS]: 'EwTabs',
   [AGGREGATE]: 'ewColorPicker',
+  [THEME]: 'EwTheme',
   [VUE]: 'Vue',
   [REACT]: 'React',
 };
@@ -42,6 +52,11 @@ export const PACKAGES = {
     globalName: 'Utils',
     external: [],
     esmExt: '.esm.mjs',
+    // utils 依赖零框架的 ew-responsive-store，构建期直接内联，
+    // UMD 使用者无需再额外引入一个全局脚本
+    // utils depends on the framework-free ew-responsive-store; inline it so UMD
+    // consumers need no extra global script
+    resolveDeps: true,
   },
   core: { pkgName: 'core', globalName: 'Core', external: [UTILS] },
   alpha: { pkgName: 'alpha', globalName: 'Alpha', external: [CORE, UTILS], exports: 'default' },
@@ -53,6 +68,7 @@ export const PACKAGES = {
   'input-number': { pkgName: 'input-number', globalName: 'InputNumber', external: [UTILS], exports: 'named' },
   select: { pkgName: 'select', globalName: 'Select', external: [UTILS, TOOLTIP], exports: 'named' },
   checkbox: { pkgName: 'checkbox', globalName: 'Checkbox', external: [UTILS], exports: 'named' },
+  switch: { pkgName: 'switch', globalName: 'Switch', external: [UTILS], exports: 'named' },
   predefine: { pkgName: 'predefine', globalName: 'Predefine', external: [CORE, UTILS], exports: 'default' },
   'color-mode': { pkgName: 'color-mode', globalName: 'ColorMode', distName: 'colorMode', external: [CORE, UTILS], exports: 'default' },
   eyedropper: { pkgName: 'eyedropper', globalName: 'Eyedropper', external: [CORE, UTILS], exports: 'named' },
@@ -69,6 +85,31 @@ export const PACKAGES = {
     external: [UTILS],
     exports: 'named',
   },
+  tabs: {
+    pkgName: 'tabs',
+    globalName: 'EwTabs',
+    external: [UTILS],
+    exports: 'named',
+    // core 子入口单独产出一份，供框架侧零 DOM 使用
+    // The core sub-entry is emitted separately for framework-side, DOM-free usage
+    extraEntries: [{ distName: 'core', input: 'packages/tabs/src/core/index.ts' }],
+  },
+  theme: {
+    pkgName: 'theme',
+    globalName: 'EwTheme',
+    // Select / Switch / Tabs 作为外部依赖，各形态子入口不会重复打包组件
+    // Select / Switch / Tabs stay external so variant entries never duplicate the components
+    external: [UTILS, SELECT, SWITCH, TABS],
+    exports: 'named',
+    // 状态管理、三种形态与纯函数解析分别产出，按需引入只带用到的部分
+    // State, the three variants and pure helpers are emitted separately for on-demand usage
+    extraEntries: [
+      { distName: 'core', input: 'packages/theme/src/core/index.ts' },
+      { distName: 'select', input: 'packages/theme/src/select/index.ts' },
+      { distName: 'tabs', input: 'packages/theme/src/tabs/index.ts' },
+      { distName: 'panel', input: 'packages/theme/src/panel/index.ts' },
+    ],
+  },
   vue: {
     pkgName: 'vue',
     globalName: 'EwColorPickerVue',
@@ -79,6 +120,20 @@ export const PACKAGES = {
     pkgName: 'react',
     globalName: 'EwColorPickerReact',
     external: [AGGREGATE, CORE, REACT],
+    exports: 'named',
+  },
+  // 主题切换的框架封装独立成包，取色器封装无需引入主题依赖
+  // Framework wrappers for the theme switcher live in their own packages
+  'theme-vue': {
+    pkgName: 'theme-vue',
+    globalName: 'EwThemeVue',
+    external: [THEME, VUE],
+    exports: 'named',
+  },
+  'theme-react': {
+    pkgName: 'theme-react',
+    globalName: 'EwThemeReact',
+    external: [THEME, REACT],
     exports: 'named',
   },
   'ew-color-picker': {
@@ -201,50 +256,84 @@ export function createPackageConfigs(pkgDir) {
     ? localTsconfig
     : path.join(rootDir, 'tsconfig.json');
 
-  return (spec.onlyUmd ? BUILD_TYPES.filter((type) => type.format === 'umd') : BUILD_TYPES).map(({ format, ext, minify }) => {
-    // 允许个别包覆盖 ESM 产物扩展名（如 utils 的 .esm.mjs）
-    const outputExt = format === 'es' && spec.esmExt ? spec.esmExt : ext;
-    const plugins = [
-      typescript({
-        verbosity: -1,
-        tsconfig,
-        check: false,
-        ...(spec.declaration === false ? { declaration: false } : {}),
-      }),
-      replace({
-        // 只有 UMD 产物在构建期把环境判断折叠成常量（isDev 恒为 false）；
-        // ESM 产物保留 process.env.NODE_ENV 原文，交给宿主打包器替换成 production，
-        // 否则 ESM 使用者（Vite / webpack 生产构建）拿到的是恒为 true 的 __DEV__
-        ...(minify
-          ? { __DEV__: false, 'process.env.NODE_ENV': 'production' }
-          : {}),
-        __EW_VERSION__: JSON.stringify(pkgVersion),
-        preventAssignment: true,
-      }),
-      pruneForeignDeclarations(pkgDir),
-    ];
-    if (minify) plugins.push(uglify());
-
-    const externals = format === 'es' && spec.esmExternal ? spec.esmExternal : spec.external;
-    const globals = {};
-    spec.external.forEach((dep) => {
-      if (GLOBAL_NAMES[dep]) globals[dep] = GLOBAL_NAMES[dep];
-    });
-
-    return {
+  // 一个包可能有多个入口（主入口 + 子路径），逐个产出
+  // A package may expose several entries (main + sub paths); emit each of them
+  const entries = [
+    {
       input: spec.input
         ? path.join(rootDir, spec.input)
         : path.join(pkgDir, 'src/index.ts'),
-      output: {
-        file: path.join(pkgDir, 'dist', `${spec.distName || dirName}${outputExt}`),
-        name: spec.globalName,
-        format,
-        ...(spec.exports ? { exports: spec.exports } : {}),
-        banner: getBanner(spec.pkgName),
-        globals,
-      },
-      plugins,
-      external: externals,
-    };
-  });
+      distName: spec.distName || dirName,
+    },
+    ...(spec.extraEntries || []).map((entry) => ({
+      input: path.join(rootDir, entry.input),
+      distName: entry.distName,
+    })),
+  ];
+
+  const formats = spec.onlyUmd
+    ? BUILD_TYPES.filter((type) => type.format === 'umd')
+    : BUILD_TYPES;
+
+  return entries.flatMap((entry) =>
+    formats.map(({ format, ext, minify }) => {
+      // 允许个别包覆盖 ESM 产物扩展名（如 utils 的 .esm.mjs）
+      const outputExt = format === 'es' && spec.esmExt ? spec.esmExt : ext;
+      const plugins = [
+        ...(spec.resolveDeps
+          ? [
+              nodeResolve({
+                browser: true,
+                extensions: ['.mjs', '.js', '.json', '.ts'],
+              }),
+            ]
+          : []),
+        typescript({
+          verbosity: -1,
+          tsconfig,
+          check: false,
+          ...(spec.declaration === false ? { declaration: false } : {}),
+        }),
+        replace({
+          // 只有 UMD 产物在构建期把环境判断折叠成常量（isDev 恒为 false）；
+          // ESM 产物保留 process.env.NODE_ENV 原文，交给宿主打包器替换成 production，
+          // 否则 ESM 使用者（Vite / webpack 生产构建）拿到的是恒为 true 的 __DEV__
+          ...(minify
+            ? { __DEV__: false, 'process.env.NODE_ENV': 'production' }
+            : {}),
+          __EW_VERSION__: JSON.stringify(pkgVersion),
+          preventAssignment: true,
+        }),
+        pruneForeignDeclarations(pkgDir),
+      ];
+      if (minify) plugins.push(uglify());
+
+      const externals = spec.resolveDeps
+        ? format === 'es' && spec.esmExternal
+          ? spec.esmExternal
+          : spec.external
+        : [
+            ...(format === 'es' && spec.esmExternal ? spec.esmExternal : spec.external),
+            EW_RESPONSIVE_STORE,
+          ];
+      const globals = {};
+      spec.external.forEach((dep) => {
+        if (GLOBAL_NAMES[dep]) globals[dep] = GLOBAL_NAMES[dep];
+      });
+
+      return {
+        input: entry.input,
+        output: {
+          file: path.join(pkgDir, 'dist', `${entry.distName}${outputExt}`),
+          name: spec.globalName,
+          format,
+          ...(spec.exports ? { exports: spec.exports } : {}),
+          banner: getBanner(spec.pkgName),
+          globals,
+        },
+        plugins,
+        external: externals,
+      };
+    })
+  );
 }

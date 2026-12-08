@@ -42,6 +42,7 @@ import {
   type Placement,
   type PanelMode,
   throttle,
+  createTranslator,
 } from "@ew-color-picker/utils";
 
 import { ewColorPickerOptions } from "@ew-color-picker/core";
@@ -50,9 +51,9 @@ import { ewColorPickerOptions } from "@ew-color-picker/core";
 const PANEL_GAP = 5;
 // 面板与视口 / 边界边缘的最小留白
 const PANEL_MARGIN = 8;
-// 可操作舒适高度：低于该值时色板与底部操作行无法同时可见，
-// 只能靠内部滚动切换，开发环境提示改用更小的面板档位
-const PANEL_COMFORTABLE_HEIGHT = 240;
+// 开发环境提示默认英文：控制台告警面向开发者，旧版 core 没有 t() 时也能读到完整文案
+// Console warnings default to English and still work with older cores that expose no t()
+const FALLBACK_TRANSLATOR = createTranslator("en-US");
 
 export interface PanelOptions {
   hue?: boolean;
@@ -118,8 +119,12 @@ export default class ewColorPickerPanelPlugin {
   // 面板是否被挂载到外部容器（appendTo）
   isPanelAppended: boolean = false;
 
-  // 当前面板尺寸档位
+  // 当前面板尺寸档位：可用空间不足时会临时降到 mini
   panelMode: PanelMode = DEFAULT_PANEL_MODE;
+  // 用户配置的档位：自动降级后仍保留，空间恢复时回到该档位
+  private configuredPanelMode: PanelMode = DEFAULT_PANEL_MODE;
+  // 当前档位是否为空间不足触发的自动降级结果
+  private isPanelModeAutoDowngraded = false;
 
   private get prefix(): string {
     return getPrefix(this.ewColorPicker);
@@ -201,7 +206,10 @@ export default class ewColorPickerPanelPlugin {
       this.isAlphaHorizontal = this.options.alphaDirection === "horizontal";
       const mode = this.options.panelMode;
       if (mode && mode in PANEL_MODE_SIZES) {
+        this.configuredPanelMode = mode;
+        // 显式配置优先；空间不足时下一次定位会重新自动降级
         this.panelMode = mode;
+        this.isPanelModeAutoDowngraded = false;
       }
     }
   }
@@ -271,43 +279,8 @@ export default class ewColorPickerPanelPlugin {
     ) as HTMLElement | null;
     const oldPanel = existingTopRow ? this.panel : null;
 
-    // 从 panelMode 取基础宽高
-    const modeSizes = PANEL_MODE_SIZES[this.panelMode];
-    let panelWidth = modeSizes.width;
-    const panelHeight = modeSizes.height;
-
-    // 两滑块都水平时，为容纳 hue+alpha+mode-selector+swatch，需要额外宽度
-    // 额外量随 panelMode 缩放比例调整，large 档位历史上用 320
-    const modeScale = modeSizes.width / PANEL_MODE_SIZES.large.width;
-    const horizontalExtra = Math.round((320 - DEFAULT_PANEL_WIDTH) * modeScale);
-
-    if (this.isAlphaHorizontal && this.isHueHorizontal) {
-      // 两滑块都水平：panel 本身已经扩展以容纳横条
-      panelWidth = modeSizes.width + horizontalExtra;
-    } else if (this.isAlphaHorizontal && !this.isHueHorizontal) {
-      // hue 垂直、alpha 水平：panel 扩展后 + 右侧 hue 竖条
-      panelWidth = modeSizes.width + horizontalExtra - 4 - 15;
-    } else if (!this.isAlphaHorizontal && this.isHueHorizontal) {
-      // hue 水平、alpha 垂直：panel 扩展后 + 右侧 alpha 竖条
-      panelWidth = modeSizes.width + horizontalExtra - 4 - 12;
-    }
-
-    // 面板容器也加 panelMode 类，使容器级 CSS 变量（padding/radius 等）能被子元素的 mode 类覆盖。
-    // 切换档位时先移除旧档位类，否则 large 与 mini 会同时留在容器上，尺寸变量互相覆盖
-    Object.keys(PANEL_MODE_SIZES).forEach((mode) => {
-      removeClass(panelContainer, `${this.prefix}color-picker-panel-${mode}`);
-    });
-    addClass(panelContainer, `${this.prefix}color-picker-panel-${this.panelMode}`);
-
-    // panel-container 是 inline-flex flex-col，top-row width = 内容实际宽度（flex shrink-to-fit）
-    // 所有 block 子元素（mode-container/extra-row/bottom-row/inputs-group）会自动 stretch 到容器宽度
-    // 所以 --color-inputs-max-width/min-width 直接设为 auto，让 flex 自动填充
-    setStyle(panelContainer, {
-      "--panel-width": panelWidth + "px",
-      "--panel-height": panelHeight + "px",
-      "--color-inputs-max-width": "auto",
-      "--color-inputs-min-width": "auto",
-    });
+    // 档位对应的类名与尺寸变量统一由 applyPanelMode 写入，
+    // 运行时自动降级 / 恢复走同一条路径
 
     // 创建（或复用）顶部 row wrapper：panel + vertical hue slider + vertical alpha slider 永远在一行
     // hue/alpha 插件用 panel.parentNode.insertBefore(nextSibling) 插入 vertical slider，
@@ -321,19 +294,12 @@ export default class ewColorPickerPanelPlugin {
     }
     this.topRow = topRowWrapper;
 
-    // 颜色面板本体，加 panelMode 类让 CSS 变量覆盖生效
+    // 颜色面板本体；档位类与尺寸变量统一由 applyPanelMode 写入
     this.panel = create("div");
     addClass(this.panel, `${this.prefix}color-picker-panel`);
     addClass(this.panel, `${this.prefix}color-picker-panel-dynamic-size`);
-    addClass(this.panel, `${this.prefix}color-picker-panel-${this.panelMode}`);
 
-    this.panelWidth = panelWidth;
-    this.panelHeight = panelHeight;
-
-    setStyle(this.panel, {
-      "--panel-width": panelWidth + "px",
-      "--panel-height": panelHeight + "px",
-    });
+    this.applyPanelMode(panelContainer);
 
     // 组装面板结构：新 panel 原位替换旧 panel（保留 top-row 里的 hue/alpha 滑块顺序）
     insertNode(topRowWrapper, this.panel, oldPanel);
@@ -780,6 +746,8 @@ export default class ewColorPickerPanelPlugin {
       availableHeight === undefined
         ? viewportBox
         : Math.max(0, Math.min(viewportBox, availableHeight));
+    // 放不下时先尝试降到 mini 档位，而不是直接裁切 + 内部滚动
+    this.syncPanelModeToSpace(maxBox);
     if (this.containerHeight <= maxBox) {
       setStyle(panelContainer, { maxHeight: "", overflowY: "" });
       if (panelContainer.offsetWidth > 0) {
@@ -790,14 +758,19 @@ export default class ewColorPickerPanelPlugin {
       return;
     }
     setStyle(panelContainer, { maxHeight: `${maxBox}px`, overflowY: "auto" });
-    // 压得比舒适高度还矮时，色板与底部操作行只能靠滚动切换，
-    // 开发环境提示一次，让使用者改用更小的档位或调整 boundary
-    if (maxBox < PANEL_COMFORTABLE_HEIGHT && !this.hasWarnedTightSpace) {
+    // 走到这里说明已经是 mini 档位仍放不下，色板与底部操作行只能靠滚动切换；
+    // 仅开发环境提示一次，让使用者调整 boundary 或精简面板内容
+    // Reaching here means even the mini panel overflows, so the palette and bottom row
+    // are only reachable by scrolling; warn once in development only
+    if (this.panelMode === "mini" && !this.hasWarnedTightSpace) {
       this.hasWarnedTightSpace = true;
+      const params = { height: Math.round(maxBox) };
+      // 面板语言跟随实例 locale，旧版 core 没有 t() 时回退英文
+      // Follow the instance locale, falling back to English when t() is unavailable
       warn(
-        `面板可用高度仅 ${Math.round(
-          maxBox
-        )}px，已启用内部滚动。小屏幕建议使用 panelMode: "mini" 或调整 boundary。`
+        typeof this.ewColorPicker?.t === "function"
+          ? this.ewColorPicker.t("panel.tightSpace", params)
+          : FALLBACK_TRANSLATOR("panel.tightSpace", params)
       );
     }
     // 容器是 content-box，maxHeight 限制的是内容盒，外框还要加上内边距与边框，
@@ -818,6 +791,96 @@ export default class ewColorPickerPanelPlugin {
     }
     this.lastContainerWidth = this.containerWidth;
     this.lastContainerHeight = this.containerHeight;
+  }
+
+  // 应用当前档位：类名与尺寸变量同时落到容器和面板上。
+  // 单独抽出来，运行时降级 / 恢复只更新样式，不重建 DOM，避免丢失拖拽绑定
+  private applyPanelMode(panelContainer: HTMLElement) {
+    const modeSizes = PANEL_MODE_SIZES[this.panelMode];
+    let panelWidth = modeSizes.width;
+    const panelHeight = modeSizes.height;
+
+    // 两滑块都水平时，为容纳 hue+alpha+mode-selector+swatch，需要额外宽度
+    // 额外量随 panelMode 缩放比例调整，large 档位历史上用 320
+    const modeScale = modeSizes.width / PANEL_MODE_SIZES.large.width;
+    const horizontalExtra = Math.round((320 - DEFAULT_PANEL_WIDTH) * modeScale);
+
+    if (this.isAlphaHorizontal && this.isHueHorizontal) {
+      // 两滑块都水平：panel 本身已经扩展以容纳横条
+      panelWidth = modeSizes.width + horizontalExtra;
+    } else if (this.isAlphaHorizontal && !this.isHueHorizontal) {
+      // hue 垂直、alpha 水平：panel 扩展后 + 右侧 hue 竖条
+      panelWidth = modeSizes.width + horizontalExtra - 4 - 15;
+    } else if (!this.isAlphaHorizontal && this.isHueHorizontal) {
+      // hue 水平、alpha 垂直：panel 扩展后 + 右侧 alpha 竖条
+      panelWidth = modeSizes.width + horizontalExtra - 4 - 12;
+    }
+
+    // 切换档位时先移除旧档位类，否则 large 与 mini 会同时留在元素上，尺寸变量互相覆盖
+    Object.keys(PANEL_MODE_SIZES).forEach((mode) => {
+      removeClass(panelContainer, `${this.prefix}color-picker-panel-${mode}`);
+      if (this.panel) {
+        removeClass(this.panel, `${this.prefix}color-picker-panel-${mode}`);
+      }
+    });
+    addClass(panelContainer, `${this.prefix}color-picker-panel-${this.panelMode}`);
+
+    // panel-container 是 inline-flex flex-col，top-row width = 内容实际宽度（flex shrink-to-fit）
+    // 所有 block 子元素（mode-container/extra-row/bottom-row/inputs-group）会自动 stretch 到容器宽度
+    // 所以 --color-inputs-max-width/min-width 直接设为 auto，让 flex 自动填充
+    setStyle(panelContainer, {
+      "--panel-width": panelWidth + "px",
+      "--panel-height": panelHeight + "px",
+      "--color-inputs-max-width": "auto",
+      "--color-inputs-min-width": "auto",
+    });
+
+    if (this.panel) {
+      addClass(this.panel, `${this.prefix}color-picker-panel-${this.panelMode}`);
+      setStyle(this.panel, {
+        "--panel-width": panelWidth + "px",
+        "--panel-height": panelHeight + "px",
+      });
+    }
+
+    this.panelWidth = panelWidth;
+    this.panelHeight = panelHeight;
+  }
+
+  // 放不下就自动降到 mini；空间恢复后回到用户配置的档位。
+  // 降级看当前实测高度、恢复看配置档位的估算高度，两侧基准不同，
+  // 避免在阈值附近来回切换
+  private syncPanelModeToSpace(maxBox: number) {
+    if (this.panelMode !== "mini" && this.containerHeight > maxBox) {
+      this.isPanelModeAutoDowngraded = true;
+      this.switchPanelMode("mini");
+      return;
+    }
+    if (
+      this.isPanelModeAutoDowngraded &&
+      this.estimateContainerHeight(this.configuredPanelMode) <= maxBox
+    ) {
+      this.isPanelModeAutoDowngraded = false;
+      this.switchPanelMode(this.configuredPanelMode);
+    }
+  }
+
+  // 换档位后的估算高度：档位之间只差色板高度，按差值平移当前实测高度
+  private estimateContainerHeight(mode: PanelMode): number {
+    const delta =
+      PANEL_MODE_SIZES[mode].height - PANEL_MODE_SIZES[this.panelMode].height;
+    return this.containerHeight + delta;
+  }
+
+  private switchPanelMode(mode: PanelMode) {
+    if (this.panelMode === mode) return;
+    const panelContainer = this.ewColorPicker.getMountPoint("panelContainer");
+    if (!panelContainer) return;
+    this.panelMode = mode;
+    // 上一次的限高样式会遮住自然高度，先清掉再重新测量
+    setStyle(panelContainer, { maxHeight: "", overflowY: "" });
+    this.applyPanelMode(panelContainer);
+    this.calculateContainerSize();
   }
 
   handleAutoPosition() {

@@ -1,0 +1,56 @@
+{
+  "name": "@ew-color-picker/theme-vue",
+  "version": "2.0.28",
+  "description": "Vue 3 composable for the ew-color-picker theme switcher",
+  "main": "dist/theme-vue.min.js",
+  "module": "dist/theme-vue.esm.mjs",
+  "types": "dist/packages/theme-vue/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/theme-vue/src/index.d.ts",
+      "import": "./dist/theme-vue.esm.mjs",
+      "require": "./dist/theme-vue.min.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rollup -c ../../scripts/rollup.config.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "color-picker",
+    "theme",
+    "theme-switcher",
+    "vue",
+    "vue3",
+    "composable",
+    "typescript",
+    "plugin-system"
+  ],
+  "author": "eveningwater(854806732@qq.com)",
+  "license": "MIT",
+  "dependencies": {
+    "@ew-color-picker/theme": "workspace:^"
+  },
+  "peerDependencies": {
+    "vue": "^3.3.0"
+  },
+  "devDependencies": {
+    "vue": "^3.5.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eveningwater/ew-color-picker.git",
+    "directory": "packages/theme-vue"
+  },
+  "bugs": {
+    "url": "https://github.com/eveningwater/ew-color-picker/issues"
+  },
+  "homepage": "https://eveningwater.github.io/ew-color-picker/"
+}

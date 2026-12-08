@@ -1,0 +1,32 @@
+---
+title: Blog
+description: Release notes, feature deep dives and practical guides for ew-color-picker.
+---
+
+# Blog
+
+Release notes, feature deep dives and practical guides for ew-color-picker. Every example in these posts is a complete HTML page that pulls the published build from a CDN, so you can copy it and run it directly.
+
+## 2026-12-08 · ew-color-picker 2.0.28
+
+A theme package, a tabs package, and richer utils.
+
+- New `@ew-color-picker/theme`: light / dark / system / custom themes with three UI variants
+- New `@ew-color-picker/tabs`: a zero-dependency core plus a native DOM renderer
+- The theme switcher reuses the library `Select` / `Checkbox`, keeps the custom editor collapsed, and adds a gradient preview plus a gradient-preset switch
+- utils gains a storage wrapper and four HTML helpers
+- Click-triggered tooltips are no longer closed by `mouseleave`; the panel drops to the mini mode when space is tight, and the tight-space hint is localized
+
+[Read the full article →](/blog/2.0.28)
+
+## 2026-12-07 · ew-color-picker 2.0.27
+
+One event per interaction, searchable presets, and full localization.
+
+- `changeComplete`: fires once on drag end, input commit, swatch click, the confirm button and gradient presets
+- Preset search, groups (`label` / `limit` / `showIn`) and recent colors
+- Six built-in gradient presets plus custom ones
+- Nine plugins localized, shipping `zh-CN` / `en-US`, with runtime switching and third-party packs
+- `isClickOutside` accepts a predicate, so custom triggers no longer close the panel
+
+[Read the full article →](/blog/2.0.27)

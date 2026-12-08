@@ -16,6 +16,7 @@ import {
   $,
   DEFAULT_PREFIX,
   checkIcon,
+  indeterminateIcon,
   applyExtraAttrs,
   normalizeClassName,
   readClassName,
@@ -48,9 +49,10 @@ export interface CheckboxOptions {
   onChange?: (checked: boolean) => void;
 }
 
-// 默认半选图标：一条横杠
-const createIndeterminateIcon = (prefix: string) =>
-  `<svg class="${prefix}checkbox__indeterminate-icon" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+// 默认半选图标复用 utils，避免各组件各存一份 SVG
+// The default indeterminate icon comes from utils so components do not keep their own SVG
+const resolveIndeterminateIcon = (prefix: string) =>
+  indeterminateIcon(`${prefix}checkbox__indeterminate-icon`, 10, prefix);
 
 // 根节点类名：DOM 渲染与 renderStatic 共用，避免两边不一致
 const resolveCheckboxClasses = (
@@ -83,7 +85,7 @@ const resolveCheckboxIcon = (
   if (isHTMLElement(custom)) {
     return custom.outerHTML;
   }
-  return createIndeterminateIcon(p);
+  return resolveIndeterminateIcon(p);
 };
 
 export default class Checkbox {
@@ -229,7 +231,7 @@ export default class Checkbox {
       } else if (isString(this.options.indeterminateIcon)) {
         this.box.innerHTML = this.options.indeterminateIcon;
       } else {
-        this.box.innerHTML = createIndeterminateIcon(p);
+        this.box.innerHTML = resolveIndeterminateIcon(p);
       }
       return;
     }

@@ -30,6 +30,12 @@ export default defineConfig({
       '@ew-color-picker/button': path.resolve(__dirname, 'packages/button/src/index.ts'),
       '@ew-color-picker/predefine': path.resolve(__dirname, 'packages/predefine/src/index.ts'),
       '@ew-color-picker/color-mode': path.resolve(__dirname, 'packages/color-mode/src/index.ts'),
+      '@ew-color-picker/select': path.resolve(__dirname, 'packages/select/src/index.ts'),
+      '@ew-color-picker/checkbox': path.resolve(__dirname, 'packages/checkbox/src/index.ts'),
+      '@ew-color-picker/switch': path.resolve(__dirname, 'packages/switch/src/index.ts'),
+      '@ew-color-picker/tabs/core': path.resolve(__dirname, 'packages/tabs/src/core/index.ts'),
+      '@ew-color-picker/tabs': path.resolve(__dirname, 'packages/tabs/src/index.ts'),
+      '@ew-color-picker/theme': path.resolve(__dirname, 'packages/theme/src/index.ts'),
       '@ew-color-picker/style': path.resolve(__dirname, 'packages/style/src/index.ts'),
     }
   },

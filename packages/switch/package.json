@@ -1,0 +1,56 @@
+{
+  "name": "@ew-color-picker/switch",
+  "version": "2.0.28",
+  "description": "EW Color Picker Switch Component",
+  "main": "dist/switch.min.js",
+  "module": "dist/switch.esm.mjs",
+  "types": "dist/packages/switch/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/switch/src/index.d.ts",
+      "import": "./dist/switch.esm.mjs",
+      "require": "./dist/switch.min.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rollup -c ../../scripts/rollup.config.mjs",
+    "dev": "rollup -c ../../scripts/rollup.config.mjs -w",
+    "clean": "rimraf dist",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "color-picker",
+    "switch",
+    "toggle",
+    "ui",
+    "typescript"
+  ],
+  "author": "eveningwater(854806732@qq.com)",
+  "license": "MIT",
+  "dependencies": {
+    "@ew-color-picker/utils": "workspace:^"
+  },
+  "devDependencies": {
+    "@ew-color-picker/utils": "workspace:*",
+    "rollup": "^3.0.0",
+    "rollup-plugin-typescript2": "^0.34.0",
+    "typescript": "^4.9.0",
+    "rimraf": "^3.0.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eveningwater/ew-color-picker.git",
+    "directory": "packages/switch"
+  },
+  "homepage": "https://eveningwater.github.io/ew-color-picker/",
+  "bugs": {
+    "url": "https://github.com/eveningwater/ew-color-picker/issues"
+  }
+}

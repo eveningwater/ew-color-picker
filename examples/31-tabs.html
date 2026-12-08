@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>31. 标签页组件（@ew-color-picker/tabs）</title>
+    <link rel="stylesheet" href="../packages/style/dist/index.css">
+    <link rel="stylesheet" href="../packages/style/dist/tabs.css">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; background: #f5f5f5; }
+        .demo { max-width: 900px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; }
+        .item { margin-bottom: 26px; padding: 16px; border: 1px solid #e8e8e8; border-radius: 6px; }
+        .title { font-weight: 600; margin-bottom: 12px; }
+        .hint { color: #999; font-size: 12px; margin-top: 8px; line-height: 1.7; }
+        .result { margin-top: 10px; padding: 8px; background: #f8f9fa; border-radius: 4px; font-family: monospace; font-size: 13px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+        .custom-core .core-nav { display: flex; gap: 6px; margin-bottom: 10px; }
+        .custom-core .core-tab { padding: 6px 14px; border: 1px solid #d9d9d9; border-radius: 6px; background: #fff; cursor: pointer; }
+        .custom-core .core-tab[aria-selected='true'] { border-color: #4096ef; color: #4096ef; }
+    </style>
+</head>
+<body>
+    <div class="demo">
+        <h2>31. 标签页组件 @ew-color-picker/tabs</h2>
+        <p class="hint">
+            <code>@ew-color-picker/tabs</code> 分两层：<code>core</code> 是零依赖状态机 + 无障碍属性生成，
+            主入口是原生 DOM 渲染器。键盘遵循 WAI-ARIA Tabs Pattern：方向键、Home / End、Delete 关闭。
+        </p>
+
+        <div class="item">
+            <div class="title">1. 基础用法（line）</div>
+            <div id="tabs-basic"></div>
+            <div class="result" id="result-basic">active: a</div>
+        </div>
+
+        <div class="item">
+            <div class="title">2. 四种预设样式 + 三种尺寸</div>
+            <div class="grid">
+                <div><div class="hint">line / segmented / card / pill</div><div id="tabs-variant"></div></div>
+                <div><div class="hint">small / medium / large</div><div id="tabs-size"></div></div>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="title">3. 纵向排列</div>
+            <div id="tabs-vertical"></div>
+        </div>
+
+        <div class="item">
+            <div class="title">4. 可关闭标签（Delete 或点击 ×）</div>
+            <div id="tabs-closable"></div>
+            <div class="result" id="result-closable">closed: -</div>
+            <div class="hint">关闭当前标签后自动回落到相邻标签；onClose 会收到被关闭的 key。</div>
+        </div>
+
+        <div class="item">
+            <div class="title">5. 懒加载面板（首次激活才渲染）</div>
+            <div id="tabs-lazy"></div>
+            <div class="result" id="result-lazy">rendered: a</div>
+        </div>
+
+        <div class="item custom-core">
+            <div class="title">6. 只用 core（框架侧渲染，零 DOM 依赖）</div>
+            <div id="core-demo"></div>
+            <div class="result" id="result-core">active: x</div>
+            <div class="hint">
+                这里用 core 的 <code>getState()</code> / <code>getA11y()</code> / <code>move()</code> 自己渲染按钮，
+                与 Solid / React / Vue 的接入方式一致。
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { createTabs } from '../packages/tabs/src/index.ts';
+        import { createTabsCore } from '../packages/tabs/src/core/index.ts';
+
+        const items = [
+            { key: 'a', label: '标签 A' },
+            { key: 'b', label: '标签 B' },
+            { key: 'c', label: '标签 C' }
+        ];
+
+        const basic = createTabs({
+            el: '#tabs-basic',
+            items,
+            variant: 'line',
+            renderPanel: (key) => `这里是 ${key} 的内容`
+        });
+        basic.core.subscribe((state) => {
+            document.getElementById('result-basic').textContent = `active: ${state.activeKey}`;
+        });
+
+        const variants = ['segmented', 'card', 'pill'];
+        const variantHost = document.getElementById('tabs-variant');
+        variants.forEach((variant) => {
+            const box = document.createElement('div');
+            box.style.marginBottom = '10px';
+            variantHost.appendChild(box);
+            createTabs({
+                el: box,
+                items: items.slice(0, 3),
+                variant,
+                size: 'small',
+                renderPanels: false
+            });
+        });
+
+        ['small', 'medium', 'large'].forEach((size) => {
+            const box = document.createElement('div');
+            box.style.marginBottom = '10px';
+            document.getElementById('tabs-size').appendChild(box);
+            createTabs({
+                el: box,
+                items: items.slice(0, 3),
+                variant: 'line',
+                size,
+                renderPanels: false
+            });
+        });
+
+        createTabs({
+            el: '#tabs-vertical',
+            items,
+            orientation: 'vertical',
+            renderPanel: (key) => `纵向面板：${key}`
+        });
+
+        const closable = createTabs({
+            el: '#tabs-closable',
+            items: [
+                { key: 'a', label: '可关闭 A', closable: true },
+                { key: 'b', label: '可关闭 B', closable: true },
+                { key: 'c', label: '不可关闭 C' }
+            ],
+            renderPanel: (key) => `内容 ${key}`,
+            onClose: (key) => {
+                document.getElementById('result-closable').textContent = `closed: ${key}`;
+            }
+        });
+
+        const rendered = new Set();
+        createTabs({
+            el: '#tabs-lazy',
+            items,
+            lazy: true,
+            renderPanel: (key) => {
+                rendered.add(key);
+                document.getElementById('result-lazy').textContent =
+                    `rendered: ${Array.from(rendered).join(', ')}`;
+                return `懒加载面板 ${key}`;
+            }
+        });
+
+        // 只用 core：自己渲染标记，属性全部来自 getA11y()
+        const core = createTabsCore({
+            items: [
+                { key: 'x', label: 'Core X' },
+                { key: 'y', label: 'Core Y' },
+                { key: 'z', label: 'Core Z' }
+            ],
+            id: 'core-tabs',
+            onChange: (key) => {
+                document.getElementById('result-core').textContent = `active: ${key}`;
+            }
+        });
+
+        const host = document.getElementById('core-demo');
+        const nav = document.createElement('div');
+        nav.className = 'core-nav';
+        Object.entries(core.getA11y().list).forEach(([name, value]) => {
+            nav.setAttribute(name, String(value));
+        });
+        const panel = document.createElement('div');
+        panel.className = 'core-panel';
+
+        const render = () => {
+            const state = core.getState();
+            nav.innerHTML = '';
+            state.items.forEach((item) => {
+                const button = document.createElement('button');
+                button.className = 'core-tab';
+                button.textContent = item.label;
+                Object.entries(core.getA11y().tab(item.key)).forEach(([name, value]) => {
+                    if (value !== undefined) button.setAttribute(name, String(value));
+                });
+                button.addEventListener('click', () => core.setActive(item.key));
+                nav.appendChild(button);
+            });
+            panel.textContent = `当前激活：${state.activeKey}`;
+        };
+
+        nav.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowRight') core.move(1);
+            if (event.key === 'ArrowLeft') core.move(-1);
+        });
+
+        host.appendChild(nav);
+        host.appendChild(panel);
+        core.subscribe(render);
+        render();
+    </script>
+</body>
+</html>

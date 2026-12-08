@@ -27,7 +27,13 @@ import {
   clamp,
   type AttrRecord,
 } from "@ew-color-picker/utils";
-import { upArrowIcon, downArrowIcon } from "@ew-color-picker/utils";
+import {
+  upArrowIcon,
+  downArrowIcon,
+  clearIcon,
+  plusIcon,
+  minusIcon,
+} from "@ew-color-picker/utils";
 import ewColorPicker from "@ew-color-picker/core";
 
 export type InputNumberSize = "small" | "medium" | "default" | "large";
@@ -290,8 +296,9 @@ function padDecimal(text: string, precision: number): string {
   return `${int}.${frac.padEnd(precision, "0")}`;
 }
 
-// 默认清除图标，与运行时保持一致
-const DEFAULT_CLEAR_ICON = `<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+// 默认清除图标复用 utils，保证各组件图标来源统一
+// The default clear icon comes from utils so every component shares one icon source
+const defaultClearIcon = () => clearIcon();
 
 // 是否为横向步进布局：− 值 ＋ 单行排布，拨轮模式不适用
 const isHorizontalControls = (options: InputNumberOptions): boolean =>
@@ -332,11 +339,9 @@ const controlIconHTML = (
   prefix: string
 ): string => {
   if (horizontal) {
-    const path =
-      direction === "up"
-        ? `<path d="M2.5 6h7M6 2.5v7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>`
-        : `<path d="M2.5 6h7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>`;
-    return `<svg class="${iconClass}" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">${path}</svg>`;
+    return direction === "up"
+      ? plusIcon(iconClass, 12, prefix)
+      : minusIcon(iconClass, 12, prefix);
   }
   return direction === "up"
     ? upArrowIcon(iconClass, undefined, prefix)
@@ -641,7 +646,7 @@ export default class InputNumber {
           html: isString(clearConfig.clearIcon),
         });
       } else {
-        this.clearButton.innerHTML = DEFAULT_CLEAR_ICON;
+        this.clearButton.innerHTML = defaultClearIcon();
       }
       insertNode(this.container, this.clearButton);
     }
@@ -1554,7 +1559,7 @@ export default class InputNumber {
       const hidden = isEmpty || interactiveDisabled;
       const icon = clearConfig.clearIcon
         ? resolveStaticContent(clearConfig.clearIcon)
-        : DEFAULT_CLEAR_ICON;
+        : defaultClearIcon();
       parts.push(
         `<button ${serializeAttrs({
           class: `${p}input-number__clear${

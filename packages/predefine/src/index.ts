@@ -24,6 +24,8 @@ import {
   getPrefix,
   createTranslator,
   translateWith,
+  createStorage,
+  type StorageRef,
 } from "@ew-color-picker/utils";
 import {
   colorRgbaToHex,
@@ -192,6 +194,10 @@ export default class ewColorPickerPredefinePlugin {
   // 标记是否已绑定事件
   private isEventBound: boolean = false;
   private isCommitBound: boolean = false;
+
+  // 最近使用存储：交给 ew-responsive-store，支持跨标签页同步与内存降级
+  // Recent colors go through ew-responsive-store for cross-tab sync and memory fallback
+  private recentStorage: StorageRef<string[]> | null = null;
 
   private get prefix(): string {
     return getPrefix(this.ewColorPicker);
@@ -393,27 +399,28 @@ export default class ewColorPickerPredefinePlugin {
     return texts;
   }
 
-  // 读取最近使用：SSR 与隐私模式下都必须安全降级
+  // 最近使用存储：同一 storageKey 共享同一个管理器，跨标签页自动同步
+  // Recent colors share one manager per storageKey and sync across tabs
+  private getRecentStorage(): StorageRef<string[]> {
+    const key = this.getStorageKey();
+    if (!this.recentStorage || this.recentStorage.key !== key) {
+      this.recentStorage = createStorage<string[]>(key, []);
+    }
+    return this.recentStorage;
+  }
+
+  // 读取最近使用：解析、SSR 与隐私模式全部交给 ew-responsive-store
   private readRecentColors(): string[] {
     if (!canUseDOM()) return [];
-    try {
-      const raw = window.localStorage.getItem(this.getStorageKey());
-      const parsed = raw ? JSON.parse(raw) : [];
-      return isArray(parsed)
-        ? parsed.filter((item) => isString(item) && item !== "")
-        : [];
-    } catch {
-      return [];
-    }
+    const value = this.getRecentStorage().get();
+    return isArray(value)
+      ? value.filter((item) => isString(item) && item !== "")
+      : [];
   }
 
   private writeRecentColors(colors: string[]) {
     if (!canUseDOM()) return;
-    try {
-      window.localStorage.setItem(this.getStorageKey(), JSON.stringify(colors));
-    } catch {
-      // 隐私模式写入会抛错，忽略即可
-    }
+    this.getRecentStorage().set(colors);
   }
 
   // 搜索：同时匹配 hex 前缀与 label 文本

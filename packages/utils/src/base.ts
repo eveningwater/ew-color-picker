@@ -68,6 +68,14 @@ export const clone = function f<T>(obj: T) {
  */
 export const removeAllSpace = (value: string) => value.replace(/\s+/g, "");
 /**
+ * 压缩 CSS 值用于比较 / Compact a CSS value for comparison
+ * 去掉全部空白并转小写，规避 `linear-gradient(...)` 的空格与大小写差异。
+ * Removes all whitespace and lowercases, ignoring spacing and case differences in values such as gradients.
+ * @param value CSS 值 / CSS value
+ */
+export const compactCssValue = (value: string) =>
+  value.replace(/\s+/g, "").toLowerCase();
+/**
  * 是否是 Promise / Check whether a value is a Promise
  * @param value 任意值 / any value
  */

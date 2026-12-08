@@ -1,0 +1,92 @@
+{
+  "name": "@ew-color-picker/theme",
+  "version": "2.0.28",
+  "description": "Theme switcher for ew-color-picker: light / dark / system / custom themes",
+  "main": "dist/theme.min.js",
+  "module": "dist/theme.esm.mjs",
+  "types": "dist/packages/theme/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/theme/src/index.d.ts",
+      "import": "./dist/theme.esm.mjs",
+      "require": "./dist/theme.min.js"
+    },
+    "./core": {
+      "types": "./dist/packages/theme/src/core/index.d.ts",
+      "import": "./dist/core.esm.mjs",
+      "require": "./dist/core.min.js"
+    },
+    "./select": {
+      "types": "./dist/packages/theme/src/select/index.d.ts",
+      "import": "./dist/select.esm.mjs",
+      "require": "./dist/select.min.js"
+    },
+    "./tabs": {
+      "types": "./dist/packages/theme/src/tabs/index.d.ts",
+      "import": "./dist/tabs.esm.mjs",
+      "require": "./dist/tabs.min.js"
+    },
+    "./panel": {
+      "types": "./dist/packages/theme/src/panel/index.d.ts",
+      "import": "./dist/panel.esm.mjs",
+      "require": "./dist/panel.min.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rollup -c ../../scripts/rollup.config.mjs",
+    "dev": "rollup -c ../../scripts/rollup.config.mjs -w",
+    "clean": "rimraf dist",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "color-picker",
+    "theme",
+    "dark-mode",
+    "theme-switcher",
+    "typescript"
+  ],
+  "author": "eveningwater(854806732@qq.com)",
+  "license": "MIT",
+  "dependencies": {
+    "@ew-color-picker/select": "workspace:^",
+    "@ew-color-picker/switch": "workspace:^",
+    "@ew-color-picker/tabs": "workspace:^",
+    "@ew-color-picker/utils": "workspace:^"
+  },
+  "peerDependencies": {
+    "@ew-color-picker/ew-color-picker": "workspace:^",
+    "@ew-color-picker/style": "workspace:^"
+  },
+  "peerDependenciesMeta": {
+    "@ew-color-picker/ew-color-picker": {
+      "optional": true
+    },
+    "@ew-color-picker/style": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@ew-color-picker/ew-color-picker": "workspace:*",
+    "@ew-color-picker/style": "workspace:*",
+    "rollup": "^3.0.0",
+    "rollup-plugin-typescript2": "^0.34.0",
+    "typescript": "^4.9.0",
+    "rimraf": "^3.0.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eveningwater/ew-color-picker.git",
+    "directory": "packages/theme"
+  },
+  "bugs": {
+    "url": "https://github.com/eveningwater/ew-color-picker/issues"
+  },
+  "homepage": "https://eveningwater.github.io/ew-color-picker/"
+}

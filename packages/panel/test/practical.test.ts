@@ -536,6 +536,69 @@ describe('Panel Plugin 实用功能测试', () => {
       expect(left).toBe(30);
     });
 
+    it('空间不足时自动降到 mini，空间恢复后回到配置档位', () => {
+      let viewportHeight = 580;
+      const boundary = document.createElement('div');
+      boundary.getBoundingClientRect = () => mockRect(0, 0, 720, viewportHeight);
+      mockCore.options.boundary = boundary;
+      mockCore.options.panelMode = 'large';
+      plugin = new PanelPlugin(mockCore);
+
+      const panelContainer = plugin.ewColorPicker.getMountPoint(
+        'panelContainer'
+      ) as HTMLElement;
+      Object.defineProperty(panelContainer, 'offsetWidth', {
+        configurable: true,
+        get: () => 342
+      });
+      Object.defineProperty(panelContainer, 'offsetHeight', {
+        configurable: true,
+        get: () => {
+          const max = parseInt(panelContainer.style.maxHeight || '0', 10);
+          return max > 0 ? Math.min(529, max) : 529;
+        }
+      });
+
+      // 可用高度 395 小于自然高度 529：自动降到 mini，而不是直接裁切
+      plugin.containerWidth = 342;
+      plugin.containerHeight = 529;
+      (plugin as any).applyMaxHeight(panelContainer, 395);
+      expect(plugin.panelMode).toBe('mini');
+      expect(
+        panelContainer.classList.contains('ew-color-picker-panel-mini')
+      ).toBe(true);
+      expect(
+        panelContainer.classList.contains('ew-color-picker-panel-large')
+      ).toBe(false);
+      // mini 也放不下时仍然限高 + 内部滚动
+      expect(panelContainer.style.overflowY).toBe('auto');
+      expect(panelContainer.style.maxHeight).toBe('395px');
+
+      // 视口变高、可用高度足够后回到用户配置的 large
+      viewportHeight = 800;
+      (plugin as any).applyMaxHeight(panelContainer, 700);
+      expect(plugin.panelMode).toBe('large');
+      expect(
+        panelContainer.classList.contains('ew-color-picker-panel-large')
+      ).toBe(true);
+      expect(
+        panelContainer.classList.contains('ew-color-picker-panel-mini')
+      ).toBe(false);
+      expect(panelContainer.style.maxHeight).toBe('');
+    });
+
+    it('空间足够时保留用户配置的档位', () => {
+      mockCore.options.panelMode = 'small';
+      plugin = new PanelPlugin(mockCore);
+
+      expect(plugin.panelMode).toBe('small');
+      expect(
+        (plugin.panel as HTMLElement).classList.contains(
+          'ew-color-picker-panel-small'
+        )
+      ).toBe(true);
+    });
+
     it('toContainingBlockCoords 把视口坐标换算到 offsetParent', () => {
       const panelContainer = document.createElement('div');
       const offsetParent = document.createElement('div');

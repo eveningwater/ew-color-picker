@@ -14,12 +14,70 @@ declare global {
 // 设置开发环境
 globalThis.__DEV__ = true;
 
+// happy-dom 的 matchMedia 返回值不可控，这里统一替换为可切换的桩，
+// 供主题包等依赖系统偏好的用例使用
+// happy-dom's matchMedia is not controllable, so replace it with a switchable stub
+type MediaChangeListener = (event: { matches: boolean; media: string }) => void;
+const mediaChangeListeners = new Set<MediaChangeListener>();
+let prefersDarkMedia = false;
+
+export const setPrefersDark = (value: boolean, notify = true) => {
+  prefersDarkMedia = value;
+  if (notify) {
+    mediaChangeListeners.forEach((listener) =>
+      listener({
+        matches: prefersDarkMedia,
+        media: '(prefers-color-scheme: dark)',
+      })
+    );
+  }
+};
+
+declare global {
+  var __setPrefersDark: typeof setPrefersDark;
+}
+
+globalThis.__setPrefersDark = setPrefersDark;
+
+if (typeof window !== 'undefined') {
+  window.matchMedia = ((query: string) => {
+    const isDarkQuery = query.includes('prefers-color-scheme: dark');
+    return {
+      get matches() {
+        return isDarkQuery ? prefersDarkMedia : false;
+      },
+      media: query,
+      onchange: null,
+      addEventListener(type: string, callback: MediaChangeListener) {
+        if (type === 'change') mediaChangeListeners.add(callback);
+      },
+      removeEventListener(type: string, callback: MediaChangeListener) {
+        if (type === 'change') mediaChangeListeners.delete(callback);
+      },
+      addListener(callback: MediaChangeListener) {
+        mediaChangeListeners.add(callback);
+      },
+      removeListener(callback: MediaChangeListener) {
+        mediaChangeListeners.delete(callback);
+      },
+      dispatchEvent: () => false,
+    } as unknown as MediaQueryList;
+  }) as typeof window.matchMedia;
+}
+
 // 清理 DOM
 afterEach(() => {
   // 确保 document.body 存在
   if (typeof document !== 'undefined' && document.body) {
   document.body.innerHTML = '';
   }
+  // 清理持久化与系统偏好，避免用例之间串状态
+  try {
+    window.localStorage.clear();
+  } catch {
+    // 忽略不可用的 localStorage / Ignore an unavailable localStorage
+  }
+  setPrefersDark(false, false);
 });
 
 // 模拟 console 方法以避免测试输出

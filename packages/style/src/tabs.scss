@@ -1,0 +1,208 @@
+// Tabs 预设样式 / Tabs preset styles
+// 独立入口：只在需要时引入 `@ew-color-picker/style/dist/tabs.css`，
+// 不进入 all.css，避免取色器用户多下载一份用不到的样式。
+// A standalone entry: import `tabs.css` only when needed; excluded from all.css.
+$prefix: "ew-" !default;
+
+.#{$prefix}tabs {
+  --ew-tabs-gap: 4px;
+  --ew-tabs-padding-x: 12px;
+  --ew-tabs-padding-y: 6px;
+  --ew-tabs-font-size: 14px;
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--ewcp-color-text);
+  font-size: var(--ew-tabs-font-size);
+  line-height: 1.5;
+}
+
+.#{$prefix}tabs--small {
+  --ew-tabs-gap: 3px;
+  --ew-tabs-padding-x: 10px;
+  --ew-tabs-padding-y: 4px;
+  --ew-tabs-font-size: 12px;
+}
+
+.#{$prefix}tabs--large {
+  --ew-tabs-padding-x: 16px;
+  --ew-tabs-padding-y: 8px;
+  --ew-tabs-font-size: 15px;
+}
+
+.#{$prefix}tabs--vertical {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.#{$prefix}tabs__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-tabs-gap);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.#{$prefix}tabs--vertical .#{$prefix}tabs__nav {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.#{$prefix}tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--ew-tabs-padding-y) var(--ew-tabs-padding-x);
+  border: 0;
+  border-radius: var(--ewcp-radius-md);
+  background: transparent;
+  color: var(--ewcp-color-text-secondary);
+  font: inherit;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    color: var(--ewcp-color-text);
+    background: var(--ewcp-color-bg-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ewcp-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.#{$prefix}tabs__tab--active {
+  color: var(--ewcp-color-primary);
+}
+
+.#{$prefix}tabs__tab--disabled {
+  color: var(--ewcp-color-text-disabled);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.#{$prefix}tabs__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.#{$prefix}tabs__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+  border-radius: 50%;
+  color: var(--ewcp-color-text-tertiary);
+  font-size: 14px;
+  line-height: 1;
+
+  &:hover {
+    color: var(--ewcp-color-text);
+    background: var(--ewcp-color-bg-disabled);
+  }
+}
+
+.#{$prefix}tabs__body {
+  padding-top: 12px;
+}
+
+.#{$prefix}tabs__panel {
+  outline: none;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// 形态：下划线 / Variant: line
+.#{$prefix}tabs--line {
+  .#{$prefix}tabs__nav {
+    gap: 2px;
+    border-bottom: 1px solid var(--ewcp-color-border-light);
+  }
+
+  .#{$prefix}tabs__tab {
+    border-radius: var(--ewcp-radius-md) var(--ewcp-radius-md) 0 0;
+    background: transparent;
+  }
+
+  .#{$prefix}tabs__tab--active {
+    background: transparent;
+    box-shadow: inset 0 -2px 0 var(--ewcp-color-primary);
+  }
+}
+
+// 形态：卡片 / Variant: card
+.#{$prefix}tabs--card {
+  .#{$prefix}tabs__nav {
+    gap: 0;
+    border-bottom: 1px solid var(--ewcp-color-border-light);
+  }
+
+  .#{$prefix}tabs__tab {
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: var(--ewcp-radius-md) var(--ewcp-radius-md) 0 0;
+  }
+
+  .#{$prefix}tabs__tab--active {
+    color: var(--ewcp-color-text);
+    background: var(--ewcp-color-bg);
+    border-color: var(--ewcp-color-border-light);
+  }
+}
+
+// 形态：分段控件 / Variant: segmented
+.#{$prefix}tabs--segmented {
+  .#{$prefix}tabs__nav {
+    gap: 2px;
+    padding: 2px;
+    background: var(--ewcp-color-bg-secondary);
+    border-radius: var(--ewcp-radius-md);
+  }
+
+  .#{$prefix}tabs__tab {
+    border-radius: var(--ewcp-radius-sm);
+  }
+
+  .#{$prefix}tabs__tab--active {
+    color: var(--ewcp-color-text);
+    background: var(--ewcp-color-bg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  }
+}
+
+// 形态：胶囊 / Variant: pill
+.#{$prefix}tabs--pill {
+  .#{$prefix}tabs__tab {
+    border-radius: 999px;
+  }
+
+  .#{$prefix}tabs__tab--active {
+    color: #fff;
+    background: var(--ewcp-color-primary);
+
+    &:hover {
+      color: #fff;
+      background: var(--ewcp-color-primary-hover);
+    }
+  }
+}
+
+// 尊重减少动态效果偏好 / Respect the reduced-motion preference
+@media (prefers-reduced-motion: reduce) {
+  .#{$prefix}tabs__tab {
+    transition: none;
+  }
+}

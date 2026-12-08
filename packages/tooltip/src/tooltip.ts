@@ -209,6 +209,9 @@ export default class Tooltip {
   private contentNode: HTMLDivElement | null = null;
   private arrowNode: HTMLDivElement | null = null;
   private isOpen: boolean = false;
+  // 最近一次是否由 hover 触发打开：只有 hover 打开才允许「移出浮层即隐藏」，
+  // click / 手动 show() 打开的浮层必须能稳定交互
+  private hoverOpened: boolean = false;
   private controlled: boolean = false;
   private currentContent: TooltipContent = undefined;
   // 手动 show() 传入的锚点，优先级高于 target
@@ -610,7 +613,10 @@ export default class Tooltip {
     const hasContextMenu = triggers.indexOf("contextmenu") > -1;
 
     if (hasHover) {
-      this.addTriggerListener(el, "mouseenter", () => this.requestOpen());
+      this.addTriggerListener(el, "mouseenter", () => {
+        this.hoverOpened = true;
+        this.requestOpen();
+      });
       this.addTriggerListener(el, "mouseleave", (event) =>
         this.requestHide(event)
       );
@@ -656,9 +662,19 @@ export default class Tooltip {
   }
 
   private bindPopperEvents() {
-    if (!this.node || this.popperListeners.length) return;
+    if (!this.node) return;
+    // 仅 hover 触发需要「移入浮层取消隐藏 / 移出浮层隐藏」；
+    // click / focus / contextmenu / 手动 show() 的浮层必须保持打开，等待点击外部或显式关闭
+    if (this.triggerList.indexOf("hover") === -1) {
+      this.unbindPopperEvents();
+      return;
+    }
+    if (this.popperListeners.length) return;
     const cancelHide = () => this.clearHideTimer();
-    const leave = (event: Event) => this.requestHide(event);
+    const leave = (event: Event) => {
+      if (!this.hoverOpened) return;
+      this.requestHide(event);
+    };
     on(this.node, "mouseenter", cancelHide);
     on(this.node, "mouseleave", leave);
     this.popperListeners = [
@@ -875,6 +891,7 @@ export default class Tooltip {
     if (!this.isOpen) return;
     this.emit("beforeHide", event);
     this.isOpen = false;
+    this.hoverOpened = false;
 
     if (this.node) {
       removeClass(this.node, `${this.prefix}tooltip--visible`);
@@ -1016,6 +1033,8 @@ export default class Tooltip {
       prevVirtual !== this.options.virtualTriggering
     ) {
       this.bindTriggerEvents();
+      // 触发方式变化后同步浮层的移入/移出行为（只有 hover 需要）
+      this.bindPopperEvents();
     }
     if (
       this.node &&

@@ -621,6 +621,98 @@ export function parseRgbaString(rgbaString: string): RgbaColor | null {
 }
 
 /**
+ * 解析任意颜色为 RGBA 对象 / Parse any color into an RGBA object
+ * 支持 hex、rgb、rgba、hsl、hsla 与常见颜色关键字 / Accepts hex, rgb, rgba, hsl, hsla and common keywords
+ * @param color 颜色字符串 / color string
+ * @returns RGBA 对象，无法解析时为 null / RGBA object, null when unparsable
+ */
+export function parseColor(color?: string): RgbaColor | null {
+  if (!color) return null;
+  const rgba = colorToRgba(color);
+  return rgba ? parseRgbaString(rgba) : null;
+}
+
+/**
+ * 判断两个颜色是否相同 / Check whether two colors are equal
+ * 统一解析后比较，兼容 `#fff` 与 `rgba(255, 255, 255, 1)`
+ * Parses both sides so `#fff` and `rgba(255, 255, 255, 1)` compare equal
+ */
+export function isSameColor(a?: string, b?: string): boolean {
+  if (!a || !b) return !a && !b;
+  const left = parseColor(a);
+  const right = parseColor(b);
+  if (!left || !right) return a === b;
+  return (
+    left.r === right.r &&
+    left.g === right.g &&
+    left.b === right.b &&
+    (left.a ?? 1) === (right.a ?? 1)
+  );
+}
+
+/**
+ * 按权重混合两个颜色 / Mix two colors by weight
+ * @param from 起始色 / source color
+ * @param to 目标色 / target color
+ * @param weight 目标色占比 0~1 / weight of the target color
+ */
+export function mixColor(from: string, to: string, weight: number): string {
+  const a = parseColor(from);
+  const b = parseColor(to);
+  if (!a || !b) return to;
+  const w = Math.min(1, Math.max(0, weight));
+  const channel = (x: number, y: number) => Math.round(x * (1 - w) + y * w);
+  return rgbaToHex({
+    r: channel(a.r, b.r),
+    g: channel(a.g, b.g),
+    b: channel(a.b, b.b),
+    a: 1,
+  });
+}
+
+/**
+ * 相对亮度 / Relative luminance
+ * 半透明颜色按叠加在白色底上计算，结果 0~1 / Blends translucent colors over white, result 0~1
+ * @param color 颜色字符串或 RGBA 对象 / color string or RGBA object
+ */
+export function getRelativeLuminance(color: string | RgbaColor): number {
+  const rgba = typeof color === "string" ? parseColor(color) : color;
+  if (!rgba) return 0;
+  const alpha = rgba.a ?? 1;
+  const channel = (value: number) => {
+    const blended = (value * alpha + 255 * (1 - alpha)) / 255;
+    return blended <= 0.03928
+      ? blended / 12.92
+      : ((blended + 0.055) / 1.055) ** 2.4;
+  };
+  return (
+    0.2126 * channel(rgba.r) +
+    0.7152 * channel(rgba.g) +
+    0.0722 * channel(rgba.b)
+  );
+}
+
+/**
+ * 计算 WCAG 对比度 / Compute the WCAG contrast ratio
+ * 任一颜色无法解析时返回 1 / Returns 1 when either color is unparsable
+ * @param foreground 前景色 / foreground color
+ * @param background 背景色 / background color
+ */
+export function getContrastRatio(
+  foreground: string,
+  background: string
+): number {
+  const fg = parseColor(foreground);
+  const bg = parseColor(background);
+  if (!fg || !bg) return 1;
+  const l1 = getRelativeLuminance(fg);
+  const l2 = getRelativeLuminance(bg);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/**
  * 根据背景色亮度返回对比度更高的前景色 / Pick a foreground color with better contrast
  * @param color 背景色 / background color
  * @param lightColor 浅色背景下使用的前景色 / foreground used on light backgrounds
@@ -632,26 +724,7 @@ export function getContrastColor(
   darkColor = "#ffffff"
 ): string {
   if (!color) return darkColor;
-
-  const rgbaString = colorToRgba(color);
-  if (!rgbaString) return darkColor;
-
-  const rgba = parseRgbaString(rgbaString);
-  if (!rgba) return darkColor;
-
-  // 半透明颜色按叠加在白色底上计算实际呈现的颜色
-  const channelLuminance = (channel: number) => {
-    const blended = (channel * rgba.a + 255 * (1 - rgba.a)) / 255;
-    return blended <= 0.03928
-      ? blended / 12.92
-      : ((blended + 0.055) / 1.055) ** 2.4;
-  };
-  const luminance =
-    0.2126 * channelLuminance(rgba.r) +
-    0.7152 * channelLuminance(rgba.g) +
-    0.0722 * channelLuminance(rgba.b);
-
-  return luminance > 0.5 ? lightColor : darkColor;
+  return getRelativeLuminance(color) > 0.5 ? lightColor : darkColor;
 }
 
 /**

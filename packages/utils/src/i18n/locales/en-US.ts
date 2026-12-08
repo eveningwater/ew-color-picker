@@ -50,4 +50,24 @@ export default {
   "predefine.presetMint": "Mint",
   "predefine.presetSunset": "Sunset",
   "predefine.presetMidnight": "Midnight",
+
+  // Theme switcher
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+  "theme.system": "System",
+  "theme.custom": "Custom",
+  "theme.trigger": "Theme settings",
+  "theme.panelTitle": "Theme settings",
+  "theme.selectLabel": "Choose a theme",
+  "theme.modColorMode": "Color mode",
+  "theme.themePalette": "Color palettes",
+  "theme.customPrimary": "Accent color",
+  "theme.customText": "Text color",
+  "theme.customBackground": "Background",
+  "theme.useGradient": "Use gradient",
+  "theme.reset": "Reset",
+  "theme.close": "Close",
+
+  // Panel dev warnings
+  "panel.tightSpace": "Only {height}px of vertical space is left; even the mini panel scrolls internally. Adjust boundary or trim the panel content.",
 } satisfies Record<string, string>;

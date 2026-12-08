@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>32. 开关（Switch）</title>
+    <link rel="stylesheet" href="../packages/style/dist/index.css">
+    <link rel="stylesheet" href="../packages/style/dist/switch.css">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; background: #f5f5f5; }
+        .demo { max-width: 900px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; }
+        .item { margin-bottom: 24px; padding: 15px; border: 1px solid #e8e8e8; border-radius: 6px; }
+        .title { font-weight: 600; margin-bottom: 10px; }
+        .row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .result { margin-top: 10px; padding: 8px; background: #f8f9fa; border-radius: 4px; font-family: monospace; font-size: 13px; }
+        .hint { color: #999; font-size: 12px; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="demo">
+        <h2>32. 开关（Switch）</h2>
+
+        <div class="item">
+            <div class="title">1. 默认尺寸与受控状态</div>
+            <div class="row" id="components"></div>
+            <div class="result" id="result1">checked: false</div>
+            <div class="hint">role="switch" + aria-checked，点击或键盘空格切换；onChange 返回最新状态。</div>
+        </div>
+
+        <div class="item">
+            <div class="title">2. 尺寸与禁用</div>
+            <div class="row" id="sizes"></div>
+        </div>
+
+        <div class="item">
+            <div class="title">3. 代码调用 setChecked / setDisabled</div>
+            <div class="row" id="api"></div>
+        </div>
+    </div>
+    <script type="module">
+        import { Switch } from '../packages/switch/src/index.ts';
+
+        const basic = new Switch({
+            label: '使用渐变',
+            onChange(checked) {
+                document.getElementById('result1').textContent = `checked: ${checked}`;
+            }
+        });
+        document.getElementById('components').appendChild(basic.getElement());
+
+        ['small', 'default', 'large'].forEach((size) => {
+            const item = new Switch({ label: size, checked: true, size });
+            document.getElementById('sizes').appendChild(item.getElement());
+        });
+        document.getElementById('sizes').appendChild(
+            new Switch({ label: '禁用', checked: true, disabled: true }).getElement()
+        );
+
+        const controlled = new Switch({ label: '受控开关', checked: false });
+        document.getElementById('api').appendChild(controlled.getElement());
+        const toggle = document.createElement('button');
+        toggle.textContent = 'setChecked(true)';
+        toggle.addEventListener('click', () => controlled.setChecked(true));
+        document.getElementById('api').appendChild(toggle);
+    </script>
+</body>
+</html>

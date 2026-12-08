@@ -81,25 +81,26 @@ $prefix: "ew-" !default;
 }
 
 // 浮层在上方，箭头朝下：可见边为原始 right + bottom
+// 用 inherit 跟随浮层实际的边框色，使用方直接覆盖 border-color 时箭头也能保持一致
 .#{$prefix}tooltip[data-placement^="top"] .#{$prefix}tooltip__arrow {
-  border-right-color: var(--ew-tooltip-border-color);
-  border-bottom-color: var(--ew-tooltip-border-color);
+  border-right-color: inherit;
+  border-bottom-color: inherit;
 }
 
 // 浮层在下方，箭头朝上：可见边为原始 left + top
 .#{$prefix}tooltip[data-placement^="bottom"] .#{$prefix}tooltip__arrow {
-  border-left-color: var(--ew-tooltip-border-color);
-  border-top-color: var(--ew-tooltip-border-color);
+  border-left-color: inherit;
+  border-top-color: inherit;
 }
 
 // 浮层在左侧，箭头朝右：可见边为原始 top + right
 .#{$prefix}tooltip[data-placement^="left"] .#{$prefix}tooltip__arrow {
-  border-top-color: var(--ew-tooltip-border-color);
-  border-right-color: var(--ew-tooltip-border-color);
+  border-top-color: inherit;
+  border-right-color: inherit;
 }
 
 // 浮层在右侧，箭头朝左：可见边为原始 left + bottom
 .#{$prefix}tooltip[data-placement^="right"] .#{$prefix}tooltip__arrow {
-  border-left-color: var(--ew-tooltip-border-color);
-  border-bottom-color: var(--ew-tooltip-border-color);
+  border-left-color: inherit;
+  border-bottom-color: inherit;
 }

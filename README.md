@@ -11,7 +11,7 @@
 
 Event-driven, plugin-based modern color picker. The core only keeps color state and an event bus — all UI is assembled from plugins that can be composed, replaced, or extended.
 
-**[Playground — 32 editable examples →](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[Live demo](https://eveningwater.github.io/ew-color-picker/examples/demo)** · **[Documentation](https://eveningwater.github.io/ew-color-picker/)**
+**[Playground — 34 editable examples →](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[Live demo](https://eveningwater.github.io/ew-color-picker/examples/demo)** · **[Documentation](https://eveningwater.github.io/ew-color-picker/)**
 
 ![ew-color-picker demo](./docs/public/demo-preview.gif)
 
@@ -19,7 +19,7 @@ Event-driven, plugin-based modern color picker. The core only keeps color state 
 pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 ```
 
-Latest release: `2.0.27` · [Changelog](https://eveningwater.github.io/ew-color-picker/guide/changelog)
+Latest release: `2.0.28` · [Changelog](https://eveningwater.github.io/ew-color-picker/guide/changelog)
 
 - Documentation: https://eveningwater.github.io/ew-color-picker/
 - China mirror (Alibaba Cloud ESA): https://ew-color-picker.eveningwater.com/
@@ -88,7 +88,10 @@ Import individual plugin packages instead to ship only what you register.
 | `@ew-color-picker/gradient` | Multi-stop gradient editor (linear / radial / conic) |
 | `@ew-color-picker/select` | Themed select with truncated-text tooltip |
 | `@ew-color-picker/checkbox` | Themed checkbox used by the gradient editor |
+| `@ew-color-picker/switch` | Generic switch (`role="switch"`): controlled / uncontrolled, sizes, disabled, SSR markup |
 | `@ew-color-picker/tooltip` | Standalone tooltip utility (also usable in your own components) |
+| `@ew-color-picker/theme` | Theme switcher: light / dark / system / custom themes, three UI variants |
+| `@ew-color-picker/tabs` | Framework-agnostic tabs: zero-dependency core plus a native DOM renderer |
 | `@ew-color-picker/eyedropper` | Screen color picker via the native EyeDropper API (Chromium) |
 | `@ew-color-picker/copy-color` | Copy the current color to the clipboard |
 | `@ew-color-picker/vue` | Vue 3 wrapper (`v-model`, typed props, exposed instance API) |

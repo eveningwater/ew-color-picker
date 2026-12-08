@@ -1,0 +1,104 @@
+@import './variable.scss';
+// 类名前缀，可通过 @use ... with ($prefix: "my-") 自定义，需与 JS 侧 prefix 选项保持一致
+$prefix: "ew-" !default;
+
+// 通用开关：role="switch" 语义，轨道 + 滑块，颜色全部跟随 --ewcp-* 主题变量
+.#{$prefix}switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--switch-gap, 6px);
+  color: var(--ewcp-color-text-secondary, #666);
+  font-family: inherit;
+  font-size: var(--switch-font-size, 12px);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+// 原生 input 只保留语义与键盘能力，视觉交给轨道与滑块
+.#{$prefix}switch__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}
+
+.#{$prefix}switch__track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 var(--switch-width, 32px);
+  width: var(--switch-width, 32px);
+  height: var(--switch-height, 18px);
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--ewcp-color-checkbox-border, #d9d9d9);
+  box-sizing: border-box;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.#{$prefix}switch__thumb {
+  display: block;
+  width: calc(var(--switch-height, 18px) - 4px);
+  height: calc(var(--switch-height, 18px) - 4px);
+  border-radius: 50%;
+  background: var(--ewcp-color-bg, #fff);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.#{$prefix}switch__input:checked + .#{$prefix}switch__track {
+  background: var(--ewcp-color-primary, #4096ef);
+}
+
+// 滑块位移 = 轨道内宽 - 滑块宽 = width - height
+.#{$prefix}switch__input:checked + .#{$prefix}switch__track .#{$prefix}switch__thumb {
+  transform: translateX(calc(var(--switch-width, 32px) - var(--switch-height, 18px)));
+}
+
+.#{$prefix}switch__input:focus-visible + .#{$prefix}switch__track {
+  box-shadow: 0 0 0 2px rgba(64, 150, 239, 0.18);
+}
+
+.#{$prefix}switch--disabled {
+  color: var(--ewcp-color-text-disabled, #ccc);
+  cursor: not-allowed;
+}
+
+.#{$prefix}switch--disabled .#{$prefix}switch__track {
+  background: var(--ewcp-color-checkbox-disabled-bg, #f7f8fa);
+}
+
+.#{$prefix}switch--disabled .#{$prefix}switch__input:checked + .#{$prefix}switch__track {
+  background: var(--ewcp-color-checkbox-disabled-checked, #c8c9cc);
+}
+
+// 尺寸：只改 CSS 变量，轨道与滑块按变量联动
+.#{$prefix}switch--small {
+  gap: 4px;
+  --switch-width: 28px;
+  --switch-height: 16px;
+}
+
+.#{$prefix}switch--large {
+  gap: 8px;
+  font-size: 14px;
+  --switch-width: 40px;
+  --switch-height: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .#{$prefix}switch__track,
+  .#{$prefix}switch__thumb {
+    transition: none;
+  }
+}

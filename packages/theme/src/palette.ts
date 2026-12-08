@@ -1,0 +1,190 @@
+/**
+ * 自定义主题派生色 / Derived tokens of a custom theme
+ *
+ * 输入只有主题色 / 字体色 / 背景色，其余 token 在这里推导，
+ * 避免宿主为了换肤手写一整套变量。颜色与渐变工具统一来自 `@ew-color-picker/utils`。
+ * Only the accent, text and background colors are required; everything else is derived here
+ * so hosts do not have to hand-write a full token set. Color and gradient helpers come from utils.
+ */
+import {
+  getContrastRatio,
+  getRelativeLuminance,
+  gradientStartColor,
+  mixColor,
+  normalizeGradient,
+  parseColor,
+  rgbaToHex,
+} from "@ew-color-picker/utils";
+import {
+  ACCENT_IMAGE_TOKEN,
+  BACKGROUND_IMAGE_TOKEN,
+  getSchemeTokens,
+  LIGHT_TOKENS,
+  TEXT_IMAGE_TOKEN,
+} from "./tokens";
+import type { CustomTheme, ThemeScheme, ThemeTokens } from "./types";
+
+/** WCAG AA 正文对比度阈值 / WCAG AA contrast threshold for body text */
+export const WCAG_AA_CONTRAST = 4.5;
+
+/** 亮色基底自动推导的字体色 / Auto text color on light backgrounds */
+const AUTO_TEXT_LIGHT = "#303133";
+/** 暗色基底自动推导的字体色 / Auto text color on dark backgrounds */
+const AUTO_TEXT_DARK = "#e5e6eb";
+
+// 与 utils 保持同一套实现，同时保留主题包的公开导出
+// Share the utils implementation while keeping the theme package's public exports
+export { getContrastRatio, mixColor, parseColor };
+
+/** 归一化为十六进制颜色 / Normalize a color into a hex string */
+const toHex = (color: string): string => {
+  const rgba = parseColor(color);
+  return rgba ? rgbaToHex(rgba) : color;
+};
+
+/** 在明暗两种字体色里选对比度更高的一个 / Pick the text color with better contrast */
+const pickAutoTextColor = (background: string): string =>
+  getContrastRatio(AUTO_TEXT_LIGHT, background) >=
+  getContrastRatio(AUTO_TEXT_DARK, background)
+    ? AUTO_TEXT_LIGHT
+    : AUTO_TEXT_DARK;
+
+/** 派生结果 / Derivation result */
+export interface DerivedTheme {
+  /** 推导出的明暗基底 / Derived scheme */
+  scheme: ThemeScheme;
+  /** 推导出的 token / Derived tokens */
+  tokens: ThemeTokens;
+  /** 对比度等告警，已自动回退 / Warnings after automatic fallbacks */
+  warnings: string[];
+}
+
+/**
+ * 由自定义主题推导完整 token / Derive a full token set from a custom theme
+ * @param custom 自定义主题 / custom theme
+ */
+export function deriveTokens(custom: CustomTheme): DerivedTheme {
+  const warnings: string[] = [];
+
+  const baseRgba = parseColor(custom.baseColor);
+  if (!baseRgba) {
+    warnings.push(
+      `[theme] 无法解析主题色 "${custom.baseColor}"，已回退默认主色 / Cannot parse baseColor, falling back to the default primary`
+    );
+  }
+  const baseColor = baseRgba
+    ? rgbaToHex(baseRgba)
+    : LIGHT_TOKENS["--ewcp-color-primary"];
+
+  const gradientStart = gradientStartColor(custom.gradient);
+  const primary =
+    gradientStart && parseColor(gradientStart)
+      ? toHex(gradientStart)
+      : baseColor;
+
+  // 背景优先取背景渐变的首个色标，其次才是纯色背景
+  // The background prefers the first stop of its gradient, then the solid color
+  const backgroundGradientStart = gradientStartColor(custom.backgroundGradient);
+  const backgroundSource =
+    backgroundGradientStart && parseColor(backgroundGradientStart)
+      ? backgroundGradientStart
+      : custom.background;
+  const backgroundRgba = backgroundSource
+    ? parseColor(backgroundSource)
+    : null;
+  if (backgroundSource && !backgroundRgba) {
+    warnings.push(
+      `[theme] 无法解析背景色 "${backgroundSource}"，已回退默认背景 / Cannot parse background, falling back to the scheme default`
+    );
+  }
+  const scheme: ThemeScheme =
+    custom.scheme ||
+    (backgroundRgba
+      ? getRelativeLuminance(backgroundRgba) < 0.5
+        ? "dark"
+        : "light"
+      : "light");
+  const schemeTokens = getSchemeTokens(scheme);
+  const background = backgroundRgba
+    ? rgbaToHex(backgroundRgba)
+    : schemeTokens["--ewcp-color-bg"];
+
+  let text = pickAutoTextColor(background);
+  const textGradientStart = gradientStartColor(custom.textGradient);
+  if (textGradientStart && parseColor(textGradientStart)) {
+    text = toHex(textGradientStart);
+    // 渐变的首个色标决定纯色 token；对比度不足只提示，不替换用户选择
+    // The first stop becomes the solid token; low contrast only warns
+    const ratio = getContrastRatio(text, background);
+    if (ratio < WCAG_AA_CONTRAST) {
+      warnings.push(
+        `[theme] 字体渐变首色 ${text} 与背景 ${background} 的对比度为 ${ratio.toFixed(
+          2
+        )}:1，低于 WCAG AA 的 ${WCAG_AA_CONTRAST}:1 / Text gradient start has low contrast`
+      );
+    }
+  } else if (custom.textColor) {
+    const textRgba = parseColor(custom.textColor);
+    if (!textRgba) {
+      warnings.push(
+        `[theme] 无法解析字体色 "${custom.textColor}"，已回退自动推导色 / Cannot parse textColor, falling back to the derived color`
+      );
+    } else {
+      const candidate = rgbaToHex(textRgba);
+      const ratio = getContrastRatio(candidate, background);
+      if (ratio < WCAG_AA_CONTRAST) {
+        warnings.push(
+          `[theme] 字体色 ${candidate} 与背景 ${background} 的对比度为 ${ratio.toFixed(
+            2
+          )}:1，低于 WCAG AA 的 ${WCAG_AA_CONTRAST}:1，已回退自动推导色 / Contrast below WCAG AA, falling back to the derived color`
+        );
+      } else {
+        text = candidate;
+      }
+    }
+  }
+
+  const primaryRgba = parseColor(primary);
+  const primaryIsLight = primaryRgba
+    ? getRelativeLuminance(primaryRgba) > 0.8
+    : false;
+  const primaryHover = primaryIsLight
+    ? mixColor(primary, "#000000", 0.08)
+    : mixColor(primary, "#ffffff", 0.15);
+
+  const tokens: ThemeTokens = {
+    "--ewcp-color-primary": primary,
+    "--ewcp-color-primary-hover": primaryHover,
+    "--ewcp-color-text": text,
+    "--ewcp-color-text-secondary": mixColor(background, text, 0.7),
+    "--ewcp-color-text-tertiary": mixColor(background, text, 0.45),
+    "--ewcp-color-text-disabled": mixColor(background, text, 0.3),
+    "--ewcp-color-border": mixColor(background, text, 0.22),
+    "--ewcp-color-border-light": mixColor(background, text, 0.12),
+    "--ewcp-color-border-hover": mixColor(background, text, 0.35),
+    "--ewcp-color-border-focus": primary,
+    "--ewcp-color-bg": background,
+    "--ewcp-color-bg-secondary": mixColor(background, text, 0.04),
+    "--ewcp-color-bg-hover": mixColor(background, primary, 0.08),
+    "--ewcp-color-bg-disabled": mixColor(background, text, 0.06),
+    "--ewcp-color-checkbox-border": mixColor(background, text, 0.18),
+    "--ewcp-color-checkbox-disabled-bg": mixColor(background, text, 0.04),
+    "--ewcp-color-checkbox-disabled-checked": mixColor(background, text, 0.3),
+    "--ewcp-shadow-popper": schemeTokens["--ewcp-shadow-popper"],
+  };
+
+  const gradientImage = normalizeGradient(custom.gradient);
+  if (gradientImage) {
+    tokens[ACCENT_IMAGE_TOKEN] = gradientImage;
+  }
+  const textImage = normalizeGradient(custom.textGradient);
+  if (textImage) {
+    tokens[TEXT_IMAGE_TOKEN] = textImage;
+  }
+  const backgroundImage = normalizeGradient(custom.backgroundGradient);
+  if (backgroundImage) {
+    tokens[BACKGROUND_IMAGE_TOKEN] = backgroundImage;
+  }
+
+  return { scheme, tokens, warnings };
+}

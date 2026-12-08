@@ -725,4 +725,60 @@ document.getElementById('toggle').onclick = function () {
 <p class="out" id="out">locale / messages 会影响所有插件文案</p>`,
     }
   ),
+  createPreset(
+    'theme-switcher',
+    '33 主题切换：明暗模式 / 主题包 / 自定义',
+    `var switcher = EwTheme.createThemeSwitcher({
+  el: '#app',
+  variant: 'panel',
+  modes: ['light', 'dark', 'system']
+});
+out('切换明暗模式，刷新后状态保持');`,
+    {
+      packages: [
+        '@ew-color-picker/utils',
+        '@ew-color-picker/tooltip',
+        '@ew-color-picker/select',
+        '@ew-color-picker/switch',
+        '@ew-color-picker/tabs',
+        '@ew-color-picker/theme',
+      ],
+      styles: ['tooltip.css', 'select.css', 'checkbox.css', 'switch.css', 'theme.css'],
+      html: '<div id="app"></div><p class="out" id="out"></p>',
+    }
+  ),
+  createPreset(
+    'tabs-component',
+    '34 Tabs 独立使用：分段 / 可关闭',
+    `var tabs = EwTabs.createTabs({
+  el: '#app',
+  items: [
+    { key: 'a', label: '标签 A' },
+    { key: 'b', label: '标签 B' },
+    { key: 'c', label: '标签 C', closable: true }
+  ],
+  variant: 'segmented',
+  renderPanel: function (key) { return '面板 ' + key; }
+});`,
+    {
+      packages: ['@ew-color-picker/utils', '@ew-color-picker/tabs'],
+      styles: ['tabs.css'],
+      html: '<div id="app"></div><p class="out" id="out">方向键 / Home / End 切换标签</p>',
+    }
+  ),
+  createPreset(
+    'switch-component',
+    '35 Switch 独立使用：受控 / 尺寸 / 禁用',
+    `var dark = new Switch.Switch({
+  label: '深色模式',
+  checked: false,
+  onChange: function (checked) { out('深色模式: ' + checked); }
+});
+document.getElementById('app').appendChild(dark.getElement());`,
+    {
+      packages: ['@ew-color-picker/utils', '@ew-color-picker/switch'],
+      styles: ['switch.css'],
+      html: '<div id="app"></div><p class="out" id="out">开关当前状态</p>',
+    }
+  ),
 ]

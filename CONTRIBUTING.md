@@ -39,7 +39,7 @@ For large changes (new plugin, API change, breaking behaviour), please open an i
 | `test/` | Cross-package integration and SSR tests |
 | `examples/` | Runnable examples used by the preview server |
 | `docs/` | Documentation content and the legacy VitePress site |
-| `docs-solid/` | Primary documentation site built with `ew-solid-press` |
+| `docs/` | Documentation site (`ew-solid-press` config, content and theme) |
 | `scripts/` | Build, version bump, dev server and docs build scripts |
 | `.github/workflows/` | CI, docs deployment and npm publish workflows |
 
@@ -64,14 +64,14 @@ pnpm dev:preview
 | Command | Description |
 | --- | --- |
 | `pnpm build:all` | Build every package and stylesheet |
-| `pnpm build` | Recursive workspace build (packages, docs and docs-solid) |
+| `pnpm build` | Recursive workspace build (packages and docs) |
 | `pnpm test:run` | Run the full test suite once (used by CI) |
 | `pnpm test` | Run the test suite through `scripts/test.js` |
 | `pnpm test:coverage` | Run the test suite with coverage |
 | `pnpm test:watch` | Run tests in watch mode |
 | `pnpm test:ui` | Open the Vitest UI |
 | `pnpm dev:preview` | Start the example preview server |
-| `pnpm docs:solid:dev` | Start the primary `ew-solid-press` docs site (port 5277) |
+| `pnpm docs:dev` | Start the `ew-solid-press` docs site (port 5277) |
 | `pnpm docs:dev` | Start the legacy VitePress docs site |
 | `pnpm docs:build` | Build both docs sites into `gh-pages/` |
 | `pnpm bump` | Bump versions across the workspace |
@@ -138,7 +138,7 @@ export default class CustomPlugin {
 - Register plugins through `ewColorPicker.use(...)` and keep `applyOrder` in mind when your plugin depends on another one.
 - Both `index.css` and `input-number.css` are required when rendering examples or docs demos.
 - Keep markup and keyboard behaviour accessible; the test suite includes `vitest-axe` checks.
-- Do not edit generated output (`dist/`, `gh-pages/`, `docs-solid/content/`, `docs-solid/public/`).
+- Do not edit generated output (`dist/`, `gh-pages/`, `docs/public/`).
 
 ## Adding a plugin
 
@@ -147,30 +147,29 @@ export default class CustomPlugin {
 3. Add styles to `packages/style` if the plugin needs them.
 4. Register the plugin in the all-in-one package `packages/ew-color-picker`.
 5. Add tests under `packages/<plugin-name>/test/`.
-6. Document the plugin in English (`docs/plugins/<name>.md`) and Chinese (`docs/zh/plugins/<name>.md`), then add it to the sidebar of both docs sites.
+6. Document the plugin in English (`docs/content/en/plugins/<name>.md`) and Chinese (`docs/content/zh/plugins/<name>.md`), then add it to the sidebar in `docs/ew-solid-press.config.ts`.
 7. Add an example under `examples/` if the plugin has visible UI.
 
 ## Documentation
 
-The documentation has one source of truth and two builds:
+The documentation is a single `ew-solid-press` site under `docs/`:
 
-- Content lives in `docs/`: English at the root, Chinese under `docs/zh/`.
-- `docs-solid/` builds the primary site with `ew-solid-press`.
-- `docs/` also builds the legacy VitePress site, published under `/vitepress/`.
-- The legacy VitePress site is **deprecated and frozen**: it stays available for archival reference but receives no new pages, navigation entries, theme changes or features. All new documentation work targets the primary `ew-solid-press` site.
-- `docs-solid/content/` and `docs-solid/public/` are generated from `docs/` by `docs-solid/scripts/sync-content.mjs`. Never edit them directly.
+- Content lives in `docs/content/`: English under `docs/content/en/`, Chinese under `docs/content/zh/`.
+- Site configuration, navigation and theme live in `docs/ew-solid-press.config.ts`.
+- The legacy VitePress site has been removed; do not reintroduce it.
+- `docs/public/` is copied as-is into the build output. Do not edit files that are generated into it (for example `demo.html`).
 
 When you add or rename a page:
 
 1. Update the English and Chinese Markdown.
-2. Add the page to the navigation/sidebar in `docs-solid/ew-solid-press.config.ts` for both locales. Do not add new entries to the deprecated VitePress config.
+2. Add the page to the navigation/sidebar in `docs/ew-solid-press.config.ts` for both locales.
 3. Verify locally:
 
 ```bash
-pnpm docs:solid:dev   # primary site at http://localhost:5277/
+pnpm docs:dev   # site at http://localhost:5277/
 ```
 
-4. Build both sites before opening the pull request (the legacy build is kept for archival access):
+4. Build before opening the pull request:
 
 ```bash
 pnpm docs:build

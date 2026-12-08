@@ -111,3 +111,28 @@ export function translateWith(
     ? instance.t(key, params)
     : createTranslator()(key, params);
 }
+
+/**
+ * 按语言取一段可本地化文本 / Resolve a localizable text
+ * 支持精确语言、语言前缀、`zh-CN`、`en-US`、`en`、`zh`，最后取第一个值的回退。
+ * Falls back from the exact locale to the language prefix, then zh-CN, en-US, en, zh and the first value.
+ * @param value 字符串或语言映射 / a string or a locale map
+ * @param locale 语言标识 / locale identifier
+ */
+export function localizeText(
+  value: string | Record<string, string> | undefined,
+  locale?: string
+): string {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  const exact = locale ? value[locale] : undefined;
+  if (exact) return exact;
+  const short = locale ? locale.split("-")[0] : "";
+  if (short && value[short]) return value[short];
+  if (value["zh-CN"]) return value["zh-CN"];
+  if (value["en-US"]) return value["en-US"];
+  if (value.en) return value.en;
+  if (value.zh) return value.zh;
+  const keys = Object.keys(value);
+  return keys.length ? value[keys[0]] : "";
+}

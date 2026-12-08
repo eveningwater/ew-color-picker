@@ -9,9 +9,6 @@ playwright-report
 test-results
 # vite 构建临时配置
 *.timestamp-*.mjs
-.vitepress/cache
-.vitepress/dist
-**/.vitepress/cache
 .trae/
 .trae-html-share-packages/
 

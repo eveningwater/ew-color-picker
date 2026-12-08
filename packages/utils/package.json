@@ -1,6 +1,6 @@
 {
   "name": "@ew-color-picker/utils",
-  "version": "2.0.27",
+  "version": "2.0.28",
   "description": "utils for ew-color-picker",
   "main": "dist/utils.min.js",
   "module": "dist/utils.esm.mjs",
@@ -58,5 +58,8 @@
     "@ew-color-picker/core": {
       "optional": true
     }
+  },
+  "dependencies": {
+    "ew-responsive-store": "^0.0.5"
   }
 }

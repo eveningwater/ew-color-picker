@@ -1,0 +1,290 @@
+// 主题切换器样式 / Theme switcher styles
+// 全部使用 --ewcp-* 语义变量，因此切换器本身也会跟着主题一起换肤。
+// Everything reads the --ewcp-* semantic tokens, so the switcher themes itself too.
+$prefix: "ew-" !default;
+
+.#{$prefix}theme-switcher {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ewcp-color-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+// ---------- 触发按钮 / Trigger ----------
+.#{$prefix}theme-switcher__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ewcp-radius-md);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+
+  &:hover {
+    background: var(--ewcp-color-bg-hover);
+    border-color: var(--ewcp-color-border-light);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ewcp-color-primary);
+    outline-offset: 2px;
+  }
+
+  &[aria-expanded='true'] {
+    color: var(--ewcp-color-primary);
+    background: var(--ewcp-color-bg-hover);
+    border-color: var(--ewcp-color-border);
+  }
+}
+
+// ---------- 下拉选择 / Select（基于 @ew-color-picker/select） ----------
+.#{$prefix}theme-switcher__select {
+  min-width: 140px;
+}
+
+// ---------- 浮层面板 / Panel ----------
+.#{$prefix}theme-switcher__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: var(--ewcp-z-popper);
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 96px);
+  padding: 14px;
+  overflow-y: auto;
+  border: 1px solid var(--ewcp-color-border-light);
+  border-radius: var(--ewcp-radius-lg);
+  background: var(--ewcp-color-bg);
+  box-shadow: var(--ewcp-shadow-popper);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.#{$prefix}theme-switcher__section {
+  margin-bottom: 14px;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:last-of-type {
+    margin-bottom: 10px;
+  }
+}
+
+.#{$prefix}theme-switcher__section-title {
+  margin-bottom: 8px;
+  color: var(--ewcp-color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+// ---------- 明暗模式 / Color mode ----------
+.#{$prefix}theme-switcher__modes {
+  display: flex;
+  gap: 6px;
+}
+
+.#{$prefix}theme-switcher__mode {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--ewcp-color-border);
+  border-radius: var(--ewcp-radius-md);
+  background: var(--ewcp-color-bg);
+  color: var(--ewcp-color-text-secondary);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+
+  &:hover {
+    color: var(--ewcp-color-text);
+    border-color: var(--ewcp-color-border-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ewcp-color-primary);
+    outline-offset: 2px;
+  }
+
+  &.is-active {
+    color: var(--ewcp-color-primary);
+    border-color: var(--ewcp-color-primary);
+    background: var(--ewcp-color-bg-hover);
+  }
+}
+
+// ---------- 主题包网格 / Preset grid ----------
+.#{$prefix}theme-switcher__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.#{$prefix}theme-switcher__preset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--ewcp-color-border-light);
+  border-radius: var(--ewcp-radius-md);
+  background: var(--ewcp-color-bg);
+  color: var(--ewcp-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    border-color: var(--ewcp-color-border-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ewcp-color-primary);
+    outline-offset: 2px;
+  }
+
+  &.is-active {
+    border-color: var(--ewcp-color-primary);
+    box-shadow: 0 0 0 1px var(--ewcp-color-primary);
+  }
+}
+
+.#{$prefix}theme-switcher__preset-swatch {
+  height: 24px;
+  border-radius: var(--ewcp-radius-sm);
+  background-image: var(--ewcp-theme-accent-image, none);
+}
+
+.#{$prefix}theme-switcher__preset-name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.#{$prefix}theme-switcher__preset-desc {
+  overflow: hidden;
+  color: var(--ewcp-color-text-tertiary);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ---------- 自定义主题 / Custom theme ----------
+.#{$prefix}theme-switcher__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.#{$prefix}theme-switcher__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: relative;
+}
+
+.#{$prefix}theme-switcher__row-label {
+  flex: 1 1 auto;
+  color: var(--ewcp-color-text-secondary);
+}
+
+// 取色器宿主：色块由取色器渲染，这里只负责对齐
+// Picker host: the picker renders its own swatch, this only aligns it
+.#{$prefix}theme-switcher__row-picker {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+// 取色器不可用时的降级色块 / Fallback swatch when no picker is available
+.#{$prefix}theme-switcher__row-fallback {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--ewcp-color-border-light);
+  border-radius: var(--ewcp-radius-md);
+  background: var(--ewcp-color-bg);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--ewcp-color-primary);
+    outline-offset: 1px;
+  }
+}
+
+.#{$prefix}theme-switcher__row-fallback-swatch {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: auto;
+  border: 1px solid var(--ewcp-color-border-light);
+  border-radius: var(--ewcp-radius-sm);
+}
+
+.#{$prefix}theme-switcher__switch {
+  margin-top: 8px;
+}
+
+// ---------- 渐变预览 / Gradient preview ----------
+.#{$prefix}theme-switcher__gradient-preview {
+  height: 8px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background-color: var(--ewcp-color-primary);
+  background-image: var(--ewcp-theme-accent-image, none);
+}
+
+.#{$prefix}theme-switcher__native-color {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+// ---------- 恢复默认 / Reset ----------
+.#{$prefix}theme-switcher__reset {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--ewcp-color-border);
+  border-radius: var(--ewcp-radius-md);
+  background: transparent;
+  color: var(--ewcp-color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+
+  &:hover {
+    color: var(--ewcp-color-primary);
+    border-color: var(--ewcp-color-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ewcp-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .#{$prefix}theme-switcher__trigger,
+  .#{$prefix}theme-switcher__mode,
+  .#{$prefix}theme-switcher__preset,
+  .#{$prefix}theme-switcher__reset {
+    transition: none;
+  }
+}

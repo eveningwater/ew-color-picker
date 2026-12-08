@@ -25,11 +25,51 @@
         bottom: 4px;
         width: 160px;
       }
-    </style>
+      /* 新增组件统一放在固定列里，避开面板测试使用的 40 / 300 / 340 / 500 / 900 坐标 */
+      #extras {
+        position: fixed;
+        left: 620px;
+        top: 80px;
+        width: 240px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      #tooltip-buttons {
+        display: flex;
+        gap: 12px;
+      }
+      /* 分别贴近上下边缘，保证 bottom / top 两个方向都有足够空间，避免自动翻转 */
+      #tip-light-bottom {
+        position: fixed;
+        left: 700px;
+        top: 40px;
+      }
+      #tip-light-top {
+        position: fixed;
+        left: 700px;
+        bottom: 40px;
+      }
+</style>
   </head>
   <body>
     <div id="picker-host"></div>
     <div id="select-host"></div>
+
+    <div id="extras">
+      <div id="switch-basic"></div>
+      <div id="switch-disabled"></div>
+      <div id="switch-sizes"></div>
+
+      <div id="theme-panel-scope"><div id="theme-panel"></div></div>
+      <div id="theme-tabs"></div>
+      <div id="theme-switch"></div>
+    </div>
+
+    <div id="tooltip-buttons">
+      <button id="tip-light-bottom" type="button">light bottom</button>
+      <button id="tip-light-top" type="button">light top</button>
+    </div>
     <!-- ESM 产物按包拆分，用 importmap 把裸包名指向工作区 dist -->
     <script type="importmap">
       {
@@ -50,7 +90,10 @@
           "@ew-color-picker/eyedropper": "/packages/eyedropper/dist/eyedropper.esm.mjs",
           "@ew-color-picker/copy-color": "/packages/copy-color/dist/copy-color.esm.mjs",
           "@ew-color-picker/gradient": "/packages/gradient/dist/gradient.esm.mjs",
-          "@ew-color-picker/tooltip": "/packages/tooltip/dist/tooltip.esm.mjs"
+          "@ew-color-picker/tooltip": "/packages/tooltip/dist/tooltip.esm.mjs",
+          "@ew-color-picker/switch": "/packages/switch/dist/switch.esm.mjs",
+          "@ew-color-picker/tabs": "/packages/tabs/dist/tabs.esm.mjs",
+          "@ew-color-picker/theme": "/packages/theme/dist/theme.esm.mjs"
         }
       }
     </script>
@@ -58,7 +101,13 @@
       import {
         createEwColorPicker,
         Select,
+        Tooltip,
       } from '/packages/ew-color-picker/dist/index.esm.mjs'
+      import { Switch } from '/packages/switch/dist/switch.esm.mjs'
+      import {
+        createThemeManager,
+        createThemeSwitcher,
+      } from '/packages/theme/dist/theme.esm.mjs'
 
       const picker = createEwColorPicker({
         el: '#picker-host',
@@ -80,6 +129,93 @@
 
       window.__picker = picker
       window.__select = select
+
+      // Switch 组件：基础、禁用、尺寸矩阵
+      window.__switchEvents = []
+      const switchBasic = new Switch({
+        label: '普通开关',
+        onChange: (checked) => window.__switchEvents.push(checked),
+      })
+      switchBasic.mount('#switch-basic')
+
+      const switchDisabled = new Switch({
+        label: '禁用开关',
+        checked: true,
+        disabled: true,
+        onChange: (checked) => window.__switchEvents.push(checked),
+      })
+      switchDisabled.mount('#switch-disabled')
+
+      const switchSizes = ['small', 'default', 'large'].map((size) => {
+        const instance = new Switch({ label: size, size, checked: true })
+        instance.mount('#switch-sizes')
+        return instance
+      })
+
+      // 主题：开关与 tabs 共享 storageKey；panel 作用域限定在 scope 内，避免和明暗管理器互相覆盖
+      const THEME_KEY = 'ew-theme-e2e'
+      const themeManager = createThemeManager({
+        storageKey: THEME_KEY,
+        followSystem: false,
+      })
+      const themeSwitch = new Switch({
+        label: '深色模式',
+        checked: themeManager.getState().resolved === 'dark',
+        onChange: (checked) => themeManager.setMode(checked ? 'dark' : 'light'),
+      })
+      themeSwitch.mount('#theme-switch')
+      themeManager.subscribe((state) => {
+        themeSwitch.setChecked(state.resolved === 'dark', false)
+      })
+
+      const tabsSwitcher = createThemeSwitcher({
+        el: '#theme-tabs',
+        variant: 'tabs',
+        modes: ['light', 'dark'],
+        storageKey: THEME_KEY,
+        followSystem: false,
+      })
+
+      const panelSwitcher = createThemeSwitcher({
+        el: '#theme-panel',
+        variant: 'panel',
+        target: '#theme-panel-scope',
+        storageKey: 'ew-theme-panel-e2e',
+        modes: ['light', 'custom'],
+        followSystem: false,
+        loadPicker: () => import('/packages/ew-color-picker/dist/index.esm.mjs'),
+      })
+
+      // Tooltip：左下 light 与上方 light，用于校验箭头边框与浮层边框一致
+      const tipLightBottom = new Tooltip({
+        target: '#tip-light-bottom',
+        content: 'light bottom',
+        effect: 'light',
+        placement: 'bottom',
+        trigger: 'click',
+      })
+      const tipLightTop = new Tooltip({
+        target: '#tip-light-top',
+        content: 'light top',
+        effect: 'light',
+        placement: 'top',
+        trigger: 'click',
+      })
+
+      window.__switch = {
+        basic: switchBasic,
+        disabled: switchDisabled,
+        sizes: switchSizes,
+        events: window.__switchEvents,
+        setBasic: (checked) => switchBasic.setChecked(checked, false),
+      }
+      window.__theme = {
+        manager: themeManager,
+        themeSwitch,
+        tabsSwitcher,
+        panelSwitcher,
+      }
+      window.__tooltips = { lightBottom: tipLightBottom, lightTop: tipLightTop }
       window.__ready = true
     </script>
   </body>

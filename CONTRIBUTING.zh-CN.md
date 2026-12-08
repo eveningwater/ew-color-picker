@@ -39,7 +39,7 @@
 | `test/` | 跨包集成测试与 SSR 测试 |
 | `examples/` | 预览服务使用的可运行示例 |
 | `docs/` | 文档内容与旧版 VitePress 站点 |
-| `docs-solid/` | 基于 `ew-solid-press` 的主文档站 |
+| `docs/` | 文档站（`ew-solid-press` 配置、内容与主题） |
 | `scripts/` | 构建、版本升级、开发服务与文档构建脚本 |
 | `.github/workflows/` | CI、文档部署与 npm 发布流程 |
 
@@ -64,14 +64,14 @@ pnpm dev:preview
 | 命令 | 说明 |
 | --- | --- |
 | `pnpm build:all` | 构建全部包与样式 |
-| `pnpm build` | 递归构建整个工作区（包、docs、docs-solid） |
+| `pnpm build` | 递归构建整个工作区（包、docs） |
 | `pnpm test:run` | 完整运行一次测试（CI 使用） |
 | `pnpm test` | 通过 `scripts/test.js` 运行测试 |
 | `pnpm test:coverage` | 运行测试并生成覆盖率 |
 | `pnpm test:watch` | 监听模式运行测试 |
 | `pnpm test:ui` | 打开 Vitest UI |
 | `pnpm dev:preview` | 启动示例预览服务 |
-| `pnpm docs:solid:dev` | 启动 `ew-solid-press` 主文档站（端口 5277） |
+| `pnpm docs:dev` | 启动 `ew-solid-press` 文档站（端口 5277） |
 | `pnpm docs:dev` | 启动旧版 VitePress 文档站 |
 | `pnpm docs:build` | 构建两个文档站到 `gh-pages/` |
 | `pnpm bump` | 升级工作区版本号 |
@@ -138,7 +138,7 @@ export default class CustomPlugin {
 - 通过 `ewColorPicker.use(...)` 注册插件；插件之间存在依赖时注意 `applyOrder`。
 - 示例与文档演示必须同时引入 `index.css` 和 `input-number.css`。
 - 关注可访问性，测试中包含 `vitest-axe` 检查。
-- 不要直接修改生成产物（`dist/`、`gh-pages/`、`docs-solid/content/`、`docs-solid/public/`）。
+- 不要直接修改生成产物（`dist/`、`gh-pages/`、`docs/public/`）。
 
 ## 新增插件
 
@@ -147,30 +147,29 @@ export default class CustomPlugin {
 3. 如需要样式，补充到 `packages/style`。
 4. 在聚合包 `packages/ew-color-picker` 中注册新插件。
 5. 在 `packages/<plugin-name>/test/` 添加测试。
-6. 补充英文文档 `docs/plugins/<name>.md` 与中文文档 `docs/zh/plugins/<name>.md`，并加入两个文档站的侧栏。
+6. 补充英文文档 `docs/content/en/plugins/<name>.md` 与中文文档 `docs/content/zh/plugins/<name>.md`，并加入 `docs/ew-solid-press.config.ts` 的侧栏。
 7. 如果插件有可见 UI，在 `examples/` 中补充示例。
 
 ## 文档贡献
 
-文档只有一份内容源，但会构建出两个站点：
+文档是 `docs/` 下的单一 `ew-solid-press` 站点：
 
-- 内容位于 `docs/`：英文在根目录，中文在 `docs/zh/`。
-- `docs-solid/` 使用 `ew-solid-press` 构建主站。
-- `docs/` 同时构建旧版 VitePress 站，发布在 `/vitepress/` 子路径。
-- 旧版 VitePress 站**已废弃并冻结**：仅作为历史存档保留，不再新增页面、导航、主题改动或功能。所有新的文档工作都只针对 `ew-solid-press` 主站。
-- `docs-solid/content/` 与 `docs-solid/public/` 由 `docs-solid/scripts/sync-content.mjs` 从 `docs/` 生成，不要直接修改。
+- 内容位于 `docs/content/`：英文在 `docs/content/en/`，中文在 `docs/content/zh/`。
+- 站点配置、导航与主题位于 `docs/ew-solid-press.config.ts`。
+- 旧版 VitePress 站已删除，不要重新引入。
+- `docs/public/` 会原样复制到构建产物，不要修改由脚本生成到其中的文件（如 `demo.html`）。
 
 新增或重命名页面时：
 
 1. 同步更新中英文 Markdown。
-2. 只把页面加入 `docs-solid/ew-solid-press.config.ts` 中英文两种语言的导航/侧栏，不要再向已废弃的 VitePress 配置添加新条目。
+2. 把页面加入 `docs/ew-solid-press.config.ts` 中英文两种语言的导航/侧栏。
 3. 本地验证：
 
 ```bash
-pnpm docs:solid:dev   # 主站：http://localhost:5277/
+pnpm docs:dev   # 站点：http://localhost:5277/
 ```
 
-4. 提交 PR 前构建两个站点（旧站构建仅用于保留存档访问）：
+4. 提交 PR 前构建：
 
 ```bash
 pnpm docs:build

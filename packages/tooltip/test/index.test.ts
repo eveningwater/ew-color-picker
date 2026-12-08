@@ -210,6 +210,57 @@ describe("Tooltip", () => {
     expect(tooltip.isVisible()).toBe(false);
   });
 
+  it("keeps a click-triggered tooltip open when the pointer leaves the popper", () => {
+    vi.useFakeTimers();
+    const anchor = createAnchor();
+    tooltip = new Tooltip({
+      target: anchor,
+      content: "可交互浮层",
+      trigger: "click",
+    });
+
+    click(anchor);
+    expect(tooltip.isVisible()).toBe(true);
+
+    getNode().dispatchEvent(new MouseEvent("mouseleave"));
+    vi.advanceTimersByTime(1000);
+
+    expect(tooltip.isVisible()).toBe(true);
+  });
+
+  it("keeps a manually shown tooltip open when the pointer leaves the popper", () => {
+    vi.useFakeTimers();
+    tooltip = new Tooltip({ content: "手动打开" });
+    tooltip.show(undefined, createAnchor());
+    expect(tooltip.isVisible()).toBe(true);
+
+    getNode().dispatchEvent(new MouseEvent("mouseleave"));
+    vi.advanceTimersByTime(1000);
+
+    expect(tooltip.isVisible()).toBe(true);
+  });
+
+  it("stops hiding on popper leave after switching from hover to click", () => {
+    vi.useFakeTimers();
+    const anchor = createAnchor();
+    tooltip = new Tooltip({
+      target: anchor,
+      content: "切换触发方式",
+      trigger: "hover",
+      hideAfter: 50,
+    });
+
+    anchor.dispatchEvent(new MouseEvent("mouseenter"));
+    vi.advanceTimersByTime(1);
+    expect(tooltip.isVisible()).toBe(true);
+
+    tooltip.setOptions({ trigger: "click" });
+    getNode().dispatchEvent(new MouseEvent("mouseleave"));
+    vi.advanceTimersByTime(50);
+
+    expect(tooltip.isVisible()).toBe(true);
+  });
+
   it("auto closes after the given duration", () => {
     vi.useFakeTimers();
     const anchor = createAnchor();

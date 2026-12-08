@@ -59,4 +59,24 @@ export default {
   "predefine.presetMint": "青草",
   "predefine.presetSunset": "日落",
   "predefine.presetMidnight": "午夜",
+
+  // 主题切换 / Theme switcher
+  "theme.light": "浅色",
+  "theme.dark": "深色",
+  "theme.system": "跟随系统",
+  "theme.custom": "自定义",
+  "theme.trigger": "主题设置",
+  "theme.panelTitle": "主题设置",
+  "theme.selectLabel": "选择主题",
+  "theme.modColorMode": "明暗模式",
+  "theme.themePalette": "主题配色",
+  "theme.customPrimary": "主题色",
+  "theme.customText": "字体色",
+  "theme.customBackground": "背景色",
+  "theme.useGradient": "使用渐变",
+  "theme.reset": "恢复默认",
+  "theme.close": "关闭",
+
+  // 面板开发提示 / Panel dev warnings
+  "panel.tightSpace": "面板可用高度仅 {height}px，mini 档位下仍需内部滚动。建议调整 boundary 或精简面板内容。",
 } satisfies Record<string, string>;

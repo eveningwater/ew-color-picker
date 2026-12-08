@@ -1,0 +1,61 @@
+{
+  "name": "@ew-color-picker/tabs",
+  "version": "2.0.28",
+  "description": "Framework-agnostic tabs: a zero-dependency core plus a native DOM renderer",
+  "main": "dist/tabs.min.js",
+  "module": "dist/tabs.esm.mjs",
+  "types": "dist/packages/tabs/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/tabs/src/index.d.ts",
+      "import": "./dist/tabs.esm.mjs",
+      "require": "./dist/tabs.min.js"
+    },
+    "./core": {
+      "types": "./dist/packages/tabs/src/core/index.d.ts",
+      "import": "./dist/core.esm.mjs",
+      "require": "./dist/core.min.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rollup -c ../../scripts/rollup.config.mjs",
+    "dev": "rollup -c ../../scripts/rollup.config.mjs -w",
+    "clean": "rimraf dist",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "tabs",
+    "tablist",
+    "a11y",
+    "ui",
+    "typescript"
+  ],
+  "author": "eveningwater(854806732@qq.com)",
+  "license": "MIT",
+  "dependencies": {
+    "@ew-color-picker/utils": "workspace:^"
+  },
+  "devDependencies": {
+    "@ew-color-picker/utils": "workspace:*",
+    "rollup": "^3.0.0",
+    "rollup-plugin-typescript2": "^0.34.0",
+    "typescript": "^4.9.0",
+    "rimraf": "^3.0.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eveningwater/ew-color-picker.git",
+    "directory": "packages/tabs"
+  },
+  "bugs": {
+    "url": "https://github.com/eveningwater/ew-color-picker/issues"
+  },
+  "homepage": "https://eveningwater.github.io/ew-color-picker/"
+}

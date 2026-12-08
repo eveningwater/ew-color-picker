@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>30. 主题切换（@ew-color-picker/theme）</title>
+    <link rel="stylesheet" href="../packages/style/dist/all.css">
+    <link rel="stylesheet" href="../packages/style/dist/tabs.css">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; background: var(--ewcp-color-bg-secondary); color: var(--ewcp-color-text); }
+        .demo { max-width: 900px; margin: 0 auto; background: var(--ewcp-color-bg); padding: 30px; border: 1px solid var(--ewcp-color-border-light); border-radius: 8px; }
+        .item { margin-bottom: 24px; padding: 16px; border: 1px solid var(--ewcp-color-border-light); border-radius: 6px; }
+        .title { font-weight: 600; margin-bottom: 12px; }
+        .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .hint { color: var(--ewcp-color-text-tertiary); font-size: 12px; margin-top: 8px; line-height: 1.7; }
+        .result { margin-top: 10px; padding: 8px; background: var(--ewcp-color-bg-secondary); border-radius: 4px; font-family: monospace; font-size: 13px; }
+        .preview { margin-top: 12px; padding: 16px; border-radius: 8px; border: 1px solid var(--ewcp-color-border); background: var(--ewcp-color-bg); }
+        .preview h4 { margin: 0 0 8px; color: var(--ewcp-color-text); }
+        .preview p { margin: 0 0 12px; color: var(--ewcp-color-text-secondary); font-size: 13px; }
+        .preview .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .preview button { padding: 6px 14px; border: 1px solid var(--ewcp-color-primary); border-radius: 4px; background-color: var(--ewcp-color-primary); background-image: var(--ewcp-theme-accent-image, none); color: #fff; cursor: pointer; }
+        .preview button.ghost { background: transparent; color: var(--ewcp-color-primary); }
+        .scoped { margin-top: 12px; padding: 16px; border: 1px dashed var(--ewcp-color-border); border-radius: 8px; background: var(--ewcp-color-bg); }
+    </style>
+</head>
+<body>
+    <div class="demo">
+        <h2>30. 主题切换 @ew-color-picker/theme</h2>
+        <p class="hint">
+            几种形态共用一套状态：任意一个切换器改动，其它切换器与页面变量同步更新。持久化默认写入
+            <code>localStorage['ew-theme']</code>，刷新后保持；选择「跟随系统」会监听系统明暗变化。
+        </p>
+
+        <div class="item">
+            <div class="title">1. panel 形态（默认，主题包网格 + 自定义取色）</div>
+            <div class="row">
+                <div id="switcher-panel"></div>
+                <span class="hint" style="margin:0">点击右上角图标打开面板；「自定义」模式才会展开取色编辑区，取色器按需加载。勾选「使用渐变」会同时开启主题色 / 字体色 / 背景色三行取色器内置的渐变编辑器，渐变预设也由取色器的预定义色板提供；完整渐变写入 `--ewcp-theme-{accent,text,bg}-image`。</span>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="title">2. tabs 形态（复用 @ew-color-picker/tabs 的分段控件）</div>
+            <div id="switcher-tabs"></div>
+            <div class="hint">方向键可切换，Home / End 跳到首尾，与 Tabs 包的键盘行为一致。</div>
+        </div>
+
+        <div class="item">
+            <div class="title">3. select 形态（基于 @ew-color-picker/select）</div>
+            <div id="switcher-select"></div>
+            <div class="hint">与取色器内部下拉同源：键盘导航、tooltip 与主题样式一致；适合设置页与表单场景。</div>
+        </div>
+
+        <div class="item">
+            <div class="title">4. 效果预览（全部使用 --ewcp-* 变量）</div>
+            <div class="preview">
+                <h4>主题预览</h4>
+                <p>这段文字、边框、按钮颜色都来自语义变量，因此会跟随主题一起变化。</p>
+                <div class="actions">
+                    <button>主按钮</button>
+                    <button class="ghost">次按钮</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="title">5. 局部换肤（target 只作用于卡片）</div>
+            <div class="row">
+                <div id="switcher-scoped"></div>
+                <span class="hint" style="margin:0">这个切换器使用独立的 storageKey，只影响下面的卡片。</span>
+            </div>
+            <div class="scoped" id="scoped-target">
+                <strong>局部作用域</strong>
+                <p class="hint" style="margin:6px 0 0">卡片内的文字与边框已跟随该作用域的主题。</p>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="title">6. 仅浅色 / 深色（modes 限制 + 子入口）</div>
+            <div id="switcher-modes"></div>
+            <div class="hint">
+                这个实例来自 <code>@ew-color-picker/theme/tabs</code> 子入口，并用
+                <code>modes: ['light', 'dark']</code> 只渲染两个模式，同时不传
+                <code>themes</code>：既没有主题包，也不会创建自定义编辑区或加载取色器。
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="title">7. Switch 切换明暗（通用开关 + 主题管理器）</div>
+            <div class="row">
+                <div id="switcher-switch"></div>
+                <span class="hint" style="margin:0">用 <code>@ew-color-picker/switch</code> 搭配
+                <code>createThemeManager</code> 只表达 light / dark 两态，不经过三种 UI 形态；
+                共享默认 storageKey，所以和上面的 panel / tabs / select 保持同步。</span>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="title">8. 状态输出 / 代码等价写法</div>
+            <div class="result" id="state">mode: -</div>
+            <div class="hint">
+                无闪烁初始化：在 <code>&lt;head&gt;</code> 中读取持久化值并调用
+                <code>applyTheme(document.documentElement, resolveTheme({...}))</code>，
+                或使用文档给出的内联片段，只同步明暗基底。
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { createThemeManager, createThemeSwitcher } from '../packages/theme/src/index.ts';
+        import { createThemeTabs } from '../packages/theme/src/tabs/index.ts';
+        import { Switch } from '../packages/switch/src/index.ts';
+
+        const themes = [
+            {
+                id: 'default',
+                name: { zh: '默认蓝', en: 'Default' },
+                description: { zh: 'ew-color-picker 默认视觉', en: 'Default look' },
+                swatch: ['#4096ef', '#66b1ff'],
+                tokens: {}
+            },
+            {
+                id: 'forest',
+                name: { zh: '森林', en: 'Forest' },
+                description: { zh: '低饱和绿', en: 'Muted green' },
+                swatch: ['#16a34a', '#4ade80'],
+                tokens: { '--ewcp-color-primary': '#16a34a', '--ewcp-color-primary-hover': '#22c55e' }
+            },
+            {
+                id: 'sunset',
+                name: { zh: '日落', en: 'Sunset' },
+                description: { zh: '橙粉渐变强调色', en: 'Orange to pink' },
+                swatch: ['#f97316', '#db2777'],
+                tokens: {
+                    '--ewcp-color-primary': '#f97316',
+                    '--ewcp-color-primary-hover': '#fb923c',
+                    '--ewcp-theme-accent-image': 'linear-gradient(135deg, #f97316, #db2777)'
+                }
+            }
+        ];
+
+        const stateEl = document.getElementById('state');
+        const onChange = (state) => {
+            stateEl.textContent = [
+                `mode: ${state.mode}`,
+                `resolved: ${state.resolved}`,
+                `palette: ${state.paletteId || 'null'}`,
+                `systemPrefersDark: ${state.systemPrefersDark}`
+            ].join(' | ');
+        };
+
+        // 自定义主题的取色器按需加载：示例里直接引源码，发布版可写
+        // loadPicker: () => import('@ew-color-picker/ew-color-picker')
+        const loadPicker = () => import('../packages/ew-color-picker/src/index.ts');
+
+        const panel = createThemeSwitcher({
+            el: '#switcher-panel',
+            variant: 'panel',
+            themes,
+            loadPicker,
+            onChange
+        });
+
+        createThemeSwitcher({ el: '#switcher-tabs', variant: 'tabs', themes, onChange });
+        createThemeSwitcher({ el: '#switcher-select', variant: 'select', themes, onChange });
+        // 子入口 + modes：只有浅色 / 深色，不传 themes 就没有主题包，也不会创建自定义编辑区
+        createThemeTabs({ el: '#switcher-modes', modes: ['light', 'dark'], onChange });
+
+        // 局部换肤：独立 storageKey，target 指向卡片
+        createThemeSwitcher({
+            el: '#switcher-scoped',
+            variant: 'select',
+            storageKey: 'ew-theme-scoped',
+            target: '#scoped-target',
+            themes
+        });
+
+        // Switch 形态：开关只表达 light / dark，状态仍由主题管理器统一管理
+        const switchManager = createThemeManager({ onChange });
+        const darkSwitch = new Switch({
+            label: '深色模式',
+            checked: switchManager.getState().resolved === 'dark',
+            onChange(checked) {
+                switchManager.setMode(checked ? 'dark' : 'light');
+            }
+        });
+        document.getElementById('switcher-switch').appendChild(darkSwitch.getElement());
+        // 其它切换器改动 mode 时同步开关；setChecked 第二参数为 false，避免回环
+        switchManager.subscribe((state) => {
+            darkSwitch.setChecked(state.resolved === 'dark', false);
+        });
+
+        onChange(panel.getState());
+    </script>
+</body>
+</html>
