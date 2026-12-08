@@ -8,8 +8,6 @@ const PACKAGES_DIR = fileURLToPath(new URL('../packages/', import.meta.url))
 
 const BASE = (process.env.DOCS_BASE || '/ew-color-picker/').replace(/\/?$/, '/')
 const SITE = process.env.DOCS_SITE || 'https://eveningwater.github.io'
-// 旧版 VitePress 文档迁移到子路径，新版 ew-solid-press 站点占用根路径
-const OLD_DOCS = process.env.DOCS_OLD_URL || 'https://eveningwater.github.io/ew-color-picker/vitepress/'
 const CN_MIRROR = 'https://ew-color-picker.eveningwater.com/'
 const GITHUB = 'https://github.com/eveningwater/ew-color-picker'
 
@@ -87,7 +85,6 @@ const enNav: NavItem[] = [
   {
     text: 'More',
     items: [
-      { text: 'VitePress Docs (deprecated)', link: OLD_DOCS, target: '_blank', rel: 'noopener' },
       { text: 'China Site', link: CN_MIRROR, target: '_blank', rel: 'noopener' },
       { text: 'ew-solid-ui', link: 'https://eveningwater.github.io/ew-solid-ui/#/en/home', target: '_blank', rel: 'noopener' },
       { text: 'More Projects', link: 'https://www.eveningwater.com', target: '_blank', rel: 'noopener' },
@@ -133,7 +130,6 @@ const zhNav: NavItem[] = [
   {
     text: '更多',
     items: [
-      { text: '旧版文档（VitePress，已废弃）', link: `${OLD_DOCS}zh/`, target: '_blank', rel: 'noopener' },
       { text: '国内访问', link: `${CN_MIRROR}zh/`, target: '_blank', rel: 'noopener' },
       { text: 'ew-solid-ui', link: 'https://eveningwater.github.io/ew-solid-ui/#/zh/home', target: '_blank', rel: 'noopener' },
       { text: '其他项目', link: 'https://www.eveningwater.com', target: '_blank', rel: 'noopener' },
