@@ -1,0 +1,136 @@
+# CodeRabbit 配置：https://docs.coderabbit.ai/reference/configuration
+# 审查由 Pull Request 触发；master 只接受 PR 合并，tag 发布走 .github/workflows/publish.yml
+language: "zh-CN"
+tone_instructions: >-
+  面向库维护者，直接指出问题与修复方向，优先关注运行时错误、SSR 安全、浮层定位、
+  发布流程与测试缺口；不要复述 diff，也不要提出与本次改动无关的重构建议。
+early_access: false
+enable_free_tier: true
+
+reviews:
+  # assertive：宁可多报，避免问题漏到发布后才暴露
+  profile: "assertive"
+  # 出现 major 及以上问题时请求修改，问题解决后自动通过
+  auto_approvals:
+    enabled: true
+    min_blocking_severity: "major"
+  high_level_summary: true
+  high_level_summary_placeholder: "@coderabbitai summary"
+  poem: false
+  review_status: true
+  commit_status: true
+  # 审查异常时让 CodeRabbit 检查失败，作为必需检查时能挡住合并
+  fail_commit_status: true
+  collapse_walkthrough: false
+  changed_files_summary: true
+  sequence_diagrams: false
+  estimate_code_review_effort: true
+  abort_on_close: true
+
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+    base_branches:
+      - "master"
+
+  path_filters:
+    - "!**/dist/**"
+    - "!**/node_modules/**"
+    - "!gh-pages/**"
+    - "!playwright-report/**"
+    - "!test-results/**"
+    - "!coverage/**"
+    - "!pnpm-lock.yaml"
+    - "!.trae-html-share-packages/**"
+    - "!.screenshots/**"
+
+  path_instructions:
+    - path: "packages/**"
+      instructions: |
+        - 类型判断必须使用 @ew-color-picker/utils 的守卫（isString、isFunction、isObject 等），禁止手写 typeof / instanceof 判断。
+        - DOM 读写、事件绑定、浮层定位、颜色转换、定时与存储读写优先复用 @ew-color-picker/utils（存储可结合 ew-responsive-store 的 useStorage），不要重复实现。
+        - 代码必须 SSR 安全：访问 window / document / localStorage 前要判空或走 utils 的安全封装。
+        - 插件遵循统一契约：static pluginName、static applyOrder，构造函数接收 ewColorPicker，destroy() 中清理 DOM、定时器与事件监听。
+        - 发布包不新增运行时依赖；样式改动放在 packages/style，不要在组件里内联新增全局样式。
+        - 行为变更必须补测试：单包测试在 packages/<name>/test，跨包行为在 test/，浮层与主题等可见行为补 e2e。
+    - path: "packages/{theme,tooltip,select,panel}/**"
+      instructions: |
+        - 浮层（取色面板、下拉、Tooltip、主题面板）必须始终留在视口内：贴边时自动翻转或夹取，不能越过 left / right / top / bottom。
+        - 主题切换器默认作用于 document.documentElement；同一页面存在多个实例时必须用 target 限定作用域，否则会覆盖全局明暗主题。
+        - 定位逻辑统一走 utils，不要自行拼 getBoundingClientRect + fixed 偏移。
+    - path: "scripts/**"
+      instructions: |
+        - 发布约束：根 package.json 与 packages/* 的 version 必须锁步；tag vX.Y.Z 必须与根 package.json 版本一致。
+        - tag 含 "-" 视为预发布：发布到 next dist-tag、跳过文档部署、不更新 README；正式 tag 才走 latest。
+        - 发布脚本必须幂等：已发布的包跳过，不重复 publish。
+        - 不要在脚本或工作流中硬编码 token / 密钥。
+    - path: ".github/workflows/**"
+      instructions: |
+        - 不要移除或跳过 test:run、build、test:e2e 这些发布门禁。
+        - 预发布（tag 含 "-"）只验证 npm 包，不部署文档；正式 tag 才部署。
+        - 新增步骤需保持幂等与失败即停（set -euo pipefail）。
+        - 凭证只能通过 secrets 注入。
+    - path: "docs/content/**"
+      instructions: |
+        - 中英文内容必须同步修改（docs/content/zh 与 docs/content/en）；新增页面同时更新 docs/ew-solid-press.config.ts 的导航与侧栏。
+        - 更新日志写在 docs/content/{zh,en}/guide/changelog.md 顶部；博客按版本单独成文，不要删除历史版本文章。
+        - 示例代码必须同时引入 index.css 与 input-number.css。
+        - 不要恢复已删除的 VitePress 文档站。
+    - path: "e2e/**"
+      instructions: |
+        - 新增夹具不得影响已有用例：多实例主题切换器要用 target 限定作用域。
+        - 浮层断言应校验元素 rect 完整落在视口内（含窄视口），不要只断言可见。
+        - 不要放宽或删除已有断言来让用例通过。
+    - path: "test/**"
+      instructions: |
+        - 跨包与 SSR 行为放在 test/；新增全局副作用（window / document / localStorage）时要补 SSR 用例。
+    - path: "README*.md"
+      instructions: |
+        - README 只展示最新稳定版；预发布（版本号带 "-"）不得修改 README 中的版本串。
+
+  pre_merge_checks:
+    title:
+      mode: "warning"
+      requirements: "使用 Conventional Commits：type(scope): 摘要，例如 feat(theme): 支持自定义明暗；标题不超过 72 个字符。"
+    description:
+      mode: "warning"
+    custom_checks:
+      - name: "版本号与 README 不被顺手修改"
+        mode: "warning"
+        instructions: |
+          仅当 PR 明确是一次发布（标题为 chore(release) 或在描述中说明版本 bump）时，
+          才允许修改根 package.json、packages/*/package.json 的 version 字段，以及 README.md / README.zh-CN.md 中的版本串。
+          其他 PR 出现这类改动应视为失败，并指出具体文件。
+
+  tools:
+    gitleaks:
+      enabled: true
+    actionlint:
+      enabled: true
+    yamllint:
+      enabled: true
+    markdownlint:
+      enabled: false
+    eslint:
+      enabled: false
+    stylelint:
+      enabled: false
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  web_search:
+    enabled: true
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "CONTRIBUTING.md"
+      - "CONTRIBUTING.zh-CN.md"
+  learnings:
+    scope: "auto"
+  issues:
+    scope: "auto"
+  pull_requests:
+    scope: "auto"

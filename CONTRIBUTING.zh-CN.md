@@ -91,7 +91,7 @@ pnpm test:run
 pnpm build
 ```
 
-6. 提交、推送并向 `master` 发起 Pull Request，确保 `Test & Build` 通过。
+6. 提交、推送并向 `master` 发起 Pull Request，确保 `Test & Build` 与 `CodeRabbit` 两项检查通过。`master` 只接受 PR 合并，不再直接推送。
 
 ## 提交信息
 
@@ -105,6 +105,16 @@ test(panel): cover outside-click closing
 ```
 
 仓库现有提交也遵循这一风格，例如 `docs(nav): 指南 / API / 示例收成下拉`。标题尽量控制在 72 个字符以内，必要时在正文说明改动原因。
+
+## 代码审查
+
+所有 PR 由 CodeRabbit 自动审查，审查语言为中文，规则文件是 [.coderabbit.yaml](./.coderabbit.yaml)，重点覆盖 `@ew-color-picker/utils` 复用、SSR 安全、浮层边界、发布流程与双语文档。
+
+- 出现 `major` 及以上问题的评论时，PR 会被要求修改；问题解决后自动通过。
+- 在 PR 评论中使用 `@coderabbitai review` 重新审查，`@coderabbitai ignore` 让 bot 忽略该 PR，`@coderabbitai help` 查看可用命令。
+- 提交前先跑 `pnpm test:run` 与 `pnpm build:all`，涉及浮层或主题时再跑 `pnpm test:e2e`，可减少返工。
+
+维护者需在分支保护中把 `Test & Build` 与 `CodeRabbit` 设为必需检查，并禁止直接推送到 `master`。
 
 ## PR 自查清单
 
@@ -191,7 +201,7 @@ pnpm docs:build
 
 ## 发布流程（维护者）
 
-1. 所有改动合入 `master`，确认 `Test & Build` 通过。
+1. 所有改动通过 PR 合入 `master`，确认 `Test & Build` 与 `CodeRabbit` 通过。
 2. 执行 `pnpm bump` 更新工作区版本号。
 3. 执行 `pnpm release:check`（依赖校验、单元测试、构建、e2e 冒烟、产物与版本一致性），全部通过后再打 tag。
 4. 提交版本号变更。
