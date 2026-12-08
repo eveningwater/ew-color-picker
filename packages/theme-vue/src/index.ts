@@ -5,6 +5,7 @@
  * Separate from the picker wrappers: theme switching is app-level, so this only
  * bridges mounting, teardown and reactive state.
  */
+import { $, canUseDOM, isString } from "@ew-color-picker/utils";
 import {
   onBeforeUnmount,
   onMounted,
@@ -68,10 +69,8 @@ export function useThemeSwitcher(
   let unsubscribe: (() => void) | null = null;
 
   const resolveTarget = (): HTMLElement | null => {
-    if (typeof target === "string") {
-      return typeof document === "undefined"
-        ? null
-        : document.querySelector<HTMLElement>(target);
+    if (isString(target)) {
+      return canUseDOM() ? $(target) : null;
     }
     return target || el.value || null;
   };

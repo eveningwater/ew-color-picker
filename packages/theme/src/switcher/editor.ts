@@ -10,8 +10,11 @@
  */
 import { Switch } from "@ew-color-picker/switch";
 import {
+  $,
   create,
+  insertNode,
   isSameColor,
+  isString,
   matchesMedia,
   mixColor,
   normalizeGradient,
@@ -96,7 +99,7 @@ export function createCustomEditor(
 
   // 取色器前缀跟随透传配置 / Follow the forwarded picker prefix
   const prefix =
-    typeof options.pickerOptions?.prefix === "string"
+    isString(options.pickerOptions?.prefix)
       ? options.pickerOptions.prefix
       : "ew-";
 
@@ -218,7 +221,7 @@ export function createCustomEditor(
       applyField(key, input.value);
       input.remove();
     });
-    anchor.appendChild(input);
+    insertNode(anchor, input);
     input.click();
   };
 
@@ -233,12 +236,12 @@ export function createCustomEditor(
       setAttr(button, { "aria-label": t(field.labelKey), title: t(field.labelKey) });
       const swatch = create("span");
       swatch.className = "ew-theme-switcher__row-fallback-swatch";
-      button.appendChild(swatch);
+      insertNode(button, swatch);
       on(button, "click", () => {
         const state = manager.getState();
         openNativePicker(field.key, fieldColor(state, field.key), button);
       });
-      host.appendChild(button);
+      insertNode(host, button);
       fallbackSwatches.set(field.key, swatch);
     });
     syncFallback(manager.getState());
@@ -303,8 +306,9 @@ export function createCustomEditor(
       fieldGradient(state, field.key) || null
     );
     // 色块就是触发器，补一个可读名称 / The box is the trigger, add an accessible name
-    const box = host.querySelector(
-      `.${prefix}color-picker-box`
+    const box = $(
+      `.${prefix}color-picker-box`,
+      host
     ) as HTMLElement | null;
     if (box) {
       setAttr(box, { "aria-label": t(field.labelKey), title: t(field.labelKey) });
@@ -373,20 +377,20 @@ export function createCustomEditor(
     const host = create("div");
     host.className = "ew-theme-switcher__row-picker";
 
-    row.appendChild(label);
-    row.appendChild(host);
-    rows.appendChild(row);
+    insertNode(row, label);
+    insertNode(row, host);
+    insertNode(rows, row);
     hosts.set(field.key, host);
   });
 
-  el.appendChild(rows);
+  insertNode(el, rows);
 
   // 渐变强调色预览：直接读 accent-image token，勾选后立刻可见
   // Accent preview reads the accent-image token, so the gradient shows up immediately
   const gradientPreview = create("div");
   gradientPreview.className = "ew-theme-switcher__gradient-preview";
   setAttr(gradientPreview, { "aria-hidden": "true" });
-  el.appendChild(gradientPreview);
+  insertNode(el, gradientPreview);
 
   // 开启渐变时为每行生成两段初始渐变，之后可在取色器里继续编辑
   // Seed a two-stop gradient per row; the pickers take over afterwards
@@ -435,9 +439,9 @@ export function createCustomEditor(
   const syncBoxPreview = (state: ThemeState): void => {
     FIELDS.forEach((field) => {
       const host = hosts.get(field.key);
-      const box = host?.querySelector(
-        `.${prefix}color-picker-box`
-      ) as HTMLElement | null;
+      const box = host
+        ? ($(`.${prefix}color-picker-box`, host) as HTMLElement | null)
+        : null;
       if (!box) return;
       box.style.backgroundImage = fieldGradient(state, field.key) || "";
     });

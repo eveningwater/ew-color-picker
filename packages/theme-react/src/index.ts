@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
+import { $, isString } from "@ew-color-picker/utils";
 import { createThemeSwitcher } from "@ew-color-picker/theme";
 import type {
   CustomTheme,
@@ -72,9 +73,7 @@ export function useThemeSwitcher(
       ...rest
     } = optionsRef.current;
     const host =
-      typeof target === "string"
-        ? document.querySelector<HTMLElement>(target)
-        : target || containerRef.current;
+      isString(target) ? $(target) : target || containerRef.current;
     if (!host) return;
 
     const switcher = create({ ...rest, el: host });

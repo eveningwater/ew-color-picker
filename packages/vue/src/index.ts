@@ -8,6 +8,7 @@ import {
   type PropType,
 } from 'vue'
 import ewColorPicker from '@ew-color-picker/ew-color-picker'
+import { isFunction } from '@ew-color-picker/utils'
 import type { ewColorPickerOptions } from '@ew-color-picker/core'
 
 export interface EwColorPickerVueProps {
@@ -56,7 +57,7 @@ export const EwColorPicker = defineComponent({
         el: host.value,
         defaultColor: props.modelValue || options.defaultColor || '',
         changeColor: (color: string) => {
-          if (typeof changeColor === 'function') changeColor(color)
+          if (isFunction(changeColor)) changeColor(color)
           emit('update:modelValue', color)
         },
       })

@@ -15,6 +15,7 @@ import {
   $,
   getPrefix,
   isArray,
+  isFunction,
 } from "@ew-color-picker/utils";
 import { ewColorPickerOptions } from "@ew-color-picker/core";
 import { PartialBoxProps } from "./type";
@@ -46,7 +47,7 @@ export default class ewColorPickerBoxPlugin {
     }
     
     // 注册事件监听器
-    if (this.ewColorPicker.on && typeof this.ewColorPicker.on === 'function') {
+    if (this.ewColorPicker.on && isFunction(this.ewColorPicker.on)) {
       this.ewColorPicker.on('change', (color: string) => {
         // 当颜色改变时，更新盒子背景色
         this.setBoxBgColor(color);

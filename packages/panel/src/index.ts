@@ -768,7 +768,7 @@ export default class ewColorPickerPanelPlugin {
       // 面板语言跟随实例 locale，旧版 core 没有 t() 时回退英文
       // Follow the instance locale, falling back to English when t() is unavailable
       warn(
-        typeof this.ewColorPicker?.t === "function"
+        isFunction(this.ewColorPicker?.t)
           ? this.ewColorPicker.t("panel.tightSpace", params)
           : FALLBACK_TRANSLATOR("panel.tightSpace", params)
       );

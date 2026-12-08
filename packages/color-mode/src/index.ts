@@ -15,6 +15,7 @@ import {
   off,
   removeElement,
   getPrefix,
+  isObject,
   translateWith,
 } from "@ew-color-picker/utils";
 import { 
@@ -151,7 +152,7 @@ export default class ewColorPickerColorModePlugin {
         if (this.ewColorPicker.options.ewColorPickerColorMode === false) {
           // 如果ewColorPickerColorMode设置为false，则禁用颜色模式
           this.options.showColorMode = false;
-        } else if (typeof this.ewColorPicker.options.ewColorPickerColorMode === 'object') {
+        } else if (isObject(this.ewColorPicker.options.ewColorPickerColorMode)) {
           // 如果是对象，则合并选项
           this.options = extend({}, this.options, this.ewColorPicker.options.ewColorPickerColorMode);
         }

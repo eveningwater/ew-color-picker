@@ -178,11 +178,15 @@ export default class Switch {
     this.appliedAttrs = applyExtraAttrs(this.input, plain, this.appliedAttrs);
 
     // aria-* / data-* 同步到根节点，便于宿主选择器与埋点命中
-    Object.keys(this.appliedAttrs).forEach((key) => {
-      if (key.startsWith("aria-") || key.startsWith("data-")) {
-        this.container!.setAttribute(key, String(this.appliedAttrs[key]));
-      }
-    });
+    // Sync aria-* / data-* to the root so host selectors and analytics can target it
+    const syncAttrs = Object.entries(this.appliedAttrs).reduce<Record<string, unknown>>(
+      (acc, [key, value]) => {
+        if (key.startsWith("aria-") || key.startsWith("data-")) acc[key] = value;
+        return acc;
+      },
+      {}
+    );
+    setAttr(this.container!, syncAttrs);
   }
 
   private syncState() {

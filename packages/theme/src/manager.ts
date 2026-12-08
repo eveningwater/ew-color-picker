@@ -5,7 +5,20 @@
  * Responsibilities: resolve the mode, derive tokens, write variables, persist state,
  * follow the system preference and keep instances/tabs in sync.
  */
-import { canUseDOM, matchesMedia, warn } from "@ew-color-picker/utils";
+import {
+  $,
+  canUseDOM,
+  createStorage,
+  isString,
+  matchesMedia,
+  off,
+  on,
+  removeStyle,
+  setAttr,
+  setStyle,
+  warn,
+} from "@ew-color-picker/utils";
+import type { StorageArea, StorageRef } from "@ew-color-picker/utils";
 import { deriveTokens } from "./palette";
 import type {
   CustomTheme,
@@ -38,25 +51,52 @@ interface SharedThemeState {
 interface ThemeStore {
   state: SharedThemeState;
   listeners: Set<() => void>;
-  storageBound: boolean;
+  storage: StorageRef<StoredTheme>;
 }
 
-// 按 storageKey 隔离的模块级 store：同一键的多个切换器共享状态，
-// 不同键（例如局部换肤 + 全站主题）互不干扰。
-// Module-level stores keyed by storageKey: switchers sharing a key stay in sync while
-// different keys (e.g. a local scope and a site-wide theme) remain independent.
+// 按「存储区域 + storageKey」隔离的模块级 store：同一键的多个切换器共享状态，
+// 不同键（例如局部换肤 + 全站主题）互不干扰。持久化、跨标签页同步与隐私模式降级
+// 都交给 ew-responsive-store，因此这里不再手写 getItem/setItem 与 storage 事件。
+// Module-level stores keyed by storage area + storageKey: switchers sharing a key stay in
+// sync while different keys (e.g. a local scope and a site-wide theme) remain independent.
+// Persistence, cross-tab sync and private-mode fallback come from ew-responsive-store.
 const stores = new Map<string, ThemeStore>();
 
 // 已经告警过的自定义主题，避免每次重算都刷屏
 // Warn once per distinct custom theme to keep the console clean
 const warnedThemes = new Set<string>();
 
-const getStore = (key: string, init: SharedThemeState): ThemeStore => {
-  let store = stores.get(key);
-  if (!store) {
-    store = { state: init, listeners: new Set(), storageBound: false };
-    stores.set(key, store);
-  }
+const parseShared = (value: StoredTheme | null): SharedThemeState => ({
+  mode: value?.mode || "system",
+  paletteId: value?.paletteId ?? null,
+  custom: value?.custom,
+});
+
+const isSameShared = (a: SharedThemeState, b: SharedThemeState): boolean =>
+  a.mode === b.mode &&
+  a.paletteId === b.paletteId &&
+  JSON.stringify(a.custom || null) === JSON.stringify(b.custom || null);
+
+const getStore = (key: string, type: StorageArea): ThemeStore => {
+  const storeKey = `${type}:${key}`;
+  const existing = stores.get(storeKey);
+  if (existing) return existing;
+
+  const storage = createStorage<StoredTheme>(key, {}, { storage: type });
+  const store: ThemeStore = {
+    state: parseShared(storage.get()),
+    listeners: new Set(),
+    storage,
+  };
+  // 其它标签页或其它实例写入时同步到共享状态
+  // Mirror writes from other tabs or instances into the shared state
+  storage.subscribe((value) => {
+    const next = parseShared(value);
+    if (isSameShared(next, store.state)) return;
+    store.state = next;
+    store.listeners.forEach((listener) => listener());
+  });
+  stores.set(storeKey, store);
   return store;
 };
 
@@ -71,6 +111,7 @@ const updateShared = (store: ThemeStore, patch: Partial<SharedThemeState>): void
  * Test-only helper, not exported from the package entry.
  */
 export const resetThemeStores = (): void => {
+  stores.forEach((store) => store.storage.remove());
   stores.clear();
   warnedThemes.clear();
 };
@@ -82,66 +123,13 @@ export const systemPrefersDark = (): boolean =>
 const resolveRoot = (target?: HTMLElement | string): HTMLElement | null => {
   if (!canUseDOM()) return null;
   if (!target) return document.documentElement;
-  if (typeof target !== "string") return target;
-  const el = document.querySelector(target);
+  if (!isString(target)) return target;
+  const el = $(target);
   if (!el) {
     warn(`[theme] 找不到作用域元素 "${target}"，已回退 document.documentElement`);
     return document.documentElement;
   }
-  return el as HTMLElement;
-};
-
-const readStored = (key: string): StoredTheme | null => {
-  if (!canUseDOM()) return null;
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? (parsed as StoredTheme) : null;
-  } catch {
-    return null;
-  }
-};
-
-const writeStored = (key: string, state: SharedThemeState): void => {
-  if (!canUseDOM()) return;
-  try {
-    window.localStorage.setItem(
-      key,
-      JSON.stringify({
-        mode: state.mode,
-        paletteId: state.paletteId,
-        custom: state.custom,
-      })
-    );
-  } catch {
-    // 隐私模式 / 配额不足时静默降级，主题本身仍然生效
-    // Silently degrade in private mode or when the quota is full
-  }
-};
-
-// 多标签页同步：storage 事件只携带变化的键值，命中当前键才处理
-// Cross-tab sync: storage events only carry the changed pair, so filter by key
-const bindStorageSync = (key: string, store: ThemeStore): void => {
-  if (store.storageBound || !canUseDOM()) return;
-  store.storageBound = true;
-  window.addEventListener("storage", (event) => {
-    if (event.key !== key) return;
-    try {
-      const parsed: StoredTheme | null = event.newValue
-        ? JSON.parse(event.newValue)
-        : null;
-      if (!parsed) return;
-      store.state = {
-        mode: parsed.mode || "system",
-        paletteId: parsed.paletteId ?? null,
-        custom: parsed.custom,
-      };
-      store.listeners.forEach((listener) => listener());
-    } catch {
-      // 非本包写入的数据，忽略 / Ignore payloads written by others
-    }
-  });
+  return el;
 };
 
 const isSameState = (a: ThemeState, b: ThemeState): boolean =>
@@ -220,6 +208,7 @@ const resolveState = (
 class ThemeManager implements ThemeManagerInstance {
   private options: ThemeManagerOptions;
   private storageKey: string;
+  private storageType: StorageArea;
   private store: ThemeStore;
   private root: HTMLElement | null;
   private applied: string[] = [];
@@ -233,18 +222,15 @@ class ThemeManager implements ThemeManagerInstance {
   constructor(options: ThemeManagerOptions = {}) {
     this.options = options;
     this.storageKey = options.storageKey || DEFAULT_STORAGE_KEY;
+    this.storageType = options.storageType || "local";
     this.root = resolveRoot(options.target);
 
-    const stored = readStored(this.storageKey);
-    this.store = getStore(this.storageKey, {
-      mode: options.mode || stored?.mode || "system",
-      paletteId: stored?.paletteId ?? null,
-      custom: options.custom || stored?.custom,
-    });
+    // 存储区域也参与隔离，同一键在 local / session 下互不影响
+    // The storage area is part of the store key, so local and session stay independent
+    this.store = getStore(this.storageKey, this.storageType);
     if (options.mode) this.store.state.mode = options.mode;
     if (options.custom) this.store.state.custom = options.custom;
 
-    bindStorageSync(this.storageKey, this.store);
     this.store.listeners.add(this.syncHandler);
 
     if (options.followSystem !== false) {
@@ -334,21 +320,21 @@ class ThemeManager implements ThemeManagerInstance {
   private apply(resolved: ResolvedState): void {
     const root = this.root;
     if (!root) return;
-    root.setAttribute("data-theme", resolved.state.resolved);
+    setAttr(root, { "data-theme": resolved.state.resolved });
 
-    this.applied.forEach((key) => {
-      if (!(key in resolved.vars)) {
-        root.style.removeProperty(key);
-      }
-    });
-    Object.keys(resolved.vars).forEach((key) => {
-      root.style.setProperty(key, resolved.vars[key]);
-    });
-    this.applied = Object.keys(resolved.vars);
+    const nextKeys = Object.keys(resolved.vars);
+    const staleKeys = this.applied.filter((key) => !(key in resolved.vars));
+    removeStyle(root, staleKeys);
+    setStyle(root, resolved.vars);
+    this.applied = nextKeys;
   }
 
   private persist(): void {
-    writeStored(this.storageKey, this.store.state);
+    this.store.storage.set({
+      mode: this.store.state.mode,
+      paletteId: this.store.state.paletteId,
+      custom: this.store.state.custom,
+    });
   }
 
   private bindMedia(): void {
@@ -358,20 +344,12 @@ class ThemeManager implements ThemeManagerInstance {
     } catch {
       return;
     }
-    if (typeof this.media.addEventListener === "function") {
-      this.media.addEventListener("change", this.mediaHandler);
-    } else if (typeof this.media.addListener === "function") {
-      this.media.addListener(this.mediaHandler);
-    }
+    on(this.media, "change", this.mediaHandler);
   }
 
   private unbindMedia(): void {
     if (!this.media) return;
-    if (typeof this.media.removeEventListener === "function") {
-      this.media.removeEventListener("change", this.mediaHandler);
-    } else if (typeof this.media.removeListener === "function") {
-      this.media.removeListener(this.mediaHandler);
-    }
+    off(this.media, "change", this.mediaHandler);
     this.media = null;
   }
 }
@@ -421,16 +399,13 @@ const appliedVars = new WeakMap<HTMLElement, string[]>();
  */
 export function applyTheme(root: HTMLElement, resolved: ResolvedTheme): void {
   if (!root) return;
-  root.setAttribute("data-theme", resolved.dataTheme);
+  setAttr(root, { "data-theme": resolved.dataTheme });
 
   const previous = appliedVars.get(root) || [];
-  previous.forEach((key) => {
-    if (!(key in resolved.vars)) {
-      root.style.removeProperty(key);
-    }
-  });
-  Object.keys(resolved.vars).forEach((key) => {
-    root.style.setProperty(key, resolved.vars[key]);
-  });
+  removeStyle(
+    root,
+    previous.filter((key) => !(key in resolved.vars))
+  );
+  setStyle(root, resolved.vars);
   appliedVars.set(root, Object.keys(resolved.vars));
 }

@@ -6,7 +6,7 @@
  * Native DOM renderer on top of the core; the markup and keyboard behaviour follow
  * the WAI-ARIA Tabs pattern and panel content is supplied by the caller.
  */
-import { applyExtraAttrs, checkContainer, create, off, on } from "@ew-color-picker/utils";
+import { applyExtraAttrs, checkContainer, create, insertNode, isString, off, on } from "@ew-color-picker/utils";
 import {
   createTabsCore,
   findEnabledKey,
@@ -103,11 +103,11 @@ export function createTabs(options: CreateTabsOptions): TabsInstance {
 
   const nav = create("div");
   nav.className = `${prefix}tabs__nav`;
-  root.appendChild(nav);
+  insertNode(root,nav);
   const body: HTMLElement | null = renderPanels ? create("div") : null;
   if (body) {
     body.className = `${prefix}tabs__body`;
-    root.appendChild(body);
+    insertNode(root,body);
   }
 
   const tabEls = new Map<string, HTMLButtonElement>();
@@ -127,11 +127,11 @@ export function createTabs(options: CreateTabsOptions): TabsInstance {
     const content = options.renderPanel?.(key);
     panel.textContent = "";
     if (!content) return;
-    if (typeof content === "string") {
+    if (isString(content)) {
       panel.textContent = content;
       return;
     }
-    panel.appendChild(content);
+    insertNode(panel,content);
   };
 
   const updateNav = (state: TabsCoreState): void => {
@@ -155,7 +155,7 @@ export function createTabs(options: CreateTabsOptions): TabsInstance {
       const label = create("span");
       label.className = `${prefix}tabs__label`;
       label.textContent = item.label;
-      tab.appendChild(label);
+      insertNode(tab,label);
 
       if (item.closable) {
         const close = create("span");
@@ -163,21 +163,21 @@ export function createTabs(options: CreateTabsOptions): TabsInstance {
         close.setAttribute("role", "button");
         close.setAttribute("aria-label", `Close ${item.label}`);
         close.textContent = "×";
-        close.addEventListener("click", (event) => {
+        on(close, "click", (event) => {
           event.stopPropagation();
           closeTab(item.key);
         });
-        tab.appendChild(close);
+        insertNode(tab,close);
       }
 
-      tab.addEventListener("click", () => {
+      on(tab, "click", () => {
         if (item.disabled || destroyed) return;
         focusKey = item.key;
         core.setActive(item.key);
       });
 
       tabEls.set(item.key, tab);
-      nav.appendChild(tab);
+      insertNode(nav,tab);
     });
 
     if (pendingFocus) {
@@ -204,7 +204,7 @@ export function createTabs(options: CreateTabsOptions): TabsInstance {
         panel = create("div");
         panel.className = `${prefix}tabs__panel`;
         panelEls.set(item.key, panel);
-        body.appendChild(panel);
+        insertNode(body,panel);
       }
       applyAttrs(panel, core.getA11y().panel(item.key));
       const active = item.key === state.activeKey;
@@ -298,7 +298,7 @@ export function createTabs(options: CreateTabsOptions): TabsInstance {
     update();
   }
 
-  mount.appendChild(root);
+  insertNode(mount,root);
   on(nav, "keydown", keydownHandler);
   update();
 

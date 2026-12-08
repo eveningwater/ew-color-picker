@@ -6,7 +6,21 @@
  * 各区块均可按需关闭：`modes` 控制模式，`themes: []` 隐藏主题包，`showReset: false` 隐藏恢复默认。
  * Every section can be turned off: `modes`, an empty `themes` and `showReset`.
  */
-import { create, off, onClickOutside, on, parseColor, readCssVar, themeIcon } from "@ew-color-picker/utils";
+import {
+  computePlacementCoords,
+  create,
+  getViewportBounds,
+  insertNode,
+  off,
+  onClickOutside,
+  on,
+  parseColor,
+  readCssVar,
+  resolvePlacement,
+  setContent,
+  shiftIntoBounds,
+  themeIcon,
+} from "@ew-color-picker/utils";
 import type { ThemeMode, ThemeSwitcherContext } from "../types";
 import { createCustomEditor } from "./editor";
 import type { CustomEditor } from "./editor";
@@ -29,8 +43,8 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
   trigger.setAttribute("aria-label", t("theme.trigger"));
   trigger.setAttribute("aria-haspopup", "dialog");
   trigger.setAttribute("aria-expanded", "false");
-  trigger.innerHTML = themeIcon(undefined, 16);
-  root.appendChild(trigger);
+  setContent(trigger, themeIcon(undefined, 16), { html: true });
+  insertNode(root, trigger);
 
   const panel = create("div");
   panel.className = "ew-theme-switcher__panel";
@@ -38,7 +52,7 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
   panel.setAttribute("aria-label", t("theme.panelTitle"));
   panel.tabIndex = -1;
   panel.hidden = true;
-  root.appendChild(panel);
+  insertNode(root, panel);
 
   const modeButtons = new Map<ThemeMode, HTMLButtonElement>();
   const presetButtons = new Map<string, HTMLButtonElement>();
@@ -54,7 +68,7 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
   if (modes.length) {
     const modeSection = create("div");
     modeSection.className = "ew-theme-switcher__section";
-    modeSection.appendChild(buildSectionTitle(t("theme.modColorMode")));
+    insertNode(modeSection,buildSectionTitle(t("theme.modColorMode")));
 
     const modeGroup = create("div");
     modeGroup.className = "ew-theme-switcher__modes";
@@ -68,7 +82,7 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
       button.setAttribute("role", "radio");
       button.setAttribute("aria-checked", "false");
       button.textContent = t(`theme.${mode}`);
-      button.addEventListener("click", () => {
+      on(button, "click", () => {
         if (mode !== "custom") {
           manager.setMode(mode);
           return;
@@ -81,10 +95,10 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
         });
       });
       modeButtons.set(mode, button);
-      modeGroup.appendChild(button);
+      insertNode(modeGroup,button);
     });
-    modeSection.appendChild(modeGroup);
-    panel.appendChild(modeSection);
+    insertNode(modeSection,modeGroup);
+    insertNode(panel,modeSection);
   }
 
   // 2. 主题配色 / Palettes
@@ -92,7 +106,7 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
   if (themes.length) {
     const paletteSection = create("div");
     paletteSection.className = "ew-theme-switcher__section";
-    paletteSection.appendChild(buildSectionTitle(t("theme.themePalette")));
+    insertNode(paletteSection,buildSectionTitle(t("theme.themePalette")));
 
     const grid = create("div");
     grid.className = "ew-theme-switcher__grid";
@@ -119,24 +133,24 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
       name.className = "ew-theme-switcher__preset-name";
       name.textContent = localizeText(preset.name, options.locale);
 
-      button.appendChild(swatch);
-      button.appendChild(name);
+      insertNode(button,swatch);
+      insertNode(button,name);
 
       const description = localizeText(preset.description, options.locale);
       if (description) {
         const desc = create("span");
         desc.className = "ew-theme-switcher__preset-desc";
         desc.textContent = description;
-        button.appendChild(desc);
+        insertNode(button,desc);
       }
 
-      button.addEventListener("click", () => manager.setPalette(preset.id));
+      on(button, "click", () => manager.setPalette(preset.id));
       presetButtons.set(preset.id, button);
-      grid.appendChild(button);
+      insertNode(grid,button);
     });
 
-    paletteSection.appendChild(grid);
-    panel.appendChild(paletteSection);
+    insertNode(paletteSection,grid);
+    insertNode(panel,paletteSection);
   }
 
   // 3. 自定义主题：只有展示 custom 模式时才创建，避免白带一份编辑器
@@ -146,13 +160,13 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
   if (modes.includes("custom")) {
     customSection = create("div");
     customSection.className = "ew-theme-switcher__section";
-    customSection.appendChild(buildSectionTitle(t("theme.custom")));
+    insertNode(customSection,buildSectionTitle(t("theme.custom")));
     editor = createCustomEditor(context);
-    customSection.appendChild(editor.el);
+    insertNode(customSection,editor.el);
     // 自定义编辑器默认收起，仅在「自定义」模式下展示
     // The editor stays collapsed and only shows in custom mode
     customSection.hidden = true;
-    panel.appendChild(customSection);
+    insertNode(panel,customSection);
   }
 
   // 4. 恢复默认 / Reset
@@ -161,8 +175,8 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
     reset.type = "button";
     reset.className = "ew-theme-switcher__reset";
     reset.textContent = t("theme.reset");
-    reset.addEventListener("click", () => manager.reset());
-    panel.appendChild(reset);
+    on(reset, "click", () => manager.reset());
+    insertNode(panel,reset);
   }
 
   const sync = (): void => {
@@ -189,6 +203,40 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
 
   let stopOutside: (() => void) | null = null;
 
+  // 复用 utils 的浮层定位：默认右下对齐，放不下时翻转并夹进视口
+  // Reuse the shared popper math: right-aligned below the trigger, flipped and clamped into view
+  const positionPanel = (): void => {
+    const anchorRect = trigger.getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    const size = { width: panelRect.width, height: panelRect.height };
+    const bounds = getViewportBounds();
+    const placement = resolvePlacement(
+      "bottom-end",
+      anchorRect,
+      size,
+      bounds,
+      ["bottom-start", "top-end", "top-start"]
+    );
+    const coords = shiftIntoBounds(
+      placement,
+      computePlacementCoords(placement, anchorRect, size),
+      size,
+      bounds
+    );
+
+    panel.style.position = "fixed";
+    panel.style.right = "auto";
+    panel.style.left = `${coords.left}px`;
+    panel.style.top = `${coords.top}px`;
+  };
+
+  const reposition = (): void => {
+    if (!panel.hidden) positionPanel();
+  };
+
+  on(window, "resize", reposition);
+  on(window, "scroll", reposition, true);
+
   const close = (focusTrigger = true): void => {
     if (panel.hidden) return;
     panel.hidden = true;
@@ -200,6 +248,7 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
 
   const open = (): void => {
     panel.hidden = false;
+    positionPanel();
     trigger.setAttribute("aria-expanded", "true");
     stopOutside = onClickOutside({
       // 取色器面板 appendTo 到 body，点它内部不算外部点击
@@ -215,7 +264,7 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
     else close();
   };
 
-  trigger.addEventListener("click", toggle);
+  on(trigger, "click", toggle);
 
   const keydownHandler = (event: Event): void => {
     const keyboardEvent = event as KeyboardEvent;
@@ -229,6 +278,8 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
     unsubscribe();
     stopOutside?.();
     off(root, "keydown", keydownHandler);
+    off(window, "resize", reposition);
+    off(window, "scroll", reposition, true);
     editor?.destroy();
     trigger.remove();
     panel.remove();

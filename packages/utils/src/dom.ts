@@ -391,7 +391,7 @@ export const isTextTruncated = (
 };
 
 export const on = (
-  el: HTMLElement | Document | Window,
+  el: EventTarget | null | undefined,
   type: string,
   fn: EventListenerOrEventListenerObject,
   options?: boolean | AddEventListenerOptions
@@ -411,7 +411,7 @@ export const on = (
 };
 
 export const off = (
-  el: HTMLElement | Document | Window,
+  el: EventTarget | null | undefined,
   type: string,
   fn: EventListenerOrEventListenerObject,
   options?: boolean | EventListenerOptions

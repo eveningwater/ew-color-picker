@@ -1,7 +1,7 @@
 /**
  * 主题切换公共类型 / Public types of the theme switcher
  */
-import type { Translator } from "@ew-color-picker/utils";
+import type { StorageArea, Translator } from "@ew-color-picker/utils";
 
 /** 明暗基底 / Light-dark scheme */
 export type ThemeScheme = "light" | "dark";
@@ -94,6 +94,8 @@ export interface ThemeManagerOptions {
   themes?: ThemePreset[];
   /** 持久化键，默认 'ew-theme' / Storage key, defaults to 'ew-theme' */
   storageKey?: string;
+  /** 持久化区域，默认 'local'；'session' 时关闭页面即失效 / Storage area, defaults to 'local'; 'session' is cleared with the tab */
+  storageType?: StorageArea;
   /** 作用域根节点，默认 document.documentElement / Scope root, defaults to the document element */
   target?: HTMLElement | string;
   /** 额外 token 覆盖 / Extra token overrides */

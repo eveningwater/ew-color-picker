@@ -109,6 +109,44 @@ describe("theme manager", () => {
     );
   });
 
+  it("persists to sessionStorage when storageType is session", () => {
+    const storageKey = nextKey();
+    const manager = create({
+      storageKey,
+      storageType: "session",
+      mode: "light",
+      followSystem: false,
+    });
+
+    manager.setMode("dark");
+
+    expect(
+      JSON.parse(window.sessionStorage.getItem(storageKey) || "{}").mode
+    ).toBe("dark");
+    expect(window.localStorage.getItem(storageKey)).toBeNull();
+    window.sessionStorage.removeItem(storageKey);
+  });
+
+  it("keeps local and session state independent for the same key", () => {
+    const storageKey = nextKey();
+    const local = create({
+      storageKey,
+      mode: "light",
+      followSystem: false,
+    });
+    const session = create({
+      storageKey,
+      storageType: "session",
+      mode: "light",
+      followSystem: false,
+    });
+
+    local.setMode("dark");
+
+    expect(local.getState().mode).toBe("dark");
+    expect(session.getState().mode).toBe("light");
+  });
+
   it("writes preset tokens inline and clears the custom theme", () => {
     const themes: ThemePreset[] = [
       {

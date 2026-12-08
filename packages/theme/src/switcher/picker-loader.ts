@@ -14,13 +14,14 @@
  *   loadPicker: () => import('@ew-color-picker/ew-color-picker')
  * })
  */
+import { canUseDOM, isFunction } from "@ew-color-picker/utils";
 import type { ThemePickerConstructor, ThemeSwitcherOptions } from "../types";
 
 // 加载器可能返回构造函数，也可能返回模块命名空间，这里统一解包
 // A loader may resolve to a constructor or to a module namespace, so unwrap both
 const normalize = (value: any): ThemePickerConstructor | null => {
   const ctor = value?.default || value?.ewColorPicker || value;
-  return typeof ctor === "function" ? (ctor as ThemePickerConstructor) : null;
+  return isFunction(ctor) ? (ctor as ThemePickerConstructor) : null;
 };
 
 export async function loadThemePicker(
@@ -36,7 +37,7 @@ export async function loadThemePicker(
     }
   }
 
-  if (typeof window !== "undefined") {
+  if (canUseDOM()) {
     return normalize((window as any).ewColorPicker);
   }
 
