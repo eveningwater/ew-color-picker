@@ -51,6 +51,23 @@ const pickAutoTextColor = (background: string): string =>
     : AUTO_TEXT_DARK;
 
 /**
+ * 混入背景色生成渐变末端，并保证仍然达标 / Blend towards the background while staying legible
+ * 从大到小尝试混合比例，取第一个仍满足 WCAG AA 的结果；全都不达标时直接用字体色。
+ * Tries weights from large to small and returns the first one that still meets WCAG AA.
+ */
+const mixTextStop = (
+  textColor: string,
+  background: string,
+  maxWeight = 0.4
+): string => {
+  for (let step = Math.round(maxWeight * 10); step > 0; step -= 1) {
+    const mixed = mixColor(textColor, background, step / 10);
+    if (getContrastRatio(mixed, background) >= WCAG_AA_CONTRAST) return mixed;
+  }
+  return textColor;
+};
+
+/**
  * 用新的色标替换渐变，保留原有方向 / Replace the stops of a gradient, keeping its direction
  * 数组输入按默认角度拼接；字符串输入保留首个顶层逗号之前的头部（角度或 `to right` 等），
  * 头部本身是颜色时说明没有方向，按默认角度重拼。
@@ -62,10 +79,19 @@ const rebuildGradient = (gradient: GradientInput, stops: string[]): string => {
   const head = splitGradientHead(gradient);
   if (!head) return normalizeGradient(stops);
   const direction = head.slice(head.indexOf("(") + 1).trim();
-  return parseColor(direction)
-    ? normalizeGradient(stops)
-    : `${head}, ${stops.join(", ")})`;
+  // 只有真正的方向（角度 / `to …` / `in …`）才保留头部；
+  // 头部是 `#e5e6eb 0%` 这类带位置的色标时说明没有方向，必须整段重拼，
+  // 否则低对比度的首色会被原样留下
+  // Keep the head only when it really is a direction; a stop with a position
+  // (`#e5e6eb 0%`) means there is none, so the whole gradient must be rebuilt
+  return isGradientDirection(direction)
+    ? `${head}, ${stops.join(", ")})`
+    : normalizeGradient(stops);
 };
+
+/** 判断渐变头部是否为方向描述 / Whether the gradient head describes a direction */
+const isGradientDirection = (value: string): boolean =>
+  /^(?:-?(?:\d+\.?\d*|\.\d+)(?:deg|grad|rad|turn)\b|to\s+\w|in\s+\w)/i.test(value);
 
 /** 取渐变函数首个顶层逗号之前的内容 / Slice a gradient up to its first top-level comma */
 const splitGradientHead = (gradient: string): string | null => {
@@ -157,7 +183,7 @@ export function deriveTokens(custom: CustomTheme): DerivedTheme {
       text = pickAutoTextColor(background);
       textGradient = rebuildGradient(textGradientSource, [
         text,
-        mixColor(text, background, 0.4),
+        mixTextStop(text, background),
       ]);
       warnings.push(
         `[theme] 字体渐变首色 ${candidate} 与背景 ${background} 的对比度为 ${ratio.toFixed(
