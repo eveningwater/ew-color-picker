@@ -29,6 +29,9 @@ import {
   onClickOutside,
   createConsoleLogger,
   createTranslator,
+  gradientStartColor,
+  parseColor,
+  rgbaToHex,
   type Translator,
 } from "@ew-color-picker/utils";
 import ewColorPickerMergeOptions from "./mergeOptions";
@@ -525,11 +528,24 @@ export default class ewColorPicker extends EventEmitter {
     if (!panelContainer) return;
 
     // 只有在面板真正需要显示时才设置默认颜色
-    // 当前没有颜色时优先使用配置的 defaultColor，未配置才回退到红色
+    // 当前没有颜色时优先使用配置的 defaultColor，其次渐变首色，最后才回退到红色
+    // 用渐变首色兜底是为了避免纯渐变场景被写成红色：既不会让徽标按红色计算，
+    // 也不会在还原「之前」时把用户渐变的首个色标改成红色
+    // Fall back to the gradient's first stop before the red default: otherwise a pure
+    // gradient would report red and be rewritten to red when restoring the snapshot
     const { pickerAnimationTime, togglePicker, defaultColor } = this.options || {};
     const prefix = this.options?.prefix || DEFAULT_PREFIX;
     if (!this.currentColor) {
-      const fallbackColor = defaultColor || "#ff0000";
+      const gradientPlugin = this.plugins.ewColorPickerGradient;
+      const gradientCss = isFunction(gradientPlugin?.getGradient)
+        ? gradientPlugin.getGradient()
+        : "";
+      const gradientStart = gradientStartColor(gradientCss);
+      const gradientStartRgba = gradientStart ? parseColor(gradientStart) : null;
+      const fallbackColor =
+        defaultColor ||
+        (gradientStartRgba ? rgbaToHex(gradientStartRgba) : "") ||
+        "#ff0000";
       this.currentColor = fallbackColor;
       let rgbaColor = colorToRgba(fallbackColor);
       if (!rgbaColor) {

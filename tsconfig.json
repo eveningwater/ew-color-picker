@@ -5,16 +5,7 @@
     "outDir": "dist",
     "moduleResolution": "node",
     "paths": {
-      "@ew-color-picker/*": ["packages/*/src"],
-      // ew-responsive-store 的框架适配器只通过 exports 子路径暴露，
-      // 而当前 moduleResolution=node 不读 exports，这里显式指向声明文件避免源码报红
-      // The store exposes framework adapters only via exports sub paths, which
-      // moduleResolution=node ignores; point at the declarations so sources resolve
-      "ew-responsive-store/solid": ["node_modules/ew-responsive-store/dist/export/solid.d.ts"],
-      "ew-responsive-store/react": ["node_modules/ew-responsive-store/dist/export/react.d.ts"],
-      "ew-responsive-store/vue": ["node_modules/ew-responsive-store/dist/export/vue.d.ts"],
-      "ew-responsive-store/preact": ["node_modules/ew-responsive-store/dist/export/preact.d.ts"],
-      "ew-responsive-store/angular": ["node_modules/ew-responsive-store/dist/export/angular.d.ts"]
+      "@ew-color-picker/*": ["packages/*/src"]
     },
     "target": "es5",
     "module": "es2015",
