@@ -14,6 +14,53 @@ import type {
   VanillaStoreOptions,
 } from "ew-responsive-store";
 
+/**
+ * 透传 `ew-responsive-store` 的完整 API / Full `ew-responsive-store` API re-export
+ *
+ * 下游需要管理器注册表、一次性读取或自定义适配器等能力时，直接从 utils 取，
+ * 不必再单独安装一份 `ew-responsive-store`，也避免出现两个版本的存储注册表。
+ * Downstream code can reach the manager registry, one-off helpers and custom adapters
+ * straight from utils, so it never installs a second copy (which would split the registry).
+ * 框架适配器（`ew-responsive-store/react` 等）不在透传范围内，避免 utils 引入框架依赖。
+ * Framework adapters (`ew-responsive-store/react` and friends) are intentionally not
+ * re-exported, so utils stays framework-free.
+ */
+export {
+  GlobalStorageManager,
+  StorageManager,
+  StoreType,
+  clearManagedStorage,
+  clearStorageManagerRegistry,
+  getRegisteredManagers,
+  getStorageManager,
+  globalStorage,
+  isStorageEnabled,
+  isValidJSON,
+  parseStr,
+  releaseStorageManager,
+  retainStorageManager,
+  useStorage,
+} from "ew-responsive-store";
+
+export type {
+  AngularStorageReturn,
+  AngularStoreOptions,
+  BaseStoreOptions,
+  IStorageManager,
+  ParseMode,
+  PreactStoreOptions,
+  ReactStoreOptions,
+  SolidStoreOptions,
+  StorageActions,
+  StorageErrorContext,
+  StorageErrorOperation,
+  StorageReturn,
+  StorageUpdater,
+  SvelteStoreOptions,
+  VanillaStoreOptions,
+  VueStoreOptions,
+} from "ew-responsive-store";
+
 /** 存储区域 / Storage area */
 export type StorageArea = "local" | "session";
 

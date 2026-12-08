@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   createStorage,
+  getStorageManager,
+  globalStorage,
   readStorage,
+  StoreType,
+  useStorage,
   writeStorage,
 } from "../src/storage";
 
@@ -84,5 +88,24 @@ describe("storage helpers", () => {
     expect(JSON.parse(window.localStorage.getItem(name) || "null")).toEqual({
       mode: "dark",
     });
+  });
+});
+
+describe("ew-responsive-store passthrough", () => {
+  it("re-exports the store API", () => {
+    expect(typeof useStorage).toBe("function");
+    expect(typeof getStorageManager).toBe("function");
+    expect(typeof globalStorage.getStorage).toBe("function");
+    expect(typeof StoreType).toBe("object");
+  });
+
+  it("shares the manager registry with createStorage", () => {
+    const name = key("registry");
+    useStorage<string[]>(name, []).setValue(["#4096ef"]);
+
+    expect(readStorage<string[]>(name, [])).toEqual(["#4096ef"]);
+    expect(getStorageManager<string[]>(name, []).getValue()).toEqual([
+      "#4096ef",
+    ]);
   });
 });
