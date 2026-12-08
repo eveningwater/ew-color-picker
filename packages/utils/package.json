@@ -29,16 +29,21 @@
       "types": "./dist/packages/utils/src/adapters/preact.d.ts",
       "import": "./dist/preact.esm.mjs"
     },
-    "./svelte": {
-      "types": "./dist/packages/utils/src/adapters/svelte.d.ts",
-      "import": "./dist/svelte.esm.mjs"
-    },
     "./angular": {
       "types": "./dist/packages/utils/src/adapters/angular.d.ts",
       "import": "./dist/angular.esm.mjs"
     }
   },
   "sideEffects": false,
+  "typesVersions": {
+    "*": {
+      "solid": ["dist/packages/utils/src/adapters/solid.d.ts"],
+      "react": ["dist/packages/utils/src/adapters/react.d.ts"],
+      "vue": ["dist/packages/utils/src/adapters/vue.d.ts"],
+      "preact": ["dist/packages/utils/src/adapters/preact.d.ts"],
+      "angular": ["dist/packages/utils/src/adapters/angular.d.ts"]
+    }
+  },
   "files": [
     "dist"
   ],
@@ -92,9 +97,6 @@
       "optional": true
     },
     "preact": {
-      "optional": true
-    },
-    "svelte": {
       "optional": true
     },
     "@angular/core": {

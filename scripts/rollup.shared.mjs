@@ -89,12 +89,6 @@ export const PACKAGES = {
         external: [`${EW_RESPONSIVE_STORE}/preact`, 'preact'],
       },
       {
-        distName: 'svelte',
-        input: 'packages/utils/src/adapters/svelte.ts',
-        esmOnly: true,
-        external: [`${EW_RESPONSIVE_STORE}/svelte`, 'svelte'],
-      },
-      {
         distName: 'angular',
         input: 'packages/utils/src/adapters/angular.ts',
         esmOnly: true,
