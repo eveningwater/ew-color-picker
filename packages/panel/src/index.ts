@@ -267,7 +267,35 @@ export default class ewColorPickerPanelPlugin {
     ];
     if (changedKeys.some((key) => structuralKeys.includes(key))) {
       this.run();
+      return;
     }
+    // 语言或文案热更新时不用重建面板，只刷新复用节点的文字
+    // Locale/messages updates only refresh the existing nodes, no rebuild
+    if (changedKeys.some((key) => key === "locale" || key === "messages")) {
+      this.refreshCompareLabels();
+    }
+  }
+
+  // 刷新对比行的文案与 aria 属性 / Refresh compare row text and aria attributes
+  private refreshCompareLabels() {
+    const entries: Array<["before" | "after", HTMLElement | null]> = [
+      ["before", this.beforeSwatch],
+      ["after", this.afterSwatch],
+    ];
+    for (const [kind, swatch] of entries) {
+      const item = swatch?.parentElement;
+      if (!item) continue;
+      const label = this.t(
+        kind === "before" ? "panel.compareBefore" : "panel.compareAfter"
+      );
+      const text = $(`.${this.prefix}color-picker-compare-label`, item);
+      if (text) setContent(text, label);
+      if (kind === "before") {
+        setAttr(item, { title: this.t("panel.compareRestore"), "aria-label": label });
+      }
+    }
+    // 徽标文案依赖比值，交给同步逻辑重算 / Badge text depends on the ratio
+    this.syncCompareRow();
   }
 
   run() {
@@ -888,7 +916,13 @@ export default class ewColorPickerPanelPlugin {
 
   // 供 core.syncAllPlugins 调用：无初始颜色时打开面板后补上色相背景与光标位置
   syncColor(color: string) {
-    if (!this.panel || !color) return;
+    if (!this.panel) return;
+    // core 在 updateOptions 里只发 syncColor、不发 change，这里同步一次对比行，
+    // 否则「现在」色块与徽标会停留在旧颜色上；清空颜色时也要刷新
+    // core only syncs on updateOptions, so refresh the compare row here as well,
+    // including the empty-color case
+    this.syncCompareRow();
+    if (!color) return;
     const hsva = colorRgbaToHsva(color);
     if (isNaN(hsva.h)) return;
     this.updateHueBg(hsva.h);

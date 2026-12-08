@@ -36,6 +36,22 @@ const gotoFixture = async (page: Page, width = 1024, height = 900) => {
   )
 }
 
+// 面板与对比行必须完整落在视口内：只查横向坐标会漏掉底部越界
+// The panel and its row must sit fully inside the viewport; horizontal checks alone miss vertical overflow
+const expectInsideViewport = async (
+  page: Page,
+  selector: string,
+  viewport: { width: number; height: number }
+) => {
+  const box = await page.locator(selector).boundingBox()
+  expect(box).not.toBeNull()
+  const rect = box as { x: number; y: number; width: number; height: number }
+  expect(rect.x).toBeGreaterThanOrEqual(0)
+  expect(rect.y).toBeGreaterThanOrEqual(0)
+  expect(rect.x + rect.width).toBeLessThanOrEqual(viewport.width + 1)
+  expect(rect.y + rect.height).toBeLessThanOrEqual(viewport.height + 1)
+}
+
 const updateOptions = async (page: Page, options: Record<string, unknown>) => {
   await page.evaluate((next) => {
     ;(window as unknown as PickerWindow).__picker.updateOptions(next)
@@ -302,6 +318,10 @@ test('切换档位重建面板后对比行不重复且仍可还原', async ({ pa
   await expect(page.locator(BEFORE)).toHaveCount(1)
   await expect(page.locator(BADGE)).toHaveCount(1)
 
+  // 常规视口下同样要完整落在视口内 / Same full-rect check on a normal viewport
+  await expectInsideViewport(page, PANEL, { width: 1024, height: 900 })
+  await expectInsideViewport(page, ROW, { width: 1024, height: 900 })
+
   await page.locator(BEFORE).click()
   await page.waitForTimeout(150)
   expect(await getColor(page)).toBe('#ff0000')
@@ -325,14 +345,14 @@ test('渐变模式下徽标按渐变首色计算', async ({ page }) => {
   )
   expect(gradient).toContain('linear-gradient')
 
-  // 纯渐变没有纯色，面板未打开时就应按渐变首色 #ff0000 算好徽标
+  // 纯渐变没有纯色，应按渐变首色 #00ff00 算好徽标（不是红色兜底）
   const badge = page.locator(`${gradientPicker} .ew-color-picker-contrast-badge`)
-  await expect(badge).toHaveText('4.00:1 · 未达 AA')
+  await expect(badge).toHaveText('1.37:1 · 未达 AA')
   await expect(badge).toHaveClass(/is-fail/)
   // 面板关闭时容器整体隐藏，这里只校验已算好的文案与色块，不校验可见性
   await expect(
     page.locator(`${gradientPicker} .ew-color-picker-compare-after .ew-color-picker-compare-swatch`)
-  ).toHaveCSS('background-color', 'rgb(255, 0, 0)')
+  ).toHaveCSS('background-color', 'rgb(0, 255, 0)')
 
   await page.locator(`${gradientPicker} .ew-color-picker-box`).click()
   await expect(
@@ -353,28 +373,29 @@ test('渐变模式下「之前」只回滚纯色，不影响渐变', async ({ pa
     page.locator(`${gradientPicker} .ew-color-picker-panel-container`)
   ).toBeVisible()
 
-  // 快照取的是渐变首色
+  // 快照取的是渐变首色，而不是开窗时的红色兜底
   expect(
     await page
       .locator(`${gradientPicker} .ew-color-picker-compare-before .ew-color-picker-compare-swatch`)
       .evaluate((el) => getComputedStyle(el).backgroundColor)
-  ).toBe('rgb(255, 0, 0)')
+  ).toBe('rgb(0, 255, 0)')
 
   await page.evaluate(() => {
-    ;(window as unknown as PickerWindow).__gradientPicker?.setColor('#00ff00')
+    ;(window as unknown as PickerWindow).__gradientPicker?.setColor('#0000ff')
   })
   await page.locator(`${gradientPicker} .ew-color-picker-compare-before`).click()
   await page.waitForTimeout(150)
 
   expect(
     await page.evaluate(() => (window as unknown as PickerWindow).__gradientPicker?.getColor())
-  ).toBe('#ff0000')
+  ).toBe('#00ff00')
 
-  // 还原只写回纯色，渐变仍由渐变插件持有
+  // 还原只写回纯色，且不会把渐变首色改坏
   const gradient = await page.evaluate(() =>
     (window as unknown as PickerWindow).__gradientPicker?.plugins.ewColorPickerGradient.getGradient()
   )
   expect(gradient).toContain('gradient')
+  expect(gradient).toContain('#00ff00')
 })
 
 test('深色主题下对比行与徽标跟随主题 token', async ({ page }) => {
@@ -425,14 +446,8 @@ test('360px 窄视口下 mini 面板不产生横向滚动', async ({ page }) => 
   }))
   expect(overflow.doc).toBeLessThanOrEqual(overflow.viewport)
 
-  const panelBox = await page.locator(PANEL).boundingBox()
-  const rowBox = await page.locator(ROW).boundingBox()
-  expect(panelBox).not.toBeNull()
-  expect(rowBox).not.toBeNull()
-  expect((rowBox as { x: number; width: number }).x).toBeGreaterThanOrEqual(0)
-  expect(
-    (rowBox as { x: number }).x + (rowBox as { width: number }).width
-  ).toBeLessThanOrEqual(
-    (panelBox as { x: number }).x + (panelBox as { width: number }).width + 1
-  )
+  // 四边都要在视口内：面板底部越界时不会产生横向滚动，前面那条断言查不出来
+  // All four edges must stay inside; vertical overflow never shows up as horizontal scrolling
+  await expectInsideViewport(page, PANEL, { width: 360, height: 720 })
+  await expectInsideViewport(page, ROW, { width: 360, height: 720 })
 })

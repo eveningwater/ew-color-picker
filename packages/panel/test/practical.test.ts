@@ -865,15 +865,79 @@ describe('Panel Plugin 实用功能测试', () => {
       expect(beforeSwatch.style.backgroundColor).toBe('#00ff00');
     });
 
-    it('disabled 时点击「之前」不还原', () => {
+    it('syncColor 刷新「现在」色块与徽标', () => {
       mockCore.options.compare = true;
-      mockCore.options.disabled = true;
+      mockCore.options.contrastWith = '#ffffff';
+      plugin = new PanelPlugin(mockCore);
+
+      // core 在 updateOptions 里只调 syncColor，不发 change
+      // core only calls syncColor on updateOptions, no change event
+      mockCore.getColor.mockReturnValue('#0000ff');
+      plugin.syncColor('#0000ff');
+
+      const afterSwatch = container.querySelector(
+        '.ew-color-picker-compare-after .ew-color-picker-compare-swatch'
+      ) as HTMLElement;
+      expect(afterSwatch.style.backgroundColor).toBe('#0000ff');
+      expect(
+        (container.querySelector('.ew-color-picker-contrast-badge') as HTMLElement)
+          .textContent
+      ).toContain('8.59');
+    });
+
+    it('locale 热更新刷新对比行文案', () => {
+      mockCore.options.compare = true;
+      mockCore.t = vi.fn((key: string) =>
+        key === 'panel.compareBefore'
+          ? 'Before'
+          : key === 'panel.compareAfter'
+          ? 'After'
+          : 'Restore'
+      );
+      plugin = new PanelPlugin(mockCore);
+      const labels = () =>
+        Array.from(
+          container.querySelectorAll('.ew-color-picker-compare-label')
+        ).map((node) => node.textContent);
+      expect(labels()).toEqual(['Before', 'After']);
+
+      mockCore.t = vi.fn((key: string) =>
+        key === 'panel.compareBefore'
+          ? '之前'
+          : key === 'panel.compareAfter'
+          ? '现在'
+          : '恢复'
+      );
+      plugin.updateOptions(['locale']);
+
+      expect(labels()).toEqual(['之前', '现在']);
+      expect(
+        (container.querySelector('.ew-color-picker-compare-before') as HTMLElement).getAttribute(
+          'aria-label'
+        )
+      ).toBe('之前');
+    });
+
+    it('disabled 时点击「之前」不还原', () => {
+      const handlers: Record<string, (arg: unknown) => void> = {};
+      mockCore.options.compare = true;
+      mockCore.on = vi.fn((event: string, handler: (arg: unknown) => void) => {
+        handlers[event] = handler;
+      });
       mockCore.commitColor = vi.fn();
 
       plugin = new PanelPlugin(mockCore);
+      // 先建立有效快照，否则空快照短路也会让断言通过，测不到 disabled 守卫
+      // Build a real snapshot first, otherwise the empty-snapshot guard alone passes the assertion
+      handlers.toggle?.(true);
+      mockCore.options.disabled = true;
+      // 面板的 options 是快照，需要走一次热更新才会同步 disabled
+      // Panel keeps a copy of options, so a hot update has to sync disabled
+      plugin.updateOptions(['disabled']);
       (container.querySelector('.ew-color-picker-compare-before') as HTMLElement).click();
 
       expect(mockCore.setColor).not.toHaveBeenCalled();
+      expect(mockCore.commitColor).not.toHaveBeenCalled();
     });
 
     it('AA / AAA 边界按阈值判定', () => {

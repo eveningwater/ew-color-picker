@@ -102,6 +102,10 @@ new ewColorPicker({ el: '#app' })
 Both options add a row above the panel's bottom action row, rendered by the Panel plugin, and are off by default.
 
 ```ts
+import "ew-color-picker/dist/index.css"
+import "ew-color-picker/dist/input-number.css"
+import ewColorPicker from "ew-color-picker"
+
 new ewColorPicker({
   el: '#app',
   compare: true,          // before / after swatches, click "before" to restore
@@ -110,7 +114,8 @@ new ewColorPicker({
 ```
 
 - `compare`: the current color is snapshotted whenever the panel opens; clicking "before" restores it and emits one `changeComplete`. In `mini` the labels are dropped and only the swatches remain.
-- `contrastWith`: the badge shows a ratio and level such as `4.52:1 · AA`. `AAA` (≥ 7:1) and `AA` (≥ 4.5:1) render as passing, anything below AA renders as a warning. Gradients use the current solid value (the first stop), and the badge hides itself when a color cannot be parsed.
+- `contrastWith`: the badge shows a ratio and level such as `4.52:1 · AA`. `AAA` (≥ 7:1) and `AA` (≥ 4.5:1) render as passing, anything below AA renders as a warning. The ratio is computed from the current solid color — while editing a gradient that is the selected stop, and only a pure gradient with no solid value falls back to the first stop. The badge hides itself when a color cannot be parsed.
+- Translucent colors are composited over the reference background first, so `rgba(0,0,0,0)` on black reports `1.00:1` instead of the `21:1` you get by treating it as opaque black.
 - Both options support `updateOptions()` hot updates; turning them off removes the row immediately.
 
 ### predefineColor

@@ -1315,16 +1315,19 @@ button.#{$prefix}color-picker-compare-item:focus-visible {
   box-sizing: border-box;
   font-size: var(--default-input-font-size);
   line-height: 1;
+  // 文字用正文色：语义色（#52c41a / #f56c6c）在白底上只有 2.3~2.9:1，
+  // 一个「对比度」功能自己的文字不达标说不过去；语义交给边框
+  // Use the body text token: the semantic colors only reach 2.3~2.9:1 on white,
+  // which would be ironic for a contrast feature; the border keeps the semantics
+  color: var(--ewcp-color-text, #303133);
   border: 1px solid transparent;
   border-radius: 10px;
   white-space: nowrap;
 }
 .#{$prefix}color-picker-contrast-badge.is-pass {
-  color: var(--ewcp-color-success, #52c41a);
   border-color: var(--ewcp-color-success, #52c41a);
 }
 .#{$prefix}color-picker-contrast-badge.is-fail {
-  color: var(--ewcp-color-danger, #f56c6c);
   border-color: var(--ewcp-color-danger, #f56c6c);
 }
 // mini 档位只留色块，避免两行文字挤爆 180px 面板
