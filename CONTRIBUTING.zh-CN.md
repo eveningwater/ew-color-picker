@@ -193,9 +193,9 @@ pnpm docs:build
 
 1. 所有改动合入 `master`，确认 `Test & Build` 通过。
 2. 执行 `pnpm bump` 更新工作区版本号。
-3. 提交版本号变更。
-4. 创建并推送与根 `package.json` 版本一致的 tag：`vX.Y.Z`。
-5. `Publish` workflow 会校验 tag、运行测试与构建，并发布尚未发布的包到 npm。
+3. 执行 `pnpm release:check`（依赖校验、单元测试、构建、e2e 冒烟、产物与版本一致性），全部通过后再打 tag。
+4. 提交版本号变更。
+5. 创建并推送与根 `package.json` 版本一致的 tag：`vX.Y.Z`。`Publish` workflow 会再次运行测试、构建与 e2e 门禁，并发布尚未发布的包到 npm。
 
 ## 许可证
 

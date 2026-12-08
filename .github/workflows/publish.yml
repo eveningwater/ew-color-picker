@@ -67,6 +67,12 @@ jobs:
       - name: Build packages
         run: pnpm build
 
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run e2e and release smoke tests
+        run: pnpm test:e2e
+
       - name: Publish unpublished packages
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

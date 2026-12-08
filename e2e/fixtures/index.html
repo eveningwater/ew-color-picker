@@ -50,11 +50,24 @@
         left: 700px;
         bottom: 40px;
       }
+/* 主题面板贴边挂载：验证浮层自动翻转并夹进视口 */
+      #theme-panel-edge-left {
+        position: fixed;
+        left: 0;
+        top: 200px;
+      }
+      #theme-panel-edge-right {
+        position: fixed;
+        right: 0;
+        top: 200px;
+      }
 </style>
   </head>
   <body>
     <div id="picker-host"></div>
     <div id="select-host"></div>
+    <div id="theme-panel-edge-left"></div>
+    <div id="theme-panel-edge-right"></div>
 
     <div id="extras">
       <div id="switch-basic"></div>
@@ -184,6 +197,28 @@
         modes: ['light', 'custom'],
         followSystem: false,
         loadPicker: () => import('/packages/ew-color-picker/dist/index.esm.mjs'),
+      })
+
+      // 贴边挂载的主题面板：用于回归「浮层被容器裁切」的问题
+      // Edge-mounted theme panels: regressions for popovers clipped by their container
+      createThemeSwitcher({
+        el: '#theme-panel-edge-left',
+        variant: 'panel',
+        target: '#theme-panel-edge-left',
+        modes: ['light'],
+        showReset: false,
+        storageKey: 'ew-theme-edge-left-e2e',
+        followSystem: false,
+      })
+
+      createThemeSwitcher({
+        el: '#theme-panel-edge-right',
+        variant: 'panel',
+        target: '#theme-panel-edge-right',
+        modes: ['light'],
+        showReset: false,
+        storageKey: 'ew-theme-edge-right-e2e',
+        followSystem: false,
       })
 
       // Tooltip：左下 light 与上方 light，用于校验箭头边框与浮层边框一致

@@ -193,9 +193,9 @@ Please do not paste credentials, tokens or private data into issues.
 
 1. Merge all changes to `master` and confirm `Test & Build` is green.
 2. Run `pnpm bump` to update versions across the workspace.
-3. Commit the version bump.
-4. Create and push a tag `vX.Y.Z` that matches the root `package.json` version.
-5. The `Publish` workflow validates the tag, runs tests and builds, then publishes unpublished packages to npm.
+3. Run `pnpm release:check` (install, unit tests, build, e2e smoke, artifacts and version consistency) before tagging.
+4. Commit the version bump.
+5. Create and push a tag `vX.Y.Z` that matches the root `package.json` version. The `Publish` workflow re-runs tests, the build and the e2e gate, then publishes unpublished packages to npm.
 
 ## License
 

@@ -53,7 +53,8 @@
     "test:coverage": "node scripts/test.js --coverage",
     "test:ui": "vitest --ui",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "release:check": "node scripts/release-check.mjs"
   },
   "main": "packages/ew-color-picker/dist/index.min.js",
   "module": "packages/ew-color-picker/dist/index.esm.js",
