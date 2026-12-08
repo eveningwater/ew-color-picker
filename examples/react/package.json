@@ -11,12 +11,12 @@
   "dependencies": {
     "@ew-color-picker/ew-color-picker": "workspace:^",
     "@ew-color-picker/style": "workspace:^",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.4",
     "sass": "^1.83.0",
     "typescript": "^5.4.5",
