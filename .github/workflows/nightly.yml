@@ -41,6 +41,8 @@ jobs:
   publish:
     name: Publish nightly to npm
     needs: test
+    # 只允许默认分支使用发布凭证，避免手动触发任意分支
+    if: ${{ github.ref == 'refs/heads/master' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -73,6 +75,12 @@ jobs:
 
       - name: Build packages
         run: pnpm build
+
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run e2e and release smoke tests
+        run: pnpm test:e2e
 
       - name: Publish packages to nightly tag
         env:

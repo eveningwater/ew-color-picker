@@ -32,7 +32,11 @@ jobs:
         uses: preactjs/compressed-size-action@v2
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
+          # 固定到事件记录的基线提交，避免对比期间 master 前进导致漂移
+          base-ref: ${{ github.event.pull_request.base.sha }}
           build-script: build:all
+          # 两次构建之间清掉 dist，避免 head 产物残留影响 base 统计
+          clean-script: clean:dist
           pattern: 'packages/*/dist/*.{js,mjs,css}'
           exclude: '**/*.map'
           # fork PR 无法直接评论时，报告会打印在日志里

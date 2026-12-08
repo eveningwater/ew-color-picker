@@ -218,8 +218,8 @@ The repository needs the `NPM_TOKEN` secret (required) and the `GITEE_TOKEN` sec
 2. Update the changelog and the blog post for the version.
 3. Run `node scripts/bump-version.js X.Y.Z` to update versions across the workspace (stable releases also update the version strings in both READMEs).
 4. Run `pnpm release:check` (install, unit tests, build, e2e smoke, artifacts and version consistency) before continuing.
-5. Commit the version bump and push it to `master`.
-6. Push the tag `vX.Y.Z` that matches the root `package.json` version, then create a GitHub Release from that tag using the changelog as the body.
+5. Commit the version bump, changelog and new blog posts on a release branch, open a pull request against `master` (title `chore(release): X.Y.Z`), and tag after it merges.
+6. Push the tag `vX.Y.Z` that matches the root `package.json` version, then publish a GitHub Release from that tag using the changelog as the body.
 7. The `Publish` workflow is triggered by the Release: it verifies the tag is on `master` and matches the version, injects the tag version and commit into the package manifests, runs tests, build and the e2e gate, then publishes unpublished packages with npm provenance. Stable releases afterwards deploy the docs and sync Gitee.
 
 ### Pre-release channel
@@ -227,14 +227,19 @@ The repository needs the `NPM_TOKEN` secret (required) and the `GITEE_TOKEN` sec
 Tags with a hyphen are published to the `next` dist-tag and skip the docs deploy, so a release can be validated before it becomes `latest`:
 
 ```bash
+git checkout -b release/2.0.30-beta.1
 node scripts/bump-version.js 2.0.30-beta.1
 pnpm release:check
-git commit -am "chore(release): 2.0.30-beta.1"
-git push
+git add package.json packages README.md README.zh-CN.md docs/content
+git commit -m "chore(release): 2.0.30-beta.1"
+git push -u origin release/2.0.30-beta.1
+# after the pull request is merged
+git checkout master && git pull
 git tag v2.0.30-beta.1 && git push origin v2.0.30-beta.1
+gh release create v2.0.30-beta.1 --prerelease --title "v2.0.30-beta.1"
 ```
 
-After pushing the tag, create a Release and tick “Set as a pre-release” (a hyphen in the tag is detected as well).
+Tick “Set as a pre-release” when publishing the Release (a hyphen in the tag is detected as well). A prerelease only mirrors its tag to Gitee; it skips the docs deploy and leaves `master` untouched.
 
 Install and validate it:
 
@@ -246,11 +251,16 @@ npm view @ew-color-picker/theme dist-tags
 When the beta looks good, bump to the stable version, push the stable tag and create another Release; that publishes to `latest` and deploys the docs:
 
 ```bash
+git checkout -b release/2.0.30
 node scripts/bump-version.js 2.0.30
 pnpm release:check
-git commit -am "chore(release): 2.0.30"
-git push
+git add package.json packages README.md README.zh-CN.md docs/content
+git commit -m "chore(release): 2.0.30"
+git push -u origin release/2.0.30
+# after the pull request is merged
+git checkout master && git pull
 git tag v2.0.30 && git push origin v2.0.30
+gh release create v2.0.30 --title "v2.0.30" --notes-file <notes.md>
 ```
 
 Prerelease bumps do not touch `README.md` / `README.zh-CN.md`; those always advertise the latest stable version.

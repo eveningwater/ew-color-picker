@@ -218,8 +218,8 @@ pnpm docs:build
 2. 更新更新日志与对应版本的博客文章。
 3. 执行 `node scripts/bump-version.js X.Y.Z` 更新工作区版本号（正式版会同时更新两份 README 的版本串）。
 4. 执行 `pnpm release:check`（依赖校验、单元测试、构建、e2e 冒烟、产物与版本一致性），全部通过后再继续。
-5. 提交版本号变更并推送到 `master`。
-6. 推送与根 `package.json` 版本一致的 tag `vX.Y.Z`，然后用该 tag 创建 GitHub Release（正文使用更新日志）。
+5. 在发布分支提交版本号、更新日志与新增的博客文章，向 `master` 提 PR（标题 `chore(release): X.Y.Z`），合并后再打 tag。
+6. 推送与根 `package.json` 版本一致的 tag `vX.Y.Z`，然后用该 tag 发布 GitHub Release（正文使用更新日志）。
 7. `Publish` workflow 由 Release 创建触发：校验 tag 在 `master` 上且与版本一致，把 tag 版本与提交注入包清单，运行单测、构建与 e2e 门禁，带 npm provenance 发布尚未发布的包；正式版随后部署文档并同步 Gitee。
 
 ### 预发布通道
@@ -227,14 +227,19 @@ pnpm docs:build
 带连字符的 tag 会发布到 `next` dist-tag，并跳过文档部署，因此可以先在小范围验证，再升级为 `latest`：
 
 ```bash
+git checkout -b release/2.0.30-beta.1
 node scripts/bump-version.js 2.0.30-beta.1
 pnpm release:check
-git commit -am "chore(release): 2.0.30-beta.1"
-git push
+git add package.json packages README.md README.zh-CN.md docs/content
+git commit -m "chore(release): 2.0.30-beta.1"
+git push -u origin release/2.0.30-beta.1
+# 合并 PR 后
+git checkout master && git pull
 git tag v2.0.30-beta.1 && git push origin v2.0.30-beta.1
+gh release create v2.0.30-beta.1 --prerelease --title "v2.0.30-beta.1"
 ```
 
-推送 tag 后创建 Release，并勾选 “Set as a pre-release”（tag 含 `-` 也会自动识别）。
+发布 Release 时勾选 “Set as a pre-release”（tag 含 `-` 也会自动识别）。预发布只把 tag 同步到 Gitee，不部署文档，`master` 保持不变。
 
 安装并验证：
 
@@ -246,11 +251,16 @@ npm view @ew-color-picker/theme dist-tags
 确认无误后，改为正式版本并推送正式 tag，再同样创建 Release；此时发布到 `latest` 并部署文档：
 
 ```bash
+git checkout -b release/2.0.30
 node scripts/bump-version.js 2.0.30
 pnpm release:check
-git commit -am "chore(release): 2.0.30"
-git push
+git add package.json packages README.md README.zh-CN.md docs/content
+git commit -m "chore(release): 2.0.30"
+git push -u origin release/2.0.30
+# 合并 PR 后
+git checkout master && git pull
 git tag v2.0.30 && git push origin v2.0.30
+gh release create v2.0.30 --title "v2.0.30" --notes-file <notes.md>
 ```
 
 预发布升级不会改动 `README.md` / `README.zh-CN.md`，它们始终展示最新稳定版。

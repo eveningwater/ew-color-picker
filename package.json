@@ -38,6 +38,7 @@
     "example": "node scripts/dev-server.js",
     "bump": "node scripts/bump-version.js",
     "clean": "pnpm -r clean",
+    "clean:dist": "node -e \"const fs=require('fs');for(const d of fs.readdirSync('packages'))fs.rmSync('packages/'+d+'/dist',{recursive:true,force:true})\"",
     "build:docs": "node scripts/build-docs.js && cd docs && DOCS_BASE=/ew-color-picker/ pnpm build",
     "build:docs:mirror": "pnpm run build:all && node scripts/build-docs.js && cd docs && DOCS_BASE=/ pnpm build",
     "docs:dev": "cd docs && pnpm dev",

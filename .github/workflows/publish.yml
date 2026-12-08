@@ -32,7 +32,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name }}
+          # 用事件 SHA，保证检出提交、gitHead 与校验对象是同一个 commit
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Ensure tag is on master
@@ -75,7 +76,9 @@ jobs:
 
       # 与 Element Plus 的 update-version 等价：发布时把 tag 版本与提交写入包清单，不提交
       - name: Inject release version and gitHead
-        run: node scripts/bump-version.js "${TAG_NAME#v}" --no-readme --git-head "$GITHUB_SHA"
+        run: |
+          set -euo pipefail
+          node scripts/bump-version.js "${TAG_NAME#v}" --no-readme --git-head "$GITHUB_SHA"
 
       - name: Run tests
         run: pnpm test:run
@@ -129,13 +132,15 @@ jobs:
     steps:
       - name: Check token
         if: env.GITEE_TOKEN == ''
-        run: echo "::notice::GITEE_TOKEN 未配置，跳过 Gitee 同步；配置后会自动同步 master 与 tag。"
+        run: |
+          set -euo pipefail
+          echo "::notice::GITEE_TOKEN 未配置，跳过 Gitee 同步；配置后会自动同步 master 与 tag。"
 
       - name: Checkout
         if: env.GITEE_TOKEN != ''
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
