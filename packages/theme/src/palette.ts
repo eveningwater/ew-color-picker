@@ -15,6 +15,7 @@ import {
   parseColor,
   rgbaToHex,
 } from "@ew-color-picker/utils";
+import type { GradientInput } from "@ew-color-picker/utils";
 import {
   ACCENT_IMAGE_TOKEN,
   BACKGROUND_IMAGE_TOKEN,
@@ -48,6 +49,35 @@ const pickAutoTextColor = (background: string): string =>
   getContrastRatio(AUTO_TEXT_DARK, background)
     ? AUTO_TEXT_LIGHT
     : AUTO_TEXT_DARK;
+
+/**
+ * 用新的色标替换渐变，保留原有方向 / Replace the stops of a gradient, keeping its direction
+ * 数组输入按默认角度拼接；字符串输入保留首个顶层逗号之前的头部（角度或 `to right` 等），
+ * 头部本身是颜色时说明没有方向，按默认角度重拼。
+ * Arrays are joined with the default angle; strings keep the head before the first top-level
+ * comma (an angle or `to right`), and fall back to the default angle when that head is a color.
+ */
+const rebuildGradient = (gradient: GradientInput, stops: string[]): string => {
+  if (Array.isArray(gradient)) return normalizeGradient(stops);
+  const head = splitGradientHead(gradient);
+  if (!head) return normalizeGradient(stops);
+  const direction = head.slice(head.indexOf("(") + 1).trim();
+  return parseColor(direction)
+    ? normalizeGradient(stops)
+    : `${head}, ${stops.join(", ")})`;
+};
+
+/** 取渐变函数首个顶层逗号之前的内容 / Slice a gradient up to its first top-level comma */
+const splitGradientHead = (gradient: string): string | null => {
+  let depth = 0;
+  for (let i = 0; i < gradient.length; i += 1) {
+    const char = gradient[i];
+    if (char === "(") depth += 1;
+    else if (char === ")") depth -= 1;
+    else if (char === "," && depth === 1) return gradient.slice(0, i);
+  }
+  return null;
+};
 
 /** 派生结果 / Derivation result */
 export interface DerivedTheme {
@@ -110,17 +140,29 @@ export function deriveTokens(custom: CustomTheme): DerivedTheme {
     : schemeTokens["--ewcp-color-bg"];
 
   let text = pickAutoTextColor(background);
-  const textGradientStart = gradientStartColor(custom.textGradient);
-  if (textGradientStart && parseColor(textGradientStart)) {
-    text = toHex(textGradientStart);
-    // 渐变的首个色标决定纯色 token；对比度不足只提示，不替换用户选择
-    // The first stop becomes the solid token; low contrast only warns
-    const ratio = getContrastRatio(text, background);
-    if (ratio < WCAG_AA_CONTRAST) {
+  // 字体渐变，对比度不足时会按回退色重建 / Text gradient, rebuilt from the fallback color on low contrast
+  const textGradientSource = custom.textGradient;
+  let textGradient = textGradientSource;
+  const textGradientStart = gradientStartColor(textGradientSource);
+  if (textGradientSource && textGradientStart && parseColor(textGradientStart)) {
+    const candidate = toHex(textGradientStart);
+    const ratio = getContrastRatio(candidate, background);
+    if (ratio >= WCAG_AA_CONTRAST) {
+      text = candidate;
+    } else {
+      // 渐变首色同时是纯色 token，因此与纯色走同一套对比度回退，并把渐变重建为可读版本，
+      // 否则「深色下开启渐变 → 切到浅色背景」会把深色主题的浅色渐变留在浅色底上
+      // The first stop doubles as the solid token, so it follows the same contrast fallback and the
+      // gradient is rebuilt from it; otherwise a dark-theme gradient would stay on a light background
+      text = pickAutoTextColor(background);
+      textGradient = rebuildGradient(textGradientSource, [
+        text,
+        mixColor(text, background, 0.4),
+      ]);
       warnings.push(
-        `[theme] 字体渐变首色 ${text} 与背景 ${background} 的对比度为 ${ratio.toFixed(
+        `[theme] 字体渐变首色 ${candidate} 与背景 ${background} 的对比度为 ${ratio.toFixed(
           2
-        )}:1，低于 WCAG AA 的 ${WCAG_AA_CONTRAST}:1 / Text gradient start has low contrast`
+        )}:1，低于 WCAG AA 的 ${WCAG_AA_CONTRAST}:1，已按回退色 ${text} 重建渐变 / Text gradient start has low contrast, rebuilt from the derived text color`
       );
     }
   } else if (custom.textColor) {
@@ -177,7 +219,7 @@ export function deriveTokens(custom: CustomTheme): DerivedTheme {
   if (gradientImage) {
     tokens[ACCENT_IMAGE_TOKEN] = gradientImage;
   }
-  const textImage = normalizeGradient(custom.textGradient);
+  const textImage = normalizeGradient(textGradient);
   if (textImage) {
     tokens[TEXT_IMAGE_TOKEN] = textImage;
   }

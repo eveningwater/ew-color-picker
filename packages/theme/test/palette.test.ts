@@ -88,14 +88,53 @@ describe("theme palette", () => {
     );
   });
 
-  it("keeps a low-contrast text gradient stop but warns", () => {
+  it("rebuilds a low-contrast text gradient from the derived color", () => {
     const { tokens, warnings } = deriveTokens({
       baseColor: "#6366f1",
       background: "#ffffff",
       textGradient: ["#777777", "#999999"],
     });
-    expect(tokens["--ewcp-color-text"]).toBe("#777777");
+    expect(tokens["--ewcp-color-text"]).toBe("#303133");
+    expect(tokens["--ewcp-theme-text-image"]).toBe(
+      `linear-gradient(90deg, #303133, ${mixColor("#303133", "#ffffff", 0.4)})`
+    );
     expect(warnings.length).toBeGreaterThan(0);
+  });
+
+  it("repairs a dark-theme text gradient left on a light background", () => {
+    const { tokens, warnings } = deriveTokens({
+      baseColor: "#6366f1",
+      background: "#ffffff",
+      backgroundGradient: ["#ffffff", "#f8fafc"],
+      textGradient: ["#e5e6eb", "#fafafa"],
+    });
+    expect(tokens["--ewcp-color-text"]).toBe("#303133");
+    expect(tokens["--ewcp-theme-text-image"]).toBe(
+      `linear-gradient(90deg, #303133, ${mixColor("#303133", "#ffffff", 0.4)})`
+    );
+    expect(warnings.length).toBeGreaterThan(0);
+  });
+
+  it("keeps the direction of a repaired text gradient", () => {
+    const { tokens } = deriveTokens({
+      baseColor: "#6366f1",
+      background: "#ffffff",
+      textGradient: "linear-gradient(135deg, #e5e6eb 0%, #fafafa 100%)",
+    });
+    expect(tokens["--ewcp-theme-text-image"]).toBe(
+      `linear-gradient(135deg, #303133, ${mixColor("#303133", "#ffffff", 0.4)})`
+    );
+  });
+
+  it("ignores a color head when rebuilding a gradient", () => {
+    const { tokens } = deriveTokens({
+      baseColor: "#6366f1",
+      background: "#ffffff",
+      textGradient: "linear-gradient(rgba(229, 230, 235, 1), #fafafa)",
+    });
+    expect(tokens["--ewcp-theme-text-image"]).toBe(
+      `linear-gradient(90deg, #303133, ${mixColor("#303133", "#ffffff", 0.4)})`
+    );
   });
 
   it("lets gradients take precedence over solid colors", () => {

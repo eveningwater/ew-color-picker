@@ -137,7 +137,7 @@ createThemeSwitcher({
 
 Everything else is derived: primary hover, secondary / tertiary / disabled text, background variants, borders, checkbox tokens and the shadow.
 
-When a solid text color falls below WCAG AA (4.5:1) against the background, the switcher warns and falls back to the derived color; a **text gradient** whose first stop is below the threshold only warns and keeps your choice.
+When a solid text color falls below WCAG AA (4.5:1) against the background, the switcher warns and falls back to the derived color; a **text gradient** whose first stop is below the threshold also warns and is rebuilt from the derived color (keeping its direction), so a dark-theme gradient never lingers on a light background.
 
 ### Gradient boundary
 
