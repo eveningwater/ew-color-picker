@@ -1,0 +1,97 @@
+name: Nightly
+
+on:
+  schedule:
+    # 每天 00:00（GMT+8）
+    - cron: '0 16 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: npm-nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run tests
+        run: pnpm test:run
+
+  publish:
+    name: Publish nightly to npm
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # nightly 版本按当天日期生成，例如 0.0.20261208
+      - name: Resolve nightly version
+        run: echo "NIGHTLY_VERSION=0.0.$(TZ=Asia/Shanghai date +%Y%m%d)" >> "$GITHUB_ENV"
+
+      - name: Inject nightly version
+        run: node scripts/bump-version.js "$NIGHTLY_VERSION" --no-readme --git-head "$GITHUB_SHA"
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Publish packages to nightly tag
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          published=0
+          skipped=0
+          for dir in packages/*/; do
+            [ -f "$dir/package.json" ] || continue
+            name="$(node -p "require('./$dir/package.json').name")"
+            version="$(node -p "require('./$dir/package.json').version")"
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "skip $name@$version (already published today)"
+              skipped=$((skipped + 1))
+            else
+              echo "publish $name@$version (tag: nightly)"
+              (cd "$dir" && pnpm publish --access public --no-git-checks --tag nightly --provenance)
+              published=$((published + 1))
+            fi
+          done
+          echo "published: $published, skipped: $skipped"

@@ -1,0 +1,36 @@
+name: PR Title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-title:
+    name: Lint PR title
+    runs-on: ubuntu-latest
+    steps:
+      # PR 标题必须是 Conventional Commits，与 CONTRIBUTING 的提交规范一致
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            docs
+            refactor
+            perf
+            test
+            ci
+            chore
+            build
+            revert
+          requireScope: false
+          # 带 skip-title-check 标签的 PR 跳过校验（如 dependabot）
+          ignoreLabels: |
+            skip-title-check
+          wip: false
