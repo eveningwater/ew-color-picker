@@ -1,0 +1,23 @@
+const e=[{id:"2026-12-08-ew-color-picker-2028",level:2,text:"2026-12-08 · ew-color-picker 2.0.28"},{id:"2026-12-07-ew-color-picker-2027",level:2,text:"2026-12-07 · ew-color-picker 2.0.27"}],t=[{type:"html",html:`<h1 id="blog">Blog</h1>
+`},{type:"html",html:`<p>Release notes, feature deep dives and practical guides for ew-color-picker. Every example in these posts is a complete HTML page that pulls the published build from a CDN, so you can copy it and run it directly.</p>
+`},{type:"html",html:`<h2 id="2026-12-08-ew-color-picker-2028">2026-12-08 · ew-color-picker 2.0.28</h2>
+`},{type:"html",html:`<p>A theme package, a tabs package, and richer utils.</p>
+`},{type:"html",html:`<ul>
+<li>New <code>@ew-color-picker/theme</code>: light / dark / system / custom themes with three UI variants</li>
+<li>New <code>@ew-color-picker/tabs</code>: a zero-dependency core plus a native DOM renderer</li>
+<li>The theme switcher reuses the library <code>Select</code> / <code>Checkbox</code>, keeps the custom editor collapsed, and adds a gradient preview plus a gradient-preset switch</li>
+<li>utils gains a storage wrapper and four HTML helpers</li>
+<li>Click-triggered tooltips are no longer closed by <code>mouseleave</code>; the panel drops to the mini mode when space is tight, and the tight-space hint is localized</li>
+</ul>
+`},{type:"html",html:`<p><a href="/ew-color-picker/blog/2.0.28">Read the full article →</a></p>
+`},{type:"html",html:`<h2 id="2026-12-07-ew-color-picker-2027">2026-12-07 · ew-color-picker 2.0.27</h2>
+`},{type:"html",html:`<p>One event per interaction, searchable presets, and full localization.</p>
+`},{type:"html",html:`<ul>
+<li><code>changeComplete</code>: fires once on drag end, input commit, swatch click, the confirm button and gradient presets</li>
+<li>Preset search, groups (<code>label</code> / <code>limit</code> / <code>showIn</code>) and recent colors</li>
+<li>Six built-in gradient presets plus custom ones</li>
+<li>Nine plugins localized, shipping <code>zh-CN</code> / <code>en-US</code>, with runtime switching and third-party packs</li>
+<li><code>isClickOutside</code> accepts a predicate, so custom triggers no longer close the panel</li>
+</ul>
+`},{type:"html",html:`<p><a href="/ew-color-picker/blog/2.0.27">Read the full article →</a></p>
+`}];export{t as blocks,e as toc};
