@@ -13,6 +13,7 @@
       "ew-responsive-store/solid": ["node_modules/ew-responsive-store/dist/export/solid.d.ts"],
       "ew-responsive-store/react": ["node_modules/ew-responsive-store/dist/export/react.d.ts"],
       "ew-responsive-store/vue": ["node_modules/ew-responsive-store/dist/export/vue.d.ts"],
+      "ew-responsive-store/preact": ["node_modules/ew-responsive-store/dist/export/preact.d.ts"],
       "ew-responsive-store/angular": ["node_modules/ew-responsive-store/dist/export/angular.d.ts"]
     },
     "target": "es5",

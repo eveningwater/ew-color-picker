@@ -22,20 +22,23 @@ import type {
  * Downstream code can reach the manager registry, one-off helpers and custom adapters
  * straight from utils, so it never installs a second copy (which would split the registry).
  * 框架适配器走单独子入口（`@ew-color-picker/utils/solid` 等），主入口因此保持零框架依赖；
- * 子入口转发的是上游适配器 bundle，自带注册表，只适合独立 key，不要与这里混用同一个 key。
- * 不提供 preact 子入口：上游 preact 产物内联了另一套 hooks，会与 `preact/hooks` 争用 __H 槽位。
- * Framework adapters live on sub paths (`@ew-color-picker/utils/solid` and friends), so the
- * main entry stays framework-free. Those sub paths forward upstream bundles with their own
- * registry, so they suit independent keys only — do not reuse the same key here.
- * No preact sub path: the upstream preact bundle inlines its own hooks and clashes with
- * `preact/hooks` over the same __H slots.
+ * 上游 0.0.6 起适配器产物以 external 方式引用上游主包，适配器之间共享同一份注册表。
+ * 本包为了 UMD / 直接引用 ESM 时自包含，仍内联了一份上游代码；需要与适配器共用同一个 key 时，
+ * 请直接从 `ew-responsive-store` 引入 `useStorage`。
+ * Framework adapters live on sub paths (`@ew-color-picker/utils/solid` and friends), so the main
+ * entry stays framework-free. Since upstream 0.0.6 the adapter bundles reference the upstream
+ * package as external, so adapters share one registry. This package still inlines a copy to stay
+ * self-contained for UMD and direct ESM usage; to share a key with adapters, import `useStorage`
+ * from `ew-responsive-store` directly.
  */
 export {
   GlobalStorageManager,
+  ParseStrType,
   StorageManager,
   StoreType,
   clearManagedStorage,
   clearStorageManagerRegistry,
+  createStorageActions,
   getRegisteredManagers,
   getStorageManager,
   globalStorage,
@@ -49,21 +52,16 @@ export {
 
 export type {
   AngularStorageReturn,
-  AngularStoreOptions,
   BaseStoreOptions,
   IStorageManager,
   ParseMode,
-  PreactStoreOptions,
-  ReactStoreOptions,
-  SolidStoreOptions,
+  SolidStorageReturn,
   StorageActions,
   StorageErrorContext,
   StorageErrorOperation,
   StorageReturn,
   StorageUpdater,
-  SvelteStoreOptions,
   VanillaStoreOptions,
-  VueStoreOptions,
 } from "ew-responsive-store";
 
 /** 存储区域 / Storage area */

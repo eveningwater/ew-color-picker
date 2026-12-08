@@ -25,6 +25,10 @@
       "types": "./dist/packages/utils/src/adapters/vue.d.ts",
       "import": "./dist/vue.esm.mjs"
     },
+    "./preact": {
+      "types": "./dist/packages/utils/src/adapters/preact.d.ts",
+      "import": "./dist/preact.esm.mjs"
+    },
     "./angular": {
       "types": "./dist/packages/utils/src/adapters/angular.d.ts",
       "import": "./dist/angular.esm.mjs"
@@ -35,6 +39,7 @@
       "solid": ["dist/packages/utils/src/adapters/solid.d.ts"],
       "react": ["dist/packages/utils/src/adapters/react.d.ts"],
       "vue": ["dist/packages/utils/src/adapters/vue.d.ts"],
+      "preact": ["dist/packages/utils/src/adapters/preact.d.ts"],
       "angular": ["dist/packages/utils/src/adapters/angular.d.ts"]
     }
   },
@@ -91,11 +96,14 @@
     "vue": {
       "optional": true
     },
+    "preact": {
+      "optional": true
+    },
     "@angular/core": {
       "optional": true
     }
   },
   "dependencies": {
-    "ew-responsive-store": "^0.0.5"
+    "ew-responsive-store": "^0.0.6"
   }
 }

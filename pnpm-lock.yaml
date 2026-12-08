@@ -796,8 +796,8 @@ importers:
         specifier: workspace:^
         version: link:../core
       ew-responsive-store:
-        specifier: ^0.0.5
-        version: 0.0.5(@vue/reactivity@3.5.44)(@vue/shared@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+        specifier: ^0.0.6
+        version: 0.0.6(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
     devDependencies:
       rimraf:
         specifier: ^3.0.2
@@ -2201,12 +2201,11 @@ packages:
   estree-walker@3.0.3:
     resolution: {integrity: sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g==}
 
-  ew-responsive-store@0.0.5:
-    resolution: {integrity: sha512-BJ2fn7h9+RkuRe930wMzmz3Gepd9zbUDHacfYz5O+8uATAjnWUQhSiIJdC5DRVnf0PpiVogY5Y7SYm9UL3EvBA==}
+  ew-responsive-store@0.0.6:
+    resolution: {integrity: sha512-+QTAX2yNNwpngK11c5Vzy3ZyEsX97GyxLg65h5uPQsRsqjb4BMAO9CzOaCllhUZZ5F9WW0ZXACmsm6mehpV1Xg==}
     peerDependencies:
       '@angular/core': '>=15.0.0'
       '@vue/reactivity': ^3.0.0
-      '@vue/shared': ^3.0.0
       preact: '>=10.0.0'
       react: '>=18.0.0'
       solid-js: '>=1.0.0'
@@ -2215,8 +2214,6 @@ packages:
       '@angular/core':
         optional: true
       '@vue/reactivity':
-        optional: true
-      '@vue/shared':
         optional: true
       preact:
         optional: true
@@ -4525,10 +4522,9 @@ snapshots:
     dependencies:
       '@types/estree': 1.0.8
 
-  ew-responsive-store@0.0.5(@vue/reactivity@3.5.44)(@vue/shared@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18):
+  ew-responsive-store@0.0.6(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18):
     optionalDependencies:
       '@vue/reactivity': 3.5.44
-      '@vue/shared': 3.5.44
       preact: 10.29.8
       react: 19.3.1
       solid-js: 1.9.18
