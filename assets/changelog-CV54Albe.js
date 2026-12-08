@@ -19,7 +19,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"fixes-found-after-2028",level:3,
 </ul>
 `},{type:"html",html:`<h3 id="docs">Docs</h3>
 `},{type:"html",html:`<ul>
-<li>Added a 2.0.29 release post that summarizes the 2.0.28 capabilities and labels what was introduced in 2.0.28 versus fixed in 2.0.29; the 2.0.28 post is kept</li>
+<li>The 2.0.28 release post is merged into 2.0.29, labelling what was introduced in 2.0.28 and what was fixed in 2.0.29</li>
 <li>The Playground theme demo drops the right-alignment workaround; the positioning fix makes extra layout unnecessary</li>
 </ul>
 `},{type:"html",html:`<h3 id="release">Release</h3>
