@@ -9,10 +9,7 @@
  * getItem/setItem or try/catch.
  */
 import { StoreType, useStorage } from "ew-responsive-store";
-import type {
-  StorageErrorContext,
-  VanillaStoreOptions,
-} from "ew-responsive-store";
+import type { VanillaStoreOptions } from "ew-responsive-store";
 
 /**
  * 透传 `ew-responsive-store` 的完整 API / Full `ew-responsive-store` API re-export
@@ -68,23 +65,15 @@ export type {
 export type StorageArea = "local" | "session";
 
 /**
- * 反序列化模式 / Deserialization mode
- * - `json`：严格 JSON，解析失败回落到初始值 / strict JSON, falls back to the initial value
- * - `auto`：兼容历史裸字符串，如 `'dark'` / tolerates legacy raw strings such as `'dark'`
+ * 存储配置 / Storage options
+ * 直接继承上游 `VanillaStoreOptions`，只把 `storage` 换成更好写的 `'local' | 'session'`，
+ * 因此上游的 `serializer`、`version`、`migrate`、`memoryFallback` 等能力都能用。
+ * Extends the upstream options so every upstream capability stays available; only `storage`
+ * is narrowed to the shorter `'local' | 'session'` form.
  */
-export type StorageParseMode = "json" | "auto";
-
-/** 存储配置 / Storage options */
-export interface CreateStorageOptions<T> {
-  /** 存储区域，默认 local / Storage area, defaults to local */
+export type CreateStorageOptions<T> = Omit<VanillaStoreOptions<T>, "storage"> & {
   storage?: StorageArea;
-  /** 反序列化模式，默认 json / Parse mode, defaults to json */
-  parse?: StorageParseMode;
-  /** 相等判断，相等时跳过写入 / Skip writes when values are equal */
-  equals?: (a: T, b: T) => boolean;
-  /** 出错回调，便于接入日志 / Error callback for logging */
-  onError?: (context: StorageErrorContext) => void;
-}
+};
 
 /** 存储句柄 / Storage handle */
 export interface StorageRef<T> {
@@ -115,14 +104,10 @@ export function createStorage<T>(
   initialValue: T | (() => T),
   options: CreateStorageOptions<T> = {}
 ): StorageRef<T> {
-  const storeOptions: VanillaStoreOptions<T> = {
+  const store = useStorage<T>(key, initialValue, {
+    ...options,
     storage: options.storage === "session" ? StoreType.SESSION : StoreType.LOCAL,
-    parse: options.parse || "json",
-  };
-  if (options.equals) storeOptions.equals = options.equals;
-  if (options.onError) storeOptions.onError = options.onError;
-
-  const store = useStorage<T>(key, initialValue, storeOptions);
+  });
 
   return {
     key,
