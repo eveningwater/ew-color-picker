@@ -5,6 +5,35 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.29
+
+No new components; this release fixes what the 2.0.28 packages exposed in real pages.
+
+### Fixes (found after 2.0.28)
+
+- The theme panel was clipped in narrow containers or near edges: the `panel` variant now uses utils `resolvePlacement` / `computePlacementCoords` / `shiftIntoBounds` / `getViewportBounds`, flips when space is short and clamps into the viewport; positioned on open and recomputed on `resize` and scroll
+- `storage` sync could cross areas when `local` and `session` coexisted: events are filtered by `storageArea`, and the storage area now participates in instance isolation
+- Removed legacy fallbacks such as `MediaQueryList.addListener`; following the system preference relies on modern event APIs only
+
+### Features
+
+- Theme adds `storageType: 'local' | 'session'` (default `local`): the same `storageKey` in the two areas stays independent; persistence, cross-tab sync and private-mode fallback go through `createStorage` (`ew-responsive-store`)
+
+### Refactor
+
+- `theme` / `tabs` / `switch` / `theme-vue` / `theme-react` now use the utils helpers: `$`, `insertNode`, `on` / `off`, `setAttr`, `setContent`, `setStyle` / `removeStyle`, `createStorage`
+- Business type guards use `isString` / `isFunction` / `isObject` instead of bare `typeof`; the existing `box` / `panel` / `vue` / `react` / `color-mode` packages were migrated as well
+- `on` / `off` now accept any `EventTarget`, covering `MediaQueryList` and other non-element targets
+
+### Docs
+
+- The 2.0.28 release post is merged into 2.0.29, labelling what was introduced in 2.0.28 and what was fixed in 2.0.29
+- The Playground theme demo drops the right-alignment workaround; the positioning fix makes extra layout unnecessary
+
+### Release
+
+- Version `2.0.29`, published to npm, the GitHub Release and Gitee
+
 ## 2.0.28
 
 ### Features

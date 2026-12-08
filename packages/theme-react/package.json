@@ -1,6 +1,6 @@
 {
   "name": "@ew-color-picker/theme-react",
-  "version": "2.0.28",
+  "version": "2.0.29",
   "description": "React hook for the ew-color-picker theme switcher",
   "main": "dist/theme-react.min.js",
   "module": "dist/theme-react.esm.mjs",

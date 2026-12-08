@@ -7,17 +7,16 @@ description: Release notes, feature deep dives and practical guides for ew-color
 
 Release notes, feature deep dives and practical guides for ew-color-picker. Every example in these posts is a complete HTML page that pulls the published build from a CDN, so you can copy it and run it directly.
 
-## 2026-12-08 · ew-color-picker 2.0.28
+## 2026-12-08 · ew-color-picker 2.0.29
 
-A theme package, a tabs package, and richer utils.
+The theme, tabs and switch packages from 2.0.28, plus fixes for what they exposed.
 
-- New `@ew-color-picker/theme`: light / dark / system / custom themes with three UI variants
-- New `@ew-color-picker/tabs`: a zero-dependency core plus a native DOM renderer
-- The theme switcher reuses the library `Select` / `Checkbox`, keeps the custom editor collapsed, and adds a gradient preview plus a gradient-preset switch
-- utils gains a storage wrapper and four HTML helpers
-- Click-triggered tooltips are no longer closed by `mouseleave`; the panel drops to the mini mode when space is tight, and the tight-space hint is localized
+- **Introduced in 2.0.28**: `@ew-color-picker/theme` (four modes / three variants), `@ew-color-picker/tabs`, `@ew-color-picker/switch`
+- **Fixed in 2.0.29**: the theme panel is no longer clipped near edges; it now flips and clamps itself with the shared popper helpers
+- **New in 2.0.29**: `storageType: 'local' | 'session'`, with persistence handled by `ew-responsive-store`
+- **Refactored in 2.0.29**: the new packages reuse the utils DOM, event, type-guard and storage helpers
 
-[Read the full article →](/blog/2.0.28)
+[Read the full article →](/blog/2.0.29)
 
 ## 2026-12-07 · ew-color-picker 2.0.27
 

@@ -207,7 +207,7 @@ const enSidebar = {
       text: 'Blog',
       items: [
         { text: 'All Posts', link: '/blog/' },
-        { text: '2.0.28: a theme package and a tabs package', link: '/blog/2.0.28' },
+        { text: '2.0.29: theme and tabs packages, plus 2.0.28 fixes', link: '/blog/2.0.29' },
         { text: '2.0.27: one event per interaction', link: '/blog/2.0.27' },
       ],
     },
@@ -285,7 +285,7 @@ const zhSidebar = {
       text: '博客',
       items: [
         { text: '全部文章', link: '/zh/blog/' },
-        { text: '2.0.28：主题切换包与 Tabs 包', link: '/zh/blog/2.0.28' },
+        { text: '2.0.29：主题切换包、Tabs 包与 2.0.28 修复', link: '/zh/blog/2.0.29' },
         { text: '2.0.27：一次交互一个事件', link: '/zh/blog/2.0.27' },
       ],
     },

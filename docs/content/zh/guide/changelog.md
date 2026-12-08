@@ -5,6 +5,35 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.29
+
+本版不新增组件，集中处理 2.0.28 新包在真实页面暴露的问题。
+
+### 修复（2.0.28 暴露）
+
+- 主题面板在窄容器或靠边挂载时被裁切：`panel` 形态改用 utils 的 `resolvePlacement` / `computePlacementCoords` / `shiftIntoBounds` / `getViewportBounds`，空间不足时自动翻转并夹进视口；打开时定位，`resize` 与滚动时重算
+- `local` / `session` 并存时 `storage` 同步可能串数据：按 `storageArea` 过滤，并让存储区域参与实例隔离
+- 移除 `MediaQueryList.addListener` 等旧 API 回退，跟随系统只依赖现代事件接口
+
+### 新增
+
+- 主题新增 `storageType: 'local' | 'session'`（默认 `local`）：同一 `storageKey` 在两个存储区域互不影响；持久化、跨标签页同步与隐私模式降级统一交给 `createStorage`（`ew-responsive-store`）
+
+### 重构
+
+- `theme` / `tabs` / `switch` / `theme-vue` / `theme-react` 统一使用 utils 工具：`$`、`insertNode`、`on` / `off`、`setAttr`、`setContent`、`setStyle` / `removeStyle`、`createStorage`
+- 业务类型判断统一为 `isString` / `isFunction` / `isObject`，替换裸 `typeof`；存量包 `box` / `panel` / `vue` / `react` / `color-mode` 一并收敛
+- `on` / `off` 的事件目标放宽到 `EventTarget`，覆盖 `MediaQueryList` 等非元素目标
+
+### 文档
+
+- 2.0.28 发布博客合并进 2.0.29，文中明确区分「2.0.28 引入」与「2.0.29 修复」
+- Playground 主题示例去掉靠右规避写法，面板定位修复后无需额外布局
+
+### 发布
+
+- 版本 `2.0.29`，发布到 npm、GitHub Release 与 Gitee
+
 ## 2.0.28
 
 ### 新增

@@ -1,6 +1,6 @@
 {
   "name": "@ew-color-picker/theme",
-  "version": "2.0.28",
+  "version": "2.0.29",
   "description": "Theme switcher for ew-color-picker: light / dark / system / custom themes",
   "main": "dist/theme.min.js",
   "module": "dist/theme.esm.mjs",
