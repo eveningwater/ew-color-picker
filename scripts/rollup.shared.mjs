@@ -198,6 +198,9 @@ export const PACKAGES = {
       '@ew-color-picker/eyedropper',
       '@ew-color-picker/copy-color',
       '@ew-color-picker/gradient',
+      '@ew-color-picker/switch',
+      '@ew-color-picker/tabs',
+      '@ew-color-picker/theme',
     ],
   },
 };

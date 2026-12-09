@@ -70,6 +70,21 @@ export type {
   TooltipTrigger,
   TooltipEffect,
 } from "@ew-color-picker/tooltip";
+export { Switch } from "@ew-color-picker/switch";
+export type { SwitchOptions } from "@ew-color-picker/switch";
+export { createTabs, createTabsCore } from "@ew-color-picker/tabs";
+export type {
+  CreateTabsOptions,
+  TabItem,
+  TabsInstance,
+  TabsSize,
+  TabsVariant,
+} from "@ew-color-picker/tabs";
+// 主题切换的公共入口整体转发：token 推导、管理器与三种形态都在子包内维护，
+// 这里不再逐个列举，避免上游新增导出时漏同步
+// Forward the theme entry as a whole: tokens, manager and variants live in the
+// sub package, so listing them one by one would drift as it grows
+export * from "@ew-color-picker/theme";
 
 // 为UMD构建添加全局变量
 declare global {
