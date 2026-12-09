@@ -33,7 +33,7 @@
 </div><div data-hk="000000303030140" class="ew-doc-block"><p>Good fit: admin dashboards, low-code platforms, component libraries, and products that must merge deeply with an existing design system.
 Poor fit: a one-off color input where customization is unnecessary — the native <code>input[type=color]</code> or Coloris is simpler.</p>
 </div><div data-hk="000000303030150" class="ew-doc-block"><h2 id="side-by-side-comparison">Side-by-side comparison</h2>
-</div><div data-hk="000000303030160" class="ew-doc-block"><p>The numbers below come from the npm registry (<code>unpackedSize</code> and last publish date, collected on 2026-10-30) and are only a sense of package size. Feature columns follow each project's public documentation.</p>
+</div><div data-hk="000000303030160" class="ew-doc-block"><p>The numbers below come from the npm registry (<code>unpackedSize</code> and last publish date, collected on 2026-12-09) and are only a sense of package size. Feature columns follow each project's public documentation.</p>
 </div><div data-hk="000000303030170" class="ew-doc-block"><table>
 <thead>
 <tr>
@@ -51,55 +51,55 @@ Poor fit: a one-off color input where customization is unnecessary — the nativ
 <td>Aggregate package + 14 plugin packages (plus the <code>ew-color-picker</code> compat entry)</td>
 <td>None (plain DOM)</td>
 <td>Plugin registration / custom plugins</td>
-<td>Aggregate 147.2 KB; CSS 38 KB (gzip 6.3 KB); <code>core.min</code> 11.9 KB (gzip 3.9 KB)</td>
-<td>2026-11</td>
+<td>Aggregate 315.8 KB; CSS 45.6 KB (gzip 7.4 KB); <code>core.min</code> 15.2 KB (gzip 4.9 KB) + <code>utils.min</code> 52.2 KB (gzip 17.8 KB)</td>
+<td>2026-12</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Simonwep/pickr">Pickr</a></td>
 <td>Single package (UMD/ESM)</td>
 <td>None</td>
 <td>Themes (classic/monolith/nano) + options</td>
-<td>280.3 KB</td>
-<td>2026-09</td>
+<td>287.7 KB</td>
+<td>2026-11</td>
 </tr>
 <tr>
 <td><a href="https://github.com/jaames/iro.js">iro.js</a></td>
 <td>Single package</td>
 <td>None</td>
 <td>Options + component composition</td>
-<td>231.4 KB</td>
-<td>2021-07</td>
+<td>236.9 KB</td>
+<td>2022-04</td>
 </tr>
 <tr>
 <td><a href="https://github.com/melloware/coloris">Coloris</a></td>
 <td>Single package + CSS</td>
 <td>None</td>
 <td>CSS variables + options</td>
-<td>152.2 KB</td>
-<td>2026-10</td>
+<td>156.8 KB</td>
+<td>2026-11</td>
 </tr>
 <tr>
 <td><a href="https://github.com/omgovich/react-colorful">react-colorful</a></td>
 <td>React components</td>
 <td>React</td>
 <td>Compose components</td>
-<td>398.4 KB</td>
-<td>2026-09</td>
+<td>827.8 KB</td>
+<td>2026-12</td>
 </tr>
 <tr>
 <td><a href="https://github.com/casesandberg/react-color">react-color</a></td>
 <td>React component set</td>
 <td>React</td>
 <td>Pick a picker component</td>
-<td>436.3 KB</td>
-<td>2020-10</td>
+<td>446.7 KB</td>
+<td>2022-06</td>
 </tr>
 <tr>
 <td><a href="https://github.com/linx4200/vue-color">vue-color</a></td>
 <td>Vue component set</td>
 <td>Vue</td>
 <td>Pick a picker component</td>
-<td>391.5 KB</td>
+<td>400.9 KB</td>
 <td>2025-10</td>
 </tr>
 <tr>
@@ -107,8 +107,8 @@ Poor fit: a one-off color input where customization is unnecessary — the nativ
 <td>React component set</td>
 <td>React</td>
 <td>Import per component</td>
-<td>210.8 KB</td>
-<td>2026-05</td>
+<td>222.9 KB</td>
+<td>2026-12</td>
 </tr>
 <tr>
 <td>Native <code>input[type=color]</code></td>
@@ -123,12 +123,12 @@ Poor fit: a one-off color input where customization is unnecessary — the nativ
 <td>jQuery plugin</td>
 <td>jQuery</td>
 <td>Options</td>
-<td>1804.2 KB</td>
-<td>2020-05</td>
+<td>1847.5 KB</td>
+<td>2022-06</td>
 </tr>
 </tbody>
 </table>
-</div><div data-hk="000000303030180" class="ew-doc-block"><p>One caveat: unpacked size is not runtime cost. The aggregate package ships two artifacts (UMD.min and ESM) plus <code>.d.ts</code> declarations. The smallest runtime you can ship is <code>index.min.js</code> at <strong>141 KB (gzip 34.1 KB)</strong>, or <strong>11.9 KB (gzip 3.9 KB)</strong> when using the core alone. Add the two style sheets (gzip 6.3 KB) for the full out-of-the-box footprint — about 40 KB gzipped in total.</p>
+</div><div data-hk="000000303030180" class="ew-doc-block"><p>One caveat: unpacked size is not runtime cost. The aggregate package ships two artifacts (UMD.min and ESM) plus <code>.d.ts</code> declarations. The smallest runtime you can ship is <code>index.min.js</code> at <strong>244 KB (gzip 59 KB)</strong>, or <strong>15.2 KB (gzip 4.9 KB)</strong> for the <code>core.min.js</code> file alone. The core keeps <code>@ew-color-picker/utils</code> external, so the core-only runtime is <strong>67 KB (gzip 22.8 KB)</strong> once utils is counted — every plugin needs utils too. Add the style sheet (gzip 7.4 KB) for the full out-of-the-box footprint — about 66 KB gzipped in total.</p>
 </div><div data-hk="000000303030190" class="ew-doc-block"><h2 id="where-ew-color-picker-stands-out">Where ew-color-picker stands out</h2>
 </div><div data-hk="0000003030301a100" class="ew-doc-block"><h3 id="1-structural-replaceability-not-just-theming">1. Structural replaceability, not just theming</h3>
 </div><div data-hk="0000003030301a110" class="ew-doc-block"><p>Most alternatives let you restyle the widget via themes, CSS variables or options while the structure stays fixed. ew-color-picker splits the trigger box, saturation panel, hue slider, alpha slider, text input, number input, buttons, predefined swatches and mode switcher into separate plugins. You decide which ones are registered, in what order, and whether your own plugin replaces them.</p>
@@ -147,16 +147,18 @@ Poor fit: a one-off color input where customization is unnecessary — the nativ
 </div><div data-hk="0000003030301a200" class="ew-doc-block"><p>Every package emits <code>.d.ts</code>; plugins extend the core options via <code>declare module</code>, so custom plugins keep type inference too.</p>
 </div><div data-hk="0000003030301a210" class="ew-doc-block"><h3 id="6-documentation-as-part-of-the-product">6. Documentation as part of the product</h3>
 </div><div data-hk="0000003030301a220" class="ew-doc-block"><p>Bilingual documentation, per-API references, one page per plugin, plus <code>llms.txt</code> / <code>llms-full.txt</code> so both people and AI can look things up.</p>
-</div><div data-hk="0000003030301a230" class="ew-doc-block"><h2 id="limitations-to-be-honest-about">Limitations to be honest about</h2>
-</div><div data-hk="0000003030301a240" class="ew-doc-block"><ul>
+</div><div data-hk="0000003030301a230" class="ew-doc-block"><h3 id="7-accessibility-is-built-into-the-panel">7. Accessibility is built into the panel</h3>
+</div><div data-hk="0000003030301a240" class="ew-doc-block"><p>Since 2.0.29 the panel ships a before/after comparison and a WCAG contrast badge: old and new colors sit side by side with the delta. The badge compares the current color with the <code>contrastWith</code> color and tells you whether that pair clears AA / AAA without computing ratios yourself. Theme switching lives in <code>@ew-color-picker/theme</code>, so picking colors stays consistent in light and dark mode.</p>
+</div><div data-hk="0000003030301a250" class="ew-doc-block"><h2 id="limitations-to-be-honest-about">Limitations to be honest about</h2>
+</div><div data-hk="0000003030301a260" class="ew-doc-block"><ul>
 <li><strong>Small ecosystem</strong>: download counts, community tutorials and issue history cannot match Pickr or react-color; unusual problems mean reading the source.</li>
 <li><strong>Wrappers stay thin and optional</strong>: official packages cover Vue 3 and React (<code>@ew-color-picker/vue</code>, <code>@ew-color-picker/react</code>); Angular and Solid use the copy-paste recipes in <a href="/ew-color-picker/guide/framework-integration">Framework Integration</a>.</li>
 <li><strong>Gradients and screen sampling are optional plugins</strong>: linear / radial / conic gradient editing ships as the optional <code>@ew-color-picker/gradient</code> plugin, and screen sampling as <code>@ew-color-picker/eyedropper</code> (Chromium-based browsers). For heavier color-space math and visualization work, iro.js is still the better fit.</li>
 <li><strong>The plugin model only matters when you customize</strong>: installing the aggregate package or <code>npm i ew-color-picker</code> works out of the box; you only need to understand core + plugins when replacing part of the UI or wiring your own plugins.</li>
-<li><strong>Shrinking further means installing sub-packages</strong>: the aggregate is 147.2 KB unpacked plus 38 KB of styles (about 40 KB gzipped in total), already in Coloris territory; if you use a single piece, install plugin packages and trim down to the 11.9 KB core.</li>
+<li><strong>Shrinking further means installing sub-packages</strong>: the aggregate is 315.8 KB unpacked (244 KB runtime, 59 KB gzipped) plus 7.4 KB of gzipped styles — heavier than Coloris and @uiw/react-color, still lighter than react-colorful; if you use a single piece, install plugin packages and trim down to the 15.2 KB core plus the 52.2 KB utils it depends on (≈67 KB, 22.8 KB gzipped).</li>
 </ul>
-</div><div data-hk="0000003030301a250" class="ew-doc-block"><h2 id="choosing-the-right-tool">Choosing the right tool</h2>
-</div><div data-hk="0000003030301a260" class="ew-doc-block"><table>
+</div><div data-hk="0000003030301a270" class="ew-doc-block"><h2 id="choosing-the-right-tool">Choosing the right tool</h2>
+</div><div data-hk="0000003030301a280" class="ew-doc-block"><table>
 <thead>
 <tr>
 <th>Your situation</th>
@@ -194,17 +196,17 @@ Poor fit: a one-off color input where customization is unnecessary — the nativ
 </tr>
 <tr>
 <td>Embedding color selection into your own plugin system or runtime</td>
-<td><strong>ew-color-picker</strong> (11.9 KB core, keep the core and write your own plugins)</td>
+<td><strong>ew-color-picker</strong> (15.2 KB core, keep the core and write your own plugins)</td>
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a270" class="ew-doc-block"><h2 id="see-also">See also</h2>
-</div><div data-hk="0000003030301a280" class="ew-doc-block"><ul>
+</div><div data-hk="0000003030301a290" class="ew-doc-block"><h2 id="see-also">See also</h2>
+</div><div data-hk="0000003030301a300" class="ew-doc-block"><ul>
 <li><a href="/ew-color-picker/guide">Introduction</a> — design principles and package layout</li>
 <li><a href="/ew-color-picker/guide/concepts">Core Concepts</a> — mount points, plugin order and events</li>
 <li><a href="/ew-color-picker/guide/plugin-dev">Writing a Plugin</a> — replace the built-in UI with your own</li>
 </ul>
-</div></div><!--/--><!--$--><!--/--><nav class="ew-doc-prevnext"><!--$--><a data-hk="000000303050" class="ew-doc-prevnext__link ew-doc-prevnext__link--prev" href="/ew-color-picker/guide"><span class="ew-doc-prevnext__label">Previous</span><span class="ew-doc-prevnext__title">Introduction</span></a><!--/--><!--$--><a data-hk="000000303060" class="ew-doc-prevnext__link ew-doc-prevnext__link--next" href="/ew-color-picker/guide/installation"><span class="ew-doc-prevnext__label">Next</span><span class="ew-doc-prevnext__title">Installation</span></a><!--/--></nav></article></main><!--$--><aside data-hk="000000400" class="ew-doc-aside"><!--$--><p data-hk="0000004010" class="ew-doc-aside__title">On this page</p><!--/--><ul class="ew-doc-toc"><li data-hk="0000004020" class=""><a href="#positioning-in-one-sentence">Positioning in one sentence</a></li><li data-hk="0000004021" class=""><a href="#side-by-side-comparison">Side-by-side comparison</a></li><li data-hk="0000004022" class=""><a href="#where-ew-color-picker-stands-out">Where ew-color-picker stands out</a></li><li data-hk="0000004023" class="ew-doc-toc__item--3"><a href="#1-structural-replaceability-not-just-theming">1. Structural replaceability, not just theming</a></li><li data-hk="0000004024" class="ew-doc-toc__item--3"><a href="#2-framework-agnostic">2. Framework agnostic</a></li><li data-hk="0000004025" class="ew-doc-toc__item--3"><a href="#3-single-source-of-truth-with-per-instance-events">3. Single source of truth with per-instance events</a></li><li data-hk="0000004026" class="ew-doc-toc__item--3"><a href="#4-complete-out-of-the-box">4. Complete out of the box</a></li><li data-hk="0000004027" class="ew-doc-toc__item--3"><a href="#5-typescript-types-everywhere">5. TypeScript types everywhere</a></li><li data-hk="0000004028" class="ew-doc-toc__item--3"><a href="#6-documentation-as-part-of-the-product">6. Documentation as part of the product</a></li><li data-hk="0000004029" class=""><a href="#limitations-to-be-honest-about">Limitations to be honest about</a></li><li data-hk="000000402a10" class=""><a href="#choosing-the-right-tool">Choosing the right tool</a></li><li data-hk="000000402a11" class=""><a href="#see-also">See also</a></li></ul></aside><!--/--></div><!--$--><footer data-hk="00000050" class="ew-doc-footer"><div class="ew-doc-footer__inner"><p>Released under the MIT License · <a href="/ew-color-picker/llms.txt">llms.txt</a> · <a href="https://ew-color-picker.eveningwater.com/" target="_blank" rel="noopener">China site</a></p><!--$--><p data-hk="000000510" class="ew-doc-footer__copy">Copyright © 2024-present eveningwater</p><!--/--><!--$--><div data-hk="000000520" class="ew-doc-footer__links"><span class="ew-doc-footer__links-label">Links</span><!--$--><a data-hk="0000005210" href="https://www.eveningwater.com/canxiaoman/website/#/" target="_blank" rel="noreferrer">Canxiaoman (ordering system for small restaurants)</a><a data-hk="0000005211" href="https://aspoem.eveningwater.com" target="_blank" rel="noreferrer">Xishui Literature (clean classical poetry site)</a><a data-hk="0000005212" href="https://article.eveningwater.com/public" target="_blank" rel="noreferrer">Original poems by Xishui</a><a data-hk="0000005213" href="https://www.eveningwater.com/snack-convenient/website/#/" target="_blank" rel="noreferrer">Wholesale snack ordering, one app is enough</a><a data-hk="0000005214" href="https://eveningwater.github.io/ew-solid-ui/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press (static docs framework for Solid)</a><a data-hk="0000005215" href="https://ew-solid-ui.eveningwater.com/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press (China site)</a><a data-hk="0000005216" href="https://www.eveningwater.com" target="_blank" rel="noreferrer">Eveningwater's personal site</a><!--/--></div><!--/--></div></footer><!--/--><!--$--><!--/--><!--$--><!--/--><!--$--><!--/--></div></div>
-    <script type="module" src="/ew-color-picker/assets/app-BfHQE_Yq.js"></script>
+</div></div><!--/--><!--$--><!--/--><nav class="ew-doc-prevnext"><!--$--><a data-hk="000000303050" class="ew-doc-prevnext__link ew-doc-prevnext__link--prev" href="/ew-color-picker/guide"><span class="ew-doc-prevnext__label">Previous</span><span class="ew-doc-prevnext__title">Introduction</span></a><!--/--><!--$--><a data-hk="000000303060" class="ew-doc-prevnext__link ew-doc-prevnext__link--next" href="/ew-color-picker/guide/installation"><span class="ew-doc-prevnext__label">Next</span><span class="ew-doc-prevnext__title">Installation</span></a><!--/--></nav></article></main><!--$--><aside data-hk="000000400" class="ew-doc-aside"><!--$--><p data-hk="0000004010" class="ew-doc-aside__title">On this page</p><!--/--><ul class="ew-doc-toc"><li data-hk="0000004020" class=""><a href="#positioning-in-one-sentence">Positioning in one sentence</a></li><li data-hk="0000004021" class=""><a href="#side-by-side-comparison">Side-by-side comparison</a></li><li data-hk="0000004022" class=""><a href="#where-ew-color-picker-stands-out">Where ew-color-picker stands out</a></li><li data-hk="0000004023" class="ew-doc-toc__item--3"><a href="#1-structural-replaceability-not-just-theming">1. Structural replaceability, not just theming</a></li><li data-hk="0000004024" class="ew-doc-toc__item--3"><a href="#2-framework-agnostic">2. Framework agnostic</a></li><li data-hk="0000004025" class="ew-doc-toc__item--3"><a href="#3-single-source-of-truth-with-per-instance-events">3. Single source of truth with per-instance events</a></li><li data-hk="0000004026" class="ew-doc-toc__item--3"><a href="#4-complete-out-of-the-box">4. Complete out of the box</a></li><li data-hk="0000004027" class="ew-doc-toc__item--3"><a href="#5-typescript-types-everywhere">5. TypeScript types everywhere</a></li><li data-hk="0000004028" class="ew-doc-toc__item--3"><a href="#6-documentation-as-part-of-the-product">6. Documentation as part of the product</a></li><li data-hk="0000004029" class="ew-doc-toc__item--3"><a href="#7-accessibility-is-built-into-the-panel">7. Accessibility is built into the panel</a></li><li data-hk="000000402a10" class=""><a href="#limitations-to-be-honest-about">Limitations to be honest about</a></li><li data-hk="000000402a11" class=""><a href="#choosing-the-right-tool">Choosing the right tool</a></li><li data-hk="000000402a12" class=""><a href="#see-also">See also</a></li></ul></aside><!--/--></div><!--$--><footer data-hk="00000050" class="ew-doc-footer"><div class="ew-doc-footer__inner"><p>Released under the MIT License · <a href="/ew-color-picker/llms.txt">llms.txt</a> · <a href="https://ew-color-picker.eveningwater.com/" target="_blank" rel="noopener">China site</a></p><!--$--><p data-hk="000000510" class="ew-doc-footer__copy">Copyright © 2024-present eveningwater</p><!--/--><!--$--><div data-hk="000000520" class="ew-doc-footer__links"><span class="ew-doc-footer__links-label">Links</span><!--$--><a data-hk="0000005210" href="https://www.eveningwater.com/canxiaoman/website/#/" target="_blank" rel="noreferrer">Canxiaoman (ordering system for small restaurants)</a><a data-hk="0000005211" href="https://aspoem.eveningwater.com" target="_blank" rel="noreferrer">Xishui Literature (clean classical poetry site)</a><a data-hk="0000005212" href="https://article.eveningwater.com/public" target="_blank" rel="noreferrer">Original poems by Xishui</a><a data-hk="0000005213" href="https://www.eveningwater.com/snack-convenient/website/#/" target="_blank" rel="noreferrer">Wholesale snack ordering, one app is enough</a><a data-hk="0000005214" href="https://eveningwater.github.io/ew-solid-ui/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press (static docs framework for Solid)</a><a data-hk="0000005215" href="https://ew-solid-ui.eveningwater.com/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press (China site)</a><a data-hk="0000005216" href="https://www.eveningwater.com" target="_blank" rel="noreferrer">Eveningwater's personal site</a><!--/--></div><!--/--></div></footer><!--/--><!--$--><!--/--><!--$--><!--/--><!--$--><!--/--></div></div>
+    <script type="module" src="/ew-color-picker/assets/app-UilpYkRL.js"></script>
   </body>
 </html>

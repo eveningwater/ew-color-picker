@@ -33,7 +33,7 @@
 </div><div data-hk="000000303030140" class="ew-doc-block"><p>适合：中后台系统、低代码平台、组件库、需要和现有设计体系深度融合的产品。
 不适合：只想要一个开箱即用、无需定制的单点选色场景（这类需求用原生 <code>input[type=color]</code> 或 Coloris 更省事）。</p>
 </div><div data-hk="000000303030150" class="ew-doc-block"><h2 id="横向对比">横向对比</h2>
-</div><div data-hk="000000303030160" class="ew-doc-block"><p>下表数据来自 npm registry（unpackedSize 与最后发布时间，统计于 2026-10-30），仅作体量参考；功能列按各自官方文档的公开能力整理。</p>
+</div><div data-hk="000000303030160" class="ew-doc-block"><p>下表数据来自 npm registry（unpackedSize 与最后发布时间，统计于 2026-12-09），仅作体量参考；功能列按各自官方文档的公开能力整理。</p>
 </div><div data-hk="000000303030170" class="ew-doc-block"><table>
 <thead>
 <tr>
@@ -51,55 +51,55 @@
 <td>聚合包 + 14 个插件包（含兼容入口 <code>ew-color-picker</code>）</td>
 <td>无（原生 DOM）</td>
 <td>插件注册 / 自写插件</td>
-<td>聚合包 147.2 KB；CSS 38 KB（gzip 6.3 KB）；<code>core.min</code> 11.9 KB（gzip 3.9 KB）</td>
-<td>2026-11</td>
+<td>聚合包 315.8 KB；CSS 45.6 KB（gzip 7.4 KB）；<code>core.min</code> 15.2 KB（gzip 4.9 KB）+ <code>utils.min</code> 52.2 KB（gzip 17.8 KB）</td>
+<td>2026-12</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Simonwep/pickr">Pickr</a></td>
 <td>单包，UMD/ESM</td>
 <td>无</td>
 <td>主题（classic/monolith/nano）+ 选项</td>
-<td>280.3 KB</td>
-<td>2026-09</td>
+<td>287.7 KB</td>
+<td>2026-11</td>
 </tr>
 <tr>
 <td><a href="https://github.com/jaames/iro.js">iro.js</a></td>
 <td>单包</td>
 <td>无</td>
 <td>选项 + 组件组合</td>
-<td>231.4 KB</td>
-<td>2021-07</td>
+<td>236.9 KB</td>
+<td>2022-04</td>
 </tr>
 <tr>
 <td><a href="https://github.com/melloware/coloris">Coloris</a></td>
 <td>单包 + 一份 CSS</td>
 <td>无</td>
 <td>CSS 变量主题 + 选项</td>
-<td>152.2 KB</td>
-<td>2026-10</td>
+<td>156.8 KB</td>
+<td>2026-11</td>
 </tr>
 <tr>
 <td><a href="https://github.com/omgovich/react-colorful">react-colorful</a></td>
 <td>React 组件</td>
 <td>React</td>
 <td>组合组件</td>
-<td>398.4 KB</td>
-<td>2026-09</td>
+<td>827.8 KB</td>
+<td>2026-12</td>
 </tr>
 <tr>
 <td><a href="https://github.com/casesandberg/react-color">react-color</a></td>
 <td>React 组件集</td>
 <td>React</td>
 <td>选择不同 Picker 组件</td>
-<td>436.3 KB</td>
-<td>2020-10</td>
+<td>446.7 KB</td>
+<td>2022-06</td>
 </tr>
 <tr>
 <td><a href="https://github.com/linx4200/vue-color">vue-color</a></td>
 <td>Vue 组件集</td>
 <td>Vue</td>
 <td>选择不同 Picker 组件</td>
-<td>391.5 KB</td>
+<td>400.9 KB</td>
 <td>2025-10</td>
 </tr>
 <tr>
@@ -107,8 +107,8 @@
 <td>React 组件集</td>
 <td>React</td>
 <td>按组件引入</td>
-<td>210.8 KB</td>
-<td>2026-05</td>
+<td>222.9 KB</td>
+<td>2026-12</td>
 </tr>
 <tr>
 <td>原生 <code>input[type=color]</code></td>
@@ -123,12 +123,12 @@
 <td>jQuery 插件</td>
 <td>jQuery</td>
 <td>选项</td>
-<td>1804.2 KB</td>
-<td>2020-05</td>
+<td>1847.5 KB</td>
+<td>2022-06</td>
 </tr>
 </tbody>
 </table>
-</div><div data-hk="000000303030180" class="ew-doc-block"><p>需要强调的一点：体量数字不能直接等价为运行时开销。ew-color-picker 的聚合包包含 UMD.min 与 ESM 两份产物和 <code>.d.ts</code> 声明，实际引入的最小运行时是 <code>index.min.js</code> <strong>141 KB（gzip 34.1 KB）</strong>，按需只用核心时是 <strong>11.9 KB（gzip 3.9 KB）</strong>；加上两套样式（gzip 约 6.3 KB）即为完整开箱体积，gzip 后约 40 KB。</p>
+</div><div data-hk="000000303030180" class="ew-doc-block"><p>需要强调的一点：体量数字不能直接等价为运行时开销。ew-color-picker 的聚合包包含 UMD.min 与 ESM 两份产物和 <code>.d.ts</code> 声明，实际引入的最小运行时是 <code>index.min.js</code> <strong>244 KB（gzip 59 KB）</strong>；按需只用核心时，<code>core.min.js</code> 文件本身是 <strong>15.2 KB（gzip 4.9 KB）</strong>，但它把 <code>@ew-color-picker/utils</code> 作为外部依赖，算上 utils（52.2 KB，gzip 17.8 KB）后核心运行时约 <strong>67 KB（gzip 22.8 KB）</strong>，其余插件同样依赖 utils；加上样式（gzip 约 7.4 KB）后，开箱 gzip 约 66 KB。</p>
 </div><div data-hk="000000303030190" class="ew-doc-block"><h2 id="ew-color-picker-的优势">ew-color-picker 的优势</h2>
 </div><div data-hk="0000003030301a100" class="ew-doc-block"><h3 id="1-插件是结构可替换不只是主题可换">1. 插件是「结构可替换」，不只是「主题可换」</h3>
 </div><div data-hk="0000003030301a110" class="ew-doc-block"><p>多数同类库的定制方式是换主题、改 CSS 变量或改配置项，UI 的组成结构固定。ew-color-picker 把颜色盒、面板、色相滑块、透明度滑块、输入框、数字输入框、按钮、预定义色板、模式切换器都拆成独立插件，注册哪些、顺序如何、要不要自己的插件，都由使用者决定。</p>
@@ -147,16 +147,18 @@
 </div><div data-hk="0000003030301a200" class="ew-doc-block"><p>每个包都输出 <code>.d.ts</code>，插件通过 <code>declare module</code> 扩展核心配置类型，使用自定义插件时配置项也能获得类型提示。</p>
 </div><div data-hk="0000003030301a210" class="ew-doc-block"><h3 id="6-文档即产品的一部分">6. 文档即产品的一部分</h3>
 </div><div data-hk="0000003030301a220" class="ew-doc-block"><p>中英双语文档站、逐项 API 说明、插件独立文档，并额外提供 <code>llms.txt</code> / <code>llms-full.txt</code>，方便人和 AI 一起检索接入方式。</p>
-</div><div data-hk="0000003030301a230" class="ew-doc-block"><h2 id="需要正视的局限">需要正视的局限</h2>
-</div><div data-hk="0000003030301a240" class="ew-doc-block"><ul>
+</div><div data-hk="0000003030301a230" class="ew-doc-block"><h3 id="7-可访问性内建在面板里">7. 可访问性内建在面板里</h3>
+</div><div data-hk="0000003030301a240" class="ew-doc-block"><p>面板自带「前后对比」与 WCAG 对比度徽标（2.0.29 起）：改色前后并排显示差值；徽标比较的是当前颜色与 <code>contrastWith</code> 参照色的对比度，直接标出这一对是否达到 AA / AAA，无需自己算；主题切换由 <code>@ew-color-picker/theme</code> 负责，深浅色下都能保持一致的取色体验。</p>
+</div><div data-hk="0000003030301a250" class="ew-doc-block"><h2 id="需要正视的局限">需要正视的局限</h2>
+</div><div data-hk="0000003030301a260" class="ew-doc-block"><ul>
 <li><strong>生态与社区规模小</strong>：下载量、第三方教程、Issue 沉淀都无法与 Pickr、react-color 相比，遇到冷门问题更多要靠读源码。</li>
 <li><strong>封装包很薄且可选</strong>：官方提供 Vue 3 与 React 两个封装包（<code>@ew-color-picker/vue</code>、<code>@ew-color-picker/react</code>）；Angular 与 Solid 按<a href="/ew-color-picker/zh/guide/framework-integration">框架集成</a>里的示例自行复制。</li>
 <li><strong>渐变与屏幕取色属于可选插件</strong>：线性/径向/锥形渐变编辑由可选的 <code>@ew-color-picker/gradient</code> 插件提供，屏幕取色由 <code>@ew-color-picker/eyedropper</code> 插件提供（仅 Chromium 系浏览器）；更复杂的色彩空间运算与可视化场景仍建议选 iro.js。</li>
 <li><strong>只有需要定制时才要理解插件模型</strong>：默认装聚合入口或 <code>npm i ew-color-picker</code> 即可开箱使用；只有在替换局部 UI、组合自有插件时，才需要理解「核心 + 插件」的结构。</li>
-<li><strong>想进一步减小体积需按需装子包</strong>：聚合包 147.2 KB、样式 38 KB（gzip 合计约 40 KB），已与 Coloris 同量级；若只用单个部件，按需安装插件包可以裁到核心 11.9 KB。</li>
+<li><strong>想进一步减小体积需按需装子包</strong>：聚合包 315.8 KB（运行时 244 KB，gzip 59 KB）、样式 gzip 7.4 KB，体量大于 Coloris 与 @uiw/react-color，但仍小于 react-colorful；若只用单个部件，按需安装插件包可以裁到核心 15.2 KB + 依赖的 utils 52.2 KB（合计约 67 KB，gzip 22.8 KB）。</li>
 </ul>
-</div><div data-hk="0000003030301a250" class="ew-doc-block"><h2 id="选型建议">选型建议</h2>
-</div><div data-hk="0000003030301a260" class="ew-doc-block"><table>
+</div><div data-hk="0000003030301a270" class="ew-doc-block"><h2 id="选型建议">选型建议</h2>
+</div><div data-hk="0000003030301a280" class="ew-doc-block"><table>
 <thead>
 <tr>
 <th>你的场景</th>
@@ -194,17 +196,17 @@
 </tr>
 <tr>
 <td>需要把选色能力嵌进自己的插件体系或运行时</td>
-<td><strong>ew-color-picker</strong>（核心 11.9 KB，可只保留核心 + 自写插件）</td>
+<td><strong>ew-color-picker</strong>（核心 15.2 KB，可只保留核心 + 自写插件）</td>
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a270" class="ew-doc-block"><h2 id="相关链接">相关链接</h2>
-</div><div data-hk="0000003030301a280" class="ew-doc-block"><ul>
+</div><div data-hk="0000003030301a290" class="ew-doc-block"><h2 id="相关链接">相关链接</h2>
+</div><div data-hk="0000003030301a300" class="ew-doc-block"><ul>
 <li><a href="/ew-color-picker/zh/guide">项目介绍</a> — 设计理念与包结构</li>
 <li><a href="/ew-color-picker/zh/guide/concepts">核心概念</a> — 挂载点、插件顺序与事件</li>
 <li><a href="/ew-color-picker/zh/guide/plugin-dev">编写自定义插件</a> — 用自己的 UI 替换内置插件</li>
 </ul>
-</div></div><!--/--><!--$--><!--/--><nav class="ew-doc-prevnext"><!--$--><a data-hk="000000303050" class="ew-doc-prevnext__link ew-doc-prevnext__link--prev" href="/ew-color-picker/zh/guide"><span class="ew-doc-prevnext__label">上一页</span><span class="ew-doc-prevnext__title">项目介绍</span></a><!--/--><!--$--><a data-hk="000000303060" class="ew-doc-prevnext__link ew-doc-prevnext__link--next" href="/ew-color-picker/zh/guide/installation"><span class="ew-doc-prevnext__label">下一页</span><span class="ew-doc-prevnext__title">安装</span></a><!--/--></nav></article></main><!--$--><aside data-hk="000000400" class="ew-doc-aside"><!--$--><p data-hk="0000004010" class="ew-doc-aside__title">本页目录</p><!--/--><ul class="ew-doc-toc"><li data-hk="0000004020" class=""><a href="#一句话定位">一句话定位</a></li><li data-hk="0000004021" class=""><a href="#横向对比">横向对比</a></li><li data-hk="0000004022" class=""><a href="#ew-color-picker-的优势">ew-color-picker 的优势</a></li><li data-hk="0000004023" class="ew-doc-toc__item--3"><a href="#1-插件是结构可替换不只是主题可换">1. 插件是「结构可替换」，不只是「主题可换」</a></li><li data-hk="0000004024" class="ew-doc-toc__item--3"><a href="#2-框架无关可做框架封装的底座">2. 框架无关，可做框架封装的底座</a></li><li data-hk="0000004025" class="ew-doc-toc__item--3"><a href="#3-单一数据源-实例级事件总线">3. 单一数据源 + 实例级事件总线</a></li><li data-hk="0000004026" class="ew-doc-toc__item--3"><a href="#4-开箱即用的完整能力">4. 开箱即用的完整能力</a></li><li data-hk="0000004027" class="ew-doc-toc__item--3"><a href="#5-全量-typescript-类型">5. 全量 TypeScript 类型</a></li><li data-hk="0000004028" class="ew-doc-toc__item--3"><a href="#6-文档即产品的一部分">6. 文档即产品的一部分</a></li><li data-hk="0000004029" class=""><a href="#需要正视的局限">需要正视的局限</a></li><li data-hk="000000402a10" class=""><a href="#选型建议">选型建议</a></li><li data-hk="000000402a11" class=""><a href="#相关链接">相关链接</a></li></ul></aside><!--/--></div><!--$--><footer data-hk="00000050" class="ew-doc-footer"><div class="ew-doc-footer__inner"><p>基于 MIT 许可发布 · <a href="/ew-color-picker/llms.txt">llms.txt</a> · <a href="https://ew-color-picker.eveningwater.com/zh/" target="_blank" rel="noopener">国内访问</a></p><!--$--><p data-hk="000000510" class="ew-doc-footer__copy">Copyright © 2024-present eveningwater</p><!--/--><!--$--><div data-hk="000000520" class="ew-doc-footer__links"><span class="ew-doc-footer__links-label">友情链接</span><!--$--><a data-hk="0000005210" href="https://www.eveningwater.com/canxiaoman/website/#/" target="_blank" rel="noreferrer">餐小满（小微餐饮点餐系统）</a><a data-hk="0000005211" href="https://aspoem.eveningwater.com" target="_blank" rel="noreferrer">夕水文学网（纯净古诗词站）</a><a data-hk="0000005212" href="https://article.eveningwater.com/public" target="_blank" rel="noreferrer">夕水原创诗词作品</a><a data-hk="0000005213" href="https://www.eveningwater.com/snack-convenient/website/#/" target="_blank" rel="noreferrer">零食批发订货，一个应用就够了</a><a data-hk="0000005214" href="https://eveningwater.github.io/ew-solid-ui/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press（Solid 文档框架）</a><a data-hk="0000005215" href="https://ew-solid-ui.eveningwater.com/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press（国内访问）</a><a data-hk="0000005216" href="https://www.eveningwater.com" target="_blank" rel="noreferrer">夕水的个人主页</a><!--/--></div><!--/--></div></footer><!--/--><!--$--><!--/--><!--$--><!--/--><!--$--><!--/--></div></div>
-    <script type="module" src="/ew-color-picker/assets/app-BfHQE_Yq.js"></script>
+</div></div><!--/--><!--$--><!--/--><nav class="ew-doc-prevnext"><!--$--><a data-hk="000000303050" class="ew-doc-prevnext__link ew-doc-prevnext__link--prev" href="/ew-color-picker/zh/guide"><span class="ew-doc-prevnext__label">上一页</span><span class="ew-doc-prevnext__title">项目介绍</span></a><!--/--><!--$--><a data-hk="000000303060" class="ew-doc-prevnext__link ew-doc-prevnext__link--next" href="/ew-color-picker/zh/guide/installation"><span class="ew-doc-prevnext__label">下一页</span><span class="ew-doc-prevnext__title">安装</span></a><!--/--></nav></article></main><!--$--><aside data-hk="000000400" class="ew-doc-aside"><!--$--><p data-hk="0000004010" class="ew-doc-aside__title">本页目录</p><!--/--><ul class="ew-doc-toc"><li data-hk="0000004020" class=""><a href="#一句话定位">一句话定位</a></li><li data-hk="0000004021" class=""><a href="#横向对比">横向对比</a></li><li data-hk="0000004022" class=""><a href="#ew-color-picker-的优势">ew-color-picker 的优势</a></li><li data-hk="0000004023" class="ew-doc-toc__item--3"><a href="#1-插件是结构可替换不只是主题可换">1. 插件是「结构可替换」，不只是「主题可换」</a></li><li data-hk="0000004024" class="ew-doc-toc__item--3"><a href="#2-框架无关可做框架封装的底座">2. 框架无关，可做框架封装的底座</a></li><li data-hk="0000004025" class="ew-doc-toc__item--3"><a href="#3-单一数据源-实例级事件总线">3. 单一数据源 + 实例级事件总线</a></li><li data-hk="0000004026" class="ew-doc-toc__item--3"><a href="#4-开箱即用的完整能力">4. 开箱即用的完整能力</a></li><li data-hk="0000004027" class="ew-doc-toc__item--3"><a href="#5-全量-typescript-类型">5. 全量 TypeScript 类型</a></li><li data-hk="0000004028" class="ew-doc-toc__item--3"><a href="#6-文档即产品的一部分">6. 文档即产品的一部分</a></li><li data-hk="0000004029" class="ew-doc-toc__item--3"><a href="#7-可访问性内建在面板里">7. 可访问性内建在面板里</a></li><li data-hk="000000402a10" class=""><a href="#需要正视的局限">需要正视的局限</a></li><li data-hk="000000402a11" class=""><a href="#选型建议">选型建议</a></li><li data-hk="000000402a12" class=""><a href="#相关链接">相关链接</a></li></ul></aside><!--/--></div><!--$--><footer data-hk="00000050" class="ew-doc-footer"><div class="ew-doc-footer__inner"><p>基于 MIT 许可发布 · <a href="/ew-color-picker/llms.txt">llms.txt</a> · <a href="https://ew-color-picker.eveningwater.com/zh/" target="_blank" rel="noopener">国内访问</a></p><!--$--><p data-hk="000000510" class="ew-doc-footer__copy">Copyright © 2024-present eveningwater</p><!--/--><!--$--><div data-hk="000000520" class="ew-doc-footer__links"><span class="ew-doc-footer__links-label">友情链接</span><!--$--><a data-hk="0000005210" href="https://www.eveningwater.com/canxiaoman/website/#/" target="_blank" rel="noreferrer">餐小满（小微餐饮点餐系统）</a><a data-hk="0000005211" href="https://aspoem.eveningwater.com" target="_blank" rel="noreferrer">夕水文学网（纯净古诗词站）</a><a data-hk="0000005212" href="https://article.eveningwater.com/public" target="_blank" rel="noreferrer">夕水原创诗词作品</a><a data-hk="0000005213" href="https://www.eveningwater.com/snack-convenient/website/#/" target="_blank" rel="noreferrer">零食批发订货，一个应用就够了</a><a data-hk="0000005214" href="https://eveningwater.github.io/ew-solid-ui/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press（Solid 文档框架）</a><a data-hk="0000005215" href="https://ew-solid-ui.eveningwater.com/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press（国内访问）</a><a data-hk="0000005216" href="https://www.eveningwater.com" target="_blank" rel="noreferrer">夕水的个人主页</a><!--/--></div><!--/--></div></footer><!--/--><!--$--><!--/--><!--$--><!--/--><!--$--><!--/--></div></div>
+    <script type="module" src="/ew-color-picker/assets/app-UilpYkRL.js"></script>
   </body>
 </html>

@@ -1,38 +1,39 @@
-const s=[{id:"common-rules",level:2,text:"Common rules"},{id:"ssr-static-markup",level:2,text:"SSR static markup"},{id:"official-packages",level:2,text:"Official packages"},{id:"react",level:2,text:"React"},{id:"vue-3",level:2,text:"Vue 3"},{id:"angular",level:2,text:"Angular"},{id:"solid",level:2,text:"Solid"},{id:"faq",level:2,text:"FAQ"}],i=[{type:"html",html:`<h1 id="framework-integration">Framework Integration</h1>
-`},{type:"html",html:`<p>ew-color-picker depends only on plain DOM and events — no framework runtime — so the same approach works everywhere: <strong>create the instance on mount, call <code>destroy()</code> on unmount, and sync controlled values through <code>setColor()</code></strong>.</p>
-`},{type:"html",html:`<p>Below are minimal, copy-paste wrappers for four frameworks. Official thin packages ship for Vue 3 and React; Angular and Solid use the same pattern without a dedicated package. The positioning is covered in <a href="/ew-color-picker/guide/comparison">Comparison &amp; Positioning</a>.</p>
-`},{type:"html",html:`<h2 id="common-rules">Common rules</h2>
+const s=[{id:"通用要点",level:2,text:"通用要点"},{id:"ssr-首屏静态标记",level:2,text:"SSR 首屏静态标记"},{id:"官方封装包",level:2,text:"官方封装包"},{id:"取色状态持久化",level:2,text:"取色状态持久化"},{id:"react",level:2,text:"React"},{id:"vue-3",level:2,text:"Vue 3"},{id:"angular",level:2,text:"Angular"},{id:"solid",level:2,text:"Solid"},{id:"常见问题",level:2,text:"常见问题"}],i=[{type:"html",html:`<h1 id="框架集成">框架集成</h1>
+`},{type:"html",html:`<p>ew-color-picker 只依赖原生 DOM 与事件，没有任何框架运行时依赖，因此在任意框架里都能用同一套方式接入：<strong>挂载时创建实例、卸载时 <code>destroy()</code>、受控值通过 <code>setColor()</code> 同步</strong>。</p>
+`},{type:"html",html:`<p>本页给出四个框架的最小可用封装，可直接复制到项目中。Vue 3 与 React 另有官方薄封装包，Angular 与 Solid 沿用同一套写法。定位说明见<a href="/ew-color-picker/zh/guide/comparison">竞品对比与定位</a>。</p>
+`},{type:"html",html:`<h2 id="通用要点">通用要点</h2>
 `},{type:"html",html:`<ol>
-<li><strong>One instance per mount point</strong>: <code>el</code> accepts either a selector string or a DOM element; prefer the element reference so multiple pickers never collide on selectors.</li>
-<li><strong>Always call <code>destroy()</code> on unmount</strong>: the instance registers a <code>document</code> click listener. Leaking it breaks other instances by toggling their panels.</li>
-<li><strong>Guard controlled sync against loops</strong>: call <code>setColor()</code> when the external value changes, but <code>setColor()</code> fires <code>change</code> again — compare the incoming value first.</li>
-<li><strong>Import both stylesheets</strong>: <code>index.css</code> and <code>input-number.css</code> (the number input styles ship in a separate file).</li>
-<li><strong>SSR safety</strong>: create the instance only in browser-side lifecycle hooks (<code>useEffect</code> / <code>onMounted</code> / <code>ngAfterViewInit</code> / <code>onMount</code>).</li>
+<li><strong>一个挂载点一个实例</strong>：<code>el</code> 同时支持选择器字符串与 DOM 元素，推荐传元素引用，天然避免多实例选择器冲突。</li>
+<li><strong>卸载必须 <code>destroy()</code></strong>：实例会在 <code>document</code> 上注册点击监听，不销毁会泄漏，并且多实例时可能出现互相开关面板。</li>
+<li><strong>受控同步要防循环</strong>：外部值变化时调用 <code>setColor()</code>，而 <code>setColor()</code> 会再触发 <code>change</code>；比较新旧值再回调即可。</li>
+<li><strong>样式需要引两份</strong>：<code>index.css</code> 与 <code>input-number.css</code>（数字输入框样式在单独文件里）。</li>
+<li><strong>SSR 场景延迟挂载</strong>：只在浏览器端的生命周期里创建实例（<code>useEffect</code> / <code>onMounted</code> / <code>ngAfterViewInit</code> / <code>onMount</code>），避免服务端渲染时访问 DOM。</li>
 </ol>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> ewColorPicker </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/ew-color-picker'</span></span>
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/style/dist/index.css'</span></span>
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/style/dist/input-number.css'</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<h2 id="ssr-static-markup">SSR static markup</h2>
-`},{type:"html",html:`<p>Besides deferring the mount, the five standalone components <code>Button</code>, <code>Input</code>, <code>InputNumber</code>, <code>Select</code> and <code>Checkbox</code> expose <code>renderStatic(options)</code>: without <code>document</code> they still return markup identical to the real instance DOM, so the server can render the first screen.</p>
+<span class="line"></span></code></pre>`},{type:"html",html:`<h2 id="ssr-首屏静态标记">SSR 首屏静态标记</h2>
+`},{type:"html",html:`<p>除了延迟挂载，<code>Button</code>、<code>Input</code>、<code>InputNumber</code>、<code>Select</code>、<code>Checkbox</code> 五个独立组件还提供 <code>renderStatic(options)</code>：没有 <code>document</code> 时也能输出与真实实例 DOM 一致的静态标记，用于服务端拼首屏 HTML。</p>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Button </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/button'</span></span>
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Input </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/input'</span></span>
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Select </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/select'</span></span>
 <span class="line"></span>
-<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// Server: build the string directly</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 服务端：直接拼接字符串</span></span>
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> html</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [</span></span>
-<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  Button.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">renderStatic</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({ text: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'OK'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, type: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'primary'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  Button.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">renderStatic</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({ text: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'确定'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, type: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'primary'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }),</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  Input.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">renderStatic</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({ value: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'abc'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, clearable: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }),</span></span>
-<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  Select.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">renderStatic</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({ items: [{ label: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'Linear'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, value: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'linear'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }], value: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'linear'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  Select.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">renderStatic</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({ items: [{ label: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'线性'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, value: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'linear'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }], value: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'linear'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }),</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">].</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">join</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">''</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
 <span class="line"></span>
-<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// Browser: swap the server node for a real instance while hydrating</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 浏览器：水合时用真实实例替换服务端节点，避免重复绑定事件</span></span>
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> instance</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> Select</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({ items })</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">container.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">replaceChildren</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(instance.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">getElement</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<p><code>renderStatic</code> shares the class-name logic with the instance and emits the full ARIA semantics; text is escaped by default, and only rich labels declared with <code>html: true</code> are rendered as HTML.</p>
-`},{type:"html",html:`<h2 id="official-packages">Official packages</h2>
+<span class="line"></span></code></pre>`},{type:"html",html:`<p><code>renderStatic</code> 与实例共用同一份类名计算逻辑，输出包含完整的 ARIA 语义；文本默认转义，只有显式 <code>html: true</code> 的富内容才按 HTML 原样输出。</p>
+`},{type:"html",html:`<h2 id="官方封装包">官方封装包</h2>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">pnpm</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> add</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> @ew-color-picker/vue</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">      # Vue 3</span></span>
 <span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">pnpm</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> add</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> @ew-color-picker/react</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">    # React</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<p>Both packages are thin: they own the host element and the instance lifecycle, forward every option, re-emit the core events and expose the picker instance through <code>ref</code>.</p>
+<span class="line"></span></code></pre>`},{type:"html",html:`<p>两个包都是薄封装：只负责宿主元素与实例生命周期，配置原样转发，核心事件重新抛出，并通过 <code>ref</code> 暴露选择器实例。</p>
+`},{type:"html",html:`<p>主题切换另有两个薄封装：<code>@ew-color-picker/theme-vue</code> 与 <code>@ew-color-picker/theme-react</code>，分别包装 <code>@ew-color-picker/theme</code> 的 <code>Theme</code> 控制器，用法同上。</p>
 `},{type:"code",html:`<pre class="shiki"><code>&lt;script setup lang="ts"&gt;
 import { ref } from 'vue'
 import { EwColorPicker } from '@ew-color-picker/vue'
@@ -59,7 +60,23 @@ const color = ref('#6366f1')
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    /></span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  )</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<p>The wrappers do not bundle styles: import <code>index.css</code> and <code>input-number.css</code> once in your app entry, as shown below. The sections after this one show the same integration without the wrappers, using only the aggregate package.</p>
+<span class="line"></span></code></pre>`},{type:"html",html:`<p>封装包不内置样式：仍需在应用入口引入 <code>index.css</code> 与 <code>input-number.css</code>（见下方示例）。本节之后的 React / Vue 示例是等价的“不用封装包”写法，只依赖聚合包。</p>
+`},{type:"html",html:`<h2 id="取色状态持久化">取色状态持久化</h2>
+`},{type:"html",html:`<p>需要跨刷新保存取色结果时，用 utils 透出的存储能力，不要手写 <code>localStorage</code>：</p>
+`},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { createStorage } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/utils'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> lastColor</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> createStorage</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">string</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">>(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'my-app-last-color'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#6366f1'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 读取已保存的颜色作为初始值，不要每次加载都写回默认色</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> picker</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  el: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#app'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  defaultColor: lastColor.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">get</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 只在用户改色时写入，刷新后才能恢复上一次的选择</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">picker.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">on</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'change'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">color</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> string</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> lastColor.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">set</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(color))</span></span>
+<span class="line"></span></code></pre>`},{type:"html",html:`<p>组件里需要响应式的存储状态时，用框架子入口：<code>@ew-color-picker/utils/solid</code>、<code>/react</code>、<code>/vue</code>、<code>/preact</code>、<code>/angular</code>。它们原样转发 <code>ew-responsive-store</code> 的适配器，与组件自身的 hooks 共用一套实现（<code>preact</code> 版本从 <code>preact/hooks</code> 导入，可与 <code>useState</code> 等混用）。</p>
+`},{type:"html",html:`<p>注意：主入口的 <code>createStorage</code> 与这些框架子入口各自持有一份适配器注册表，通过一边写入不会触发订阅另一边的组件在同标签页内更新。需要响应式同步时，页面侧的读写也要用同一个来源（例如同样从 <code>/react</code> 写入）。</p>
 `},{type:"html",html:`<h2 id="react">React</h2>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { useEffect, useRef } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'react'</span></span>
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> ewColorPicker </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/ew-color-picker'</span></span>
@@ -95,7 +112,7 @@ const color = ref('#6366f1')
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">  return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> &#x3C;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ref</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{hostRef} /></span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<p>React 19 StrictMode mounts effects twice; the <code>return () =&gt; picker.destroy()</code> cleanup above prevents leftover instances.</p>
+<span class="line"></span></code></pre>`},{type:"html",html:`<p>React 19 的 StrictMode 会执行两次挂载，上面的 <code>return () =&gt; picker.destroy()</code> 已经能保证不会残留实例。</p>
 `},{type:"html",html:`<h2 id="vue-3">Vue 3</h2>
 `},{type:"code",html:`<pre class="shiki"><code>&lt;script setup lang="ts"&gt;
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -133,7 +150,7 @@ onBeforeUnmount(() =&gt; {
 &lt;template&gt;
   &lt;div ref="hostRef" /&gt;
 &lt;/template&gt;
-</code></pre>`},{type:"html",html:`<p>Usage is the standard <code>v-model</code>:</p>
+</code></pre>`},{type:"html",html:`<p>这样使用时就是标准 <code>v-model</code>：</p>
 `},{type:"code",html:`<pre class="shiki"><code>&lt;ColorField v-model="color" /&gt;
 </code></pre>`},{type:"html",html:`<h2 id="angular">Angular</h2>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
@@ -172,7 +189,7 @@ onBeforeUnmount(() =&gt; {
 <span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    this</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">.picker?.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">destroy</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  }</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<p>Use it with two-way binding:</p>
+<span class="line"></span></code></pre>`},{type:"html",html:`<p>配合 <code>[(value)]</code> 使用：</p>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">ew-color-field</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> [(value)]</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"color"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> /></span></span>
 <span class="line"></span></code></pre>`},{type:"html",html:`<h2 id="solid">Solid</h2>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { onCleanup, onMount } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'solid-js'</span></span>
@@ -193,14 +210,14 @@ onBeforeUnmount(() =&gt; {
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">  return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> &#x3C;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ref</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{host} /></span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<p>Solid's fine-grained reactivity needs no extra plumbing: call <code>setColor()</code> inside a <code>createEffect</code> that reads <code>props.value</code>.</p>
-`},{type:"html",html:`<h2 id="faq">FAQ</h2>
-`},{type:"html",html:`<p><strong>Can I pass a selector string?</strong>
-Yes, <code>el: '#picker'</code> works. Inside a framework, prefer the element reference so duplicate ids cannot clash.</p>
-`},{type:"html",html:`<p><strong>Why did another picker close my panel?</strong>
-An instance was not destroyed on unmount, so its leftover <code>document</code> click listener toggles panels everywhere.</p>
-`},{type:"html",html:`<p><strong>Does the <code>change</code> event loop forever?</strong>
-Only when you write the value back to the component and the component writes it back with <code>setColor()</code>. Compare old and new values to break the loop.</p>
-`},{type:"html",html:`<p><strong>Do I need official wrapper packages?</strong>
-They are optional. <code>@ew-color-picker/vue</code> and <code>@ew-color-picker/react</code> save the twenty lines of wiring on this page and keep props, refs and events typed. If you only need one picker, copy the pattern instead.</p>
+<span class="line"></span></code></pre>`},{type:"html",html:`<p>Solid 的细粒度响应式不需要额外的同步逻辑：把 <code>props.value</code> 传进 <code>createEffect</code> 里调用 <code>setColor()</code> 即可。</p>
+`},{type:"html",html:`<h2 id="常见问题">常见问题</h2>
+`},{type:"html",html:`<p><strong>Q：能不能直接传选择器字符串？</strong>
+可以，<code>el: '#picker'</code> 也行。但框架里更推荐传元素引用，页面上有多个同 id 元素时不会串。</p>
+`},{type:"html",html:`<p><strong>Q：为什么我的面板被别的实例关掉了？</strong>
+通常是某个实例没有在卸载时 <code>destroy()</code>，残留的 <code>document</code> 点击监听到处触发开关。</p>
+`},{type:"html",html:`<p><strong>Q：<code>change</code> 事件会一直循环触发吗？</strong>
+只有在「监听 change 后改写外部值，又用 setColor 写回组件」时才可能循环，用新旧值比较即可切断。</p>
+`},{type:"html",html:`<p><strong>Q：需要自己写框架封装包吗？</strong>
+可选。<code>@ew-color-picker/vue</code> 与 <code>@ew-color-picker/react</code> 省掉了本页那 20 行胶水代码，并保留 props、ref 与事件的类型提示。如果项目里只有一个取色器，直接复制示例写法即可。</p>
 `}];export{i as blocks,s as toc};

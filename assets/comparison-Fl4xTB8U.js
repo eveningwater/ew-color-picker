@@ -1,11 +1,11 @@
-const t=[{id:"positioning-in-one-sentence",level:2,text:"Positioning in one sentence"},{id:"side-by-side-comparison",level:2,text:"Side-by-side comparison"},{id:"where-ew-color-picker-stands-out",level:2,text:"Where ew-color-picker stands out"},{id:"1-structural-replaceability-not-just-theming",level:3,text:"1. Structural replaceability, not just theming"},{id:"2-framework-agnostic",level:3,text:"2. Framework agnostic"},{id:"3-single-source-of-truth-with-per-instance-events",level:3,text:"3. Single source of truth with per-instance events"},{id:"4-complete-out-of-the-box",level:3,text:"4. Complete out of the box"},{id:"5-typescript-types-everywhere",level:3,text:"5. TypeScript types everywhere"},{id:"6-documentation-as-part-of-the-product",level:3,text:"6. Documentation as part of the product"},{id:"limitations-to-be-honest-about",level:2,text:"Limitations to be honest about"},{id:"choosing-the-right-tool",level:2,text:"Choosing the right tool"},{id:"see-also",level:2,text:"See also"}],e=[{type:"html",html:`<h1 id="comparison-positioning">Comparison &amp; Positioning</h1>
+const t=[{id:"positioning-in-one-sentence",level:2,text:"Positioning in one sentence"},{id:"side-by-side-comparison",level:2,text:"Side-by-side comparison"},{id:"where-ew-color-picker-stands-out",level:2,text:"Where ew-color-picker stands out"},{id:"1-structural-replaceability-not-just-theming",level:3,text:"1. Structural replaceability, not just theming"},{id:"2-framework-agnostic",level:3,text:"2. Framework agnostic"},{id:"3-single-source-of-truth-with-per-instance-events",level:3,text:"3. Single source of truth with per-instance events"},{id:"4-complete-out-of-the-box",level:3,text:"4. Complete out of the box"},{id:"5-typescript-types-everywhere",level:3,text:"5. TypeScript types everywhere"},{id:"6-documentation-as-part-of-the-product",level:3,text:"6. Documentation as part of the product"},{id:"7-accessibility-is-built-into-the-panel",level:3,text:"7. Accessibility is built into the panel"},{id:"limitations-to-be-honest-about",level:2,text:"Limitations to be honest about"},{id:"choosing-the-right-tool",level:2,text:"Choosing the right tool"},{id:"see-also",level:2,text:"See also"}],e=[{type:"html",html:`<h1 id="comparison-positioning">Comparison &amp; Positioning</h1>
 `},{type:"html",html:`<p>Choosing a color picker is rarely about feature count — it is about whether the component fits your UI system. This page states the positioning first, then compares the mainstream options, and finally explains when each one is the right call.</p>
 `},{type:"html",html:`<h2 id="positioning-in-one-sentence">Positioning in one sentence</h2>
 `},{type:"html",html:`<p>ew-color-picker is not a ready-made skin. It is an <strong>assemblable color picker foundation</strong>: the core only keeps color state and events, and every UI element is an independent plugin. Teams keep what they need, replace what they do not, or write their own UI on the same plugin contract.</p>
 `},{type:"html",html:`<p>Good fit: admin dashboards, low-code platforms, component libraries, and products that must merge deeply with an existing design system.
 Poor fit: a one-off color input where customization is unnecessary — the native <code>input[type=color]</code> or Coloris is simpler.</p>
 `},{type:"html",html:`<h2 id="side-by-side-comparison">Side-by-side comparison</h2>
-`},{type:"html",html:`<p>The numbers below come from the npm registry (<code>unpackedSize</code> and last publish date, collected on 2026-10-30) and are only a sense of package size. Feature columns follow each project's public documentation.</p>
+`},{type:"html",html:`<p>The numbers below come from the npm registry (<code>unpackedSize</code> and last publish date, collected on 2026-12-09) and are only a sense of package size. Feature columns follow each project's public documentation.</p>
 `},{type:"html",html:`<table>
 <thead>
 <tr>
@@ -23,55 +23,55 @@ Poor fit: a one-off color input where customization is unnecessary — the nativ
 <td>Aggregate package + 14 plugin packages (plus the <code>ew-color-picker</code> compat entry)</td>
 <td>None (plain DOM)</td>
 <td>Plugin registration / custom plugins</td>
-<td>Aggregate 147.2 KB; CSS 38 KB (gzip 6.3 KB); <code>core.min</code> 11.9 KB (gzip 3.9 KB)</td>
-<td>2026-11</td>
+<td>Aggregate 315.8 KB; CSS 45.6 KB (gzip 7.4 KB); <code>core.min</code> 15.2 KB (gzip 4.9 KB) + <code>utils.min</code> 52.2 KB (gzip 17.8 KB)</td>
+<td>2026-12</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Simonwep/pickr">Pickr</a></td>
 <td>Single package (UMD/ESM)</td>
 <td>None</td>
 <td>Themes (classic/monolith/nano) + options</td>
-<td>280.3 KB</td>
-<td>2026-09</td>
+<td>287.7 KB</td>
+<td>2026-11</td>
 </tr>
 <tr>
 <td><a href="https://github.com/jaames/iro.js">iro.js</a></td>
 <td>Single package</td>
 <td>None</td>
 <td>Options + component composition</td>
-<td>231.4 KB</td>
-<td>2021-07</td>
+<td>236.9 KB</td>
+<td>2022-04</td>
 </tr>
 <tr>
 <td><a href="https://github.com/melloware/coloris">Coloris</a></td>
 <td>Single package + CSS</td>
 <td>None</td>
 <td>CSS variables + options</td>
-<td>152.2 KB</td>
-<td>2026-10</td>
+<td>156.8 KB</td>
+<td>2026-11</td>
 </tr>
 <tr>
 <td><a href="https://github.com/omgovich/react-colorful">react-colorful</a></td>
 <td>React components</td>
 <td>React</td>
 <td>Compose components</td>
-<td>398.4 KB</td>
-<td>2026-09</td>
+<td>827.8 KB</td>
+<td>2026-12</td>
 </tr>
 <tr>
 <td><a href="https://github.com/casesandberg/react-color">react-color</a></td>
 <td>React component set</td>
 <td>React</td>
 <td>Pick a picker component</td>
-<td>436.3 KB</td>
-<td>2020-10</td>
+<td>446.7 KB</td>
+<td>2022-06</td>
 </tr>
 <tr>
 <td><a href="https://github.com/linx4200/vue-color">vue-color</a></td>
 <td>Vue component set</td>
 <td>Vue</td>
 <td>Pick a picker component</td>
-<td>391.5 KB</td>
+<td>400.9 KB</td>
 <td>2025-10</td>
 </tr>
 <tr>
@@ -79,8 +79,8 @@ Poor fit: a one-off color input where customization is unnecessary — the nativ
 <td>React component set</td>
 <td>React</td>
 <td>Import per component</td>
-<td>210.8 KB</td>
-<td>2026-05</td>
+<td>222.9 KB</td>
+<td>2026-12</td>
 </tr>
 <tr>
 <td>Native <code>input[type=color]</code></td>
@@ -95,12 +95,12 @@ Poor fit: a one-off color input where customization is unnecessary — the nativ
 <td>jQuery plugin</td>
 <td>jQuery</td>
 <td>Options</td>
-<td>1804.2 KB</td>
-<td>2020-05</td>
+<td>1847.5 KB</td>
+<td>2022-06</td>
 </tr>
 </tbody>
 </table>
-`},{type:"html",html:`<p>One caveat: unpacked size is not runtime cost. The aggregate package ships two artifacts (UMD.min and ESM) plus <code>.d.ts</code> declarations. The smallest runtime you can ship is <code>index.min.js</code> at <strong>141 KB (gzip 34.1 KB)</strong>, or <strong>11.9 KB (gzip 3.9 KB)</strong> when using the core alone. Add the two style sheets (gzip 6.3 KB) for the full out-of-the-box footprint — about 40 KB gzipped in total.</p>
+`},{type:"html",html:`<p>One caveat: unpacked size is not runtime cost. The aggregate package ships two artifacts (UMD.min and ESM) plus <code>.d.ts</code> declarations. The smallest runtime you can ship is <code>index.min.js</code> at <strong>244 KB (gzip 59 KB)</strong>, or <strong>15.2 KB (gzip 4.9 KB)</strong> for the <code>core.min.js</code> file alone. The core keeps <code>@ew-color-picker/utils</code> external, so the core-only runtime is <strong>67 KB (gzip 22.8 KB)</strong> once utils is counted — every plugin needs utils too. Add the style sheet (gzip 7.4 KB) for the full out-of-the-box footprint — about 66 KB gzipped in total.</p>
 `},{type:"html",html:`<h2 id="where-ew-color-picker-stands-out">Where ew-color-picker stands out</h2>
 `},{type:"html",html:`<h3 id="1-structural-replaceability-not-just-theming">1. Structural replaceability, not just theming</h3>
 `},{type:"html",html:`<p>Most alternatives let you restyle the widget via themes, CSS variables or options while the structure stays fixed. ew-color-picker splits the trigger box, saturation panel, hue slider, alpha slider, text input, number input, buttons, predefined swatches and mode switcher into separate plugins. You decide which ones are registered, in what order, and whether your own plugin replaces them.</p>
@@ -119,13 +119,15 @@ Poor fit: a one-off color input where customization is unnecessary — the nativ
 `},{type:"html",html:`<p>Every package emits <code>.d.ts</code>; plugins extend the core options via <code>declare module</code>, so custom plugins keep type inference too.</p>
 `},{type:"html",html:`<h3 id="6-documentation-as-part-of-the-product">6. Documentation as part of the product</h3>
 `},{type:"html",html:`<p>Bilingual documentation, per-API references, one page per plugin, plus <code>llms.txt</code> / <code>llms-full.txt</code> so both people and AI can look things up.</p>
+`},{type:"html",html:`<h3 id="7-accessibility-is-built-into-the-panel">7. Accessibility is built into the panel</h3>
+`},{type:"html",html:`<p>Since 2.0.29 the panel ships a before/after comparison and a WCAG contrast badge: old and new colors sit side by side with the delta. The badge compares the current color with the <code>contrastWith</code> color and tells you whether that pair clears AA / AAA without computing ratios yourself. Theme switching lives in <code>@ew-color-picker/theme</code>, so picking colors stays consistent in light and dark mode.</p>
 `},{type:"html",html:`<h2 id="limitations-to-be-honest-about">Limitations to be honest about</h2>
 `},{type:"html",html:`<ul>
 <li><strong>Small ecosystem</strong>: download counts, community tutorials and issue history cannot match Pickr or react-color; unusual problems mean reading the source.</li>
 <li><strong>Wrappers stay thin and optional</strong>: official packages cover Vue 3 and React (<code>@ew-color-picker/vue</code>, <code>@ew-color-picker/react</code>); Angular and Solid use the copy-paste recipes in <a href="/ew-color-picker/guide/framework-integration">Framework Integration</a>.</li>
 <li><strong>Gradients and screen sampling are optional plugins</strong>: linear / radial / conic gradient editing ships as the optional <code>@ew-color-picker/gradient</code> plugin, and screen sampling as <code>@ew-color-picker/eyedropper</code> (Chromium-based browsers). For heavier color-space math and visualization work, iro.js is still the better fit.</li>
 <li><strong>The plugin model only matters when you customize</strong>: installing the aggregate package or <code>npm i ew-color-picker</code> works out of the box; you only need to understand core + plugins when replacing part of the UI or wiring your own plugins.</li>
-<li><strong>Shrinking further means installing sub-packages</strong>: the aggregate is 147.2 KB unpacked plus 38 KB of styles (about 40 KB gzipped in total), already in Coloris territory; if you use a single piece, install plugin packages and trim down to the 11.9 KB core.</li>
+<li><strong>Shrinking further means installing sub-packages</strong>: the aggregate is 315.8 KB unpacked (244 KB runtime, 59 KB gzipped) plus 7.4 KB of gzipped styles — heavier than Coloris and @uiw/react-color, still lighter than react-colorful; if you use a single piece, install plugin packages and trim down to the 15.2 KB core plus the 52.2 KB utils it depends on (≈67 KB, 22.8 KB gzipped).</li>
 </ul>
 `},{type:"html",html:`<h2 id="choosing-the-right-tool">Choosing the right tool</h2>
 `},{type:"html",html:`<table>
@@ -166,7 +168,7 @@ Poor fit: a one-off color input where customization is unnecessary — the nativ
 </tr>
 <tr>
 <td>Embedding color selection into your own plugin system or runtime</td>
-<td><strong>ew-color-picker</strong> (11.9 KB core, keep the core and write your own plugins)</td>
+<td><strong>ew-color-picker</strong> (15.2 KB core, keep the core and write your own plugins)</td>
 </tr>
 </tbody>
 </table>
