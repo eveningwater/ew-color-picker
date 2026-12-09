@@ -1,6 +1,6 @@
 {
   "name": "@ew-color-picker/theme-vue",
-  "version": "2.0.29",
+  "version": "2.0.30",
   "description": "Vue 3 composable for the ew-color-picker theme switcher",
   "main": "dist/theme-vue.min.js",
   "module": "dist/theme-vue.esm.mjs",

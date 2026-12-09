@@ -5,6 +5,31 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.30
+
+No new components; this release focuses on bundle size, compat-package maintenance and documentation accuracy.
+
+### Refactor / Build
+
+- The compat package `ew-color-picker` no longer builds a second full UMD bundle: it reuses the `@ew-color-picker/ew-color-picker` artifact (only the deprecation notice is appended), so the two copies can no longer drift in size
+- The aggregate package now declares and exports `@ew-color-picker/switch`, `@ew-color-picker/tabs` and `@ew-color-picker/theme`: `Switch`, `createTabs`, `createTabsCore` and the theme API are importable from the aggregate entry (UMD gzip 61.9 KB → 71.7 KB)
+- The root `build` script now runs packages → examples → docs with `--sort`, so the compat package builds after the aggregate package and examples no longer race against sub-package `dist` output
+
+### Deprecation
+
+- The unscoped `ew-color-picker` is now marked as deprecating soon: a banner in the READMEs plus a one-time notice from `index.mjs`, `index.cjs` and the UMD artifact
+- The compat package gains `./switch`, `./tabs` and `./theme` subpaths; the subpath list moved to `scripts/compat-entries.mjs`, so forgetting a new package fails the build and the tests
+
+### Tests
+
+- Added `test/compat-package.test.ts` and `test/aggregate-entry-node.test.ts`, covering subpath forwarding, dependency parity, aggregate exports and Node-only imports
+
+### Docs
+
+- The comparison page re-measured competitor size and release dates against the npm registry, and corrected the wording
+- The framework integration guide gained a persistence section; the `createStorage` example now initializes with `get()` and only writes on change
+- The docs site config uses `satisfies DocsConfig` again, restoring type checking for the config object
+
 ## 2.0.29
 
 No new components; this release fixes what the 2.0.28 packages exposed in real pages.

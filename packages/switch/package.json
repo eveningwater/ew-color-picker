@@ -1,6 +1,6 @@
 {
   "name": "@ew-color-picker/switch",
-  "version": "2.0.29",
+  "version": "2.0.30",
   "description": "EW Color Picker Switch Component",
   "main": "dist/switch.min.js",
   "module": "dist/switch.esm.mjs",

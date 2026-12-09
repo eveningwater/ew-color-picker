@@ -5,6 +5,31 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.30
+
+本版不新增组件，聚焦打包体积、兼容包维护与文档准确性。
+
+### 重构 / 构建
+
+- 兼容包 `ew-color-picker` 不再重复打包全量 UMD，直接复用 `@ew-color-picker/ew-color-picker` 的产物（仅追加弃用提示），两份产物不会再出现大小差异
+- 聚合包补齐 `@ew-color-picker/switch`、`@ew-color-picker/tabs`、`@ew-color-picker/theme` 的依赖与导出：`Switch`、`createTabs`、`createTabsCore` 与 theme API 可直接从聚合入口引入（UMD gzip 61.9 KB → 71.7 KB）
+- 根 `build` 改为 packages → examples → docs 串行，并用 `--sort` 保证兼容包在聚合包之后构建，修复并行构建时示例解析不到子包 `dist` 的竞态
+
+### 即将弃用
+
+- 无 scope 的 `ew-color-picker` 标记为「即将弃用」：README 增加横幅，`index.mjs` / `index.cjs` / UMD 产物在加载时输出一次迁移提示
+- 兼容包补齐 `./switch`、`./tabs`、`./theme` 子路径；子路径清单抽到 `scripts/compat-entries.mjs`，漏登记会让构建与测试直接失败
+
+### 测试
+
+- 新增 `test/compat-package.test.ts` 与 `test/aggregate-entry-node.test.ts`，覆盖子路径转发、依赖一致性、聚合入口导出与 Node 环境导入
+
+### 文档
+
+- 竞品对比页按 npm registry 重新统计体积与发布时间，并修正对比表述
+- 框架集成页补充持久化存储小节，`createStorage` 示例改为用 `get()` 初始化、仅在 change 时写入
+- 文档站配置改用 `satisfies DocsConfig`，恢复配置对象的类型校验
+
 ## 2.0.29
 
 本版不新增组件，集中处理 2.0.28 新包在真实页面暴露的问题。

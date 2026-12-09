@@ -7,6 +7,17 @@ description: Release notes, feature deep dives and practical guides for ew-color
 
 Release notes, feature deep dives and practical guides for ew-color-picker. Every example in these posts is a complete HTML page that pulls the published build from a CDN, so you can copy it and run it directly.
 
+## 2026-12-09 · ew-color-picker 2.0.30
+
+A maintenance release: no duplicated UMD bundle, a complete aggregate entry, and a deprecation notice for the legacy name.
+
+- **One UMD bundle**: the compat package reuses the aggregate artifact instead of building its own
+- **Complete aggregate entry**: `Switch`, `createTabs`, `createTabsCore` and the theme API are exported from `@ew-color-picker/ew-color-picker`
+- **Deprecating soon**: the unscoped `ew-color-picker` warns in the READMEs, at runtime and in the UMD bundle
+- **Deterministic builds**: `pnpm build` runs packages → examples → docs in order
+
+[Read the full article →](/blog/2.0.30)
+
 ## 2026-12-08 · ew-color-picker 2.0.29
 
 The theme, tabs and switch packages from 2.0.28, plus fixes for what they exposed.

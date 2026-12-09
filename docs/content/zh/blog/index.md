@@ -7,6 +7,17 @@ description: ew-color-picker 的版本说明、功能解读与实践文章。
 
 记录 ew-color-picker 的版本更新、功能设计与实践用法。文章里的示例都可以直接复制成 HTML 运行，通过 CDN 引入已发布的产物。
 
+## 2026-12-09 · ew-color-picker 2.0.30
+
+一次维护性发布：不再重复打包 UMD、聚合入口补齐能力，旧包名开始提示弃用。
+
+- **一份 UMD**：兼容包直接复用聚合包产物，不再单独构建
+- **聚合入口补齐**：`Switch`、`createTabs`、`createTabsCore` 与主题 API 可从 `@ew-color-picker/ew-color-picker` 引入
+- **即将弃用**：无 scope 的 `ew-color-picker` 在 README、运行时与 UMD 产物中给出迁移提示
+- **构建确定化**：`pnpm build` 依次执行 packages → examples → docs
+
+[阅读全文 →](/zh/blog/2.0.30)
+
 ## 2026-12-08 · ew-color-picker 2.0.29
 
 2.0.28 引入的主题切换包、Tabs 包与 Switch，以及针对它们暴露问题的修复。
