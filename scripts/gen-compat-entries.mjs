@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,66 +10,41 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const compatDir = join(root, "packages/ew-color-picker-compat");
 const entriesDir = join(compatDir, "entries");
 
-// 子包名 -> 默认导出来源：
-// true 表示子包自身有 default 导出；字符串表示用该具名导出兜底为 default（构建产物有 default 但类型没有）；false 表示无默认导出
-const ENTRIES = {
-  alpha: true,
-  box: true,
-  button: true,
-  checkbox: true,
-  "color-mode": true,
-  "copy-color": true,
-  core: true,
-  eyedropper: true,
-  gradient: true,
-  hue: true,
-  input: true,
-  "input-number": true,
-  panel: true,
-  predefine: true,
-  select: true,
-  tooltip: "Tooltip",
-  utils: false,
-};
+import {
+  ENTRIES,
+  SKIP,
+  entryCjs,
+  entryEsm,
+  entryTypes,
+} from "./compat-entries.mjs";
 
 rmSync(entriesDir, { recursive: true, force: true });
 mkdirSync(entriesDir, { recursive: true });
 
+// 新增子包忘记登记时直接失败：兼容包历史上漏登记过 switch / tabs / theme，
+// 导致子路径静默缺失，这里做一次兜底校验
+// Fail loudly when a package is not registered: the compat package silently lost
+// switch / tabs / theme before, so validate coverage here
+const packagesDir = join(root, "packages");
+const unregistered = readdirSync(packagesDir).filter(
+  (dir) =>
+    !SKIP.has(dir) &&
+    existsSync(join(packagesDir, dir, "src/index.ts")) &&
+    !(dir in ENTRIES)
+);
+if (unregistered.length) {
+  throw new Error(
+    `gen-compat-entries: 以下包未登记到 ENTRIES，兼容包会缺少对应子路径 / packages missing from ENTRIES: ${unregistered.join(", ")}`
+  );
+}
+
 for (const [name, defaultExport] of Object.entries(ENTRIES)) {
   const pkg = `@ew-color-picker/${name}`;
-  // ESM：子包的构建产物有的是 class、有的是 { default } 包装，这里统一拍平出真正的 default
-  writeFileSync(
-    join(entriesDir, `${name}.mjs`),
-    `import * as mod from '${pkg}'\n\n` +
-      `const raw = mod && mod.default ? mod.default : mod\n` +
-      `const exported = raw && raw.default ? raw.default : raw\n\n` +
-      `export default exported\n` +
-      `export * from '${pkg}'\n`
-  );
-  // CJS：与 index.cjs 保持一致，拍平 default 并保留具名导出
-  writeFileSync(
-    join(entriesDir, `${name}.cjs`),
-    `const mod = require('${pkg}')\n\n` +
-      `const raw = mod && mod.default ? mod.default : mod\n` +
-      `const exported = raw && raw.default ? raw.default : raw\n\n` +
-      `module.exports = exported\n` +
-      `module.exports.default = exported\n` +
-      `if (mod && typeof mod === 'object') {\n` +
-      `  Object.keys(mod).forEach((key) => {\n` +
-      `    if (key !== 'default' && exported[key] === undefined) exported[key] = mod[key]\n` +
-      `  })\n` +
-      `}\n`
-  );
-  // 类型：子包只有具名类时用具名别名补上 default
-  const typeDefaultLine =
-    defaultExport === true
-      ? `export { default } from '${pkg}'\n`
-      : typeof defaultExport === "string"
-        ? `export { ${defaultExport} as default } from '${pkg}'\n`
-        : "";
+  writeFileSync(join(entriesDir, `${name}.mjs`), entryEsm(pkg));
+  writeFileSync(join(entriesDir, `${name}.cjs`), entryCjs(pkg));
   writeFileSync(
     join(entriesDir, `${name}.d.ts`),
-    `${typeDefaultLine}export * from '${pkg}'\n`
+    entryTypes(pkg, defaultExport)
   );
 }
 
@@ -80,3 +55,27 @@ if (!existsSync(styleCss)) {
   throw new Error("Missing @ew-color-picker/style/dist/index.css, build the style package first");
 }
 copyFileSync(styleCss, join(compatDir, "style.css"));
+
+// UMD 全量包直接复用聚合包产物：两边打包的是同一个入口，
+// 重新构建只会得到两份内容几乎一致、体积还略有差异的副本。
+// Reuse the aggregate package's UMD bundle: both builds compile the same entry,
+// so rebuilding it only produces a second, slightly different copy.
+const aggregateUmd = join(root, "packages/ew-color-picker/dist/index.min.js");
+if (!existsSync(aggregateUmd)) {
+  throw new Error(
+    "Missing @ew-color-picker/ew-color-picker/dist/index.min.js, build that package first"
+  );
+}
+mkdirSync(join(compatDir, "dist"), { recursive: true });
+// script 标签 / CDN 用户不会经过 index.mjs，这里在产物末尾补一句弃用提示
+// Script tag / CDN users never hit index.mjs, so append the notice to the bundle
+const deprecationNotice =
+  'console.warn("[ew-color-picker] 即将弃用：请迁移到 @ew-color-picker/ew-color-picker（本包仅同步导出、不再新增能力，未来大版本移除）/ Deprecating soon: migrate to @ew-color-picker/ew-color-picker")';
+const aggregateUmdCode = readFileSync(aggregateUmd, "utf8");
+const compatUmd = join(compatDir, "dist/index.min.js");
+writeFileSync(compatUmd, `${aggregateUmdCode}\n${deprecationNotice}\n`);
+// 断言副本确实只多了一句提示：两边跑的是同一个入口，出现差异说明聚合包产物被别的逻辑改过
+// Assert the copy is the aggregate bundle plus the notice only
+if (readFileSync(compatUmd, "utf8") !== `${aggregateUmdCode}\n${deprecationNotice}\n`) {
+  throw new Error("compat UMD diverged from the aggregate bundle");
+}

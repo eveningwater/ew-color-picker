@@ -1,5 +1,13 @@
 # ew-color-picker
 
+> **即将弃用 / Deprecating soon**
+>
+> 本包只用于兼容 v1 的包名，后续仅随新版本同步导出、不再新增能力，计划在未来大版本移除，请尽早迁移。
+> 新项目请安装 `@ew-color-picker/ew-color-picker`；CDN 改用 `https://unpkg.com/@ew-color-picker/ew-color-picker/dist/index.min.js`。
+> This package exists only for the legacy v1 name. It is kept in sync but no longer grows and will be
+> removed in a future major release; migrate to `@ew-color-picker/ew-color-picker` (CDN: the aggregate
+> package's `dist/index.min.js`).
+
 ew-color-picker v2 的聚合入口包，兼容 v1 的包名。
 
 ```bash

@@ -5,7 +5,7 @@
   "description": "一个基于typescript封装的颜色选择器",
   "type": "module",
   "scripts": {
-    "build": "pnpm -r build",
+    "build": "pnpm -r --sort --filter \"./packages/**\" build && pnpm -r --filter \"./examples/**\" build && pnpm --filter ew-color-picker-docs build",
     "build:utils": "pnpm --filter @ew-color-picker/utils build",
     "build:alpha": "pnpm --filter @ew-color-picker/alpha build",
     "build:hue": "pnpm --filter @ew-color-picker/hue build",

@@ -62,7 +62,10 @@
     "@ew-color-picker/color-mode": "workspace:^",
     "@ew-color-picker/eyedropper": "workspace:^",
     "@ew-color-picker/copy-color": "workspace:^",
-    "@ew-color-picker/gradient": "workspace:^"
+    "@ew-color-picker/gradient": "workspace:^",
+    "@ew-color-picker/switch": "workspace:^",
+    "@ew-color-picker/tabs": "workspace:^",
+    "@ew-color-picker/theme": "workspace:^"
   },
   "devDependencies": {
     "@ew-color-picker/utils": "workspace:*",
