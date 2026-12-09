@@ -60,6 +60,18 @@ const t=[{id:"配置项",level:2,text:"配置项"},{id:"panelplacement-取值",l
 <td>面板尺寸档位，面板及其内部控件整体缩放</td>
 </tr>
 <tr>
+<td><code>compare</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>在操作行上方显示修改前后两个色块，点「之前」还原到打开面板时的颜色</td>
+</tr>
+<tr>
+<td><code>contrastWith</code></td>
+<td><code>string</code></td>
+<td><code>''</code></td>
+<td>WCAG 对比度徽标的参照背景色，只比纯色，不传则不显示</td>
+</tr>
+<tr>
 <td><code>hueDirection</code></td>
 <td><code>'horizontal' | 'vertical'</code></td>
 <td><code>'vertical'</code></td>

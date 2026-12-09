@@ -60,6 +60,18 @@ const t=[{id:"options",level:2,text:"Options"},{id:"panelplacement",level:3,text
 <td>Panel size preset; scales the panel and every inner control</td>
 </tr>
 <tr>
+<td><code>compare</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>Shows before/after swatches above the action row; clicking &quot;before&quot; restores the color captured when the panel opened</td>
+</tr>
+<tr>
+<td><code>contrastWith</code></td>
+<td><code>string</code></td>
+<td><code>''</code></td>
+<td>Background color for the WCAG contrast badge; solid colors only, hidden when omitted</td>
+</tr>
+<tr>
 <td><code>hueDirection</code></td>
 <td><code>'horizontal' | 'vertical'</code></td>
 <td><code>'vertical'</code></td>
