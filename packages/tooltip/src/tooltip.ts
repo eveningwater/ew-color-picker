@@ -3,10 +3,12 @@ import {
   addClass,
   clamp,
   create,
+  EventEmitter,
   extend,
   getAttr,
   getElementSize,
   getRect,
+  hasOwn,
   insertNode,
   isArray,
   isBoolean,
@@ -20,8 +22,9 @@ import {
   parsePlacement,
   removeClass,
   removeElement,
+  resolveElement,
   setAttr,
-  toStyleStr,
+  setStyle,
   DEFAULT_PREFIX,
   applyExtraAttrs,
   computePlacementCoords as computePopperCoords,
@@ -47,12 +50,19 @@ export type TooltipTriggerType = TooltipTrigger | TooltipTrigger[];
 
 export type TooltipContent = string | HTMLElement | null | undefined;
 
-export type TooltipEvent =
-  | "beforeShow"
-  | "show"
-  | "beforeHide"
-  | "hide"
-  | "visibleChange";
+/**
+ * 支持的事件类型，同时作为 utils EventEmitter 的注册类型来源
+ * Supported events; also the type list registered with the utils EventEmitter
+ */
+const TOOLTIP_EVENTS = [
+  "beforeShow",
+  "show",
+  "beforeHide",
+  "hide",
+  "visibleChange",
+] as const;
+
+export type TooltipEvent = (typeof TOOLTIP_EVENTS)[number];
 
 /** 虚拟锚点，只要求能返回几何信息 / Virtual anchor; only needs to return geometry */
 export interface TooltipVirtualElement {
@@ -230,9 +240,9 @@ export default class Tooltip {
   private targetAttrEl: HTMLElement | null = null;
   private appliedTargetAttrs: AttrRecord = {};
   private popperListeners: Array<{ type: string; handler: EventListener }> = [];
-  private listeners: Partial<
-    Record<TooltipEvent, Array<(...args: any[]) => void>>
-  > = {};
+  // 订阅表直接复用 utils 的 EventEmitter，不再自己维护
+  // Reuse the utils EventEmitter instead of maintaining a listener map here
+  private emitter = new EventEmitter([...TOOLTIP_EVENTS]);
 
   constructor(options: TooltipOptions = {}) {
     this.options = extend(
@@ -268,8 +278,7 @@ export default class Tooltip {
     this.options.popperOptions = options.popperOptions || {};
     this.options.triggerKeys = options.triggerKeys || ["Enter", "Space"];
     this.controlled =
-      Object.prototype.hasOwnProperty.call(options, "visible") &&
-      isBoolean(options.visible);
+      hasOwn(options, "visible") && isBoolean(options.visible);
     this.currentContent = options.content;
 
     this.bindTriggerEvents();
@@ -301,19 +310,12 @@ export default class Tooltip {
     return true;
   }
 
-  private resolveElement(
-    target?: HTMLElement | string | null
-  ): HTMLElement | null {
-    if (!target) return null;
-    return isString(target) ? $<HTMLElement>(target) : target;
-  }
-
   private getAnchorElement(): HTMLElement | null {
     if (this.options.virtualTriggering) {
       const ref = this.options.virtualRef;
       return isHTMLElement(ref) ? ref : null;
     }
-    return this.imperativeAnchor || this.resolveElement(this.options.target);
+    return this.imperativeAnchor || resolveElement(this.options.target);
   }
 
   private getAnchorRect(): AnchorRect | null {
@@ -351,7 +353,13 @@ export default class Tooltip {
   private applyPopperStyle(node: HTMLElement) {
     const style = this.options.popperStyle;
     if (!style) return;
-    node.style.cssText += isString(style) ? style : toStyleStr(style);
+    // 字符串是整段 CSS 文本，只能追加到 cssText；对象形式逐条写入
+    // A string is raw CSS text and can only be appended to cssText; objects are written property by property
+    if (isString(style)) {
+      node.style.cssText += style;
+      return;
+    }
+    setStyle(node, style);
   }
 
   private ensureNode(): HTMLDivElement {
@@ -371,7 +379,7 @@ export default class Tooltip {
       setAttr(node, { "aria-label": this.options.ariaLabel });
     }
     this.applyCustomClasses(node);
-    node.style.position = this.strategy;
+    setStyle(node, "position", this.strategy);
 
     this.contentNode = create<HTMLDivElement>("div");
     addClass(this.contentNode, `${p}tooltip__content`);
@@ -379,7 +387,7 @@ export default class Tooltip {
 
     this.arrowNode = create<HTMLDivElement>("div");
     addClass(this.arrowNode, `${p}tooltip__arrow`);
-    if (!this.options.showArrow) this.arrowNode.style.display = "none";
+    if (!this.options.showArrow) setStyle(this.arrowNode, "display", "none");
     insertNode(node, this.arrowNode);
 
     this.applyPopperStyle(node);
@@ -493,14 +501,10 @@ export default class Tooltip {
     const arrow = this.arrowNode;
     if (!arrow) return;
     if (!this.options.showArrow) {
-      arrow.style.display = "none";
+      setStyle(arrow, "display", "none");
       return;
     }
-    arrow.style.display = "";
-    arrow.style.left = "";
-    arrow.style.right = "";
-    arrow.style.top = "";
-    arrow.style.bottom = "";
+    setStyle(arrow, { display: "", left: "", right: "", top: "", bottom: "" });
 
     const { side } = parsePlacement(placement);
     const half = ARROW_SIZE / 2;
@@ -512,11 +516,11 @@ export default class Tooltip {
       if (size.width > min * 2) {
         x = clamp(x, min, size.width - min);
       }
-      arrow.style.left = `${x - half}px`;
+      setStyle(arrow, "left", x - half);
       if (side === "top") {
-        arrow.style.bottom = `${-half}px`;
+        setStyle(arrow, "bottom", -half);
       } else {
-        arrow.style.top = `${-half}px`;
+        setStyle(arrow, "top", -half);
       }
     } else {
       const centerY = anchorRect.top + anchorRect.height / 2;
@@ -524,11 +528,11 @@ export default class Tooltip {
       if (size.height > min * 2) {
         y = clamp(y, min, size.height - min);
       }
-      arrow.style.top = `${y - half}px`;
+      setStyle(arrow, "top", y - half);
       if (side === "left") {
-        arrow.style.right = `${-half}px`;
+        setStyle(arrow, "right", -half);
       } else {
-        arrow.style.left = `${-half}px`;
+        setStyle(arrow, "left", -half);
       }
     }
 
@@ -545,8 +549,7 @@ export default class Tooltip {
     const placement = this.resolvePlacement(anchorRect, size);
     const coords = this.computeCoords(placement, anchorRect, size);
 
-    node.style.left = `${Math.round(coords.left)}px`;
-    node.style.top = `${Math.round(coords.top)}px`;
+    setStyle(node, { left: `${Math.round(coords.left)}px`, top: `${Math.round(coords.top)}px` });
     setAttr(node, {
       "data-placement": placement,
       "data-popper-placement": placement,
@@ -577,7 +580,7 @@ export default class Tooltip {
 
   // 把 attrs 透传到触发元素
   private applyTargetAttrs() {
-    const el = this.resolveElement(this.options.target);
+    const el = resolveElement(this.options.target);
     if (!el) return;
     if (this.targetAttrEl && this.targetAttrEl !== el) {
       Object.keys(this.appliedTargetAttrs).forEach((key) => {
@@ -602,7 +605,7 @@ export default class Tooltip {
   private bindTriggerEvents() {
     this.unbindTriggerEvents();
     if (this.options.virtualTriggering) return;
-    const el = this.resolveElement(this.options.target);
+    const el = resolveElement(this.options.target);
     if (!el) return;
     this.applyTargetAttrs();
 
@@ -788,10 +791,7 @@ export default class Tooltip {
   }
 
   private emit(event: TooltipEvent, ...args: any[]) {
-    const handlers = this.listeners[event];
-    if (handlers) {
-      handlers.forEach((handler) => handler(...args));
-    }
+    this.emitter.trigger(event, ...args);
     const optionKey = `on${event.charAt(0).toUpperCase()}${event.slice(1)}`;
     const optionHandler = (this.options as any)[optionKey];
     if (isFunction(optionHandler)) {
@@ -928,7 +928,7 @@ export default class Tooltip {
    */
   show(content?: TooltipContent, anchor?: HTMLElement) {
     if (anchor) this.imperativeAnchor = anchor;
-    if (content !== undefined) this.currentContent = content;
+    if (!isUndefined(content)) this.currentContent = content;
 
     if (!this.hasContent()) {
       this.hide();
@@ -974,7 +974,7 @@ export default class Tooltip {
   }
 
   getTrigger(): HTMLElement | null {
-    return this.resolveElement(this.options.target);
+    return resolveElement(this.options.target);
   }
 
   // 焦点是否位于浮层内容内
@@ -1004,7 +1004,7 @@ export default class Tooltip {
 
     this.options = extend(this.options, options) as ResolvedTooltipOptions;
 
-    if (options.trigger !== undefined) {
+    if (!isUndefined(options.trigger)) {
       this.options.trigger = normalizeTrigger(options.trigger);
     }
     if (options.triggerKeys) {
@@ -1013,21 +1013,21 @@ export default class Tooltip {
     if (options.popperOptions) {
       this.options.popperOptions = options.popperOptions;
     }
-    if (options.content !== undefined) {
+    if (!isUndefined(options.content)) {
       this.currentContent = options.content;
     }
-    if (Object.prototype.hasOwnProperty.call(options, "visible")) {
+    if (hasOwn(options, "visible")) {
       this.controlled = isBoolean(options.visible);
     }
-    if (options.attrs !== undefined) {
+    if (!isUndefined(options.attrs)) {
       this.applyTargetAttrs();
     }
 
     // 触发/挂载相关配置变化时重新绑定
     if (
-      options.target !== undefined ||
-      options.trigger !== undefined ||
-      options.virtualTriggering !== undefined ||
+      !isUndefined(options.target) ||
+      !isUndefined(options.trigger) ||
+      !isUndefined(options.virtualTriggering) ||
       prevTarget !== this.options.target ||
       prevTrigger !== this.options.trigger.join(",") ||
       prevVirtual !== this.options.virtualTriggering
@@ -1038,9 +1038,9 @@ export default class Tooltip {
     }
     if (
       this.node &&
-      (options.appendTo !== undefined ||
-        options.container !== undefined ||
-        options.teleported !== undefined ||
+      (!isUndefined(options.appendTo) ||
+        !isUndefined(options.container) ||
+        !isUndefined(options.teleported) ||
         prevAppendTo !== this.options.appendTo ||
         prevContainer !== this.options.container)
     ) {
@@ -1049,7 +1049,7 @@ export default class Tooltip {
 
     if (this.node) {
       const p = this.prefix;
-      this.node.style.position = this.strategy;
+      setStyle(this.node, "position", this.strategy);
       removeClass(this.node, `${p}tooltip--dark`);
       removeClass(this.node, `${p}tooltip--light`);
       addClass(this.node, `${p}tooltip--${this.options.effect}`);
@@ -1060,7 +1060,7 @@ export default class Tooltip {
         removeClass(this.node, `${p}tooltip--enterable`);
       }
       if (this.arrowNode) {
-        this.arrowNode.style.display = this.options.showArrow ? "" : "none";
+        setStyle(this.arrowNode, "display", this.options.showArrow ? "" : "none");
       }
       if (this.options.ariaLabel) {
         setAttr(this.node, { "aria-label": this.options.ariaLabel });
@@ -1090,20 +1090,31 @@ export default class Tooltip {
 
   // 事件订阅，返回实例便于链式调用
   on(event: TooltipEvent, handler: (...args: any[]) => void) {
-    if (!this.listeners[event]) this.listeners[event] = [];
-    this.listeners[event]!.push(handler);
+    this.emitter.on(event, this.wrapHandler(handler));
     return this;
   }
 
   off(event: TooltipEvent, handler?: (...args: any[]) => void) {
-    const handlers = this.listeners[event];
-    if (!handlers) return this;
-    if (!handler) {
-      this.listeners[event] = [];
-      return this;
-    }
-    this.listeners[event] = handlers.filter((item) => item !== handler);
+    this.emitter.off(event, handler);
     return this;
+  }
+
+  /**
+   * 包装订阅回调，保持 EventEmitter 之前的旧行为：
+   * 1. 以普通调用执行，回调里的 `this` 仍是 undefined，而不是 emitter 实例
+   * 2. 吞掉回调返回值，避免返回 `true` 时 EventEmitter 提前中断后续订阅
+   * 同时把原回调挂在 `fn` 上，`off(event, handler)` 仍能按原函数移除
+   * Wrap subscribers to keep the pre-EventEmitter behaviour: plain invocation so `this` stays
+   * undefined, and the return value is swallowed so returning `true` never stops the chain.
+   * The original handler is attached as `fn` so `off(event, handler)` still matches.
+   */
+  private wrapHandler(handler: (...args: any[]) => void) {
+    return Object.assign(
+      (...args: any[]) => {
+        handler(...args);
+      },
+      { fn: handler }
+    );
   }
 
   destroy() {
@@ -1116,7 +1127,7 @@ export default class Tooltip {
     this.currentContent = undefined;
     this.imperativeAnchor = null;
     this.isOpen = false;
-    this.listeners = {};
+    this.emitter.destroy();
     this.controlled = false;
   }
 }

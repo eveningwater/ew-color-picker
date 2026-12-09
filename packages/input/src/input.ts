@@ -11,7 +11,7 @@ import {
   isFunction,
   canUseDOM,
   isString,
-  $,
+  resolveElement,
   DEFAULT_PREFIX,
   closeIcon,
   applyExtraAttrs,
@@ -122,7 +122,7 @@ export default class Input {
       this.createElements();
       this.bindEvents();
     }
-    const target = isString(el) ? $(el) : el;
+    const target = resolveElement(el);
     const root = this.getContainer();
     if (target && root && root.parentElement !== target) {
       insertNode(target, root);

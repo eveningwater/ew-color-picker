@@ -747,4 +747,388 @@ describe('Panel Plugin 实用功能测试', () => {
       document.body.removeChild(transformedAncestor);
     });
   });
+
+  describe('前后对比与对比度徽标', () => {
+    it('默认不渲染对比行', () => {
+      plugin = new PanelPlugin(mockCore);
+
+      expect(container.querySelector('.ew-color-picker-compare-row')).toBeNull();
+    });
+
+    it('compare 开启后渲染前后色块，点击「之前」还原颜色', () => {
+      const handlers: Record<string, (arg: unknown) => void> = {};
+      mockCore.options.compare = true;
+      mockCore.on = vi.fn((event: string, handler: (arg: unknown) => void) => {
+        handlers[event] = handler;
+      });
+      mockCore.commitColor = vi.fn();
+
+      plugin = new PanelPlugin(mockCore);
+
+      const before = container.querySelector(
+        '.ew-color-picker-compare-before'
+      ) as HTMLButtonElement;
+      expect(before).toBeTruthy();
+      expect(
+        container.querySelector('.ew-color-picker-compare-after')
+      ).toBeTruthy();
+
+      // 打开面板时快照当前颜色，之后改色不影响「之前」
+      handlers.toggle?.(true);
+      mockCore.getColor.mockReturnValue('#00ff00');
+      handlers.change?.('#00ff00');
+
+      const beforeSwatch = before.querySelector(
+        '.ew-color-picker-compare-swatch'
+      ) as HTMLElement;
+      const afterSwatch = container.querySelector(
+        '.ew-color-picker-compare-after .ew-color-picker-compare-swatch'
+      ) as HTMLElement;
+      expect(beforeSwatch.style.backgroundColor).toBe('#ff0000');
+      expect(afterSwatch.style.backgroundColor).toBe('#00ff00');
+
+      before.click();
+      expect(mockCore.setColor).toHaveBeenCalledWith('#ff0000');
+      expect(mockCore.commitColor).toHaveBeenCalled();
+    });
+
+    it('contrastWith 设置后显示对比度徽标与判定', () => {
+      mockCore.options.contrastWith = '#ffffff';
+
+      plugin = new PanelPlugin(mockCore);
+
+      const badge = container.querySelector(
+        '.ew-color-picker-contrast-badge'
+      ) as HTMLElement;
+      expect(badge).toBeTruthy();
+      // #ff0000 对白色约 4:1，低于 AA
+      expect(badge.textContent).toContain('4.00:1');
+      expect(badge.classList.contains('is-fail')).toBe(true);
+    });
+
+    it('对比度达标时标记为通过', () => {
+      mockCore.options.contrastWith = '#000000';
+
+      plugin = new PanelPlugin(mockCore);
+
+      const badge = container.querySelector(
+        '.ew-color-picker-contrast-badge'
+      ) as HTMLElement;
+      // 黑底上的红色约 5.25:1，达到 AA 但不到 AAA
+      expect(badge.textContent).toContain('AA');
+      expect(badge.classList.contains('is-pass')).toBe(true);
+    });
+
+    it('禁用后不渲染对比行', () => {
+      mockCore.options.compare = true;
+      mockCore.options.contrastWith = '#ffffff';
+      plugin = new PanelPlugin(mockCore);
+      expect(container.querySelector('.ew-color-picker-compare-row')).toBeTruthy();
+
+      plugin.destroy();
+
+      expect(container.querySelector('.ew-color-picker-compare-row')).toBeNull();
+    });
+
+    it('未打开过面板时点击「之前」不还原', () => {
+      const handlers: Record<string, (arg: unknown) => void> = {};
+      mockCore.options.compare = true;
+      mockCore.on = vi.fn((event: string, handler: (arg: unknown) => void) => {
+        handlers[event] = handler;
+      });
+      mockCore.commitColor = vi.fn();
+
+      plugin = new PanelPlugin(mockCore);
+      (container.querySelector('.ew-color-picker-compare-before') as HTMLElement).click();
+
+      expect(mockCore.setColor).not.toHaveBeenCalled();
+      expect(mockCore.commitColor).not.toHaveBeenCalled();
+    });
+
+    it('每次重新打开面板都会刷新快照', () => {
+      const handlers: Record<string, (arg: unknown) => void> = {};
+      mockCore.options.compare = true;
+      mockCore.on = vi.fn((event: string, handler: (arg: unknown) => void) => {
+        handlers[event] = handler;
+      });
+
+      plugin = new PanelPlugin(mockCore);
+
+      handlers.toggle?.(true);
+      mockCore.getColor.mockReturnValue('#00ff00');
+      handlers.toggle?.(false);
+      handlers.toggle?.(true);
+
+      const beforeSwatch = container.querySelector(
+        '.ew-color-picker-compare-before .ew-color-picker-compare-swatch'
+      ) as HTMLElement;
+      expect(beforeSwatch.style.backgroundColor).toBe('#00ff00');
+    });
+
+    it('syncColor 刷新「现在」色块与徽标', () => {
+      mockCore.options.compare = true;
+      mockCore.options.contrastWith = '#ffffff';
+      plugin = new PanelPlugin(mockCore);
+
+      // core 在 updateOptions 里只调 syncColor，不发 change
+      // core only calls syncColor on updateOptions, no change event
+      mockCore.getColor.mockReturnValue('#0000ff');
+      plugin.syncColor('#0000ff');
+
+      const afterSwatch = container.querySelector(
+        '.ew-color-picker-compare-after .ew-color-picker-compare-swatch'
+      ) as HTMLElement;
+      expect(afterSwatch.style.backgroundColor).toBe('#0000ff');
+      expect(
+        (container.querySelector('.ew-color-picker-contrast-badge') as HTMLElement)
+          .textContent
+      ).toContain('8.59');
+    });
+
+    it('locale 热更新刷新对比行文案', () => {
+      mockCore.options.compare = true;
+      mockCore.t = vi.fn((key: string) =>
+        key === 'panel.compareBefore'
+          ? 'Before'
+          : key === 'panel.compareAfter'
+          ? 'After'
+          : 'Restore'
+      );
+      plugin = new PanelPlugin(mockCore);
+      const labels = () =>
+        Array.from(
+          container.querySelectorAll('.ew-color-picker-compare-label')
+        ).map((node) => node.textContent);
+      expect(labels()).toEqual(['Before', 'After']);
+
+      mockCore.t = vi.fn((key: string) =>
+        key === 'panel.compareBefore'
+          ? '之前'
+          : key === 'panel.compareAfter'
+          ? '现在'
+          : '恢复'
+      );
+      plugin.updateOptions(['locale']);
+
+      expect(labels()).toEqual(['之前', '现在']);
+      expect(
+        (container.querySelector('.ew-color-picker-compare-before') as HTMLElement).getAttribute(
+          'aria-label'
+        )
+      ).toBe('之前');
+    });
+
+    it('disabled 时点击「之前」不还原', () => {
+      const handlers: Record<string, (arg: unknown) => void> = {};
+      mockCore.options.compare = true;
+      mockCore.on = vi.fn((event: string, handler: (arg: unknown) => void) => {
+        handlers[event] = handler;
+      });
+      mockCore.commitColor = vi.fn();
+
+      plugin = new PanelPlugin(mockCore);
+      // 先建立有效快照，否则空快照短路也会让断言通过，测不到 disabled 守卫
+      // Build a real snapshot first, otherwise the empty-snapshot guard alone passes the assertion
+      handlers.toggle?.(true);
+      mockCore.options.disabled = true;
+      // 面板的 options 是快照，需要走一次热更新才会同步 disabled
+      // Panel keeps a copy of options, so a hot update has to sync disabled
+      plugin.updateOptions(['disabled']);
+      (container.querySelector('.ew-color-picker-compare-before') as HTMLElement).click();
+
+      expect(mockCore.setColor).not.toHaveBeenCalled();
+      expect(mockCore.commitColor).not.toHaveBeenCalled();
+    });
+
+    it('AA / AAA 边界按阈值判定', () => {
+      const handlers: Record<string, (arg: unknown) => void> = {};
+      mockCore.options.contrastWith = '#ffffff';
+      mockCore.on = vi.fn((event: string, handler: (arg: unknown) => void) => {
+        handlers[event] = handler;
+      });
+      plugin = new PanelPlugin(mockCore);
+
+      const badge = () =>
+        container.querySelector('.ew-color-picker-contrast-badge') as HTMLElement;
+      const apply = (color: string) => {
+        mockCore.getColor.mockReturnValue(color);
+        handlers.change?.(color);
+      };
+
+      // #777777 对白色 4.48:1（不足 AA），#767676 约 4.54:1（刚好达标）
+      apply('#777777');
+      expect(badge().textContent).toBe('4.48:1 · Below AA');
+      expect(badge().classList.contains('is-fail')).toBe(true);
+
+      apply('#767676');
+      expect(badge().textContent).toBe('4.54:1 · AA');
+      expect(badge().classList.contains('is-pass')).toBe(true);
+
+      // #595959 约 7.00:1 达到 AAA，#5a5a5a 约 6.90:1 只到 AA
+      apply('#595959');
+      expect(badge().textContent).toBe('7.00:1 · AAA');
+
+      apply('#5a5a5a');
+      expect(badge().textContent).toBe('6.90:1 · AA');
+    });
+
+    it('参照色非法或当前值是渐变时隐藏徽标', () => {
+      mockCore.options.contrastWith = 'not-a-color';
+      plugin = new PanelPlugin(mockCore);
+
+      const badge = container.querySelector(
+        '.ew-color-picker-contrast-badge'
+      ) as HTMLElement;
+      expect(badge.style.display).toBe('none');
+
+      plugin.destroy();
+      container.innerHTML = '';
+
+      mockCore.options.contrastWith = '#ffffff';
+      mockCore.getColor.mockReturnValue('linear-gradient(90deg, #ff0000, #00ff00)');
+      plugin = new PanelPlugin(mockCore);
+
+      const gradientBadge = container.querySelector(
+        '.ew-color-picker-contrast-badge'
+      ) as HTMLElement;
+      expect(gradientBadge.style.display).toBe('none');
+    });
+
+    it('只开 contrastWith 时不渲染前后色块', () => {
+      mockCore.options.contrastWith = '#ffffff';
+      plugin = new PanelPlugin(mockCore);
+
+      expect(container.querySelector('.ew-color-picker-compare-row')).toBeTruthy();
+      expect(container.querySelector('.ew-color-picker-compare-before')).toBeNull();
+      expect(container.querySelector('.ew-color-picker-compare-after')).toBeNull();
+    });
+
+    it('文案走核心的 t()，自定义 messages 生效', () => {
+      mockCore.options.compare = true;
+      mockCore.options.contrastWith = '#ffffff';
+      (mockCore as unknown as { t: (key: string) => string }).t = (key: string) =>
+        key === 'panel.compareBefore' ? '改前' : key === 'panel.compareAfter' ? '改后' : '对比度';
+
+      plugin = new PanelPlugin(mockCore);
+
+      const labels = [...container.querySelectorAll('.ew-color-picker-compare-label')].map(
+        (node) => node.textContent
+      );
+      expect(labels).toEqual(['改前', '改后']);
+      expect(
+        (container.querySelector('.ew-color-picker-compare-before') as HTMLElement).getAttribute(
+          'aria-label'
+        )
+      ).toBe('改前');
+    });
+
+    it('updateOptions 直接驱动行的增删', () => {
+      plugin = new PanelPlugin(mockCore);
+      expect(container.querySelector('.ew-color-picker-compare-row')).toBeNull();
+
+      mockCore.options.compare = true;
+      plugin.updateOptions(['compare']);
+      expect(container.querySelectorAll('.ew-color-picker-compare-row')).toHaveLength(1);
+
+      mockCore.options.compare = false;
+      plugin.updateOptions(['compare']);
+      expect(container.querySelector('.ew-color-picker-compare-row')).toBeNull();
+    });
+
+    it('多次结构化重建不产生重复的对比行', () => {
+      mockCore.options.compare = true;
+      mockCore.options.contrastWith = '#ffffff';
+      plugin = new PanelPlugin(mockCore);
+
+      plugin.updateOptions(['panelMode']);
+      plugin.updateOptions(['contrastWith']);
+      plugin.updateOptions(['panelMode', 'compare']);
+
+      expect(container.querySelectorAll('.ew-color-picker-compare-row')).toHaveLength(1);
+      expect(container.querySelectorAll('.ew-color-picker-compare-group')).toHaveLength(1);
+      expect(container.querySelectorAll('.ew-color-picker-contrast-badge')).toHaveLength(1);
+    });
+
+    it('档位重建后「之前」快照仍然有效', () => {
+      const handlers: Record<string, (arg: unknown) => void> = {};
+      mockCore.options.compare = true;
+      mockCore.on = vi.fn((event: string, handler: (arg: unknown) => void) => {
+        handlers[event] = handler;
+      });
+      mockCore.commitColor = vi.fn();
+
+      plugin = new PanelPlugin(mockCore);
+      handlers.toggle?.(true);
+      mockCore.getColor.mockReturnValue('#00ff00');
+      handlers.change?.('#00ff00');
+
+      mockCore.options.panelMode = 'mini';
+      plugin.updateOptions(['panelMode']);
+
+      (container.querySelector('.ew-color-picker-compare-before') as HTMLElement).click();
+      expect(mockCore.setColor).toHaveBeenCalledWith('#ff0000');
+    });
+
+    it('contrastWith 只有空白字符时视为未设置', () => {
+      mockCore.options.contrastWith = '   ';
+
+      plugin = new PanelPlugin(mockCore);
+
+      expect(container.querySelector('.ew-color-picker-compare-row')).toBeNull();
+    });
+
+    it('纯渐变模式下按渐变首色计算徽标', () => {
+      mockCore.options.contrastWith = '#ffffff';
+      mockCore.getColor.mockReturnValue('');
+      (mockCore as unknown as { plugins: unknown }).plugins = {
+        ewColorPickerGradient: {
+          getGradient: () => 'linear-gradient(90deg, #ff0000, #0000ff)',
+        },
+      };
+
+      plugin = new PanelPlugin(mockCore);
+
+      const badge = container.querySelector(
+        '.ew-color-picker-contrast-badge'
+      ) as HTMLElement;
+      expect(badge.textContent).toBe('4.00:1 · Below AA');
+      expect(badge.classList.contains('is-fail')).toBe(true);
+    });
+
+    it('渐变插件晚于面板初始化时会补一次同步', async () => {
+      mockCore.options.contrastWith = '#ffffff';
+      mockCore.getColor.mockReturnValue('');
+      // 面板构造时渐变插件尚未实例化
+      (mockCore as unknown as { plugins: unknown }).plugins = {};
+
+      plugin = new PanelPlugin(mockCore);
+      const badge = container.querySelector(
+        '.ew-color-picker-contrast-badge'
+      ) as HTMLElement;
+      expect(badge.style.display).toBe('none');
+
+      // 渐变插件随后完成初始化，微任务里应自动补齐徽标
+      (mockCore as unknown as { plugins: Record<string, unknown> }).plugins = {
+        ewColorPickerGradient: {
+          getGradient: () => 'linear-gradient(90deg, #ff0000, #0000ff)',
+        },
+      };
+      await Promise.resolve();
+
+      expect(badge.style.display).toBe('');
+      expect(badge.textContent).toBe('4.00:1 · Below AA');
+    });
+
+    it('相同颜色的对比度记为 1:1 且判定不通过', () => {
+      mockCore.options.contrastWith = '#ff0000';
+
+      plugin = new PanelPlugin(mockCore);
+
+      const badge = container.querySelector(
+        '.ew-color-picker-contrast-badge'
+      ) as HTMLElement;
+      expect(badge.textContent).toBe('1.00:1 · Below AA');
+      expect(badge.classList.contains('is-fail')).toBe(true);
+    });
+  });
 }); 

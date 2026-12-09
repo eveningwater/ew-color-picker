@@ -21,10 +21,13 @@ import {
   isString,
   isHTMLElement,
   checkContainer,
+  resolveElement,
   colorRgbaToHsva,
   colorHsvaToRgba,
   getStyle,
   getPrefix,
+  setAttr,
+  setContent,
   bindMouseDrag,
   bindTouchDrag,
   nextFrame,
@@ -43,6 +46,10 @@ import {
   type PanelMode,
   throttle,
   createTranslator,
+  getContrastRatio,
+  parseColor,
+  gradientStartColor,
+  rgbaToHex,
 } from "@ew-color-picker/utils";
 
 import { ewColorPickerOptions } from "@ew-color-picker/core";
@@ -55,6 +62,11 @@ const PANEL_MARGIN = 8;
 // Console warnings default to English and still work with older cores that expose no t()
 const FALLBACK_TRANSLATOR = createTranslator("en-US");
 
+// WCAG AA / AAA 正文对比度阈值，与主题包保持一致
+// WCAG AA / AAA body-text thresholds, matching the theme package
+const CONTRAST_AA = 4.5;
+const CONTRAST_AAA = 7;
+
 export interface PanelOptions {
   hue?: boolean;
   alpha?: boolean;
@@ -63,6 +75,10 @@ export interface PanelOptions {
   alphaDirection?: "horizontal" | "vertical";
   /** 面板尺寸档位，决定面板整体宽高及子元素缩放 / Panel size preset that scales the panel and its children */
   panelMode?: PanelMode;
+  /** 是否显示修改前后对比 / Whether to show the before/after comparison */
+  compare?: boolean;
+  /** 对比度徽标的参照背景色 / Background color used for the contrast badge */
+  contrastWith?: string;
 }
 
 export default class ewColorPickerPanelPlugin {
@@ -76,6 +92,17 @@ export default class ewColorPickerPanelPlugin {
   // 顶部行与底部行容器的引用，销毁时需要一并从 DOM 移除
   private topRow: HTMLElement | null = null;
   private bottomRow: HTMLElement | null = null;
+  // 前后对比与对比度徽标所在行，两个选项都关闭时整体移除
+  // Row holding the before/after comparison and the contrast badge; removed when both options are off
+  private compareRow: HTMLElement | null = null;
+  private beforeSwatch: HTMLElement | null = null;
+  private afterSwatch: HTMLElement | null = null;
+  private contrastBadge: HTMLElement | null = null;
+  // 打开面板时的颜色快照，供「之前」一键还原 / Color snapshot taken when the panel opens, restored by "before"
+  private beforeColor = "";
+  // 首屏渲染时其它插件可能还没实例化，标记是否已补过一次同步
+  // Other plugins may not be instantiated on first render; marks whether the deferred re-sync ran
+  private hasScheduledCompareSync = false;
   // 首帧定位的定时器，销毁时需要清理，避免销毁后回调再操作 DOM
   private initTimer: ReturnType<typeof setTimeout> | null = null;
   // 监听面板尺寸变化（渐变控件等异步渲染），尺寸变化后重新定位
@@ -131,6 +158,9 @@ export default class ewColorPickerPanelPlugin {
   }
 
   private handleToggle = (isOpen: boolean) => {
+    // 每次打开面板都重新快照，保证「之前」是本次编辑开始前的颜色
+    // Snapshot on every open so "before" means the color before this editing session
+    if (isOpen) this.snapshotBeforeColor();
     if (this.isPanelAppended) {
       if (isOpen) this.updateAppendedPanelPosition();
       return;
@@ -192,6 +222,8 @@ export default class ewColorPickerPanelPlugin {
           this.updateHueBg(hsva.h);
           this.updateCursorPosition(hsva.s, hsva.v);
         }
+        // 对比行跟随颜色实时刷新 / Keep the compare row in sync with the color
+        this.syncCompareRow();
       });
       this.ewColorPicker.on("toggle", this.handleToggle);
     }
@@ -231,10 +263,40 @@ export default class ewColorPickerPanelPlugin {
       "hasPanel",
       "ewColorPickerPanel",
       "showPanel",
+      "compare",
+      "contrastWith",
     ];
     if (changedKeys.some((key) => structuralKeys.includes(key))) {
       this.run();
+      return;
     }
+    // 语言或文案热更新时不用重建面板，只刷新复用节点的文字
+    // Locale/messages updates only refresh the existing nodes, no rebuild
+    if (changedKeys.some((key) => key === "locale" || key === "messages")) {
+      this.refreshCompareLabels();
+    }
+  }
+
+  // 刷新对比行的文案与 aria 属性 / Refresh compare row text and aria attributes
+  private refreshCompareLabels() {
+    const entries: Array<["before" | "after", HTMLElement | null]> = [
+      ["before", this.beforeSwatch],
+      ["after", this.afterSwatch],
+    ];
+    for (const [kind, swatch] of entries) {
+      const item = swatch?.parentElement;
+      if (!item) continue;
+      const label = this.t(
+        kind === "before" ? "panel.compareBefore" : "panel.compareAfter"
+      );
+      const text = $(`.${this.prefix}color-picker-compare-label`, item);
+      if (text) setContent(text, label);
+      if (kind === "before") {
+        setAttr(item, { title: this.t("panel.compareRestore"), "aria-label": label });
+      }
+    }
+    // 徽标文案依赖比值，交给同步逻辑重算 / Badge text depends on the ratio
+    this.syncCompareRow();
   }
 
   run() {
@@ -247,6 +309,7 @@ export default class ewColorPickerPanelPlugin {
     }
 
     this.render();
+    this.scheduleCompareSync();
     this.movePanelContainer();
     // 非 appendTo 场景也要跟随窗口尺寸变化重新定位
     if (!this.isPanelAppended && !this.hasWindowResizeBound) {
@@ -257,6 +320,19 @@ export default class ewColorPickerPanelPlugin {
     setTimeout(() => {
       this.bindEvents();
     }, 10);
+  }
+
+  // 面板初始化早于渐变等插件，纯渐变首次渲染取不到首色；
+  // 在下一个微任务里补一次同步，让面板未打开时徽标与色块也是正确的
+  // The panel initializes before plugins such as gradient, so a pure gradient has no color on first render;
+  // re-sync once on the next microtask so the badge and swatches are correct even before the panel opens
+  private scheduleCompareSync() {
+    if (this.hasScheduledCompareSync) return;
+    if (!this.showCompare && !this.contrastTarget) return;
+    this.hasScheduledCompareSync = true;
+    queueMicrotask(() => {
+      if (this.compareRow) this.syncCompareRow();
+    });
   }
 
   render() {
@@ -330,6 +406,10 @@ export default class ewColorPickerPanelPlugin {
       insertNode(panelContainer, bottomRow);
     }
     this.bottomRow = bottomRow;
+
+    // 前后对比 / 对比度徽标：插在底部操作行之前
+    // Compare row and contrast badge sit right before the bottom action row
+    this.renderCompareRow(panelContainer, bottomRow);
 
     // 面板内容会在首帧后继续变化（渐变控件、输入组等异步渲染），
     // 监听尺寸变化并重新定位，避免用旧的宽高算出错误位置
@@ -484,6 +564,195 @@ export default class ewColorPickerPanelPlugin {
     if (isFunction(core?.commitColor)) {
       core.commitColor();
     }
+  }
+
+  // ---------- 前后对比与对比度徽标 / Before-after comparison and contrast badge ----------
+
+  private currentColor(): string {
+    const core = this.ewColorPicker;
+    const color = isFunction(core?.getColor) ? core.getColor() : "";
+    if (color) return color;
+    // 纯渐变模式下没有纯色，退回渐变首色，让对比色块与徽标仍有参照
+    // A pure gradient has no solid color; fall back to its first stop so the swatches and badge still work
+    const gradient = core?.plugins?.ewColorPickerGradient;
+    const css = isFunction(gradient?.getGradient) ? gradient.getGradient() : "";
+    const startRgba = parseColor(gradientStartColor(css));
+    return startRgba ? rgbaToHex(startRgba) : "";
+  }
+
+  private t(key: string, params?: Record<string, string | number>): string {
+    return isFunction(this.ewColorPicker?.t)
+      ? this.ewColorPicker.t(key, params)
+      : FALLBACK_TRANSLATOR(key, params);
+  }
+
+  private get showCompare(): boolean {
+    return Boolean(this.options.compare);
+  }
+
+  private get contrastTarget(): string {
+    return isString(this.options.contrastWith)
+      ? this.options.contrastWith.trim()
+      : "";
+  }
+
+  // 面板打开时记录修改前的颜色 / Record the color before the panel opened
+  private snapshotBeforeColor() {
+    this.beforeColor = this.currentColor();
+    this.syncCompareRow();
+  }
+
+  // 只有开了 compare 或 contrastWith 时才渲染对比行
+  // The row is rendered only when compare or contrastWith is set
+  private renderCompareRow(
+    panelContainer: HTMLElement,
+    bottomRow: HTMLElement
+  ) {
+    if (!this.showCompare && !this.contrastTarget) {
+      this.destroyCompareRow();
+      return;
+    }
+    if (!this.compareRow) {
+      this.compareRow = create("div");
+      addClass(this.compareRow, `${this.prefix}color-picker-compare-row`);
+    }
+    this.buildCompareItems();
+    this.buildContrastBadge();
+    insertNode(panelContainer, this.compareRow, null, bottomRow);
+    this.syncCompareRow();
+  }
+
+  private buildCompareItems() {
+    const row = this.compareRow;
+    if (!row) return;
+    const existing = $(
+      `.${this.prefix}color-picker-compare-group`,
+      row
+    ) as HTMLElement | null;
+    // 热更新关掉 compare 时清掉两个色块 / Drop the swatches when compare is turned off
+    if (!this.showCompare) {
+      if (existing) removeElement(existing);
+      this.beforeSwatch = null;
+      this.afterSwatch = null;
+      return;
+    }
+    if (existing) return;
+    const group = create("div");
+    addClass(group, `${this.prefix}color-picker-compare-group`);
+    this.beforeSwatch = this.createCompareItem(group, "before");
+    this.afterSwatch = this.createCompareItem(group, "after");
+    insertNode(row, group, null, row.firstChild);
+  }
+
+  // 返回色块本身，同步时只改背景色 / Returns the swatch so syncing only touches its background
+  private createCompareItem(
+    parent: HTMLElement,
+    kind: "before" | "after"
+  ): HTMLElement {
+    const label = this.t(
+      kind === "before" ? "panel.compareBefore" : "panel.compareAfter"
+    );
+    const item = create(kind === "before" ? "button" : "span");
+    if (kind === "before") {
+      (item as HTMLButtonElement).type = "button";
+      setAttr(item, {
+        title: this.t("panel.compareRestore"),
+        "aria-label": label,
+      });
+      on(item, "click", (event: Event) => {
+        // 还原按钮位于面板内，阻止冒泡避免被外部点击逻辑当成关闭信号
+        // The restore button sits inside the panel; stop the event so outside-click logic ignores it
+        event.stopPropagation();
+        this.restoreBeforeColor();
+      });
+    } else {
+      setAttr(item, { "aria-hidden": "true" });
+    }
+    addClass(item, `${this.prefix}color-picker-compare-item`);
+    addClass(item, `${this.prefix}color-picker-compare-${kind}`);
+    const swatch = create("span");
+    addClass(swatch, `${this.prefix}color-picker-compare-swatch`);
+    insertNode(item, swatch);
+    const text = create("span");
+    addClass(text, `${this.prefix}color-picker-compare-label`);
+    setContent(text, label);
+    insertNode(item, text);
+    insertNode(parent, item);
+    return swatch;
+  }
+
+  private buildContrastBadge() {
+    const row = this.compareRow;
+    if (!row) return;
+    if (!this.contrastTarget) {
+      if (this.contrastBadge) {
+        removeElement(this.contrastBadge);
+        this.contrastBadge = null;
+      }
+      return;
+    }
+    if (this.contrastBadge) return;
+    this.contrastBadge = create("span");
+    addClass(this.contrastBadge, `${this.prefix}color-picker-contrast-badge`);
+    insertNode(row, this.contrastBadge);
+  }
+
+  // 同步两个色块与徽标 / Sync both swatches and the badge
+  private syncCompareRow() {
+    const current = this.currentColor();
+    if (this.beforeSwatch) {
+      setStyle(this.beforeSwatch, {
+        backgroundColor: this.beforeColor || "transparent",
+      });
+    }
+    if (this.afterSwatch) {
+      setStyle(this.afterSwatch, {
+        backgroundColor: current || "transparent",
+      });
+    }
+    const badge = this.contrastBadge;
+    if (!badge) return;
+    const target = this.contrastTarget;
+    // 只比纯色：任一侧无法解析时隐藏徽标
+    // Solid colors only: hide the badge when either side is unparsable
+    if (!target || !parseColor(current) || !parseColor(target)) {
+      setStyle(badge, { display: "none" });
+      return;
+    }
+    const ratio = getContrastRatio(current, target);
+    const passed = ratio >= CONTRAST_AA;
+    const level = passed
+      ? ratio >= CONTRAST_AAA
+        ? "AAA"
+        : "AA"
+      : this.t("panel.contrastFail");
+    removeClass(badge, "is-pass");
+    removeClass(badge, "is-fail");
+    addClass(badge, passed ? "is-pass" : "is-fail");
+    setStyle(badge, { display: "" });
+    setContent(badge, `${ratio.toFixed(2)}:1 · ${level}`);
+    setAttr(badge, {
+      title: `${this.t("panel.contrastLabel")} ${ratio.toFixed(2)}:1`,
+    });
+  }
+
+  private restoreBeforeColor() {
+    const target = this.beforeColor;
+    if (!target || this.options.disabled) return;
+    const core = this.ewColorPicker;
+    if (isFunction(core?.setColor)) core.setColor(target);
+    // 还原是一次完整交互，按 commit 语义通知外部
+    // Restoring is a complete interaction, so commit like any other
+    this.commitColor();
+    this.syncCompareRow();
+  }
+
+  private destroyCompareRow() {
+    if (this.compareRow) removeElement(this.compareRow);
+    this.compareRow = null;
+    this.beforeSwatch = null;
+    this.afterSwatch = null;
+    this.contrastBadge = null;
   }
 
   handlePanelMouseDown() {
@@ -648,7 +917,13 @@ export default class ewColorPickerPanelPlugin {
 
   // 供 core.syncAllPlugins 调用：无初始颜色时打开面板后补上色相背景与光标位置
   syncColor(color: string) {
-    if (!this.panel || !color) return;
+    if (!this.panel) return;
+    // core 在 updateOptions 里只发 syncColor、不发 change，这里同步一次对比行，
+    // 否则「现在」色块与徽标会停留在旧颜色上；清空颜色时也要刷新
+    // core only syncs on updateOptions, so refresh the compare row here as well,
+    // including the empty-color case
+    this.syncCompareRow();
+    if (!color) return;
     const hsva = colorRgbaToHsva(color);
     if (isNaN(hsva.h)) return;
     this.updateHueBg(hsva.h);
@@ -1096,7 +1371,7 @@ export default class ewColorPickerPanelPlugin {
     const viewport = { left: 0, top: 0, right: vw, bottom: vh };
     const { boundary } = this.options;
     if (!boundary) return viewport;
-    const el = isString(boundary) ? $(boundary) : boundary;
+    const el = resolveElement(boundary);
     if (!isHTMLElement(el)) return viewport;
     const r = getRect(el);
     return {
@@ -1163,6 +1438,7 @@ export default class ewColorPickerPanelPlugin {
     if (this.bottomRow) {
       removeElement(this.bottomRow);
     }
+    this.destroyCompareRow();
 
     // 清理DOM引用
     this.panel = null;

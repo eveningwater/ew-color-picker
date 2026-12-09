@@ -2,6 +2,22 @@ import { describe, expect, it } from "vitest";
 import { deriveTokens, getContrastRatio, mixColor } from "../src/palette";
 import { DERIVED_TOKEN_KEYS } from "../src/tokens";
 
+/** 取渐变的最后一个色标 / Take the last stop of a gradient */
+const lastStop = (gradient: string): string =>
+  gradient
+    .trim()
+    .replace(/^[^(]*\(/, "")
+    .replace(/\)\s*$/, "")
+    .split(",")
+    .pop()!
+    .trim();
+
+/** 断言渐变末端仍满足 WCAG AA / Assert the end stop still meets WCAG AA */
+const expectEndStopMeetsAA = (gradient: string | undefined, background: string) => {
+  expect(gradient).toBeTruthy();
+  expect(getContrastRatio(lastStop(gradient as string), background)).toBeGreaterThanOrEqual(4.5);
+};
+
 describe("theme palette", () => {
   it("keeps the base color as the primary token", () => {
     const { tokens } = deriveTokens({ baseColor: "#6366f1" });
@@ -88,14 +104,68 @@ describe("theme palette", () => {
     );
   });
 
-  it("keeps a low-contrast text gradient stop but warns", () => {
+  it("rebuilds a low-contrast text gradient from the derived color", () => {
     const { tokens, warnings } = deriveTokens({
       baseColor: "#6366f1",
       background: "#ffffff",
       textGradient: ["#777777", "#999999"],
     });
-    expect(tokens["--ewcp-color-text"]).toBe("#777777");
+    expect(tokens["--ewcp-color-text"]).toBe("#303133");
+    expect(tokens["--ewcp-theme-text-image"]).toContain(
+      "linear-gradient(90deg, #303133, "
+    );
+    expectEndStopMeetsAA(tokens["--ewcp-theme-text-image"], "#ffffff");
     expect(warnings.length).toBeGreaterThan(0);
+  });
+
+  it("repairs a dark-theme text gradient left on a light background", () => {
+    const { tokens, warnings } = deriveTokens({
+      baseColor: "#6366f1",
+      background: "#ffffff",
+      backgroundGradient: ["#ffffff", "#f8fafc"],
+      textGradient: ["#e5e6eb", "#fafafa"],
+    });
+    expect(tokens["--ewcp-color-text"]).toBe("#303133");
+    expectEndStopMeetsAA(tokens["--ewcp-theme-text-image"], "#ffffff");
+    expect(warnings.length).toBeGreaterThan(0);
+  });
+
+  it("keeps the direction of a repaired text gradient", () => {
+    const { tokens } = deriveTokens({
+      baseColor: "#6366f1",
+      background: "#ffffff",
+      textGradient: "linear-gradient(135deg, #e5e6eb 0%, #fafafa 100%)",
+    });
+    expect(tokens["--ewcp-theme-text-image"]).toContain(
+      "linear-gradient(135deg, #303133, "
+    );
+    expectEndStopMeetsAA(tokens["--ewcp-theme-text-image"], "#ffffff");
+  });
+
+  // 没有方向、首色带位置时不能把色标当方向保留，否则低对比度首色仍在
+  // A positioned first stop without a direction must not be kept as the head
+  it("rebuilds a gradient whose head is a positioned color stop", () => {
+    const { tokens } = deriveTokens({
+      baseColor: "#6366f1",
+      background: "#ffffff",
+      textGradient: "linear-gradient(#e5e6eb 0%, #fafafa 100%)",
+    });
+    expect(tokens["--ewcp-theme-text-image"]).toContain(
+      "linear-gradient(90deg, #303133, "
+    );
+    expect(tokens["--ewcp-theme-text-image"]).not.toContain("#e5e6eb");
+    expectEndStopMeetsAA(tokens["--ewcp-theme-text-image"], "#ffffff");
+  });
+
+  it("ignores a color head when rebuilding a gradient", () => {
+    const { tokens } = deriveTokens({
+      baseColor: "#6366f1",
+      background: "#ffffff",
+      textGradient: "linear-gradient(rgba(229, 230, 235, 1), #fafafa)",
+    });
+    expect(tokens["--ewcp-theme-text-image"]).toContain(
+      "linear-gradient(90deg, #303133, "
+    );
   });
 
   it("lets gradients take precedence over solid colors", () => {

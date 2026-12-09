@@ -18,7 +18,7 @@ import {
   isShallowObject,
   isHTMLElement,
   DEFAULT_PREFIX,
-  $,
+  resolveElement,
   applyExtraAttrs,
   normalizeClassName,
   readClassName,
@@ -568,7 +568,7 @@ export default class InputNumber {
     if (!this.container) {
       this.init();
     }
-    const target = isString(el) ? $(el) : el;
+    const target = resolveElement(el);
     if (target && this.container && this.container.parentElement !== target) {
       insertNode(target, this.container);
     }

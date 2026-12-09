@@ -10,6 +10,7 @@ import {
   getAttr,
   $,
   $$,
+  resolveElement,
   removeElement,
   insertNode,
   getRect,
@@ -123,6 +124,26 @@ describe('DOM Utils', () => {
       expect(results.length).toBe(2);
       expect(results[0]).toBe(div1);
       expect(results[1]).toBe(div2);
+    });
+  });
+
+  describe('resolveElement', () => {
+    it('should resolve a selector into an element', () => {
+      expect(resolveElement('#test-container')).toBe(container);
+    });
+
+    it('should return the element as is', () => {
+      expect(resolveElement(container)).toBe(container);
+    });
+
+    it('should return null for empty input', () => {
+      expect(resolveElement()).toBeNull();
+      expect(resolveElement(null)).toBeNull();
+      expect(resolveElement('')).toBeNull();
+    });
+
+    it('should return null when the selector matches nothing', () => {
+      expect(resolveElement('.not-exist')).toBeNull();
     });
   });
 
@@ -270,6 +291,18 @@ describe('DOM Utils', () => {
       expect(logger.warn).toHaveBeenCalledWith(
         'Cannot find element with selector: #missing-container-node'
       );
+    });
+
+    it('returns the element resolved from a selector without warning', () => {
+      const logger = { warn: vi.fn() };
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.id = 'svg-container-node';
+      document.body.appendChild(svg);
+
+      expect(checkContainer('#svg-container-node', logger)).toBe(svg);
+      expect(logger.warn).not.toHaveBeenCalled();
+
+      svg.remove();
     });
   });
 });

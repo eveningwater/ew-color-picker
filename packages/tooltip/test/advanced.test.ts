@@ -497,6 +497,19 @@ describe("Tooltip 内容与公开 API", () => {
     expect(hideHandler).not.toHaveBeenCalled();
   });
 
+  it("keeps every subscriber running when one returns true", () => {
+    const anchor = createAnchor();
+    const tooltip = create({ content: "订阅返回值" });
+    const first = vi.fn(() => true);
+    const second = vi.fn();
+
+    tooltip.on("show", first).on("show", second);
+    tooltip.show(undefined, anchor);
+
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledTimes(1);
+  });
+
   it("exposes onOpen and onClose", () => {
     const anchor = createAnchor();
     const tooltip = create({ content: "暴露方法" });

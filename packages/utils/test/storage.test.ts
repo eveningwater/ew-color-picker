@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
+import { isFunction } from "@ew-color-picker/utils";
 import {
   createStorage,
+  getStorageManager,
+  globalStorage,
   readStorage,
+  StoreType,
+  useStorage,
   writeStorage,
 } from "../src/storage";
 
@@ -84,5 +89,65 @@ describe("storage helpers", () => {
     expect(JSON.parse(window.localStorage.getItem(name) || "null")).toEqual({
       mode: "dark",
     });
+  });
+
+  it("serializes with a custom serializer", () => {
+    const name = key("serializer");
+    const store = createStorage<number>(name, 0, {
+      serializer: (value) => `n:${value}`,
+    });
+    store.set(42);
+
+    expect(window.localStorage.getItem(name)).toBe("n:42");
+  });
+
+  it("deserializes with a custom deserializer", () => {
+    const name = key("deserializer");
+    window.localStorage.setItem(name, "n:7");
+
+    expect(
+      readStorage<number>(name, 0, {
+        deserializer: (raw) => Number(raw.slice(2)),
+      })
+    ).toBe(7);
+  });
+
+  it("migrates a value written by an older version", () => {
+    const name = key("migrate");
+    window.localStorage.setItem(name, JSON.stringify({ mode: "dark" }));
+    window.localStorage.setItem(`${name}::__rds_version__`, "1");
+
+    const store = createStorage<{ mode: string; upgraded: number }>(
+      name,
+      { mode: "light", upgraded: 0 },
+      {
+        version: 2,
+        migrate: (oldValue, oldVersion) => ({
+          ...(oldValue as { mode: string }),
+          upgraded: oldVersion,
+        }),
+      }
+    );
+
+    expect(store.get()).toEqual({ mode: "dark", upgraded: 1 });
+  });
+});
+
+describe("ew-responsive-store passthrough", () => {
+  it("re-exports the store API", () => {
+    expect(isFunction(useStorage)).toBe(true);
+    expect(isFunction(getStorageManager)).toBe(true);
+    expect(isFunction(globalStorage.getStorage)).toBe(true);
+    expect(StoreType).toBeTypeOf("object");
+  });
+
+  it("shares the manager registry with createStorage", () => {
+    const name = key("registry");
+    useStorage<string[]>(name, []).setValue(["#4096ef"]);
+
+    expect(readStorage<string[]>(name, [])).toEqual(["#4096ef"]);
+    expect(getStorageManager<string[]>(name, []).getValue()).toEqual([
+      "#4096ef",
+    ]);
   });
 });

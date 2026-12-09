@@ -13,7 +13,7 @@ import {
   canUseDOM,
   isString,
   isHTMLElement,
-  $,
+  resolveElement,
   DEFAULT_PREFIX,
   applyExtraAttrs,
   normalizeClassName,
@@ -104,7 +104,7 @@ export default class Switch {
       this.createElements();
       this.bindEvents();
     }
-    const target = isString(el) ? $(el) : el;
+    const target = resolveElement(el);
     if (target && this.container && this.container.parentElement !== target) {
       insertNode(target, this.container);
     }

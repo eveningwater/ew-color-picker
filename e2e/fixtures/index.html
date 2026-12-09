@@ -77,6 +77,10 @@
       <div id="theme-panel-scope"><div id="theme-panel"></div></div>
       <div id="theme-tabs"></div>
       <div id="theme-switch"></div>
+
+      <!-- 前后对比：渐变模式与深色主题作用域 -->
+      <div id="compare-gradient"></div>
+      <div id="compare-scope"><div id="compare-themed"></div></div>
     </div>
 
     <div id="tooltip-buttons">
@@ -236,6 +240,40 @@
         placement: 'top',
         trigger: 'click',
       })
+
+      // 渐变模式下的前后对比：用于验证徽标只按纯色计算
+      window.__gradientLog = []
+      window.__gradientPicker = createEwColorPicker({
+        el: '#compare-gradient',
+        autoPanelPosition: true,
+        showGradient: true,
+        gradient: 'linear-gradient(90deg, #00ff00, #0000ff)',
+        gradientChange: (css) => window.__gradientLog.push(css),
+        compare: true,
+        contrastWith: '#ffffff',
+        showSure: false,
+        hasClear: false,
+      })
+
+      // 深色主题作用域内的前后对比：验证对比行跟随主题 token
+      const compareTheme = createThemeManager({
+        target: '#compare-scope',
+        storageKey: 'ew-compare-theme-e2e',
+        followSystem: false,
+      })
+      window.__compareTheme = {
+        manager: compareTheme,
+        picker: createEwColorPicker({
+          el: '#compare-themed',
+          defaultColor: '#ff0000',
+          autoPanelPosition: true,
+          compare: true,
+          contrastWith: '#ffffff',
+          showSure: false,
+          hasClear: false,
+        }),
+        scope: document.getElementById('compare-scope'),
+      }
 
       window.__switch = {
         basic: switchBasic,

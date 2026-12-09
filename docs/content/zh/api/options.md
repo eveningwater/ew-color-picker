@@ -26,6 +26,8 @@ new ewColorPicker({ el: '#picker', defaultColor: '#6366f1' })
 | `defaultColor` | `string` | `''` | 初始颜色 |
 | `size` | `string \| number \| { width, height }` | `'normal'` | 颜色盒尺寸 |
 | `panelMode` | `'mini' \| 'small' \| 'medium' \| 'large'` | `'large'` | 面板尺寸档位，面板及其内部控件整体缩放，移动端建议 `'mini'` |
+| `compare` | `boolean` | `false` | 面板内显示修改前后两个色块，点「之前」还原到本次打开面板时的颜色并触发一次 `changeComplete` |
+| `contrastWith` | `string` | `''` | 面板内的 WCAG 对比度徽标参照背景色（如 `'#ffffff'`），按当前纯色计算，纯渐变无纯色时回退渐变首色；不传则不显示徽标 |
 | `predefineColor` | `string[] \| { color, label?, disabled? }[] \| 分组数组` | `[]` | 预定义颜色，支持分组、单色 label |
 | `predefineSearch` | `boolean` | `false` | 色板顶部搜索框，同时匹配 hex 前缀与 label |
 | `recentColors` | `boolean \| number` | `false` | 最近使用颜色，数字表示保留条数（依赖 `changeComplete`） |
@@ -65,6 +67,27 @@ new ewColorPicker({ el: '#app' })                     // 桌面端，等同 2.0.
 ```
 
 `panelMode` 与 `size` 不同：`size` 控制颜色盒（触发器）尺寸，`panelMode` 控制弹出的面板尺寸，两者可自由组合。
+
+### compare / contrastWith 前后对比与对比度
+
+两个选项都在面板底部操作行上方新增一行，由 Panel 插件渲染，默认关闭。
+
+```ts
+import "ew-color-picker/dist/index.css"
+import "ew-color-picker/dist/input-number.css"
+import ewColorPicker from "ew-color-picker"
+
+new ewColorPicker({
+  el: '#app',
+  compare: true,          // 之前 / 现在两个色块，点「之前」还原
+  contrastWith: '#ffffff' // 对比度徽标，按当前颜色对该背景计算
+})
+```
+
+- `compare`：每次打开面板时记录当前颜色作为「之前」，点「之前」把颜色还原成它，并触发一次 `changeComplete`；`mini` 档位只保留色块，隐藏「之前 / 现在」文字。
+- `contrastWith`：徽标显示 `4.52:1 · AA` 这样的比值与等级，`AAA`（≥ 7:1）/ `AA`（≥ 4.5:1）显示为通过色，低于 AA 显示为警示色。计算对象是当前纯色：渐变里选中某个色标时用该色标，只有完全没有纯色时才回退渐变首色；任一侧颜色无法解析时徽标自动隐藏。
+- 半透明颜色会先叠加到参照背景再计算，因此 `rgba(0,0,0,0)` 配黑底得到 `1.00:1`，而不是按纯黑算出的 `21:1`。
+- 两个选项都受 `updateOptions()` 热更新支持，关掉后会立即移除这一行。
 
 ### 显示开关
 

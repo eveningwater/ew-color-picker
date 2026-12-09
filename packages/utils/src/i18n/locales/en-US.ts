@@ -70,4 +70,11 @@ export default {
 
   // Panel dev warnings
   "panel.tightSpace": "Only {height}px of vertical space is left; even the mini panel scrolls internally. Adjust boundary or trim the panel content.",
+
+  // Before-after comparison and contrast
+  "panel.compareBefore": "Before",
+  "panel.compareAfter": "After",
+  "panel.compareRestore": "Restore the color before editing",
+  "panel.contrastLabel": "Contrast",
+  "panel.contrastFail": "Below AA",
 } satisfies Record<string, string>;

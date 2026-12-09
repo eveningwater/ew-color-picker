@@ -81,6 +81,10 @@ export interface ewColorPickerOptions {
   panelMode?: PanelMode;
   /** 首选方位，默认 bottom / Preferred placement, defaults to bottom */
   panelPlacement?: 'top-start' | 'top' | 'top-end' | 'left-start' | 'left' | 'left-end' | 'right-start' | 'right' | 'right-end' | 'bottom-start' | 'bottom' | 'bottom-end';
+  /** 面板是否显示修改前后对比，点击「之前」可还原，默认 false / Show a before/after comparison with a one-click restore, defaults to false */
+  compare?: boolean;
+  /** 对比度徽标的参照背景色，如 '#ffffff'；不传则不显示徽标 / Background color used for the WCAG contrast badge; the badge is hidden when omitted */
+  contrastWith?: string;
   /** 点击确定时触发 / Fires when the confirm button is pressed
    * @param color 当前颜色 / current color
    * @param instance 选择器实例 / picker instance
@@ -120,6 +124,8 @@ export const defaultConfig: Omit<ewColorPickerOptions, "el"> = {
   pickerAnimationTime: 200,
   autoPanelPosition: false,
   panelPlacement: "bottom",
+  compare: false,
+  contrastWith: "",
   boundary: null,
   prefix: DEFAULT_PREFIX,
   panelMode: DEFAULT_PANEL_MODE,

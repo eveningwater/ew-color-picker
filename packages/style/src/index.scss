@@ -1253,6 +1253,89 @@ $prefix: "ew-" !default;
   margin-top: var(--extra-row-margin-top);
 }
 
+// ========== 前后对比与对比度徽标 ========== //
+// Before-after comparison and the WCAG contrast badge
+.#{$prefix}color-picker-compare-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--extra-row-gap);
+  margin-top: var(--extra-row-margin-top);
+}
+.#{$prefix}color-picker-compare-group {
+  display: flex;
+  align-items: center;
+  gap: var(--extra-row-gap);
+  min-width: 0;
+}
+.#{$prefix}color-picker-compare-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--eyedropper-btn-height);
+  padding: 0 6px;
+  box-sizing: border-box;
+  font-size: var(--default-input-font-size);
+  line-height: 1;
+  color: var(--ewcp-color-text-secondary, #606266);
+  background: var(--ewcp-color-bg, #fff);
+  border: 1px solid var(--ewcp-color-border, #dcdfe6);
+  border-radius: 3px;
+  white-space: nowrap;
+}
+button.#{$prefix}color-picker-compare-item {
+  cursor: pointer;
+  outline: none;
+  transition: color 0.1s, border-color 0.1s;
+}
+button.#{$prefix}color-picker-compare-item:hover {
+  color: var(--ewcp-color-primary, #4096ef);
+  border-color: var(--ewcp-color-border-hover, #c0c4cc);
+}
+button.#{$prefix}color-picker-compare-item:focus-visible {
+  border-color: var(--ewcp-color-primary, #4096ef);
+}
+// 色块尺寸跟随字号，档位切换时自动缩放
+// The swatch scales with the font size, so panel modes need no extra variables
+.#{$prefix}color-picker-compare-swatch {
+  display: block;
+  flex: 0 0 1em;
+  width: 1em;
+  height: 1em;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.#{$prefix}color-picker-contrast-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: var(--eyedropper-btn-height);
+  padding: 0 8px;
+  box-sizing: border-box;
+  font-size: var(--default-input-font-size);
+  line-height: 1;
+  // 文字用正文色：语义色（#52c41a / #f56c6c）在白底上只有 2.3~2.9:1，
+  // 一个「对比度」功能自己的文字不达标说不过去；语义交给边框
+  // Use the body text token: the semantic colors only reach 2.3~2.9:1 on white,
+  // which would be ironic for a contrast feature; the border keeps the semantics
+  color: var(--ewcp-color-text, #303133);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.#{$prefix}color-picker-contrast-badge.is-pass {
+  border-color: var(--ewcp-color-success, #52c41a);
+}
+.#{$prefix}color-picker-contrast-badge.is-fail {
+  border-color: var(--ewcp-color-danger, #f56c6c);
+}
+// mini 档位只留色块，避免两行文字挤爆 180px 面板
+// In mini only the swatches remain, so the labels cannot overflow the 180px panel
+.#{$prefix}color-picker-panel-mini .#{$prefix}color-picker-compare-label {
+  display: none;
+}
+
 // ========== Eyedropper 吸管插件 ========== //
 .#{$prefix}color-picker-eyedropper-group {
   display: flex;

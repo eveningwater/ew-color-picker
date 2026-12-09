@@ -15,7 +15,7 @@ import {
   isNull,
   isUndefined,
   isHTMLElement,
-  $,
+  resolveElement,
   DEFAULT_PREFIX,
   applyExtraAttrs,
   normalizeClassName,
@@ -156,7 +156,7 @@ export default class Button {
       this.createElements();
       this.bindEvents();
     }
-    const target = isString(el) ? $(el) : el;
+    const target = resolveElement(el);
     if (target && this.button && this.button.parentElement !== target) {
       insertNode(target, this.button);
     }
