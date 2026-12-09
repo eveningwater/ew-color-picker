@@ -55,6 +55,8 @@ pnpm add @ew-color-picker/react    # React
 
 Both packages are thin: they own the host element and the instance lifecycle, forward every option, re-emit the core events and expose the picker instance through `ref`.
 
+Theme switching has two thin wrappers of its own: `@ew-color-picker/theme-vue` and `@ew-color-picker/theme-react`, wrapping the `Theme` controller from `@ew-color-picker/theme`.
+
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
@@ -88,6 +90,29 @@ export function ColorField() {
 ```
 
 The wrappers do not bundle styles: import `index.css` and `input-number.css` once in your app entry, as shown below. The sections after this one show the same integration without the wrappers, using only the aggregate package.
+
+## Persisting the picked color
+
+To keep the selection across reloads, use the storage helpers from utils instead of hand-rolled `localStorage`:
+
+```ts
+import { createStorage } from '@ew-color-picker/utils'
+
+const lastColor = createStorage<string>('my-app-last-color', '#6366f1')
+
+// read the stored value instead of overwriting it on every load
+const picker = new ewColorPicker({
+  el: '#app',
+  defaultColor: lastColor.get(),
+})
+
+// write only when the user picks a color, so a reload restores the last choice
+picker.on('change', (color: string) => lastColor.set(color))
+```
+
+For reactive storage inside a component use the framework sub paths: `@ew-color-picker/utils/solid`, `/react`, `/vue`, `/preact`, `/angular`. They forward the `ew-responsive-store` adapters unchanged, sharing one hooks implementation with your own component (the `preact` build imports from `preact/hooks`, so it can be mixed with `useState` and friends).
+
+Note: the main entry's `createStorage` and those framework sub paths each keep their own adapter registry. Writing through one source does not push a same-tab reactive update to a component subscribing through another — when you need reactive sync, read and write the same key from the same source (for example, also do the page-side write through `/react`).
 
 ## React
 

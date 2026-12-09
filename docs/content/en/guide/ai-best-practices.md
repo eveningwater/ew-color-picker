@@ -218,6 +218,7 @@ tabs.destroy()
 ## 15. Reuse utils instead of rewriting storage and DOM helpers
 
 - Storage: use `createStorage` / `readStorage` / `writeStorage`. They already handle SSR, private-mode write failures and cross-tab sync — do not write `localStorage.getItem` + `JSON.parse` + `try/catch` by hand.
+- Storage options are forwarded to `ew-responsive-store` as-is (`serializer` / `deserializer` / `version` + `migrate` / `memoryFallback`, …); only `storage` is narrowed to `'local' | 'session'`. For reactive storage inside components use the framework sub paths, e.g. `useSolidStorage` from `@ew-color-picker/utils/solid`.
 - HTML: use `createElement` / `escapeAttribute` / `toCssUrl` / `handleTemplate` instead of `document.createElement('template')` or string-concatenated `innerHTML`.
 - Prefer the utils DOM/event/type helpers (`$`, `on`, `addClass`, `isString`) and guard SSR work with `canUseDOM()`.
 
@@ -225,7 +226,7 @@ tabs.destroy()
 import { createElement, createStorage, escapeAttribute } from '@ew-color-picker/utils'
 
 const recent = createStorage<string[]>('ew-recent-colors', [])
-recent.setValue(['#6366f1', ...recent.value])
+recent.set(['#6366f1', ...recent.get()])
 
 const node = createElement(`<span title="${escapeAttribute(label)}">${label}</span>`)
 ```

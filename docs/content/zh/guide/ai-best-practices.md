@@ -218,6 +218,7 @@ tabs.destroy()
 ## 15. 复用 utils，不要重写存储与 DOM 工具
 
 - 存储走 `createStorage` / `readStorage` / `writeStorage`：已处理 SSR、隐私模式写入失败降级与跨标签页同步，不要再手写 `localStorage.getItem` + `JSON.parse` + `try/catch`。
+- 存储配置直接透传 `ew-responsive-store` 的选项（`serializer` / `deserializer` / `version` + `migrate` / `memoryFallback` 等），只有 `storage` 收敛为 `'local' | 'session'`；组件内需要响应式存储时用框架子入口，如 `@ew-color-picker/utils/solid` 的 `useSolidStorage`。
 - HTML 片段走 `createElement` / `escapeAttribute` / `toCssUrl` / `handleTemplate`，不要手写 `document.createElement('template')` 或拼接字符串后直接写入 `innerHTML`。
 - DOM / 事件 / 类型判断优先用 utils 的 `$`、`on`、`addClass`、`isString` 等；SSR 下用 `canUseDOM()` 守卫。
 
@@ -225,7 +226,7 @@ tabs.destroy()
 import { createElement, createStorage, escapeAttribute } from '@ew-color-picker/utils'
 
 const recent = createStorage<string[]>('ew-recent-colors', [])
-recent.setValue(['#6366f1', ...recent.value])
+recent.set(['#6366f1', ...recent.get()])
 
 const node = createElement(`<span title="${escapeAttribute(label)}">${label}</span>`)
 ```
