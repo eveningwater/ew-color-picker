@@ -9,6 +9,8 @@
 
 **[English](./README.md) | 中文**
 
+> **旧包名即将弃用**：无 scope 的 `ew-color-picker` 只用于兼容 v1 包名，后续仅随新版本同步导出、不再新增能力，计划在未来大版本移除。新项目请安装 `@ew-color-picker/ew-color-picker`，迁移说明见 [兼容包 README](./packages/ew-color-picker-compat/README.md)。
+
 事件驱动 + 插件化的现代颜色选择器。核心只维护颜色状态与事件，界面全部由插件组装，可按需组合、替换与扩展。
 
 **[在线 Playground（34 个可编辑示例）→](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[在线演示](https://eveningwater.github.io/ew-color-picker/zh/examples/demo)** · **[中文文档](https://eveningwater.github.io/ew-color-picker/zh/)**

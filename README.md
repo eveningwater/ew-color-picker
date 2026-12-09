@@ -9,6 +9,8 @@
 
 **English | [中文](./README.zh-CN.md)**
 
+> **Legacy package name being deprecated**: the unscoped `ew-color-picker` package only exists for the v1 name. It is kept in sync but no longer grows and will be removed in a future major release — install `@ew-color-picker/ew-color-picker` instead. See the [compat package README](./packages/ew-color-picker-compat/README.md).
+
 Event-driven, plugin-based modern color picker. The core only keeps color state and an event bus — all UI is assembled from plugins that can be composed, replaced, or extended.
 
 **[Playground — 34 editable examples →](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[Live demo](https://eveningwater.github.io/ew-color-picker/examples/demo)** · **[Documentation](https://eveningwater.github.io/ew-color-picker/)**

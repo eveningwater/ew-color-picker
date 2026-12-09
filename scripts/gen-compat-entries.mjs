@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +37,32 @@ const ENTRIES = {
 
 rmSync(entriesDir, { recursive: true, force: true });
 mkdirSync(entriesDir, { recursive: true });
+
+// 新增子包忘记登记时直接失败：兼容包历史上漏登记过 switch / tabs / theme，
+// 导致子路径静默缺失，这里做一次兜底校验
+// Fail loudly when a package is not registered: the compat package silently lost
+// switch / tabs / theme before, so validate coverage here
+const SKIP = new Set([
+  "ew-color-picker", // 聚合包自身 / the aggregate package itself
+  "ew-color-picker-compat", // 本包 / this package
+  "style", // 样式包没有 JS 入口 / CSS only
+  "vue",
+  "react",
+  "theme-vue",
+  "theme-react", // 框架封装不转发，避免兼容包带上框架运行时 / wrappers stay out
+]);
+const packagesDir = join(root, "packages");
+const unregistered = readdirSync(packagesDir).filter(
+  (dir) =>
+    !SKIP.has(dir) &&
+    existsSync(join(packagesDir, dir, "src/index.ts")) &&
+    !(dir in ENTRIES)
+);
+if (unregistered.length) {
+  throw new Error(
+    `gen-compat-entries: 以下包未登记到 ENTRIES，兼容包会缺少对应子路径 / packages missing from ENTRIES: ${unregistered.join(", ")}`
+  );
+}
 
 for (const [name, defaultExport] of Object.entries(ENTRIES)) {
   const pkg = `@ew-color-picker/${name}`;
@@ -95,4 +121,11 @@ if (!existsSync(aggregateUmd)) {
   );
 }
 mkdirSync(join(compatDir, "dist"), { recursive: true });
-copyFileSync(aggregateUmd, join(compatDir, "dist/index.min.js"));
+// script 标签 / CDN 用户不会经过 index.mjs，这里在产物末尾补一句弃用提示
+// Script tag / CDN users never hit index.mjs, so append the notice to the bundle
+const deprecationNotice =
+  'console.warn("[ew-color-picker] 即将弃用：请迁移到 @ew-color-picker/ew-color-picker（本包仅同步导出、不再新增能力，未来大版本移除）/ Deprecating soon: migrate to @ew-color-picker/ew-color-picker")';
+writeFileSync(
+  join(compatDir, "dist/index.min.js"),
+  `${readFileSync(aggregateUmd, "utf8")}\n${deprecationNotice}\n`
+);
