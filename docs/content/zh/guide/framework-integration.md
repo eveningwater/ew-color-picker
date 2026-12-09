@@ -55,6 +55,8 @@ pnpm add @ew-color-picker/react    # React
 
 两个包都是薄封装：只负责宿主元素与实例生命周期，配置原样转发，核心事件重新抛出，并通过 `ref` 暴露选择器实例。
 
+主题切换另有两个薄封装：`@ew-color-picker/theme-vue` 与 `@ew-color-picker/theme-react`，分别包装 `@ew-color-picker/theme` 的 `Theme` 控制器，用法同上。
+
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
@@ -88,6 +90,19 @@ export function ColorField() {
 ```
 
 封装包不内置样式：仍需在应用入口引入 `index.css` 与 `input-number.css`（见下方示例）。本节之后的 React / Vue 示例是等价的“不用封装包”写法，只依赖聚合包。
+
+## 取色状态持久化
+
+需要跨刷新保存取色结果时，用 utils 透出的存储能力，不要手写 `localStorage`：
+
+```ts
+import { createStorage } from '@ew-color-picker/utils'
+
+const lastColor = createStorage<string>('my-app-last-color', '#6366f1')
+lastColor.set('#6366f1')
+```
+
+组件里需要响应式的存储状态时，用框架子入口：`@ew-color-picker/utils/solid`、`/react`、`/vue`、`/preact`、`/angular`。它们原样转发 `ew-responsive-store` 的适配器，与组件自身的 hooks 共用一套实现（`preact` 版本从 `preact/hooks` 导入，可与 `useState` 等混用）。
 
 ## React
 
