@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { h, render } from "preact";
 import { useState } from "preact/hooks";
+import { isFunction } from "@ew-color-picker/utils";
 import * as solidAdapter from "../src/adapters/solid";
 import * as reactAdapter from "../src/adapters/react";
 import * as vueAdapter from "../src/adapters/vue";
@@ -10,23 +11,23 @@ import * as preactAdapter from "../src/adapters/preact";
 // Framework adapter sub paths forward upstream as-is and must actually work
 describe("framework adapters", () => {
   it("solid 子入口透传 useSolidStorage", () => {
-    expect(typeof solidAdapter.useSolidStorage).toBe("function");
-    expect(typeof solidAdapter.useStorage).toBe("function");
+    expect(isFunction(solidAdapter.useSolidStorage)).toBe(true);
+    expect(isFunction(solidAdapter.useStorage)).toBe(true);
     expect(solidAdapter.StoreType).toBeDefined();
   });
 
   it("solid 的 useStorage 返回 [signal, setValue, actions]", () => {
     const result = solidAdapter.useSolidStorage("adapter-solid", "a");
     expect(result).toHaveLength(3);
-    expect(typeof result[0]).toBe("function");
-    expect(typeof result[1]).toBe("function");
+    expect(isFunction(result[0])).toBe(true);
+    expect(isFunction(result[1])).toBe(true);
     expect(result[0]()).toBe("a");
   });
 
   it("react / vue / preact 子入口都透传 useStorage", () => {
-    expect(typeof reactAdapter.useStorage).toBe("function");
-    expect(typeof vueAdapter.useStorage).toBe("function");
-    expect(typeof preactAdapter.useStorage).toBe("function");
+    expect(isFunction(reactAdapter.useStorage)).toBe(true);
+    expect(isFunction(vueAdapter.useStorage)).toBe(true);
+    expect(isFunction(preactAdapter.useStorage)).toBe(true);
   });
 
   // angular 子入口需要 @angular/core，仓库未安装，无法在本地导入验证
