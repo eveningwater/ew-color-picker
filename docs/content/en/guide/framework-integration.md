@@ -99,10 +99,20 @@ To keep the selection across reloads, use the storage helpers from utils instead
 import { createStorage } from '@ew-color-picker/utils'
 
 const lastColor = createStorage<string>('my-app-last-color', '#6366f1')
-lastColor.set('#6366f1')
+
+// read the stored value instead of overwriting it on every load
+const picker = new ewColorPicker({
+  el: '#app',
+  defaultColor: lastColor.get(),
+})
+
+// write only when the user picks a color, so a reload restores the last choice
+picker.on('change', (color: string) => lastColor.set(color))
 ```
 
 For reactive storage inside a component use the framework sub paths: `@ew-color-picker/utils/solid`, `/react`, `/vue`, `/preact`, `/angular`. They forward the `ew-responsive-store` adapters unchanged, sharing one hooks implementation with your own component (the `preact` build imports from `preact/hooks`, so it can be mixed with `useState` and friends).
+
+Note: the main entry's `createStorage` and those framework sub paths each keep their own adapter registry. Writing through one source does not push a same-tab reactive update to a component subscribing through another — when you need reactive sync, read and write the same key from the same source (for example, also do the page-side write through `/react`).
 
 ## React
 

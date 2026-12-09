@@ -20,7 +20,7 @@ The numbers below come from the npm registry (`unpackedSize` and last publish da
 
 | Option | Shape | Framework lock-in | Extension model | Unpacked size | Last publish |
 | --- | --- | --- | --- | --- | --- |
-| **ew-color-picker** | Aggregate package + 14 plugin packages (plus the `ew-color-picker` compat entry) | None (plain DOM) | Plugin registration / custom plugins | Aggregate 315.8 KB; CSS 45.6 KB (gzip 7.4 KB); `core.min` 15.2 KB (gzip 4.9 KB) | 2026-12 |
+| **ew-color-picker** | Aggregate package + 14 plugin packages (plus the `ew-color-picker` compat entry) | None (plain DOM) | Plugin registration / custom plugins | Aggregate 315.8 KB; CSS 45.6 KB (gzip 7.4 KB); `core.min` 15.2 KB (gzip 4.9 KB) + `utils.min` 52.2 KB (gzip 17.8 KB) | 2026-12 |
 | [Pickr](https://github.com/Simonwep/pickr) | Single package (UMD/ESM) | None | Themes (classic/monolith/nano) + options | 287.7 KB | 2026-11 |
 | [iro.js](https://github.com/jaames/iro.js) | Single package | None | Options + component composition | 236.9 KB | 2022-04 |
 | [Coloris](https://github.com/melloware/coloris) | Single package + CSS | None | CSS variables + options | 156.8 KB | 2026-11 |
@@ -31,7 +31,7 @@ The numbers below come from the npm registry (`unpackedSize` and last publish da
 | Native `input[type=color]` | Built into browsers | None | None (styling is not controllable) | 0 | with browser updates |
 | Spectrum | jQuery plugin | jQuery | Options | 1847.5 KB | 2022-06 |
 
-One caveat: unpacked size is not runtime cost. The aggregate package ships two artifacts (UMD.min and ESM) plus `.d.ts` declarations. The smallest runtime you can ship is `index.min.js` at **244 KB (gzip 59 KB)**, or **15.2 KB (gzip 4.9 KB)** when using the core alone. Add the style sheet (gzip 7.4 KB) for the full out-of-the-box footprint — about 66 KB gzipped in total.
+One caveat: unpacked size is not runtime cost. The aggregate package ships two artifacts (UMD.min and ESM) plus `.d.ts` declarations. The smallest runtime you can ship is `index.min.js` at **244 KB (gzip 59 KB)**, or **15.2 KB (gzip 4.9 KB)** for the `core.min.js` file alone. The core keeps `@ew-color-picker/utils` external, so the core-only runtime is **67 KB (gzip 22.8 KB)** once utils is counted — every plugin needs utils too. Add the style sheet (gzip 7.4 KB) for the full out-of-the-box footprint — about 66 KB gzipped in total.
 
 ## Where ew-color-picker stands out
 
@@ -69,7 +69,7 @@ Bilingual documentation, per-API references, one page per plugin, plus `llms.txt
 
 ### 7. Accessibility is built into the panel
 
-Since 2.0.29 the panel ships a before/after comparison and a WCAG contrast badge: old and new colors sit side by side with the delta, and the badge tells you whether the pair clears AA / AAA without computing ratios yourself. Theme switching lives in `@ew-color-picker/theme`, so picking colors stays consistent in light and dark mode.
+Since 2.0.29 the panel ships a before/after comparison and a WCAG contrast badge: old and new colors sit side by side with the delta. The badge compares the current color with the `contrastWith` color and tells you whether that pair clears AA / AAA without computing ratios yourself. Theme switching lives in `@ew-color-picker/theme`, so picking colors stays consistent in light and dark mode.
 
 ## Limitations to be honest about
 
@@ -77,7 +77,7 @@ Since 2.0.29 the panel ships a before/after comparison and a WCAG contrast badge
 - **Wrappers stay thin and optional**: official packages cover Vue 3 and React (`@ew-color-picker/vue`, `@ew-color-picker/react`); Angular and Solid use the copy-paste recipes in [Framework Integration](./framework-integration).
 - **Gradients and screen sampling are optional plugins**: linear / radial / conic gradient editing ships as the optional `@ew-color-picker/gradient` plugin, and screen sampling as `@ew-color-picker/eyedropper` (Chromium-based browsers). For heavier color-space math and visualization work, iro.js is still the better fit.
 - **The plugin model only matters when you customize**: installing the aggregate package or `npm i ew-color-picker` works out of the box; you only need to understand core + plugins when replacing part of the UI or wiring your own plugins.
-- **Shrinking further means installing sub-packages**: the aggregate is 315.8 KB unpacked (244 KB runtime, 59 KB gzipped) plus 7.4 KB of gzipped styles — heavier than Coloris and @uiw/react-color, still lighter than react-colorful; if you use a single piece, install plugin packages and trim down to the 15.2 KB core (4.9 KB gzipped).
+- **Shrinking further means installing sub-packages**: the aggregate is 315.8 KB unpacked (244 KB runtime, 59 KB gzipped) plus 7.4 KB of gzipped styles — heavier than Coloris and @uiw/react-color, still lighter than react-colorful; if you use a single piece, install plugin packages and trim down to the 15.2 KB core plus the 52.2 KB utils it depends on (≈67 KB, 22.8 KB gzipped).
 
 ## Choosing the right tool
 

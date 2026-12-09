@@ -20,7 +20,7 @@ ew-color-picker 不是一套「成品皮肤」，而是一个 **可组装的颜�
 
 | 方案 | 形态 | 框架约束 | 扩展方式 | 体积（unpacked） | 最近发布 |
 | --- | --- | --- | --- | --- | --- |
-| **ew-color-picker** | 聚合包 + 14 个插件包（含兼容入口 `ew-color-picker`） | 无（原生 DOM） | 插件注册 / 自写插件 | 聚合包 315.8 KB；CSS 45.6 KB（gzip 7.4 KB）；`core.min` 15.2 KB（gzip 4.9 KB） | 2026-12 |
+| **ew-color-picker** | 聚合包 + 14 个插件包（含兼容入口 `ew-color-picker`） | 无（原生 DOM） | 插件注册 / 自写插件 | 聚合包 315.8 KB；CSS 45.6 KB（gzip 7.4 KB）；`core.min` 15.2 KB（gzip 4.9 KB）+ `utils.min` 52.2 KB（gzip 17.8 KB） | 2026-12 |
 | [Pickr](https://github.com/Simonwep/pickr) | 单包，UMD/ESM | 无 | 主题（classic/monolith/nano）+ 选项 | 287.7 KB | 2026-11 |
 | [iro.js](https://github.com/jaames/iro.js) | 单包 | 无 | 选项 + 组件组合 | 236.9 KB | 2022-04 |
 | [Coloris](https://github.com/melloware/coloris) | 单包 + 一份 CSS | 无 | CSS 变量主题 + 选项 | 156.8 KB | 2026-11 |
@@ -31,7 +31,7 @@ ew-color-picker 不是一套「成品皮肤」，而是一个 **可组装的颜�
 | 原生 `input[type=color]` | 浏览器内置 | 无 | 无（样式不可控） | 0 | 随浏览器 |
 | Spectrum | jQuery 插件 | jQuery | 选项 | 1847.5 KB | 2022-06 |
 
-需要强调的一点：体量数字不能直接等价为运行时开销。ew-color-picker 的聚合包包含 UMD.min 与 ESM 两份产物和 `.d.ts` 声明，实际引入的最小运行时是 `index.min.js` **244 KB（gzip 59 KB）**，按需只用核心时是 **15.2 KB（gzip 4.9 KB）**；加上样式（gzip 约 7.4 KB）后，开箱 gzip 约 66 KB。
+需要强调的一点：体量数字不能直接等价为运行时开销。ew-color-picker 的聚合包包含 UMD.min 与 ESM 两份产物和 `.d.ts` 声明，实际引入的最小运行时是 `index.min.js` **244 KB（gzip 59 KB）**；按需只用核心时，`core.min.js` 文件本身是 **15.2 KB（gzip 4.9 KB）**，但它把 `@ew-color-picker/utils` 作为外部依赖，算上 utils（52.2 KB，gzip 17.8 KB）后核心运行时约 **67 KB（gzip 22.8 KB）**，其余插件同样依赖 utils；加上样式（gzip 约 7.4 KB）后，开箱 gzip 约 66 KB。
 
 ## ew-color-picker 的优势
 
@@ -69,7 +69,7 @@ ewColorPicker.use(Panel).use(Hue)
 
 ### 7. 可访问性内建在面板里
 
-面板自带「前后对比」与 WCAG 对比度徽标（2.0.29 起）：改色前后并排显示差值，徽标直接标出是否达到 AA / AAA，无需自己算对比度；主题切换由 `@ew-color-picker/theme` 负责，深浅色下都能保持一致的取色体验。
+面板自带「前后对比」与 WCAG 对比度徽标（2.0.29 起）：改色前后并排显示差值；徽标比较的是当前颜色与 `contrastWith` 参照色的对比度，直接标出这一对是否达到 AA / AAA，无需自己算；主题切换由 `@ew-color-picker/theme` 负责，深浅色下都能保持一致的取色体验。
 
 ## 需要正视的局限
 
@@ -77,7 +77,7 @@ ewColorPicker.use(Panel).use(Hue)
 - **封装包很薄且可选**：官方提供 Vue 3 与 React 两个封装包（`@ew-color-picker/vue`、`@ew-color-picker/react`）；Angular 与 Solid 按[框架集成](./framework-integration)里的示例自行复制。
 - **渐变与屏幕取色属于可选插件**：线性/径向/锥形渐变编辑由可选的 `@ew-color-picker/gradient` 插件提供，屏幕取色由 `@ew-color-picker/eyedropper` 插件提供（仅 Chromium 系浏览器）；更复杂的色彩空间运算与可视化场景仍建议选 iro.js。
 - **只有需要定制时才要理解插件模型**：默认装聚合入口或 `npm i ew-color-picker` 即可开箱使用；只有在替换局部 UI、组合自有插件时，才需要理解「核心 + 插件」的结构。
-- **想进一步减小体积需按需装子包**：聚合包 315.8 KB（运行时 244 KB，gzip 59 KB）、样式 gzip 7.4 KB，体量大于 Coloris 与 @uiw/react-color，但仍小于 react-colorful；若只用单个部件，按需安装插件包可以裁到核心 15.2 KB（gzip 4.9 KB）。
+- **想进一步减小体积需按需装子包**：聚合包 315.8 KB（运行时 244 KB，gzip 59 KB）、样式 gzip 7.4 KB，体量大于 Coloris 与 @uiw/react-color，但仍小于 react-colorful；若只用单个部件，按需安装插件包可以裁到核心 15.2 KB + 依赖的 utils 52.2 KB（合计约 67 KB，gzip 22.8 KB）。
 
 ## 选型建议
 

@@ -99,10 +99,20 @@ export function ColorField() {
 import { createStorage } from '@ew-color-picker/utils'
 
 const lastColor = createStorage<string>('my-app-last-color', '#6366f1')
-lastColor.set('#6366f1')
+
+// 读取已保存的颜色作为初始值，不要每次加载都写回默认色
+const picker = new ewColorPicker({
+  el: '#app',
+  defaultColor: lastColor.get(),
+})
+
+// 只在用户改色时写入，刷新后才能恢复上一次的选择
+picker.on('change', (color: string) => lastColor.set(color))
 ```
 
 组件里需要响应式的存储状态时，用框架子入口：`@ew-color-picker/utils/solid`、`/react`、`/vue`、`/preact`、`/angular`。它们原样转发 `ew-responsive-store` 的适配器，与组件自身的 hooks 共用一套实现（`preact` 版本从 `preact/hooks` 导入，可与 `useState` 等混用）。
+
+注意：主入口的 `createStorage` 与这些框架子入口各自持有一份适配器注册表，通过一边写入不会触发订阅另一边的组件在同标签页内更新。需要响应式同步时，页面侧的读写也要用同一个来源（例如同样从 `/react` 写入）。
 
 ## React
 
