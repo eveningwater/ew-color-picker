@@ -384,6 +384,6 @@ const config = {
       },
     },
   },
-} as unknown as DocsConfig
+} satisfies DocsConfig
 
 export default defineDocsConfig(config)
