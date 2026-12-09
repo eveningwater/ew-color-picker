@@ -33,6 +33,93 @@ description: 使用 ew-color-picker 构建的项目与产品，欢迎提交你�
       </div>
     </div>
   </article>
+  <article class="use-case-card">
+    <a
+      class="use-case-card__cover"
+      style="position: relative; overflow: hidden"
+      href="https://aspoem.eveningwater.com/"
+      target="_blank"
+      rel="noopener"
+    >
+      <img
+        src="/use-cases/aspoem.png"
+        alt="夕水文学网诗词列表页与主题色面板"
+        loading="lazy"
+        style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;"
+      />
+    </a>
+    <div class="use-case-card__body">
+      <h3><a href="https://aspoem.eveningwater.com/" target="_blank" rel="noopener">夕水文学网</a></h3>
+      <p>收录 78.9 万首古诗词的阅读站点，提供拼音注解、语音朗读与全文检索。全站主题色由 ew-color-picker 驱动，读者可以按喜好换装并持久保存。</p>
+      <div class="use-case-card__tags">
+        <span>内容站</span>
+        <span>古诗词</span>
+        <span>主题定制</span>
+      </div>
+      <div class="use-case-card__links">
+        <a href="https://aspoem.eveningwater.com/" target="_blank" rel="noopener">在线</a>
+        <span class="use-case-card__author">@eveningwater</span>
+      </div>
+    </div>
+  </article>
+  <article class="use-case-card">
+    <a
+      class="use-case-card__cover"
+      style="position: relative; overflow: hidden"
+      href="https://www.eveningwater.com/"
+      target="_blank"
+      rel="noopener"
+    >
+      <img
+        src="/use-cases/eveningwater.png"
+        alt="夕水官网首页与主题设置面板"
+        loading="lazy"
+        style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;"
+      />
+    </a>
+    <div class="use-case-card__body">
+      <h3><a href="https://www.eveningwater.com/" target="_blank" rel="noopener">夕水官网</a></h3>
+      <p>夕水的个人官网与作品集，收录开源组件、独立产品与实验项目。主题设置面板内置取色器，支持主题色、字体色与背景色的自定义，切换结果会持久保存。</p>
+      <div class="use-case-card__tags">
+        <span>个人站</span>
+        <span>作品集</span>
+        <span>主题定制</span>
+      </div>
+      <div class="use-case-card__links">
+        <a href="https://www.eveningwater.com/" target="_blank" rel="noopener">在线</a>
+        <span class="use-case-card__author">@eveningwater</span>
+      </div>
+    </div>
+  </article>
+  <article class="use-case-card">
+    <a
+      class="use-case-card__cover"
+      style="position: relative; overflow: hidden"
+      href="https://resource-public.eveningwater.com/"
+      target="_blank"
+      rel="noopener"
+    >
+      <img
+        src="/use-cases/resource-public.png"
+        alt="夕水实用网站首页与主题色面板"
+        loading="lazy"
+        style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;"
+      />
+    </a>
+    <div class="use-case-card__body">
+      <h3><a href="https://resource-public.eveningwater.com/" target="_blank" rel="noopener">夕水实用网站</a></h3>
+      <p>收录 6000+ 个实用网站的导航站。顶部主题色选择基于 ew-color-picker，提供五组预设主题与自定义取色，兼顾浅色和深色阅读。</p>
+      <div class="use-case-card__tags">
+        <span>导航站</span>
+        <span>工具站</span>
+        <span>主题定制</span>
+      </div>
+      <div class="use-case-card__links">
+        <a href="https://resource-public.eveningwater.com/" target="_blank" rel="noopener">在线</a>
+        <span class="use-case-card__author">@eveningwater</span>
+      </div>
+    </div>
+  </article>
 </div>
 
 ## 提交你的案例
