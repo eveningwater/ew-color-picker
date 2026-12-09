@@ -28,6 +28,9 @@ const ENTRIES = {
   panel: true,
   predefine: true,
   select: true,
+  switch: true,
+  tabs: false,
+  theme: false,
   tooltip: "Tooltip",
   utils: false,
 };
@@ -80,3 +83,16 @@ if (!existsSync(styleCss)) {
   throw new Error("Missing @ew-color-picker/style/dist/index.css, build the style package first");
 }
 copyFileSync(styleCss, join(compatDir, "style.css"));
+
+// UMD 全量包直接复用聚合包产物：两边打包的是同一个入口，
+// 重新构建只会得到两份内容几乎一致、体积还略有差异的副本。
+// Reuse the aggregate package's UMD bundle: both builds compile the same entry,
+// so rebuilding it only produces a second, slightly different copy.
+const aggregateUmd = join(root, "packages/ew-color-picker/dist/index.min.js");
+if (!existsSync(aggregateUmd)) {
+  throw new Error(
+    "Missing @ew-color-picker/ew-color-picker/dist/index.min.js, build that package first"
+  );
+}
+mkdirSync(join(compatDir, "dist"), { recursive: true });
+copyFileSync(aggregateUmd, join(compatDir, "dist/index.min.js"));

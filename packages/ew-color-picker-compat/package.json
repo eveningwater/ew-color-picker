@@ -91,6 +91,21 @@
       "import": "./entries/select.mjs",
       "require": "./entries/select.cjs"
     },
+    "./switch": {
+      "types": "./entries/switch.d.ts",
+      "import": "./entries/switch.mjs",
+      "require": "./entries/switch.cjs"
+    },
+    "./tabs": {
+      "types": "./entries/tabs.d.ts",
+      "import": "./entries/tabs.mjs",
+      "require": "./entries/tabs.cjs"
+    },
+    "./theme": {
+      "types": "./entries/theme.d.ts",
+      "import": "./entries/theme.mjs",
+      "require": "./entries/theme.cjs"
+    },
     "./tooltip": {
       "types": "./entries/tooltip.d.ts",
       "import": "./entries/tooltip.mjs",
@@ -146,6 +161,9 @@
     "@ew-color-picker/predefine": "workspace:^",
     "@ew-color-picker/select": "workspace:^",
     "@ew-color-picker/style": "workspace:^",
+    "@ew-color-picker/switch": "workspace:^",
+    "@ew-color-picker/tabs": "workspace:^",
+    "@ew-color-picker/theme": "workspace:^",
     "@ew-color-picker/tooltip": "workspace:^",
     "@ew-color-picker/utils": "workspace:^"
   },
@@ -162,7 +180,7 @@
   },
   "homepage": "https://eveningwater.github.io/ew-color-picker/",
   "scripts": {
-    "build": "node ../../scripts/gen-compat-entries.mjs && node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && rollup -c ../../scripts/rollup.config.mjs",
+    "build": "node ../../scripts/gen-compat-entries.mjs",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true});require('fs').rmSync('entries',{recursive:true,force:true})\"",
     "prepublishOnly": "npm run build"
   }

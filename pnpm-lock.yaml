@@ -447,6 +447,15 @@ importers:
       '@ew-color-picker/style':
         specifier: workspace:^
         version: link:../style
+      '@ew-color-picker/switch':
+        specifier: workspace:^
+        version: link:../switch
+      '@ew-color-picker/tabs':
+        specifier: workspace:^
+        version: link:../tabs
+      '@ew-color-picker/theme':
+        specifier: workspace:^
+        version: link:../theme
       '@ew-color-picker/tooltip':
         specifier: workspace:^
         version: link:../tooltip
