@@ -52,7 +52,7 @@ reviews:
         - DOM 读写、事件绑定、浮层定位、颜色转换、定时与存储读写优先复用 @ew-color-picker/utils（存储可结合 ew-responsive-store 的 useStorage），不要重复实现。
         - 代码必须 SSR 安全：访问 window / document / localStorage 前要判空或走 utils 的安全封装。
         - 插件遵循统一契约：static pluginName、static applyOrder，构造函数接收 ewColorPicker，destroy() 中清理 DOM、定时器与事件监听。
-        - 发布包不新增运行时依赖；样式改动放在 packages/style，不要在组件里内联新增全局样式。
+        - 发布包不新增运行时依赖；样式改动放在 packages/style，不要在组件里内联新增全局样式。（聚合包 `ew-color-picker` 与 `@ew-color-picker/ew-color-picker` 例外：它们的职责就是声明并转发全部子包依赖，新增子包时同步更新依赖与子路径属于预期行为。）
         - 行为变更必须补测试：单包测试在 packages/<name>/test，跨包行为在 test/，浮层与主题等可见行为补 e2e。
     - path: "packages/{theme,tooltip,select,panel}/**"
       instructions: |
