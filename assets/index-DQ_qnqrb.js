@@ -1,5 +1,14 @@
-const e=[{id:"2026-12-08-ew-color-picker-2029",level:2,text:"2026-12-08 · ew-color-picker 2.0.29"},{id:"2026-12-08-ew-color-picker-2028",level:2,text:"2026-12-08 · ew-color-picker 2.0.28"},{id:"2026-12-07-ew-color-picker-2027",level:2,text:"2026-12-07 · ew-color-picker 2.0.27"}],t=[{type:"html",html:`<h1 id="blog">Blog</h1>
+const e=[{id:"2026-12-09-ew-color-picker-2030",level:2,text:"2026-12-09 · ew-color-picker 2.0.30"},{id:"2026-12-08-ew-color-picker-2029",level:2,text:"2026-12-08 · ew-color-picker 2.0.29"},{id:"2026-12-08-ew-color-picker-2028",level:2,text:"2026-12-08 · ew-color-picker 2.0.28"},{id:"2026-12-07-ew-color-picker-2027",level:2,text:"2026-12-07 · ew-color-picker 2.0.27"}],t=[{type:"html",html:`<h1 id="blog">Blog</h1>
 `},{type:"html",html:`<p>Release notes, feature deep dives and practical guides for ew-color-picker. Every example in these posts is a complete HTML page that pulls the published build from a CDN, so you can copy it and run it directly.</p>
+`},{type:"html",html:`<h2 id="2026-12-09-ew-color-picker-2030">2026-12-09 · ew-color-picker 2.0.30</h2>
+`},{type:"html",html:`<p>A maintenance release: no duplicated UMD bundle, a complete aggregate entry, and a deprecation notice for the legacy name.</p>
+`},{type:"html",html:`<ul>
+<li><strong>One UMD bundle</strong>: the compat package reuses the aggregate artifact instead of building its own</li>
+<li><strong>Complete aggregate entry</strong>: <code>Switch</code>, <code>createTabs</code>, <code>createTabsCore</code> and the theme API are exported from <code>@ew-color-picker/ew-color-picker</code></li>
+<li><strong>Deprecating soon</strong>: the unscoped <code>ew-color-picker</code> warns in the READMEs, at runtime and in the UMD bundle</li>
+<li><strong>Deterministic builds</strong>: <code>pnpm build</code> runs packages → examples → docs in order</li>
+</ul>
+`},{type:"html",html:`<p><a href="/ew-color-picker/blog/2.0.30">Read the full article →</a></p>
 `},{type:"html",html:`<h2 id="2026-12-08-ew-color-picker-2029">2026-12-08 · ew-color-picker 2.0.29</h2>
 `},{type:"html",html:`<p>The theme, tabs and switch packages from 2.0.28, plus fixes for what they exposed.</p>
 `},{type:"html",html:`<ul>

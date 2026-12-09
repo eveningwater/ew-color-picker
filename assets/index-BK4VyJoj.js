@@ -1,5 +1,14 @@
-const e=[{id:"2026-12-08-ew-color-picker-2029",level:2,text:"2026-12-08 · ew-color-picker 2.0.29"},{id:"2026-12-08-ew-color-picker-2028",level:2,text:"2026-12-08 · ew-color-picker 2.0.28"},{id:"2026-12-07-ew-color-picker-2027",level:2,text:"2026-12-07 · ew-color-picker 2.0.27"}],l=[{type:"html",html:`<h1 id="博客">博客</h1>
+const e=[{id:"2026-12-09-ew-color-picker-2030",level:2,text:"2026-12-09 · ew-color-picker 2.0.30"},{id:"2026-12-08-ew-color-picker-2029",level:2,text:"2026-12-08 · ew-color-picker 2.0.29"},{id:"2026-12-08-ew-color-picker-2028",level:2,text:"2026-12-08 · ew-color-picker 2.0.28"},{id:"2026-12-07-ew-color-picker-2027",level:2,text:"2026-12-07 · ew-color-picker 2.0.27"}],o=[{type:"html",html:`<h1 id="博客">博客</h1>
 `},{type:"html",html:`<p>记录 ew-color-picker 的版本更新、功能设计与实践用法。文章里的示例都可以直接复制成 HTML 运行，通过 CDN 引入已发布的产物。</p>
+`},{type:"html",html:`<h2 id="2026-12-09-ew-color-picker-2030">2026-12-09 · ew-color-picker 2.0.30</h2>
+`},{type:"html",html:`<p>一次维护性发布：不再重复打包 UMD、聚合入口补齐能力，旧包名开始提示弃用。</p>
+`},{type:"html",html:`<ul>
+<li><strong>一份 UMD</strong>：兼容包直接复用聚合包产物，不再单独构建</li>
+<li><strong>聚合入口补齐</strong>：<code>Switch</code>、<code>createTabs</code>、<code>createTabsCore</code> 与主题 API 可从 <code>@ew-color-picker/ew-color-picker</code> 引入</li>
+<li><strong>即将弃用</strong>：无 scope 的 <code>ew-color-picker</code> 在 README、运行时与 UMD 产物中给出迁移提示</li>
+<li><strong>构建确定化</strong>：<code>pnpm build</code> 依次执行 packages → examples → docs</li>
+</ul>
+`},{type:"html",html:`<p><a href="/ew-color-picker/zh/blog/2.0.30">阅读全文 →</a></p>
 `},{type:"html",html:`<h2 id="2026-12-08-ew-color-picker-2029">2026-12-08 · ew-color-picker 2.0.29</h2>
 `},{type:"html",html:`<p>2.0.28 引入的主题切换包、Tabs 包与 Switch，以及针对它们暴露问题的修复。</p>
 `},{type:"html",html:`<ul>
@@ -29,4 +38,4 @@ const e=[{id:"2026-12-08-ew-color-picker-2029",level:2,text:"2026-12-08 · ew-co
 <li><code>isClickOutside</code> 支持函数形式，点击自定义触发按钮不再误关面板</li>
 </ul>
 `},{type:"html",html:`<p><a href="/ew-color-picker/zh/blog/2.0.27">阅读全文 →</a></p>
-`}];export{l as blocks,e as toc};
+`}];export{o as blocks,e as toc};

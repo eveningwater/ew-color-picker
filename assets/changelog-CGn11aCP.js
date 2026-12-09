@@ -1,4 +1,27 @@
-const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:"修复（2.0.28 暴露）"},{id:"新增",level:3,text:"新增"},{id:"重构",level:3,text:"重构"},{id:"文档",level:3,text:"文档"},{id:"发布",level:3,text:"发布"},{id:"2028",level:2,text:"2.0.28"},{id:"新增-1",level:3,text:"新增"},{id:"修复",level:3,text:"修复"},{id:"示例",level:3,text:"示例"},{id:"文档-1",level:3,text:"文档"},{id:"2027",level:2,text:"2.0.27"},{id:"新增-2",level:3,text:"新增"},{id:"修复-1",level:3,text:"修复"},{id:"示例-1",level:3,text:"示例"},{id:"2026",level:2,text:"2.0.26"},{id:"修复-2",level:3,text:"修复"},{id:"重构-1",level:3,text:"重构"},{id:"测试",level:3,text:"测试"},{id:"2025",level:2,text:"2.0.25"},{id:"新增-3",level:3,text:"新增"},{id:"修复-3",level:3,text:"修复"},{id:"重构-2",level:3,text:"重构"},{id:"示例-2",level:3,text:"示例"},{id:"2024",level:2,text:"2.0.24"},{id:"新增-4",level:3,text:"新增"},{id:"修复-4",level:3,text:"修复"},{id:"测试-1",level:3,text:"测试"},{id:"2023",level:2,text:"2.0.23"},{id:"修复-5",level:3,text:"修复"},{id:"示例-3",level:3,text:"示例"},{id:"测试-2",level:3,text:"测试"},{id:"2022",level:2,text:"2.0.22"},{id:"修复-6",level:3,text:"修复"},{id:"调整",level:3,text:"调整"},{id:"测试-3",level:3,text:"测试"},{id:"2021",level:2,text:"2.0.21"},{id:"新增-5",level:3,text:"新增"},{id:"修复-7",level:3,text:"修复"},{id:"2020",level:2,text:"2.0.20"},{id:"新增-6",level:3,text:"新增"},{id:"修复-8",level:3,text:"修复"},{id:"测试-4",level:3,text:"测试"},{id:"2019",level:2,text:"2.0.19"},{id:"修复-9",level:3,text:"修复"},{id:"重构-3",level:3,text:"重构"},{id:"测试-5",level:3,text:"测试"},{id:"2018",level:2,text:"2.0.18"},{id:"新增-7",level:3,text:"新增"},{id:"修复-10",level:3,text:"修复"},{id:"2017",level:2,text:"2.0.17"},{id:"修复-11",level:3,text:"修复"},{id:"构建",level:3,text:"构建"},{id:"2016",level:2,text:"2.0.16"},{id:"新增-8",level:3,text:"新增"},{id:"修复-12",level:3,text:"修复"},{id:"测试-6",level:3,text:"测试"},{id:"2015",level:2,text:"2.0.15"},{id:"新增-9",level:3,text:"新增"},{id:"主题",level:3,text:"主题"},{id:"重构-4",level:3,text:"重构"},{id:"文档-2",level:3,text:"文档"},{id:"2014",level:2,text:"2.0.14"},{id:"新增-10",level:3,text:"新增"},{id:"修复-13",level:3,text:"修复"},{id:"文档-3",level:3,text:"文档"},{id:"2013",level:2,text:"2.0.13"},{id:"修复-14",level:3,text:"修复"},{id:"新增-11",level:3,text:"新增"},{id:"文档-4",level:3,text:"文档"},{id:"2012",level:2,text:"2.0.12"},{id:"新增-12",level:3,text:"新增"},{id:"重构-5",level:3,text:"重构"},{id:"测试-7",level:3,text:"测试"},{id:"文档-5",level:3,text:"文档"},{id:"2011",level:2,text:"2.0.11"},{id:"新增-13",level:3,text:"新增"},{id:"重构-6",level:3,text:"重构"},{id:"修复-15",level:3,text:"修复"},{id:"测试-8",level:3,text:"测试"},{id:"文档-6",level:3,text:"文档"},{id:"2010",level:2,text:"2.0.10"},{id:"新增-14",level:3,text:"新增"},{id:"修复-16",level:3,text:"修复"},{id:"测试-9",level:3,text:"测试"},{id:"文档-7",level:3,text:"文档"},{id:"209",level:2,text:"2.0.9"},{id:"修复-17",level:3,text:"修复"},{id:"测试-10",level:3,text:"测试"},{id:"208",level:2,text:"2.0.8"},{id:"修复-18",level:3,text:"修复"},{id:"文档-8",level:3,text:"文档"},{id:"207",level:2,text:"2.0.7"},{id:"修复-19",level:3,text:"修复"},{id:"测试-11",level:3,text:"测试"},{id:"206",level:2,text:"2.0.6"},{id:"修复-20",level:3,text:"修复"},{id:"测试-12",level:3,text:"测试"},{id:"发布-1",level:3,text:"发布"},{id:"205",level:2,text:"2.0.5"},{id:"修复-21",level:3,text:"修复"},{id:"优化",level:3,text:"优化"},{id:"文档-9",level:3,text:"文档"},{id:"发布-2",level:3,text:"发布"},{id:"204",level:2,text:"2.0.4"},{id:"新增-15",level:3,text:"新增"},{id:"修复-22",level:3,text:"修复"},{id:"203",level:2,text:"2.0.3"},{id:"新增-16",level:3,text:"新增"},{id:"修复-23",level:3,text:"修复"},{id:"202",level:2,text:"2.0.2"},{id:"修复-24",level:3,text:"修复"},{id:"201",level:2,text:"2.0.1"},{id:"修复-25",level:3,text:"修复"},{id:"新增-17",level:3,text:"新增"},{id:"文档-10",level:3,text:"文档"},{id:"200",level:2,text:"2.0.0"}],o=[{type:"html",html:`<h1 id="更新日志">更新日志</h1>
+const e=[{id:"2030",level:2,text:"2.0.30"},{id:"重构-构建",level:3,text:"重构 / 构建"},{id:"即将弃用",level:3,text:"即将弃用"},{id:"测试",level:3,text:"测试"},{id:"文档",level:3,text:"文档"},{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:"修复（2.0.28 暴露）"},{id:"新增",level:3,text:"新增"},{id:"重构",level:3,text:"重构"},{id:"文档-1",level:3,text:"文档"},{id:"发布",level:3,text:"发布"},{id:"2028",level:2,text:"2.0.28"},{id:"新增-1",level:3,text:"新增"},{id:"修复",level:3,text:"修复"},{id:"示例",level:3,text:"示例"},{id:"文档-2",level:3,text:"文档"},{id:"2027",level:2,text:"2.0.27"},{id:"新增-2",level:3,text:"新增"},{id:"修复-1",level:3,text:"修复"},{id:"示例-1",level:3,text:"示例"},{id:"2026",level:2,text:"2.0.26"},{id:"修复-2",level:3,text:"修复"},{id:"重构-1",level:3,text:"重构"},{id:"测试-1",level:3,text:"测试"},{id:"2025",level:2,text:"2.0.25"},{id:"新增-3",level:3,text:"新增"},{id:"修复-3",level:3,text:"修复"},{id:"重构-2",level:3,text:"重构"},{id:"示例-2",level:3,text:"示例"},{id:"2024",level:2,text:"2.0.24"},{id:"新增-4",level:3,text:"新增"},{id:"修复-4",level:3,text:"修复"},{id:"测试-2",level:3,text:"测试"},{id:"2023",level:2,text:"2.0.23"},{id:"修复-5",level:3,text:"修复"},{id:"示例-3",level:3,text:"示例"},{id:"测试-3",level:3,text:"测试"},{id:"2022",level:2,text:"2.0.22"},{id:"修复-6",level:3,text:"修复"},{id:"调整",level:3,text:"调整"},{id:"测试-4",level:3,text:"测试"},{id:"2021",level:2,text:"2.0.21"},{id:"新增-5",level:3,text:"新增"},{id:"修复-7",level:3,text:"修复"},{id:"2020",level:2,text:"2.0.20"},{id:"新增-6",level:3,text:"新增"},{id:"修复-8",level:3,text:"修复"},{id:"测试-5",level:3,text:"测试"},{id:"2019",level:2,text:"2.0.19"},{id:"修复-9",level:3,text:"修复"},{id:"重构-3",level:3,text:"重构"},{id:"测试-6",level:3,text:"测试"},{id:"2018",level:2,text:"2.0.18"},{id:"新增-7",level:3,text:"新增"},{id:"修复-10",level:3,text:"修复"},{id:"2017",level:2,text:"2.0.17"},{id:"修复-11",level:3,text:"修复"},{id:"构建",level:3,text:"构建"},{id:"2016",level:2,text:"2.0.16"},{id:"新增-8",level:3,text:"新增"},{id:"修复-12",level:3,text:"修复"},{id:"测试-7",level:3,text:"测试"},{id:"2015",level:2,text:"2.0.15"},{id:"新增-9",level:3,text:"新增"},{id:"主题",level:3,text:"主题"},{id:"重构-4",level:3,text:"重构"},{id:"文档-3",level:3,text:"文档"},{id:"2014",level:2,text:"2.0.14"},{id:"新增-10",level:3,text:"新增"},{id:"修复-13",level:3,text:"修复"},{id:"文档-4",level:3,text:"文档"},{id:"2013",level:2,text:"2.0.13"},{id:"修复-14",level:3,text:"修复"},{id:"新增-11",level:3,text:"新增"},{id:"文档-5",level:3,text:"文档"},{id:"2012",level:2,text:"2.0.12"},{id:"新增-12",level:3,text:"新增"},{id:"重构-5",level:3,text:"重构"},{id:"测试-8",level:3,text:"测试"},{id:"文档-6",level:3,text:"文档"},{id:"2011",level:2,text:"2.0.11"},{id:"新增-13",level:3,text:"新增"},{id:"重构-6",level:3,text:"重构"},{id:"修复-15",level:3,text:"修复"},{id:"测试-9",level:3,text:"测试"},{id:"文档-7",level:3,text:"文档"},{id:"2010",level:2,text:"2.0.10"},{id:"新增-14",level:3,text:"新增"},{id:"修复-16",level:3,text:"修复"},{id:"测试-10",level:3,text:"测试"},{id:"文档-8",level:3,text:"文档"},{id:"209",level:2,text:"2.0.9"},{id:"修复-17",level:3,text:"修复"},{id:"测试-11",level:3,text:"测试"},{id:"208",level:2,text:"2.0.8"},{id:"修复-18",level:3,text:"修复"},{id:"文档-9",level:3,text:"文档"},{id:"207",level:2,text:"2.0.7"},{id:"修复-19",level:3,text:"修复"},{id:"测试-12",level:3,text:"测试"},{id:"206",level:2,text:"2.0.6"},{id:"修复-20",level:3,text:"修复"},{id:"测试-13",level:3,text:"测试"},{id:"发布-1",level:3,text:"发布"},{id:"205",level:2,text:"2.0.5"},{id:"修复-21",level:3,text:"修复"},{id:"优化",level:3,text:"优化"},{id:"文档-10",level:3,text:"文档"},{id:"发布-2",level:3,text:"发布"},{id:"204",level:2,text:"2.0.4"},{id:"新增-15",level:3,text:"新增"},{id:"修复-22",level:3,text:"修复"},{id:"203",level:2,text:"2.0.3"},{id:"新增-16",level:3,text:"新增"},{id:"修复-23",level:3,text:"修复"},{id:"202",level:2,text:"2.0.2"},{id:"修复-24",level:3,text:"修复"},{id:"201",level:2,text:"2.0.1"},{id:"修复-25",level:3,text:"修复"},{id:"新增-17",level:3,text:"新增"},{id:"文档-11",level:3,text:"文档"},{id:"200",level:2,text:"2.0.0"}],o=[{type:"html",html:`<h1 id="更新日志">更新日志</h1>
+`},{type:"html",html:`<h2 id="2030">2.0.30</h2>
+`},{type:"html",html:`<p>本版不新增组件，聚焦打包体积、兼容包维护与文档准确性。</p>
+`},{type:"html",html:`<h3 id="重构-构建">重构 / 构建</h3>
+`},{type:"html",html:`<ul>
+<li>兼容包 <code>ew-color-picker</code> 不再重复打包全量 UMD，直接复用 <code>@ew-color-picker/ew-color-picker</code> 的产物（仅追加弃用提示），两份产物不会再出现大小差异</li>
+<li>聚合包补齐 <code>@ew-color-picker/switch</code>、<code>@ew-color-picker/tabs</code>、<code>@ew-color-picker/theme</code> 的依赖与导出：<code>Switch</code>、<code>createTabs</code>、<code>createTabsCore</code> 与 theme API 可直接从聚合入口引入（UMD gzip 61.9 KB → 71.7 KB）</li>
+<li>根 <code>build</code> 改为 packages → examples → docs 串行，并用 <code>--sort</code> 保证兼容包在聚合包之后构建，修复并行构建时示例解析不到子包 <code>dist</code> 的竞态</li>
+</ul>
+`},{type:"html",html:`<h3 id="即将弃用">即将弃用</h3>
+`},{type:"html",html:`<ul>
+<li>无 scope 的 <code>ew-color-picker</code> 标记为「即将弃用」：README 增加横幅，<code>index.mjs</code> / <code>index.cjs</code> / UMD 产物在加载时输出一次迁移提示</li>
+<li>兼容包补齐 <code>./switch</code>、<code>./tabs</code>、<code>./theme</code> 子路径；子路径清单抽到 <code>scripts/compat-entries.mjs</code>，漏登记会让构建与测试直接失败</li>
+</ul>
+`},{type:"html",html:`<h3 id="测试">测试</h3>
+`},{type:"html",html:`<ul>
+<li>新增 <code>test/compat-package.test.ts</code> 与 <code>test/aggregate-entry-node.test.ts</code>，覆盖子路径转发、依赖一致性、聚合入口导出与 Node 环境导入</li>
+</ul>
+`},{type:"html",html:`<h3 id="文档">文档</h3>
+`},{type:"html",html:`<ul>
+<li>竞品对比页按 npm registry 重新统计体积与发布时间，并修正对比表述</li>
+<li>框架集成页补充持久化存储小节，<code>createStorage</code> 示例改为用 <code>get()</code> 初始化、仅在 change 时写入</li>
+<li>文档站配置改用 <code>satisfies DocsConfig</code>，恢复配置对象的类型校验</li>
+</ul>
 `},{type:"html",html:`<h2 id="2029">2.0.29</h2>
 `},{type:"html",html:`<p>本版不新增组件，集中处理 2.0.28 新包在真实页面暴露的问题。</p>
 `},{type:"html",html:`<h3 id="修复2028-暴露">修复（2.0.28 暴露）</h3>
@@ -17,7 +40,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li>业务类型判断统一为 <code>isString</code> / <code>isFunction</code> / <code>isObject</code>，替换裸 <code>typeof</code>；存量包 <code>box</code> / <code>panel</code> / <code>vue</code> / <code>react</code> / <code>color-mode</code> 一并收敛</li>
 <li><code>on</code> / <code>off</code> 的事件目标放宽到 <code>EventTarget</code>，覆盖 <code>MediaQueryList</code> 等非元素目标</li>
 </ul>
-`},{type:"html",html:`<h3 id="文档">文档</h3>
+`},{type:"html",html:`<h3 id="文档-1">文档</h3>
 `},{type:"html",html:`<ul>
 <li>新增 2.0.29 发布文章，汇总 2.0.28 引入的能力并明确区分「2.0.28 引入」与「2.0.29 修复」；2.0.28 原文保留</li>
 <li>Playground 主题示例去掉靠右规避写法，面板定位修复后无需额外布局</li>
@@ -51,7 +74,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li>新增示例 30 主题切换器（三种形态 + 局部换肤 + 自定义主题）与示例 31 Tabs（预设样式、纵向、可关闭、懒加载与 core 渲染）</li>
 <li>新增 Playwright e2e（tooltip / theme / switch），覆盖点击与 hover 关闭、模式持久化、开关键盘操作等边界</li>
 </ul>
-`},{type:"html",html:`<h3 id="文档-1">文档</h3>
+`},{type:"html",html:`<h3 id="文档-2">文档</h3>
 `},{type:"html",html:`<ul>
 <li>文档站重建为单一 <code>docs/</code> 站点（<code>ew-solid-press</code>），内容位于 <code>docs/content/{en,zh}</code>，移除旧版 VitePress 站点与内容同步脚本</li>
 <li>新增中英文「主题切换」指南与 2.0.28 发布博客</li>
@@ -93,7 +116,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 `},{type:"html",html:`<ul>
 <li>面板的包含块坐标换算上收为 <code>@ew-color-picker/utils</code> 的 <code>toContainingBlockCoords</code>，面板与单测共用同一实现</li>
 </ul>
-`},{type:"html",html:`<h3 id="测试">测试</h3>
+`},{type:"html",html:`<h3 id="测试-1">测试</h3>
 `},{type:"html",html:`<ul>
 <li>引入 Playwright E2E 冒烟用例：覆盖面板结构顺序、贴边定位、侧向回退、窄视口限高滚动、内容增高重定位、下拉向上翻转、贴右边缘的水平夹取与无横向滚动条，由独立 CI job 执行</li>
 </ul>
@@ -145,7 +168,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li><code>@ew-color-picker/utils</code> 补上漏掉的 <code>classnames</code> 导出：此前只能深层引入 <code>@ew-color-picker/utils/src/classnames</code>，下游包无法从包入口使用</li>
 <li>ESM 产物不再在构建期把 <code>__DEV__</code> 折叠为常量，改由宿主打包器的 <code>process.env.NODE_ENV</code> 在运行期判断，修复生产构建下仍输出调试日志的问题；UMD 产物保持构建期折叠</li>
 </ul>
-`},{type:"html",html:`<h3 id="测试-1">测试</h3>
+`},{type:"html",html:`<h3 id="测试-2">测试</h3>
 `},{type:"html",html:`<ul>
 <li>新增静态标记一致性用例：<code>renderStatic</code> 解析后的结构与真实实例 DOM 逐层比对，覆盖默认态、禁用态、富内容与透传属性</li>
 <li>新增 <code>Select</code> 搜索用例：本地过滤、自定义过滤、无匹配文案、键盘搜索、关闭重置、远程防抖、加载态</li>
@@ -160,7 +183,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 `},{type:"html",html:`<ul>
 <li>新增 <code>examples/26-on-demand.html</code>：不注册 Box + Panel 最后注册、追加 Box、横向布局三种对照场景</li>
 </ul>
-`},{type:"html",html:`<h3 id="测试-2">测试</h3>
+`},{type:"html",html:`<h3 id="测试-3">测试</h3>
 `},{type:"html",html:`<ul>
 <li>新增插件初始化顺序用例：不注册 Box 时垂直滑块必须位于 <code>top-row</code> 内；注册 Box 时结果一致；横向布局下滑块必须是 <code>panel-container</code> 直接子元素且排在 <code>bottom-row</code> 之前</li>
 </ul>
@@ -176,7 +199,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li>所有 JS 子包的 ESM 产物扩展名由 <code>.esm.js</code> 改为 <code>.esm.mjs</code>。在 <code>&quot;type&quot;: &quot;commonjs&quot;</code> 的包里 <code>.js</code> 会被 Node 当作 CJS 解析，导致 <code>exports.import</code> 指向的 ESM 文件无法加载；<code>module</code> 字段与 <code>exports.import</code> 已同步更新</li>
 <li>子包不再允许任意深层路径导入（<code>style</code> 包的 <code>dist/*</code> 除外），请统一从包根路径或聚合包 <code>ew-color-picker</code> 的子路径引入</li>
 </ul>
-`},{type:"html",html:`<h3 id="测试-3">测试</h3>
+`},{type:"html",html:`<h3 id="测试-4">测试</h3>
 `},{type:"html",html:`<ul>
 <li>新增子包 <code>exports</code> 一致性用例：校验每个包都提供 <code>types</code> / <code>import</code> / <code>require</code> 三个入口、入口文件真实存在、<code>import</code> 目标必须为 <code>.mjs</code></li>
 </ul>
@@ -205,7 +228,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li>颜色选择器的外部点击判定改为把整个 <code>wrapper</code> 视为内部，宿主放进 wrapper 的自定义触发元素不再被误判为外部点击而关闭面板</li>
 <li>Select、Tooltip 迁移到统一的 <code>onClickOutside()</code>，删除各自重复的 document 事件处理逻辑，<code>appendTo</code> 后浮层内部点击的判定只维护一处</li>
 </ul>
-`},{type:"html",html:`<h3 id="测试-4">测试</h3>
+`},{type:"html",html:`<h3 id="测试-5">测试</h3>
 `},{type:"html",html:`<ul>
 <li>新增 <code>onClickOutside()</code> 用例：内部点击、teleport 节点、外部点击、<code>rectFallback</code> 开关、解绑与自定义事件名</li>
 <li>新增面板打开时序回归用例：mousedown 打开、mousedown + click 不双触发、非左键不打开、wrapper 内自定义元素不关闭、wrapper 外仍关闭</li>
@@ -219,7 +242,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 `},{type:"html",html:`<ul>
 <li><code>@ew-color-picker/utils</code> 的 <code>open()</code> / <code>close()</code> 合并为同一套“表达式 → 动画名”的映射分发，去掉两份重复的 <code>switch</code>，函数签名与行为保持不变，为后续改成 CSS 类名动画留出实现空间</li>
 </ul>
-`},{type:"html",html:`<h3 id="测试-5">测试</h3>
+`},{type:"html",html:`<h3 id="测试-6">测试</h3>
 `},{type:"html",html:`<ul>
 <li>补充 Select <code>appendTo</code> 点击浮层不关闭的回归用例</li>
 <li>清理 Button / Input / Checkbox / Select 测试中 <code>getElement()</code> 可空导致的类型报错，统一改用 <code>getButtonElement()</code> / <code>getInputElement()</code> / <code>getContainer()</code> 等非空 helper</li>
@@ -262,7 +285,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li><code>on()</code> / <code>off()</code> 现在会透传 <code>signal</code> / <code>once</code> / <code>capture</code> 等事件监听选项，不再把第 4 个参数强制当作布尔值；布尔入参保持兼容</li>
 <li><code>isDom()</code> 重写为逐项判断 <code>HTMLElement</code> / <code>HTMLCollection</code> / <code>NodeList</code> 是否存在，避免在缺少这些全局对象的 Node / SSR 环境抛出 <code>ReferenceError</code>；保留无 <code>window</code> 时返回 <code>false</code> 以及 <code>nodeType === 1</code> 的兜底判断</li>
 </ul>
-`},{type:"html",html:`<h3 id="测试-6">测试</h3>
+`},{type:"html",html:`<h3 id="测试-7">测试</h3>
 `},{type:"html",html:`<ul>
 <li>新增多类名增删、<code>isNode</code> / <code>isRemoveNode</code>、事件选项（<code>AbortSignal</code> / <code>once</code> / <code>capture</code>）转发、缺失 DOM 构造函数、<code>hasOwn</code> / <code>wrapperArrayValue</code> 的回归测试</li>
 </ul>
@@ -286,7 +309,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 `},{type:"html",html:`<ul>
 <li>独立组件新增 <code>mount(el?)</code>；SSR 环境构造不再访问 <code>document</code>；<code>destroy()</code> 幂等，销毁后 <code>getElement()</code> 返回 <code>null</code>，setter 为空操作</li>
 </ul>
-`},{type:"html",html:`<h3 id="文档-2">文档</h3>
+`},{type:"html",html:`<h3 id="文档-3">文档</h3>
 `},{type:"html",html:`<ul>
 <li>中英文补齐 <code>updateOptions</code>、Checkbox 三态、Button、Select、Input、InputNumber、CSS 变量与暗色主题、组件生命周期契约</li>
 <li>新增 axe 无障碍扫描、Select 键盘、Checkbox 三态、SSR / mount 与 updateOptions 契约测试</li>
@@ -306,7 +329,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li><code>@ew-color-picker/input-number</code> 拨轮模式不再渲染步进/清除按钮，并修正初始滚动与吸附算法，避免初始值与选中项错位；选中项增加高亮</li>
 <li><code>@ew-color-picker/input-number</code> <code>precision</code> 改为按候选值推断，避免输入过程中被提前截断</li>
 </ul>
-`},{type:"html",html:`<h3 id="文档-3">文档</h3>
+`},{type:"html",html:`<h3 id="文档-4">文档</h3>
 `},{type:"html",html:`<ul>
 <li>中英文 InputNumber 文档补齐全部新参数、方法与示例，并新增示例 <code>examples/25-input-number-full.html</code></li>
 <li>更新中英文更新日志与 README 版本号</li>
@@ -321,7 +344,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li>聚合包以具名导出补充独立组件 <code>Input</code>、<code>Button</code>、<code>Checkbox</code>、<code>Select</code>、<code>InputNumber</code>、<code>Tooltip</code> 及对应选项类型，可直接从 <code>@ew-color-picker/ew-color-picker</code> 引入</li>
 <li><code>ew-color-picker</code> 兼容包新增 UMD 全量产物 <code>dist/index.min.js</code>（已内置全部插件），支持 script 标签与 unpkg / jsdelivr 直接引入</li>
 </ul>
-`},{type:"html",html:`<h3 id="文档-4">文档</h3>
+`},{type:"html",html:`<h3 id="文档-5">文档</h3>
 `},{type:"html",html:`<ul>
 <li>聚合包 README 新增「独立组件」用法示例</li>
 </ul>
@@ -338,11 +361,11 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li><code>@ew-color-picker/input</code>、<code>@ew-color-picker/button</code> 保留原插件默认导出，同时以具名导出暴露独立组件，UMD 产物 <code>exports</code> 调整为 <code>named</code></li>
 <li>示例 22 由「颜色输入框插件」改为独立 Input 组件演示</li>
 </ul>
-`},{type:"html",html:`<h3 id="测试-7">测试</h3>
+`},{type:"html",html:`<h3 id="测试-8">测试</h3>
 `},{type:"html",html:`<ul>
 <li>新增 Input、Button 独立组件单元测试共 12 个用例</li>
 </ul>
-`},{type:"html",html:`<h3 id="文档-5">文档</h3>
+`},{type:"html",html:`<h3 id="文档-6">文档</h3>
 `},{type:"html",html:`<ul>
 <li>中英文 input / button 文档与包 README 新增「独立使用」章节</li>
 </ul>
@@ -364,12 +387,12 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li>打开状态下窗口滚动或尺寸变化时按帧合并重算 tooltip 位置，避免高频 reflow 与位置不同步</li>
 <li>tooltip 隐藏时同步切换 <code>visibility</code>，不再残留不可见的交互层；<code>persistent: false</code> 时隐藏后销毁节点</li>
 </ul>
-`},{type:"html",html:`<h3 id="测试-8">测试</h3>
+`},{type:"html",html:`<h3 id="测试-9">测试</h3>
 `},{type:"html",html:`<ul>
 <li>新增 tooltip 单元测试 75 个用例，覆盖定位与翻转、箭头、触发方式、运行时配置、生命周期与事件</li>
 <li>新增 <code>clamp</code>、<code>placement</code> 工具函数与 <code>isTextTruncated</code> 的单元测试</li>
 </ul>
-`},{type:"html",html:`<h3 id="文档-6">文档</h3>
+`},{type:"html",html:`<h3 id="文档-7">文档</h3>
 `},{type:"html",html:`<ul>
 <li>中英文 tooltip 文档补充声明式/命令式用法、完整配置项、事件、方法与定位规则，并注明工具函数同时由 <code>@ew-color-picker/utils</code> 导出</li>
 <li>新增 tooltip 示例页，并在示例导航中加入入口</li>
@@ -391,11 +414,11 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li>修复渐变编辑器在小档位下的布局错乱：类型行改为 grid 两行排版，停靠点行强制单行、两个数字输入框按剩余空间自动分配</li>
 <li>修复 input-number、select、checkbox 以及模式切换区尺寸和字号硬编码、在小档位下过大的问题，全部改为 CSS 变量并随档位缩放</li>
 </ul>
-`},{type:"html",html:`<h3 id="测试-9">测试</h3>
+`},{type:"html",html:`<h3 id="测试-10">测试</h3>
 `},{type:"html",html:`<ul>
 <li>新增 select tooltip 用例：截断时展示、未截断不展示、<code>selectTooltip: false</code> 关闭、销毁时清理节点</li>
 </ul>
-`},{type:"html",html:`<h3 id="文档-7">文档</h3>
+`},{type:"html",html:`<h3 id="文档-8">文档</h3>
 `},{type:"html",html:`<ul>
 <li>中英文 select 文档补充 <code>selectTooltip</code> 选项说明</li>
 </ul>
@@ -406,7 +429,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li>修复透明度条没有颜色：背景层只有透明棋盘格，拖动时没有任何视觉反馈。现在会按水平/垂直方向渲染「当前颜色（不透明）→ 透明」的渐变，并在颜色变化时同步更新</li>
 <li>修复控制台横幅打印过期版本号（<code>2.0.7</code>）。版本号改为构建时从 <code>package.json</code> 注入，不会再与发布版本不一致</li>
 </ul>
-`},{type:"html",html:`<h3 id="测试-10">测试</h3>
+`},{type:"html",html:`<h3 id="测试-11">测试</h3>
 `},{type:"html",html:`<ul>
 <li>新增回归测试：垂直色相滑块定位与点击映射、两个方向的透明度渐变、控制台横幅版本号</li>
 </ul>
@@ -419,7 +442,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li>修复 <code>hasBox: false</code> 时面板定位错误：定位锚点现在从 box 回退到用户传入的 <code>el</code> 容器（最后才回退到 root），不再以 0 尺寸的空壳为参照</li>
 <li>修复 <code>showPanel</code>/<code>hidePanel</code> 非幂等问题：面板已打开时再次调用 <code>showPanel</code> 会重新执行打开动画，动画先将高度重置为 <code>0</code>，视觉上表现为面板关闭。现在两个方法在面板已处于目标状态时直接返回</li>
 </ul>
-`},{type:"html",html:`<h3 id="文档-8">文档</h3>
+`},{type:"html",html:`<h3 id="文档-9">文档</h3>
 `},{type:"html",html:`<ul>
 <li>中英文 README 新增 npm 版本、下载量、许可证、构建状态、TypeScript、Stars 徽章</li>
 <li>中英文 README 新增在线演示截图</li>
@@ -429,7 +452,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 `},{type:"html",html:`<ul>
 <li>修复颜色选择器面板在 Element Plus Dialog 等弹层容器中被遮罩层遮挡的问题：面板 <code>z-index</code> 此前在样式表中固定为 <code>1000</code>，而弹层组件库从 <code>2000</code> 起步且每次打开递增。现在每次打开面板都会自动将内联层级提升为「祖先最大层级 + 1」，普通页面仍由样式表默认值控制，样式读写异常时静默降级</li>
 </ul>
-`},{type:"html",html:`<h3 id="测试-11">测试</h3>
+`},{type:"html",html:`<h3 id="测试-12">测试</h3>
 `},{type:"html",html:`<ul>
 <li>新增弹层容器内自动提升层级、重复打开重新计算、普通页面不写内联样式的回归用例</li>
 </ul>
@@ -439,7 +462,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li>修复 <code>colorRgbaToHsva</code> 把合法的透明度 <code>0</code> 转成 <code>1</code> 的问题（<code>parseFloat(...) || 1</code> 把 <code>0</code> 当成了假值）；该问题会导致全透明颜色在拖动色相或饱和度/明度后变不透明，<code>getHsvaColor()</code> 也会返回 <code>a: 1</code></li>
 <li>修复 <code>colorRgbaToHsla</code> 返回的 <code>colorObj.h</code> 停留在内部 <code>0-6</code> 扇区值而非角度值的问题，避免 <code>colorHslaToRgba</code> 往返转换错色（如绿色 <code>rgba(0, 202, 136, 1)</code> 被还原成 <code>rgba(204, 10, 0, 1)</code>）</li>
 </ul>
-`},{type:"html",html:`<h3 id="测试-12">测试</h3>
+`},{type:"html",html:`<h3 id="测试-13">测试</h3>
 `},{type:"html",html:`<ul>
 <li>新增回归测试：<code>rgba(..., 0)</code> 往返转换、透明度无法解析时的回退、HSL 色相与往返转换</li>
 </ul>
@@ -465,7 +488,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li>删除 utils 中未使用的 <code>eventType</code> 死代码</li>
 <li>补充 <code>applyOrder</code> 排序规则的注释：未声明 <code>applyOrder</code> 的插件默认按 0 处理，先于所有 <code>Post</code> 插件执行</li>
 </ul>
-`},{type:"html",html:`<h3 id="文档-9">文档</h3>
+`},{type:"html",html:`<h3 id="文档-10">文档</h3>
 `},{type:"html",html:`<ul>
 <li>新增 <code>boundary</code> 配置项的中英文文档及使用示例</li>
 <li>新增示例页 <code>18-panel-boundary.html</code>，演示容器内面板定位</li>
@@ -531,7 +554,7 @@ const e=[{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:
 <li><code>prefix</code> 选项：自定义全部 CSS 类名前缀（默认 <code>ew-</code>），方便嵌入其他库时避免样式冲突。SCSS 同步提供 <code>$prefix</code> 构建变量，需与 JS 选项保持一致</li>
 <li><code>ApplyOrder</code> 由 <code>const enum</code> 改为普通枚举，可直接从 <code>@ew-color-picker/utils</code> 运行时导入，编写自定义插件时无需手写 <code>'pre'</code> / <code>'post'</code> 字符串</li>
 </ul>
-`},{type:"html",html:`<h3 id="文档-10">文档</h3>
+`},{type:"html",html:`<h3 id="文档-11">文档</h3>
 `},{type:"html",html:`<ul>
 <li>修正预定义色板、数字输入框的类名，与源码保持一致</li>
 <li>移除不存在的 <code>ewColorPickerBox</code> 嵌套配置写法，统一为顶层选项</li>
