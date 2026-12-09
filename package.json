@@ -2,7 +2,7 @@
   "name": "ew-color-picker-monorepo",
   "private": true,
   "version": "2.0.29",
-  "description": "一个基于typescript封装的颜色选择器",
+  "description": "EW Color Picker 多包仓库：框架无关、插件化的颜色选择器，支持渐变、主题切换与持久化",
   "type": "module",
   "scripts": {
     "build": "pnpm -r --sort --filter \"./packages/**\" build && pnpm -r --filter \"./examples/**\" build && pnpm --filter ew-color-picker-docs build",
