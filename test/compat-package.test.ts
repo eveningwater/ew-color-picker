@@ -14,6 +14,9 @@ async function loadEntries() {
   return mod as unknown as {
     ENTRIES: Record<string, boolean | string>
     SKIP: Set<string>
+    entryEsm: (pkg: string) => string
+    entryCjs: (pkg: string) => string
+    entryTypes: (pkg: string, defaultExport: boolean | string) => string
   }
 }
 
@@ -56,6 +59,24 @@ describe('兼容包 ew-color-picker 的子路径', () => {
     Object.keys(ENTRIES).forEach((name) => {
       expect(aggregate.dependencies).toHaveProperty(`@ew-color-picker/${name}`)
     })
+  })
+
+  it('转发文件模板指向对应子包', async () => {
+    const { entryEsm, entryCjs, entryTypes } = await loadEntries()
+
+    ;['switch', 'tabs', 'theme'].forEach((name) => {
+      const pkg = `@ew-color-picker/${name}`
+      expect(entryEsm(pkg)).toContain(`export * from '${pkg}'`)
+      expect(entryCjs(pkg)).toContain(`require('${pkg}')`)
+      expect(entryTypes(pkg, false)).toBe(`export * from '${pkg}'\n`)
+    })
+
+    expect(entryTypes('@ew-color-picker/tooltip', 'Tooltip')).toContain(
+      'export { Tooltip as default }'
+    )
+    expect(entryTypes('@ew-color-picker/core', true)).toContain(
+      'export { default }'
+    )
   })
 })
 

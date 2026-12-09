@@ -37,3 +37,38 @@ export const SKIP = new Set([
   "theme-vue",
   "theme-react", // 框架封装不转发，避免兼容包带上框架运行时 / wrappers stay out
 ]);
+
+// 转发文件内容模板抽成纯函数，生成脚本与测试共用，避免两处漂移
+// Entry file templates live here so the generator and the tests share one source
+
+// ESM：子包的构建产物有的是 class、有的是 { default } 包装，这里统一拍平出真正的 default
+export const entryEsm = (pkg) =>
+  `import * as mod from '${pkg}'\n\n` +
+  `const raw = mod && mod.default ? mod.default : mod\n` +
+  `const exported = raw && raw.default ? raw.default : raw\n\n` +
+  `export default exported\n` +
+  `export * from '${pkg}'\n`;
+
+// CJS：与 index.cjs 保持一致，拍平 default 并保留具名导出
+export const entryCjs = (pkg) =>
+  `const mod = require('${pkg}')\n\n` +
+  `const raw = mod && mod.default ? mod.default : mod\n` +
+  `const exported = raw && raw.default ? raw.default : raw\n\n` +
+  `module.exports = exported\n` +
+  `module.exports.default = exported\n` +
+  `if (mod && typeof mod === 'object') {\n` +
+  `  Object.keys(mod).forEach((key) => {\n` +
+  `    if (key !== 'default' && exported[key] === undefined) exported[key] = mod[key]\n` +
+  `  })\n` +
+  `}\n`;
+
+// 类型：子包只有具名类时用具名别名补上 default
+export const entryTypes = (pkg, defaultExport) => {
+  const defaultLine =
+    defaultExport === true
+      ? `export { default } from '${pkg}'\n`
+      : typeof defaultExport === "string"
+        ? `export { ${defaultExport} as default } from '${pkg}'\n`
+        : "";
+  return `${defaultLine}export * from '${pkg}'\n`;
+};

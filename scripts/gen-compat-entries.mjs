@@ -10,7 +10,13 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const compatDir = join(root, "packages/ew-color-picker-compat");
 const entriesDir = join(compatDir, "entries");
 
-import { ENTRIES, SKIP } from "./compat-entries.mjs";
+import {
+  ENTRIES,
+  SKIP,
+  entryCjs,
+  entryEsm,
+  entryTypes,
+} from "./compat-entries.mjs";
 
 rmSync(entriesDir, { recursive: true, force: true });
 mkdirSync(entriesDir, { recursive: true });
@@ -34,39 +40,11 @@ if (unregistered.length) {
 
 for (const [name, defaultExport] of Object.entries(ENTRIES)) {
   const pkg = `@ew-color-picker/${name}`;
-  // ESM：子包的构建产物有的是 class、有的是 { default } 包装，这里统一拍平出真正的 default
-  writeFileSync(
-    join(entriesDir, `${name}.mjs`),
-    `import * as mod from '${pkg}'\n\n` +
-      `const raw = mod && mod.default ? mod.default : mod\n` +
-      `const exported = raw && raw.default ? raw.default : raw\n\n` +
-      `export default exported\n` +
-      `export * from '${pkg}'\n`
-  );
-  // CJS：与 index.cjs 保持一致，拍平 default 并保留具名导出
-  writeFileSync(
-    join(entriesDir, `${name}.cjs`),
-    `const mod = require('${pkg}')\n\n` +
-      `const raw = mod && mod.default ? mod.default : mod\n` +
-      `const exported = raw && raw.default ? raw.default : raw\n\n` +
-      `module.exports = exported\n` +
-      `module.exports.default = exported\n` +
-      `if (mod && typeof mod === 'object') {\n` +
-      `  Object.keys(mod).forEach((key) => {\n` +
-      `    if (key !== 'default' && exported[key] === undefined) exported[key] = mod[key]\n` +
-      `  })\n` +
-      `}\n`
-  );
-  // 类型：子包只有具名类时用具名别名补上 default
-  const typeDefaultLine =
-    defaultExport === true
-      ? `export { default } from '${pkg}'\n`
-      : typeof defaultExport === "string"
-        ? `export { ${defaultExport} as default } from '${pkg}'\n`
-        : "";
+  writeFileSync(join(entriesDir, `${name}.mjs`), entryEsm(pkg));
+  writeFileSync(join(entriesDir, `${name}.cjs`), entryCjs(pkg));
   writeFileSync(
     join(entriesDir, `${name}.d.ts`),
-    `${typeDefaultLine}export * from '${pkg}'\n`
+    entryTypes(pkg, defaultExport)
   );
 }
 
