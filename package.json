@@ -84,6 +84,7 @@
     "chokidar": "^4.0.3",
     "gh-pages": "^6.3.0",
     "happy-dom": "^21.0.4",
+    "preact": "10.29.8",
     "rollup": "4.67.5",
     "rollup-plugin-scss": "^4.0.1",
     "rollup-plugin-typescript2": "0.36.0",

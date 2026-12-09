@@ -41,6 +41,9 @@ importers:
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
+      preact:
+        specifier: 10.29.8
+        version: 10.29.8
       rollup:
         specifier: 4.67.5
         version: 4.67.5
@@ -5030,8 +5033,7 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.2.1
 
-  preact@10.29.8:
-    optional: true
+  preact@10.29.8: {}
 
   property-information@7.2.0: {}
 
