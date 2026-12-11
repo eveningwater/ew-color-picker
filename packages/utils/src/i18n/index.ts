@@ -10,6 +10,7 @@
  */
 import zhCN from "./locales/zh-CN";
 import enUS from "./locales/en-US";
+import { isFunction, isString } from "../type";
 
 /** 内置语言 / Built-in locales */
 export type Locale = "zh-CN" | "en-US";
@@ -57,7 +58,7 @@ export function registerLocale(
 
 /** 判断是否为已注册的语言 / Check whether the locale is registered */
 export function isLocale(value: unknown): value is Locale {
-  return typeof value === "string" && value in registry;
+  return isString(value) && value in registry;
 }
 
 /** 归一化语言，未注册的语言回退默认语言 / Normalize a locale; unregistered values fall back to the default */
@@ -107,7 +108,7 @@ export function translateWith(
   key: string,
   params?: Record<string, string | number>
 ): string {
-  return typeof instance?.t === "function"
+  return isFunction(instance?.t)
     ? instance.t(key, params)
     : createTranslator()(key, params);
 }
@@ -124,7 +125,7 @@ export function localizeText(
   locale?: string
 ): string {
   if (!value) return "";
-  if (typeof value === "string") return value;
+  if (isString(value)) return value;
   const exact = locale ? value[locale] : undefined;
   if (exact) return exact;
   const short = locale ? locale.split("-")[0] : "";
