@@ -76,6 +76,7 @@ The editor needs the panel: with `hasPanel: false` (or `ewColorPickerPanel: fals
 ## Interactions
 
 - Drag a handle to move the stop; the panel color follows the selected stop.
+- Every handle is a `button`: `Tab` to focus it, then `←` / `→` (or `↑` / `↓`) to move it by 1%, hold `Shift` for 10%, or press `Home` / `End` to snap to 0% / 100%. Focus stays on the stop after moving.
 - Click an empty spot on the preview bar to insert a stop with the interpolated color.
 - Changing the panel color with `syncStopsOnChange: true` updates the selected stop.
 - The preview bar is always drawn left-to-right so handle percentages map directly to positions; the exported CSS still uses the configured type and angle.
