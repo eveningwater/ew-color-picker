@@ -34,7 +34,7 @@ const s=[{id:"插件配置",level:2,text:"插件配置"},{id:"插件方法",leve
 </tr>
 </tbody>
 </table>
-`},{type:"html",html:`<div class="custom-block warning" data-title="必须引入额外样式">
+`},{type:"html",html:`<div class="custom-block warning"><p class="custom-block-title">必须引入额外样式</p>
 <p>数字输入框的样式在独立文件中：</p>
 <pre><code class="language-ts">import '@ew-color-picker/style/dist/input-number.css'
 </code></pre>
@@ -324,7 +324,7 @@ const s=[{id:"插件配置",level:2,text:"插件配置"},{id:"插件方法",leve
 </tr>
 </tbody>
 </table>
-`},{type:"html",html:`<div class="custom-block tip" data-title="输入过程中不打断">
+`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">输入过程中不打断</p>
 <p>输入时只校验字符（数字、小数点、负号），<strong>不做边界与精度处理</strong>；越界值在失焦或步进时才收敛到 <code>[min, max]</code>，与 antd 行为一致。</p>
 </div>
 `},{type:"html",html:`<h3 id="组件方法">组件方法</h3>
@@ -451,7 +451,7 @@ const s=[{id:"插件配置",level:2,text:"插件配置"},{id:"插件方法",leve
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">document.body.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">appendChild</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(num.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">getElement</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">())</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block tip" data-title="初始化不触发 onChange">
+<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">初始化不触发 onChange</p>
 <p>构造时会直接同步显示值，但<strong>不会</strong>调用 <code>onChange</code>，避免实例创建阶段误改颜色。只有用户交互（步进、提交、清空）才会触发。</p>
 </div>
 `},{type:"html",html:`<h3 id="格式化与小数分隔符">格式化与小数分隔符</h3>

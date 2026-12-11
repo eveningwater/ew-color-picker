@@ -34,7 +34,7 @@ const s=[{id:"plugin-options",level:2,text:"Plugin options"},{id:"plugin-methods
 </tr>
 </tbody>
 </table>
-`},{type:"html",html:`<div class="custom-block warning" data-title="Extra stylesheet required">
+`},{type:"html",html:`<div class="custom-block warning"><p class="custom-block-title">Extra stylesheet required</p>
 <pre><code class="language-ts">import '@ew-color-picker/style/dist/input-number.css'
 </code></pre>
 <p>Without it numeric inputs are unstyled.</p>

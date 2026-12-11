@@ -5,7 +5,7 @@ const e=[{id:"演示页做了什么",level:2,text:"演示页做了什么"},{id:"
   src="/ew-color-picker/demo.html"
   title="ew-color-picker 在线演示"
   loading="lazy"
-></iframe>`},{type:"html",html:`<div class="custom-block tip" data-title="演示资源从哪来？">
+></iframe>`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">演示资源从哪来？</p>
 <p><code>docs/scripts/prepare-demo.mjs</code> 会在 <code>dev</code> / <code>build</code> 前把以下产物复制到 <code>docs/public/assets/</code>：</p>
 <ul>
 <li><code>packages/ew-color-picker/dist/index.min.js</code></li>

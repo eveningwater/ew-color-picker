@@ -27,7 +27,7 @@ const t=[{id:"使用",level:2,text:"使用"},{id:"配置项",level:2,text:"配�
 </tr>
 </tbody>
 </table>
-`},{type:"html",html:`<div class="custom-block warning" data-title="需要额外样式">
+`},{type:"html",html:`<div class="custom-block warning"><p class="custom-block-title">需要额外样式</p>
 <pre><code class="language-ts">import '@ew-color-picker/style/dist/tooltip.css'
 </code></pre>
 <p>Select 与 Gradient 组件同样依赖它。</p>

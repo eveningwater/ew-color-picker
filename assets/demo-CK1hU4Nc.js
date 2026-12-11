@@ -5,7 +5,7 @@ const e=[{id:"what-the-demo-shows",level:2,text:"What the demo shows"},{id:"run-
   src="/ew-color-picker/demo.html"
   title="ew-color-picker live demo"
   loading="lazy"
-></iframe>`},{type:"html",html:`<div class="custom-block tip" data-title="Where do the assets come from?">
+></iframe>`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">Where do the assets come from?</p>
 <p><code>docs/scripts/prepare-demo.mjs</code> copies these before <code>dev</code> / <code>build</code>:</p>
 <ul>
 <li><code>packages/ew-color-picker/dist/index.min.js</code></li>

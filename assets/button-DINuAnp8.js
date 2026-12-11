@@ -226,7 +226,7 @@ const t=[{id:"options",level:2,text:"Options"},{id:"methods",level:2,text:"Metho
 `},{type:"html",html:`<p>When <code>href</code> is provided the component renders <code>&lt;a&gt;</code> instead of <code>&lt;button&gt;</code>. <code>disabled</code> then uses <code>aria-disabled=&quot;true&quot;</code> plus <code>preventDefault()</code> on click.</p>
 `},{type:"html",html:`<p><code>attrs</code> is written to the root node. <code>class</code> / <code>className</code> / <code>style</code> / <code>disabled</code> inside <code>attrs</code> are mapped to component capabilities; <code>null</code> or <code>''</code> removes an attribute. <code>setAttrs()</code> replaces the whole attribute set.</p>
 `},{type:"html",html:`<p>Methods: <code>setText()</code>, <code>setDisabled()</code>, <code>setType()</code>, <code>setSize()</code>, <code>setBlock()</code>, <code>setNativeType()</code>, <code>setAttrs()</code>, <code>isDisabled()</code>, <code>getElement()</code>, <code>destroy()</code>.</p>
-`},{type:"html",html:`<div class="custom-block tip" data-title="Icons and HTML">
+`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">Icons and HTML</p>
 <p>Passing an <code>HTMLElement</code> is the recommended way to put an icon inside the button — styles and events stay under your control:</p>
 <pre><code class="language-ts">const icon = document.createElement('span')
 icon.className = 'my-icon'

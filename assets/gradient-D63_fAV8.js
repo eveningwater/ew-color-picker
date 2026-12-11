@@ -1,6 +1,6 @@
-const i=[{id:"配置项",level:2,text:"配置项"},{id:"渐变预设",level:3,text:"渐变预设"},{id:"实例方法",level:2,text:"实例方法"},{id:"交互说明",level:2,text:"交互说明"},{id:"工具函数",level:2,text:"工具函数"},{id:"样式",level:2,text:"样式"},{id:"dom",level:2,text:"DOM"},{id:"相关链接",level:2,text:"相关链接"}],s=[{type:"html",html:`<h1 id="gradient-渐变">Gradient 渐变</h1>
+const s=[{id:"配置项",level:2,text:"配置项"},{id:"渐变预设",level:3,text:"渐变预设"},{id:"实例方法",level:2,text:"实例方法"},{id:"交互说明",level:2,text:"交互说明"},{id:"工具函数",level:2,text:"工具函数"},{id:"样式",level:2,text:"样式"},{id:"dom",level:2,text:"DOM"},{id:"相关链接",level:2,text:"相关链接"}],i=[{type:"html",html:`<h1 id="gradient-渐变">Gradient 渐变</h1>
 `},{type:"html",html:`<p><code>@ew-color-picker/gradient</code> 在面板底部增加一个渐变编辑器：可拖拽的色标预览条、类型/角度控制、径向与锥形参数、插值色彩空间，以及可与解析器稳定回环的 CSS 字符串。</p>
-`},{type:"html",html:`<div class="custom-block warning" data-title="定位：颜色选择器的扩展，而不是独立的渐变选择器">
+`},{type:"html",html:`<div class="custom-block warning"><p class="custom-block-title">定位：颜色选择器的扩展，而不是独立的渐变选择器</p>
 <p>这个插件只负责渐变结构（色标、位置、类型、角度、重复与插值），不包含自己的取色 UI。选中色标后，颜色由颜色选择器的面板（Panel / Hue / Alpha / InputNumber 等）修改，再通过 <code>syncStopsOnChange</code> 写回该色标。因此它必须依赖 <code>panelContainer</code>，不能脱离颜色选择器单独使用；如果只想编辑渐变数据或需要独立的渐变组件，应直接使用包内导出的 <code>parseGradient</code>、<code>serializeGradient</code>、<code>interpolateStops</code> 等纯函数自行封装。</p>
 </div>
 `},{type:"html",html:`<table>
@@ -33,7 +33,7 @@ const i=[{id:"配置项",level:2,text:"配置项"},{id:"渐变预设",level:3,te
 </tr>
 </tbody>
 </table>
-`},{type:"html",html:`<div class="custom-block tip" data-title="默认不渲染">
+`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">默认不渲染</p>
 <p>传入 <code>showGradient: true</code>，或者提供 <code>gradient</code> / <code>gradientStops</code> 时才会渲染。</p>
 </div>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> ewColorPicker </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/core'</span></span>
@@ -241,4 +241,4 @@ const i=[{id:"配置项",level:2,text:"配置项"},{id:"渐变预设",level:3,te
 `},{type:"html",html:`<ul>
 <li><a href="/ew-color-picker/zh/plugins/select">Select 下拉选择</a> · <a href="/ew-color-picker/zh/plugins/input-number">InputNumber 数字输入框</a> · <a href="/ew-color-picker/zh/plugins">插件总览</a> · <a href="/ew-color-picker/zh/api/styles">样式与类名</a></li>
 </ul>
-`}];export{s as blocks,i as toc};
+`}];export{i as blocks,s as toc};

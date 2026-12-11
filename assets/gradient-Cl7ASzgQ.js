@@ -1,6 +1,6 @@
 const i=[{id:"plugin-options",level:2,text:"Plugin options"},{id:"plugin-methods",level:2,text:"Plugin methods"},{id:"interactions",level:2,text:"Interactions"},{id:"utilities",level:2,text:"Utilities"},{id:"styling",level:2,text:"Styling"},{id:"dom",level:2,text:"DOM"},{id:"related",level:2,text:"Related"}],s=[{type:"html",html:`<h1 id="gradient">Gradient</h1>
 `},{type:"html",html:`<p><code>@ew-color-picker/gradient</code> adds a gradient editor to the panel: a preview bar with draggable color stops, type/angle controls, radial and conic options, interpolation hints and a CSS string that round-trips with the parser.</p>
-`},{type:"html",html:`<div class="custom-block warning" data-title="Position: an extension of the picker, not a standalone gradient picker">
+`},{type:"html",html:`<div class="custom-block warning"><p class="custom-block-title">Position: an extension of the picker, not a standalone gradient picker</p>
 <p>The plugin only edits gradient structure (stops, positions, type, angle, repeating and interpolation). It has no color-picking UI of its own: the color of the selected stop is chosen through the picker's panel (Panel / Hue / Alpha / InputNumber) and written back via <code>syncStopsOnChange</code>. It therefore requires <code>panelContainer</code> and cannot be used without the color picker. If you only need to edit gradient data or build your own gradient component, use the exported pure helpers <code>parseGradient</code>, <code>serializeGradient</code> and <code>interpolateStops</code> instead.</p>
 </div>
 `},{type:"html",html:`<table>
@@ -33,7 +33,7 @@ const i=[{id:"plugin-options",level:2,text:"Plugin options"},{id:"plugin-methods
 </tr>
 </tbody>
 </table>
-`},{type:"html",html:`<div class="custom-block tip" data-title="Rendering is opt-in">
+`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">Rendering is opt-in</p>
 <p>The editor is hidden by default. It renders when <code>showGradient: true</code> or when <code>gradient</code> / <code>gradientStops</code> is provided.</p>
 </div>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> ewColorPicker </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/core'</span></span>

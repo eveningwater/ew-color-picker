@@ -27,7 +27,7 @@ const t=[{id:"usage",level:2,text:"Usage"},{id:"options",level:2,text:"Options"}
 </tr>
 </tbody>
 </table>
-`},{type:"html",html:`<div class="custom-block warning" data-title="Extra stylesheet">
+`},{type:"html",html:`<div class="custom-block warning"><p class="custom-block-title">Extra stylesheet</p>
 <pre><code class="language-ts">import '@ew-color-picker/style/dist/tooltip.css'
 </code></pre>
 <p>The Select and Gradient components rely on it as well.</p>

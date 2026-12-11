@@ -22,7 +22,7 @@ const s=[{id:"环境要求",level:2,text:"环境要求"},{id:"方式一聚合包
 </blockquote>
 `},{type:"html",html:`<p>如果希望沿用 v1 的包名，也可以直接安装无 scope 的聚合入口包，二者等价：</p>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">npm</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ew-color-picker</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block tip" data-title="关于包名">
+<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">关于包名</p>
 <p><code>ew-color-picker</code> 是 v2 提供的兼容入口包，只做转发，内部依赖 <code>@ew-color-picker/ew-color-picker</code> 与 <code>@ew-color-picker/style</code>。适合从 v1 升级，或希望安装命令更简短的用户。</p>
 </div>
 `},{type:"html",html:`<h2 id="从-v1-升级到-v2">从 v1 升级到 v2</h2>

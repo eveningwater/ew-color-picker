@@ -303,7 +303,7 @@ const s=[{id:"配置项",level:2,text:"配置项"},{id:"实例方法",level:2,te
 </table>
 `},{type:"html",html:`<p><code>clearable: true</code> 时输入框外层会包一层 <code>.ew-input-wrapper</code> 并显示清空按钮，清空后触发 <code>onChange('')</code>。<code>attrs</code> 写入内部 <code>&lt;input&gt;</code>，传 <code>null</code> 或空字符串表示移除。</p>
 `},{type:"html",html:`<p>方法：<code>getValue()</code>、<code>setValue(value, triggerChange?)</code>、<code>setPlaceholder()</code>、<code>setDisabled()</code>、<code>setReadonly()</code> / <code>setReadOnly()</code>、<code>setAttrs()</code>、<code>focus()</code>、<code>getContainer()</code>、<code>getElement()</code>、<code>destroy()</code>。</p>
-`},{type:"html",html:`<div class="custom-block tip" data-title="clearable 下的根节点">
+`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">clearable 下的根节点</p>
 <p>未开启 <code>clearable</code> 时 <code>getElement()</code> 返回 <code>&lt;input&gt;</code> 本身；开启后返回外层 <code>.ew-input-wrapper</code>，需要明确根节点时用 <code>getContainer()</code>。</p>
 </div>
 `},{type:"html",html:`<p>完整示例见 <a href="https://github.com/eveningwater/ew-color-picker/blob/master/examples/22-input.html">examples/22-input.html</a>。</p>

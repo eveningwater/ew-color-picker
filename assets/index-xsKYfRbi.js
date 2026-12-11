@@ -264,7 +264,7 @@ const t=[{id:"插件是怎么工作的",level:2,text:"插件是怎么工作的"}
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  showColorMode: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">false</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 不要模式切换</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  size: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'large'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block tip" data-title="想要更小的体积？">
+<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">想要更小的体积？</p>
 <p>按需手动注册插件即可，见<a href="/ew-color-picker/zh/guide/installation#%E6%8C%89%E9%9C%80%E5%BC%95%E5%85%A5%E5%AD%90%E5%8C%85">安装</a>。</p>
 </div>
 `},{type:"html",html:`<h2 id="下一步">下一步</h2>

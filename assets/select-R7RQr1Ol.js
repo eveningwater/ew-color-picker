@@ -34,7 +34,7 @@ const s=[{id:"选项内容",level:2,text:"选项内容"},{id:"搜索",level:2,te
 </tr>
 </tbody>
 </table>
-`},{type:"html",html:`<div class="custom-block warning" data-title="需要额外样式">
+`},{type:"html",html:`<div class="custom-block warning"><p class="custom-block-title">需要额外样式</p>
 <pre><code class="language-ts">import '@ew-color-picker/style/dist/select.css'
 import '@ew-color-picker/style/dist/tooltip.css'
 </code></pre>
@@ -54,7 +54,7 @@ import '@ew-color-picker/style/dist/tooltip.css'
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Select.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">Select</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  items: [{ label: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'&#x3C;span class="dot">&#x3C;/span>红色'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, value: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#ef4444'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, html: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }],</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block warning" data-title="XSS 风险">
+<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block warning"><p class="custom-block-title">XSS 风险</p>
 <p><code>html: true</code> 会解析字符串中的 HTML，<strong>只适用于可信内容</strong>。数据来自用户输入、URL 参数或后端接口时，请先转义或过滤，否则会引入 XSS 风险。推荐优先使用 <code>HTMLElement</code> 方式，样式与事件都可控，也不会解析任何字符串。</p>
 </div>
 `},{type:"html",html:`<blockquote>

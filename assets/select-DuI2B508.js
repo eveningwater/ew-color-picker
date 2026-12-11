@@ -34,7 +34,7 @@ const s=[{id:"option-content",level:2,text:"Option content"},{id:"search",level:
 </tr>
 </tbody>
 </table>
-`},{type:"html",html:`<div class="custom-block warning" data-title="Extra stylesheet required">
+`},{type:"html",html:`<div class="custom-block warning"><p class="custom-block-title">Extra stylesheet required</p>
 <pre><code class="language-ts">import '@ew-color-picker/style/dist/select.css'
 import '@ew-color-picker/style/dist/tooltip.css'
 </code></pre>
@@ -54,7 +54,7 @@ import '@ew-color-picker/style/dist/tooltip.css'
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Select.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">Select</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  items: [{ label: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'&#x3C;span class="dot">&#x3C;/span>Red'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, value: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#ef4444'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, html: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }],</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block warning" data-title="XSS risk">
+<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block warning"><p class="custom-block-title">XSS risk</p>
 <p><code>html: true</code> parses the string as HTML and is <strong>only for trusted content</strong>. Escape or sanitize anything coming from user input, URL params, or a backend API, otherwise you introduce an XSS hole. Prefer the <code>HTMLElement</code> form, which keeps styles and events under your control and never parses strings.</p>
 </div>
 `},{type:"html",html:`<blockquote>

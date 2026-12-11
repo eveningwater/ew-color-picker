@@ -67,7 +67,7 @@ const s=[{id:"配置项",level:2,text:"配置项"},{id:"实例方法",level:2,te
 </tr>
 </tbody>
 </table>
-`},{type:"html",html:`<div class="custom-block tip" data-title="默认模式为什么是 RGB？">
+`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">默认模式为什么是 RGB？</p>
 <p>当 Alpha 插件存在时，颜色天然是 <code>rgba()</code>，因此默认进入 <code>rgb</code> 模式更符合直觉；没有 Alpha 时默认 <code>hex</code>。</p>
 </div>
 `},{type:"html",html:`<h2 id="实例方法">实例方法</h2>

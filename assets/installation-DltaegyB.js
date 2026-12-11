@@ -29,7 +29,7 @@ const s=[{id:"requirements",level:2,text:"Requirements"},{id:"all-in-one-bundle"
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/style/dist/input-number.css'</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> picker</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({ el: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#app'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> })</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block warning" data-title="Two stylesheets">
+<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block warning"><p class="custom-block-title">Two stylesheets</p>
 <p><code>index.css</code> covers the picker. <code>input-number.css</code> is required for the numeric inputs used by RGB/HSL modes. Import both. The optional <code>select.css</code> and <code>tooltip.css</code> are only needed for the Select or Gradient components.</p>
 <p>If you would rather not track per-component dependencies, import the aggregated <code>all.css</code> (core plus every plugin/component, ~8 KB gzipped) instead — at the cost of shipping styles you may not use:</p>
 <pre><code class="language-ts">import '@ew-color-picker/style/dist/all.css'
@@ -37,7 +37,7 @@ const s=[{id:"requirements",level:2,text:"Requirements"},{id:"all-in-one-bundle"
 </div>
 `},{type:"html",html:`<p>To keep the v1 package name, install the unscoped entry package instead — it is equivalent:</p>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">npm</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ew-color-picker</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block tip" data-title="About the package name">
+<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">About the package name</p>
 <p><code>ew-color-picker</code> is a thin compatibility entry for v2. It only forwards to <code>@ew-color-picker/ew-color-picker</code> and <code>@ew-color-picker/style</code>; it contains no implementation code.</p>
 </div>
 `},{type:"html",html:`<h2 id="upgrading-from-v1">Upgrading from v1</h2>

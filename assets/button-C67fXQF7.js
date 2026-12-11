@@ -355,7 +355,7 @@ const s=[{id:"配置项",level:2,text:"配置项"},{id:"实例方法",level:2,te
 </table>
 `},{type:"html",html:`<p><code>attrs</code> 中的 <code>class</code> / <code>className</code> / <code>style</code> / <code>disabled</code> 会映射到组件能力，其余原样写入根节点。<code>setAttrs()</code> 为全量替换。</p>
 `},{type:"html",html:`<p>方法：<code>setText()</code>、<code>setDisabled()</code>、<code>setType()</code>、<code>setSize()</code>、<code>setBlock()</code>、<code>setNativeType()</code>、<code>setAttrs()</code>、<code>isDisabled()</code>、<code>getElement()</code>、<code>destroy()</code>。</p>
-`},{type:"html",html:`<div class="custom-block tip" data-title="图标与 HTML">
+`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">图标与 HTML</p>
 <p>推荐传入 <code>HTMLElement</code>，样式与事件都可控：</p>
 <pre><code class="language-ts">const icon = document.createElement('span')
 icon.className = 'my-icon'

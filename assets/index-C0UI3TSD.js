@@ -257,7 +257,7 @@ const t=[{id:"how-a-plugin-works",level:2,text:"How a plugin works"},{id:"execut
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  showColorMode: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">false</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  size: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'large'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block tip" data-title="Smaller bundle">
+<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">Smaller bundle</p>
 <p>Register plugins manually — see <a href="/ew-color-picker/guide/installation#per-package-imports">Installation</a>.</p>
 </div>
 `},{type:"html",html:`<h2 id="next-steps">Next steps</h2>

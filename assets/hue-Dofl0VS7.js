@@ -61,7 +61,7 @@ const i=[{id:"配置项",level:2,text:"配置项"},{id:"实例方法",level:2,te
 </tr>
 </tbody>
 </table>
-`},{type:"html",html:`<div class="custom-block tip" data-title="hue 与 ewColorPickerPanel">
+`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">hue 与 ewColorPickerPanel</p>
 <p><code>hue</code> 只控制色相条本身，不影响二维面板。想要「极简取色」，通常同时关闭 <code>hasPanel</code>。</p>
 </div>
 `},{type:"html",html:`<h2 id="实例方法">实例方法</h2>
