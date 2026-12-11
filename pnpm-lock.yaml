@@ -84,11 +84,11 @@ importers:
         specifier: workspace:^
         version: link:../packages/style
       ew-solid-press:
-        specifier: 0.0.6-beta.1
-        version: 0.0.6-beta.1(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0))
+        specifier: 0.0.6
+        version: 0.0.6(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0))
       ew-solid-press-theme-skins:
-        specifier: 0.0.2-beta.1
-        version: 0.0.2-beta.1(ew-solid-press@0.0.6-beta.1(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)))(solid-js@1.9.18)
+        specifier: 0.0.2
+        version: 0.0.2(@vue/reactivity@3.5.44)(ew-solid-press@0.0.6(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)))(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
       solid-js:
         specifier: ^1.9.5
         version: 1.9.18
@@ -850,8 +850,16 @@ packages:
     resolution: {integrity: sha512-RJlIHRueQgwWitWgF8OdFYGZX328Ax5BCemNGlqHfplnRT9ESi8JkFlvaVYbS+UubVY6dpv87Fs2u5M29iNFVQ==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/code-frame@7.29.17':
+    resolution: {integrity: sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/compat-data@7.29.17':
+    resolution: {integrity: sha512-pC/HCNB1loXYCLB9S7FDieWKJiXH8LJTUGFvVAm+7hWUKBjL07EcvVITNH9KlXdS/TTSbChZHZCYx/yag6LbRw==}
     engines: {node: '>=6.9.0'}
 
   '@babel/compat-data@7.29.7':
@@ -862,12 +870,28 @@ packages:
     resolution: {integrity: sha512-j1nvOQCZYSgp7HLmisnCXFTpVvFODiijQ9QHkORfGKWH6YDtskTEeCJS7eV545GZ9UBzrq0e2xsOd5QQ5PjIqw==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/core@7.29.17':
+    resolution: {integrity: sha512-dP4g0UpATLviwEEb46bBaeL5MyW3q7LwqGoaQJvjXGS8tdpxckLtDTI9FBwA5ioVHnYoR2nRqCf1BmlMwbZV5A==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/generator@7.29.13':
     resolution: {integrity: sha512-T5FRo+RzVHvGjWOuF1Ljc44b+NXAOazodHkGUHp4I3zCkQ4/sNVJm56h1S278LMR0bY5xBhztGziSbli8zObIw==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/generator@7.29.17':
+    resolution: {integrity: sha512-xjNUVINWex7s4U0vESYwa8ChCBnmvhCQ6nkAdnhM8WYPlhXvU9D9fPurOSYQLV4FwcNXacDkN/MWIPNHsTI2OA==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/helper-compilation-targets@7.29.13':
     resolution: {integrity: sha512-8WxJ4/Vmes3ghacj8VOJy3NW8eyHiFY/4thU/LSBuBE470+igjR/j1ZTNn8fV5VdNrLx6iXUwig526UdOvfP0w==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/helper-compilation-targets@7.29.17':
+    resolution: {integrity: sha512-6uFqkZstBw0lSRaEr/7HNuqURHubX4BvnN0FbbIBNFa5/nUcKLp5AFubCcUlbik9mI/Ztsz3mdjjpqoF3dVqrA==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/helper-globals@7.29.17':
+    resolution: {integrity: sha512-SeQUwFlH8hH1vjUmBFeqwxt6Nsjp01MKEZOtZPJ86lpA4GBdb/o0dShjC+Awf7v74/+84KIL1RiJ4TOJj6gU+A==}
     engines: {node: '>=6.9.0'}
 
   '@babel/helper-globals@7.29.7':
@@ -876,6 +900,10 @@ packages:
 
   '@babel/helper-module-imports@7.18.6':
     resolution: {integrity: sha512-0NFvs3VkuSYbFi1x2Vd6tKrywq+z/cLeYC/RJNFrIX/30Bf5aiGYbtvGXolEktzJH8o5E5KJ3tT+nkxuuZFVlA==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/helper-module-imports@7.29.17':
+    resolution: {integrity: sha512-bLxkfvUEHeWShbadKTm7EfDCkosXZh6PjWEa9bYiCuob24c0nm388ara2Hz6KisGaXe+XCsi6VyfJNSJjeUUwg==}
     engines: {node: '>=6.9.0'}
 
   '@babel/helper-module-imports@7.29.7':
@@ -888,6 +916,16 @@ packages:
     peerDependencies:
       '@babel/core': ^7.0.0
 
+  '@babel/helper-module-transforms@7.29.17':
+    resolution: {integrity: sha512-eY/pAYlV7pC5biPmW0M7fDqv1D+opqI0Ioa6OQeg0AV3465b8K8g9I9fvZIV11u35f7jU6q5RXYlUD6k4QLC3w==}
+    engines: {node: '>=6.9.0'}
+    peerDependencies:
+      '@babel/core': ^7.0.0
+
+  '@babel/helper-plugin-utils@7.29.17':
+    resolution: {integrity: sha512-pdztM6tDPJu52CYy07frAD1XpDAvndtxPhPyehcarNv5Pyq5hutWmTVXd0XIPaI749vUIJ+vxG6KYWoVExn+lg==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/helper-plugin-utils@7.29.7':
     resolution: {integrity: sha512-G7sHYigPY17oO5SYWnfD/0MTBwVR781S/JI643e/JhUYgVgWE/61SoW3NH9KWUKyKq5LVh3npif99Wkt6j86Jw==}
     engines: {node: '>=6.9.0'}
@@ -896,12 +934,24 @@ packages:
     resolution: {integrity: sha512-snZbO7MEDOof+hvNa97EjEY7qD7h2kwvQr5AJC3ZhQudKW5dnej6k3kP9NQV88hJwaS8vDqRLFo9rivLEhle2g==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/helper-string-parser@7.29.17':
+    resolution: {integrity: sha512-iY5lvqFhfgMXp4o4zWads4NvQZXizBxzCoADPOgFMcMwk1XefAdBJbc9i1y94aflY57lokjOjRTa3AOOW9R7BQ==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/helper-validator-identifier@7.25.9':
     resolution: {integrity: sha512-Ed61U6XJc3CVRfkERJWDz4dJwKe7iLmmJsbOGu9wSloNSFttHV0I8g6UAgb7qnK5ly5bGLPd4oXZlxCdANBOWQ==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/helper-validator-identifier@7.29.17':
+    resolution: {integrity: sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/helper-validator-identifier@7.29.7':
     resolution: {integrity: sha512-qehxGkRj55h/ff8EMaJ+cYhyaKlHIxqYDn682wQD7RNp9UujOQsHog2uS0r2vzr4pW+sXf90NeeayjcNaX3fFg==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/helper-validator-option@7.29.17':
+    resolution: {integrity: sha512-Pr+bjfbd4TYVax16KyHVyElTnid5nbWQWQvA/dPlESoKVZ8B4eTAUhoqug/mtD9hWAEgIQIOyvjUBMI9HjdrGw==}
     engines: {node: '>=6.9.0'}
 
   '@babel/helper-validator-option@7.29.7':
@@ -910,6 +960,10 @@ packages:
 
   '@babel/helpers@7.29.13':
     resolution: {integrity: sha512-laoRpD/kO/iA4CDlgJbixHekg7oPvWALK0PQyK3Ob2I2njZRvVAD77RfWCIImtqWCq6KijoBoZK7bp/HlTWASQ==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/helpers@7.29.17':
+    resolution: {integrity: sha512-Q7LRJjIiFAiOtfkVBzXe4op1tQ8dXYsRsdojKzLfERndnXcmyyn9RZIBlSJzFo0O3CouXV3Tvb8AGolaDr1M7A==}
     engines: {node: '>=6.9.0'}
 
   '@babel/parser@7.29.12':
@@ -921,6 +975,17 @@ packages:
     resolution: {integrity: sha512-fJM50YYjlTiBhgdkGmC1tBpv+FMAyo4annf2X6Aks+0yRlaiVkYW/3f07xAfVVkYIoZ9fFZp+mEThUFnuybhkQ==}
     engines: {node: '>=6.0.0'}
     hasBin: true
+
+  '@babel/parser@7.29.18':
+    resolution: {integrity: sha512-4FReFlhYgNWMP0TtJaRKdaaARKakI6Gy6j47eOX5fEqVDO3UyftaxM9vHWvGLgWcX88sYJ8w+3ofHuBTrrpXDA==}
+    engines: {node: '>=6.0.0'}
+    hasBin: true
+
+  '@babel/plugin-syntax-jsx@7.29.17':
+    resolution: {integrity: sha512-HfwdKDLVNg6KjRb2z1QSkQC1EP0YIYQhg83vps+JyqOIrX9ZoVhcTYt9yeFkTy5U/iSRXRvW4S59sl/0eej5VA==}
+    engines: {node: '>=6.9.0'}
+    peerDependencies:
+      '@babel/core': ^7.0.0-0
 
   '@babel/plugin-syntax-jsx@7.29.7':
     resolution: {integrity: sha512-TSu8+mHCoEaaCDEZ0I3+6mvTBYR4PCxQwf2z9/r5Tbztv6NaLR3B9thGTTxX2WGuGHJqRiAbKPeGTJ5XWXVg6A==}
@@ -940,6 +1005,10 @@ packages:
     peerDependencies:
       '@babel/core': ^7.0.0-0
 
+  '@babel/template@7.29.17':
+    resolution: {integrity: sha512-D4nOLKOzIBwn7/Z78h3UPEwzFObmPVTukBJ9+63BijgMVeLj6mQ77FJb6YCZ4QBo6VjAk/yj4QnpKusTcBy6vA==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/template@7.29.7':
     resolution: {integrity: sha512-puq+Gf35oI24FeN11LkoUQFqv9uwNeWpxXZi/Ji3rRIoKAzKnxRaZ+Gkj0vKS9ZCiTESfng1N9LyOyXvo+m+Gg==}
     engines: {node: '>=6.9.0'}
@@ -948,16 +1017,24 @@ packages:
     resolution: {integrity: sha512-0ve0xMlFA73dgY1oyJRY6RoW+/bncdcOQqg6jjYcVfXBK90OdLXjm9R6lmRetdZVrPjXkKIoMVBqYFPjcAlZ4Q==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/traverse@7.29.18':
+    resolution: {integrity: sha512-4d9bEGBJqWmJAih7+fkSQQIzcnmzhXhk4Y7s3iBNj+EMBN/IkmX//3wa0HG0hH4vzf0oJfbqg0FWCmVn7rTFAQ==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/types@7.29.11':
     resolution: {integrity: sha512-WCsemW40Cpc6gouC1SrY6PBaZ+oLRlEVY9XBvZBI7il/HyUrb2nJ505wE1MHEFyDZNnrWDEuy4jL50WVHfTTSQ==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/types@7.29.18':
+    resolution: {integrity: sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg==}
     engines: {node: '>=6.9.0'}
 
   '@bcoe/v8-coverage@1.0.2':
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
 
-  '@csstools/color-helpers@5.0.2':
-    resolution: {integrity: sha512-JqWH1vsgdGcw2RR6VliXXdA0/59LttzlU8UlRT/iUUsEeWfYq8I+K0yhihEUTTHLRm1EXvpsCx3083EU15ecsA==}
+  '@csstools/color-helpers@5.1.0':
+    resolution: {integrity: sha512-S11EXWJyy0Mz5SYvRmY8nJYTFFd1LCNV+7cXyAgQtOOuzb4EsgfqDufL+9esx72/eLhsRdGZwaldu/h+E4t4BA==}
     engines: {node: '>=18'}
 
   '@csstools/css-calc@2.1.4':
@@ -967,8 +1044,8 @@ packages:
       '@csstools/css-parser-algorithms': ^3.0.5
       '@csstools/css-tokenizer': ^3.0.4
 
-  '@csstools/css-color-parser@3.0.10':
-    resolution: {integrity: sha512-TiJ5Ajr6WRd1r8HSiwJvZBiJOqtH86aHpUjq5aEKWHiII2Qfjqd/HCWKPOW8EP4vcspXbHnXrwIDlu5savQipg==}
+  '@csstools/css-color-parser@3.1.0':
+    resolution: {integrity: sha512-nbtKwh3a6xNVIp/VRuXV64yTKnb1IjTAEEh3irzS+HkKjAOYLTGNb9pmVNntZ8iVBHcWDA2Dof0QtPgFI1BaTA==}
     engines: {node: '>=18'}
     peerDependencies:
       '@csstools/css-parser-algorithms': ^3.0.5
@@ -1278,66 +1355,98 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@ew-color-picker/alpha@2.0.25':
-    resolution: {integrity: sha512-clc3+Q5rDV5BTQvdDS3115FRylUezV4fBLJavYq7I9zwlLd9WLx2v8OaBa6JkHKtCCsIXlZnWapqd0LwR9nd9Q==}
+  '@ew-color-picker/alpha@2.0.30':
+    resolution: {integrity: sha512-tcXr3SAqT7WniNUGKrRmenIXfABeRJrBvwQn+/Wrs0MeWasIoHqI3KGJ8HXBRihUUNa9s78+Qmk64vgeGdB3Iw==}
 
-  '@ew-color-picker/box@2.0.25':
-    resolution: {integrity: sha512-dsmgdJYomzDAGvedVFtf1FPOrjYS7FR6pKESz4rOiUKd+uja5oy3SC3OB41aFZQ/TDf7dhRicXHfRpJzxZG30A==}
+  '@ew-color-picker/box@2.0.30':
+    resolution: {integrity: sha512-tY/lawAu4AG+Le9IN0/U3GbJgGpp2Yr46nGllXsQ1jWQL2Al8GIBLiLWNZcojqNCqD2SF6pUkDtPCQzqT0rJZw==}
 
-  '@ew-color-picker/button@2.0.25':
-    resolution: {integrity: sha512-anCYhQonC6SgVuRJ6CpZ8aynFOhIM7eSVwK7FDnwnGAJ2XKU3t7NzdswpJ4qSVkylvOGjEwWYHwg74mMtXCVsg==}
+  '@ew-color-picker/button@2.0.30':
+    resolution: {integrity: sha512-BwgTX+ao3HJgXqiUSlAfWhgnUsJQ2EynF7guQ12m8lIGpNx3NASlTjR0SmcMAnXHieM0C3y9z7Qiq4muZQGICA==}
 
-  '@ew-color-picker/checkbox@2.0.25':
-    resolution: {integrity: sha512-JIjVPagVfYlFpvG0iiazVmYLmX5Eemf9i/WVXPbrGkdrV5aIieusz4kXJU0gKtDpcwdRriDpTB7SGbNNYdzK/w==}
+  '@ew-color-picker/checkbox@2.0.30':
+    resolution: {integrity: sha512-+K1eS1SuHt8O/GKKjuW3x/SKb03mU9es03pBE6hwF54GRcZeF5qYwCaFgNUAnsN814vUUAPt3/LzdPc/mImSaw==}
 
-  '@ew-color-picker/color-mode@2.0.25':
-    resolution: {integrity: sha512-SPkR/PbTTuqpDc5geGGHlcmMn+hyXPch37pgSrFm4RQtU4PffwQNDEtg1aMuVye1H/pi7fNhtWXmNOhoVGx1KA==}
+  '@ew-color-picker/color-mode@2.0.30':
+    resolution: {integrity: sha512-92Bzi6hkJAcCiaFdM9SwjwDrjrgLkNXHWVvtOn3kH38oVhSF/sfSIlM/FCoXoa0wDC+gELfT1TikBdmKQ1g2mg==}
 
-  '@ew-color-picker/copy-color@2.0.25':
-    resolution: {integrity: sha512-+ke5h9O72YCbdb8HDOzrLkR6uXtBopwrkU+dPTwC3jCAnEqy7E9UuwGPWMjyYBkxRyFEK1FgLGHM8Wt1YcrS6w==}
+  '@ew-color-picker/copy-color@2.0.30':
+    resolution: {integrity: sha512-Q8xK3ldJXd9TD4HypMiGj+u3k3JnuoOjtP1ayLfkkt/lqOZ0eZODIiRQWkpevIXusnfrK2HhC3NWsWBiFREjLw==}
 
-  '@ew-color-picker/core@2.0.25':
-    resolution: {integrity: sha512-Mbq7fm3Tri9qiXRWFyJfXEjtkuVnHkAcDY2X+/uwVpfftHLAJflyHkom5cOPb0n7Uo6rZExzqYXge/8z4V9rZw==}
+  '@ew-color-picker/core@2.0.30':
+    resolution: {integrity: sha512-GSy9LKMlSPNfAXBWi6EpI5QCZs+VKfXHzu6177YD9sIbC/MJo6SMvAcEdifWwfakJgao3NCJXUVeZZiDcuiHaQ==}
 
-  '@ew-color-picker/ew-color-picker@2.0.25':
-    resolution: {integrity: sha512-T+w/Cag8jqsCU3BzQTEiAwo5DQaX9GKkn6mYde5YuGAn0ccyy/d2nsVtxc9b7oBIq8Z6Lrn1k0cIh8BUsRYNPA==}
+  '@ew-color-picker/ew-color-picker@2.0.30':
+    resolution: {integrity: sha512-GLImdIucv6QZXkFdYE92KmEbf83ywcJMryWYu6IeI4sA7JoSkhIMXr3Ng/gxv0KNxfaOkbWJW77QxvO4oKfVPQ==}
 
-  '@ew-color-picker/eyedropper@2.0.25':
-    resolution: {integrity: sha512-xJFI2FZS8rw0ahQ9TdjZ06UbZvKgx80gD3KybagRzLREFnIVB4fGsGKRsgxtBGMr7p5fuQOOutXR0O/yDSLyNg==}
+  '@ew-color-picker/eyedropper@2.0.30':
+    resolution: {integrity: sha512-7fxhFYB4RwZrHcWu/BNMyLJsfp0zbb8FIwhcLUnyo8um2ZaH61+ety7XarDbhWvZh6DwO+5Rg4XlEgWIjn6Wfg==}
 
-  '@ew-color-picker/gradient@2.0.25':
-    resolution: {integrity: sha512-blMh01hYMnxo7XeKyuyV3hEcJTPkPa7iEEjsAI/UMg9At7CAe2CYwCTaOIkyamqKbtsr7H4quAuMP5QsKdiy1w==}
+  '@ew-color-picker/gradient@2.0.30':
+    resolution: {integrity: sha512-4lUNIaXqEXEeghLl1wqdEytOTcoFUoeasI0XGExSdI0rcJGraC9oBW549/5BsmB456MDpF0G5ZUSmPTspGhY2g==}
 
-  '@ew-color-picker/hue@2.0.25':
-    resolution: {integrity: sha512-ZupMypo5Q3RPOIyZnxT701DHp5fA2SnqPRGiIZ10R3crK2RAWiezbiTOpLbTZuWk1O2uuMlksDbUMU4b/bPZbw==}
+  '@ew-color-picker/hue@2.0.30':
+    resolution: {integrity: sha512-A9OJujwj8jNL/0tELGBjxQ2Wn9CUyImuCVjIdr5zxA8oq6AE6oJt6f+iojNxR9zYUMHBZSdoKdJ2MtHyCZbPkg==}
 
-  '@ew-color-picker/input-number@2.0.25':
-    resolution: {integrity: sha512-iaAYCyF03jEhlkzmBbUcTc8JSha8v0QVi2frpkbf6+PXLUNqcXIKgIpj9000PDIPC7nSi+6/2zu/L9+MZUghYg==}
+  '@ew-color-picker/input-number@2.0.30':
+    resolution: {integrity: sha512-xvl307i/T6tdpMbdF9AteKYogoeXa7pNqJihdn0Mb5OZ8mLC3Hq+ZPS4tSvUQdW+8mGEXf1ChWtYqO/BqAa59Q==}
 
-  '@ew-color-picker/input@2.0.25':
-    resolution: {integrity: sha512-Y4KR60g/X1e946XezlvgnKsdLSVBCLXTIBHl1BGDu4g+hXYdGNXkYQt6T6RGdn8EhNqTugrLLK8fLbYpeklIpA==}
+  '@ew-color-picker/input@2.0.30':
+    resolution: {integrity: sha512-EJw2ytOHnqtwTFxfiBtF+tJ0TGBPI3Ah5blnLM+TfcEuygXlavzmcDcpSNb4im0ao10btoxtF+JEsp1zU5tfbA==}
 
-  '@ew-color-picker/panel@2.0.25':
-    resolution: {integrity: sha512-5RUF86x3JKtr6tKWf3DtfZZn7HZgmN3mR+jQQ3c24u+2XVS8VC0pt4DK4MghoJVlD2TZoLsa3+nJJE84WP0UbA==}
+  '@ew-color-picker/panel@2.0.30':
+    resolution: {integrity: sha512-Y5NNd2tFLx+mBglicExTNDEOJnHtjnJhuFLFvU6/htIcyJwHE/ltMoHs7Q+BmPETdBTcTsMIrjXqBWNXJRb1Xw==}
 
-  '@ew-color-picker/predefine@2.0.25':
-    resolution: {integrity: sha512-N4kA7C+Iz9QCqCGuhD3prO7Fv46orTcPba7cSWqxYg3wKVz5QDe8kGdUq/ODvvdEopWORQwzHJjegpT02bgtRA==}
+  '@ew-color-picker/predefine@2.0.30':
+    resolution: {integrity: sha512-YuybRmylsGGMqKkKMp58yWhbIdALxqRodb+WblvmvQz14TASwkc0TafSUvNj45kN2mPOCWlX2/pVpz5J9EVJ/Q==}
 
-  '@ew-color-picker/select@2.0.25':
-    resolution: {integrity: sha512-cdS0VXyw1e4hRK1ix/ag0ZR/GEk7+71/d6nrwkcCXuuXge5OlrhRxpQMqMGx1Vbj4j5jUpM7Del9ym/SoWvH+g==}
+  '@ew-color-picker/select@2.0.30':
+    resolution: {integrity: sha512-b/Diq3rs/xNTiFvJ7fjLW5gGGk74oLmrwtQaC4KGnbNMKBYy0TAoyQao0K/d1MfLl7dVAVqQb8A7YBUJInrOCQ==}
 
-  '@ew-color-picker/style@2.0.25':
-    resolution: {integrity: sha512-aYDWH1cXIz67c6XxqsCqWLBQo5QwDdKGJ0ifxOdmHGMzOAz380f4Wym4A0zsu+g6WAR3BzfaVnjiVXJ8Dd4D8Q==}
+  '@ew-color-picker/style@2.0.30':
+    resolution: {integrity: sha512-DwUJH7rMrkyPlysJzG1R1HBXFNm4x6ikiAauU7frA2qwRMYrlUGnzkqu9B2MQDmSIB26Wv1ovXozrYrPeg99kw==}
 
-  '@ew-color-picker/tooltip@2.0.25':
-    resolution: {integrity: sha512-YzPi/8BDSnbB95NMY9v3XJCnudx9GDWcVPaWfBks4sMG8YDPgResgwMo6YBuZ8Veo+c1I5z6QL49iTNn//xR7w==}
+  '@ew-color-picker/switch@2.0.30':
+    resolution: {integrity: sha512-M3LqChLD4rZnzlKy7hEsPm6ymmvFdi6al+MfC6bYeriDxLdfVcsANJnTlJtNIfqUuX0lxmBJR7KhSJ5wmnNTFQ==}
 
-  '@ew-color-picker/utils@2.0.25':
-    resolution: {integrity: sha512-9O8Sqh4Po/zl2BUS4VFuK3Ra6ZQS9agfeQgRXKYi/CEmzyu0SrRgWucGmolqXhOuVuNe6EaJnUFzKjdPFnwf6Q==}
+  '@ew-color-picker/tabs@2.0.30':
+    resolution: {integrity: sha512-G15s4l40rSWgtmPFhO5PEOZpFqyTn/pywfVjnvPloPF/b7GEAdS03o4CU2D1hPmbzD+swt06sGMaUrGyGu+yew==}
+
+  '@ew-color-picker/theme@2.0.30':
+    resolution: {integrity: sha512-OuR8VKg2tEJeVZqOw/FpGB7Jhq4dRJzskKrXpEjqULcOQfR72HOXvpGroNsdR03/6eSwcA3sdM1HM4QGPY7Ctg==}
     peerDependencies:
-      '@ew-color-picker/core': ^2.0.25
+      '@ew-color-picker/ew-color-picker': ^2.0.30
+      '@ew-color-picker/style': ^2.0.30
     peerDependenciesMeta:
+      '@ew-color-picker/ew-color-picker':
+        optional: true
+      '@ew-color-picker/style':
+        optional: true
+
+  '@ew-color-picker/tooltip@2.0.30':
+    resolution: {integrity: sha512-BbQmw+YoBH3ZR1pztoNV/hC816cp/audGgO8dZhbOPORc9mYo+5U0dAmwD60VBdRy8oMQ5PFyIK+9hKieaXBiA==}
+
+  '@ew-color-picker/utils@2.0.30':
+    resolution: {integrity: sha512-jnb2E7ZgJ0jQLlO5/F/QEiJ6WHWxYLzSVYrH7E+d6oDKmJU0fGLO22oUcN6OFXKrTSuENP1B8QgvwkkHTJDVOQ==}
+    peerDependencies:
+      '@angular/core': '*'
+      '@ew-color-picker/core': ^2.0.30
+      preact: '*'
+      react: '*'
+      solid-js: '*'
+      vue: '*'
+    peerDependenciesMeta:
+      '@angular/core':
+        optional: true
       '@ew-color-picker/core':
+        optional: true
+      preact:
+        optional: true
+      react:
+        optional: true
+      solid-js:
+        optional: true
+      vue:
         optional: true
 
   '@isaacs/nonrecursive-glob-match@1.1.0':
@@ -1349,6 +1458,9 @@ packages:
 
   '@jridgewell/gen-mapping@0.3.12':
     resolution: {integrity: sha512-OuLGC46TjB5BbN1dH8JULVVZY4WTdkF7tV9Ys6wLL1rubZnCMstOhNHueU5bLCrnRuDhKPDM4g6sw4Bel5Gzqg==}
+
+  '@jridgewell/gen-mapping@0.3.13':
+    resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
 
   '@jridgewell/remapping@2.3.5':
     resolution: {integrity: sha512-LI9u/+laYG4Ds1TDKSJW2YPrIlcVYOwi2fUC6xB43lueCjgxV4lffOCZCtYFiH6TNOX+tQKXx97T4IKHbhyHEQ==}
@@ -2027,8 +2139,22 @@ packages:
     peerDependencies:
       '@babel/core': ^7.20.12
 
+  babel-plugin-jsx-dom-expressions@0.40.14:
+    resolution: {integrity: sha512-5RDcd9lN4eVJyvIrkV7xwuGT+EYVTnWmqO9A8alGRVVLY95aA/U0cNGWv3ThWeI+/ufe2MMS6lILyuWsHmFBgA==}
+    peerDependencies:
+      '@babel/core': ^7.20.12
+
   babel-preset-solid@1.9.16:
     resolution: {integrity: sha512-+0h40Qk2oBfkQ4OGDBHIDtvq/XQiOnCfzjNHmMxriAr8MmdsaIbyJgqYglDs4d70sF8O08sSpx61TKdpUt3oRw==}
+    peerDependencies:
+      '@babel/core': ^7.0.0
+      solid-js: ^1.9.16
+    peerDependenciesMeta:
+      solid-js:
+        optional: true
+
+  babel-preset-solid@1.9.19:
+    resolution: {integrity: sha512-2rKUVbaYtjA1xSrRac537GA5g+Ug4v8dCDSZC/8sleosFQPo5pVxvAu1SdKZpSGoOL4A2zM5OLT5PRPPzjU6rA==}
     peerDependencies:
       '@babel/core': ^7.0.0
       solid-js: ^1.9.16
@@ -2042,6 +2168,11 @@ packages:
   balanced-match@4.0.4:
     resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
     engines: {node: 18 || 20 || >=22}
+
+  baseline-browser-mapping@2.11.43:
+    resolution: {integrity: sha512-eIcauK+vxL4+QPckplIkzxBlJtVec3UlcoOQJIDr43rq+SmUTdfw/qzGx7MqjBYoE5VbwyZU4QYP7qlm9wI+9w==}
+    engines: {node: '>=6.0.0'}
+    hasBin: true
 
   brace-expansion@2.0.1:
     resolution: {integrity: sha512-XnAIvQ8eM+kC6aULx6wuQiwVsnzsi9d3WxzV3FpWTGA19F621kwdbsAcFKXgKUHZWsy+mY6iL1sHTxWEFCytDA==}
@@ -2059,6 +2190,11 @@ packages:
     engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}
     hasBin: true
 
+  browserslist@4.29.6:
+    resolution: {integrity: sha512-CmVVIQ3RVc5HxYEc9X84GvxK/C8C1wH8TlKAiO7uTxF8PDwt7r8t9Qk3J9NkMOVzX5O/HbLv3yzxZg9HPrnI9w==}
+    engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}
+    hasBin: true
+
   buffer-image-size@0.6.4:
     resolution: {integrity: sha512-nEh+kZOPY1w+gcCMobZ6ETUp9WfibndnosbpwB1iJk/8Gt5ZF2bhS6+B6bPYz424KtwsR6Rflc3tCz1/ghX2dQ==}
     engines: {node: '>=4.0'}
@@ -2069,6 +2205,9 @@ packages:
 
   caniuse-lite@1.0.30001690:
     resolution: {integrity: sha512-5ExiE3qQN6oF8Clf8ifIDcMRCRE/dMGcETG/XGMD8/XiXm6HXQgQTh1yZYLXXpSOsEUlJm1Xr7kGULZTuGtP/w==}
+
+  caniuse-lite@1.0.30001832:
+    resolution: {integrity: sha512-0KbDOsXFf/+Ix/qEevRwpAiXFlsOzDcLU0dJsM9uc8G4q+6lzuJ60mz0qZoRPmdXD4lrd6Vl5iC1fn1zw8Qgvw==}
 
   ccount@2.0.1:
     resolution: {integrity: sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg==}
@@ -2132,6 +2271,15 @@ packages:
       supports-color:
         optional: true
 
+  debug@4.4.3:
+    resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
+    engines: {node: '>=6.0'}
+    peerDependencies:
+      supports-color: '*'
+    peerDependenciesMeta:
+      supports-color:
+        optional: true
+
   decimal.js@10.6.0:
     resolution: {integrity: sha512-YpgQiITW3JXGntzdUmyUR1V812Hn8T1YVXhCu+wO3OpS4eU9l4YdD3qjyiKdV6mvV29zapkMeD390UVEf2lkUg==}
 
@@ -2161,6 +2309,9 @@ packages:
 
   dom-accessibility-api@0.5.16:
     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
+
+  electron-to-chromium@1.5.505:
+    resolution: {integrity: sha512-kxiBs+FZMQyYMRjM1JMxwC374KRfarCiFnNSlCkFPEUqFOn2oDc8l3Nq2fEEkCuZ/L67GLJiPlVJkcGQcmnCEQ==}
 
   electron-to-chromium@1.5.76:
     resolution: {integrity: sha512-CjVQyG7n7Sr+eBXE86HIulnL5N8xZY1sgmOPGuq/F0Rr0FJq63lg0kEtOIDfZBk44FnDLf6FUJ+dsJcuiUDdDQ==}
@@ -2245,19 +2396,23 @@ packages:
       svelte:
         optional: true
 
-  ew-solid-press-theme-skins@0.0.2-beta.1:
-    resolution: {integrity: sha512-GHPXwqo24V/iU8Ju3c+hPxiaAoi5TWzNro3xpOxtoazlcHv+kE8EQq23c9Frpr/4TYlOMTVMNyp5Gn3gvZtj5w==}
+  ew-solid-press-theme-skins@0.0.2:
+    resolution: {integrity: sha512-43PFN+P8k8ticthrpkPzO+r4n+3OXAC6zWVXfu5Wk7JUBDvel1xBjtLivqOrlT/wyceAQDuM3AaFUq++siGi3w==}
     peerDependencies:
       ew-solid-press: '>=0.0.6 <0.1.0'
       solid-js: ^1.9.0
 
-  ew-solid-press@0.0.6-beta.1:
-    resolution: {integrity: sha512-w+44lDei49wRxuKg1XBK7z4jZp10i5/iZebZRatHuAtzG34BqtMnsGC7JO0z5o/TUl7Pdjsvl5j3J6oZbLMbJA==}
-    engines: {node: ^20.19.0 || >=22.12.0}
+  ew-solid-press@0.0.6:
+    resolution: {integrity: sha512-FzseuZnzDCrqhid0m7bRilt5RodxTZn3YNTBv4W3N5l8WN1CHIotJ28MCAlSFUZS6WbDxnix6wM4UiqPH6wMjQ==}
+    engines: {node: ^20.0.0 || >=22.0.0}
     hasBin: true
     peerDependencies:
+      katex: ^0.16.0
       solid-js: ^1.9.0
       vite: ^6.0.0 || ^7.0.0 || ^8.0.0
+    peerDependenciesMeta:
+      katex:
+        optional: true
 
   expect-type@1.2.2:
     resolution: {integrity: sha512-JhFGDVJ7tmDJItKhYgJCGLOWjuK9vPxiXoUFLwLDc99NlmklilbiQJwoctZtt13+xMw91MCk/REan6MWHqDjyA==}
@@ -2368,8 +2523,8 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  hast-util-to-html@9.0.6:
-    resolution: {integrity: sha512-1SZUxCN3TtJAE7e2BQN2MBHsoZ1gnmi9GoCP5Di59CSWptIezSAW09yDZyVbanb78V9eCwrKqdQsjtfVTxYHWA==}
+  hast-util-to-html@9.0.7:
+    resolution: {integrity: sha512-HYNDA3qdnzUPitY/LcQm1nWs8z0cWFNH1Nz09jdI/tXifAqF7h3+jrLl4S/b9Mi4VSjn0Dsn54ctuTV6zhBthA==}
 
   hast-util-whitespace@3.0.0:
     resolution: {integrity: sha512-88JUN06ipLwsnv+dVn+OIYOvAuvBMy/Qoi6O7mQHxdPXpjy+Cd6xRkWwux7DKO+4sYILtLBRIKgsdpS2gQc7qw==}
@@ -2476,8 +2631,8 @@ packages:
   js-tokens@9.0.1:
     resolution: {integrity: sha512-mxa9E9ITFOt0ban3j6L5MpjwegGz6lBQmM1IJkWeBZGcMxto50+eWdjC/52xDbS2vy0k7vIMK0Fe2wfL9OQSpQ==}
 
-  js-yaml@3.15.2:
-    resolution: {integrity: sha512-6EuL879VkRA+1Cz578mKMiKvjPNEuk6+r1JaFzoSWejZmtf7xWbIyw1e3KkxlkzTIt9Taw6JBhEppG7utc1P+w==}
+  js-yaml@3.15.3:
+    resolution: {integrity: sha512-QsPdBRWuIiRWy9ig+QjZEKaDTc89F1q8fvfiT2ZKPEm0iZbIxsL3zeivFQY0qyGNIartbFz2UEm8RGgMU5mVBQ==}
     hasBin: true
 
   jsdom@26.1.0:
@@ -2554,8 +2709,8 @@ packages:
     resolution: {integrity: sha512-L//tDAkjTjJCU6pBUSBTgs3Kg4InVaZuUZog/b6V12UKhcDQ7S78877ibbCanRExwPuYP1CZD7Gd2dxSy1GXRg==}
     hasBin: true
 
-  mdast-util-to-hast@13.2.1:
-    resolution: {integrity: sha512-cctsq2wp5vTsLIcaymblUriiTcZd0CwWtCbLvrOzYCDZoWyMNV8sZ7krj09FSnsiJi3WVsHLM4k6Dq/yaPyCXA==}
+  mdast-util-to-hast@13.2.2:
+    resolution: {integrity: sha512-l2pnmOuqs+SGLVpTVXnRLQu5v1AzvDe181404fbXzzqObVxrAnnVxapAP27pUwzLBL/ABIkgUhGlPVU7QSvIFg==}
 
   mdurl@2.1.0:
     resolution: {integrity: sha512-1+HBaOx0zi/dQWht8rNv9MYf9qqpqL/kxI0hXImU6Y547zM6Sni8BQibt7ifgMcYtQg41ao3Ivd6cnSM86inpg==}
@@ -2632,8 +2787,12 @@ packages:
   node-releases@2.0.19:
     resolution: {integrity: sha512-xxOWJsBKtzAq7DY0J+DTzuz58K8e7sJbdgwkbMWQe8UYB6ekmsQ45q0M/tJDsGaZmbC+l7n57UV8Hl5tHxO9uw==}
 
-  nwsapi@2.2.20:
-    resolution: {integrity: sha512-/ieB+mDe4MrrKMT8z+mQL8klXydZWGR5Dowt4RAGKbJ3kIGEx3X4ljUo+6V73IXtUPWgfOlU5B9MlGxFO5T+cA==}
+  node-releases@2.0.69:
+    resolution: {integrity: sha512-d5F42lBs2joQkGNrIMVwWvM9wfSqvU/a3Lg+1GJMbNhflgOE6riYjwjkfCyNzNpvblWPeLIUn5Z78Rx6mAGXBg==}
+    engines: {node: '>=18'}
+
+  nwsapi@2.2.28:
+    resolution: {integrity: sha512-IlVB7OS7qrOsVYlpnFIkETjMwT9jwvmocJmmM+GZU/PAB3uGi9Ezd7vcWhWBUnSc0ya4ppmQITOyP1ez9gg8cg==}
 
   oniguruma-to-es@2.3.0:
     resolution: {integrity: sha512-bwALDxriqfKGfUufKGGepCzu9x7nJQuoRoAFp4AnwehhC2crqrDIAP/uN2qdlsAvSMpeRC3+Yzhqc7hLmle5+g==}
@@ -2865,6 +3024,10 @@ packages:
     resolution: {integrity: sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==}
     hasBin: true
 
+  semver@6.3.2:
+    resolution: {integrity: sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==}
+    hasBin: true
+
   semver@7.6.3:
     resolution: {integrity: sha512-oVekP1cKtI+CTDvHWYFUcMtsK/00wmAEfyqKfNdARm8u1wNVhSgaX7A8d4UuIlUI5e84iEwOhs7ZPYRmzU9U6A==}
     engines: {node: '>=10'}
@@ -2925,8 +3088,8 @@ packages:
   std-env@3.9.0:
     resolution: {integrity: sha512-UGvjygr6F6tpH7o2qyqR6QYpwraIjKSdtzyBdyytFOHmPZY917kwdwLG0RbOjWOnKmnm3PeHjaoLLMie7kPLQw==}
 
-  stringify-entities@4.0.4:
-    resolution: {integrity: sha512-IwfBptatlO+QCJUo19AqvrPNqlVMpW9YEL2LIVY+Rpv2qsjCGxaDLNRgeGsQWJhfItebuJhsGSLjaBbNSQ+ieg==}
+  stringify-entities@4.0.5:
+    resolution: {integrity: sha512-jNuI2fNNw5ecxrWmgm90R3iH0Kc/94AQwoQWoSUYphWzvmUA2pjFG34H56Z7Z3FkvH3FpYwwewKAa97oQnPFhw==}
 
   strip-bom-string@1.0.0:
     resolution: {integrity: sha512-uCC2VHvQRYu+lMh4My/sFNmF2klFymLX1wHJeXnbEJERpV/ZsVuonzerjfrGpIGF7LBVa1O7i9kjiWvJiFck8g==}
@@ -3068,8 +3231,14 @@ packages:
     peerDependencies:
       browserslist: '>= 4.21.0'
 
-  vfile-message@4.0.3:
-    resolution: {integrity: sha512-QTHzsGd1EhbZs4AsQ20JX1rC3cOlt/IWJruk893DfLRr57lcnOeMaWG4K0JrRta4mIJZKth2Au3mM3u03/JWKw==}
+  update-browserslist-db@1.4.0:
+    resolution: {integrity: sha512-WPJuOnjI9FWDct4fB+ej4Mz8opLaw5CDcZ2t44tFZ0vIQVYWzBhWR3mkixuUj/A7+vY4V9+ApOZ2YYLwdgq46w==}
+    hasBin: true
+    peerDependencies:
+      browserslist: '>= 4.21.0'
+
+  vfile-message@4.0.4:
+    resolution: {integrity: sha512-66ycRswIkNmHH9PHku7ADtv5RVwgIrOcuv3J8Svz6h4qgGRrKVa+9/neuKyJZUXyOpYwLTvS+whZ4R2urHHgQg==}
 
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
@@ -3081,6 +3250,16 @@ packages:
 
   vite-plugin-solid@2.11.15:
     resolution: {integrity: sha512-twDNPdUDbhem+UOXVu5PyRJvwHFmxSJ3+NxbCgT9iFL42EmWS7lBfFskVM/HXLwd86fh1BgHKJBfGCWkTu2zEg==}
+    peerDependencies:
+      '@testing-library/jest-dom': ^5.16.6 || ^5.17.0 || ^6.0.0 || ^7.0.0
+      solid-js: ^1.7.2
+      vite: ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0 || ^9.0.0
+    peerDependenciesMeta:
+      '@testing-library/jest-dom':
+        optional: true
+
+  vite-plugin-solid@2.11.17:
+    resolution: {integrity: sha512-RBFS1nSdsL+X9zQ6gXdQ6SZJJnGykmQ5GIlFHcX/rD+9wfR69Ip+vhAFyWEgk9ya74VRPLjo544gCTyju4diqw==}
     peerDependencies:
       '@testing-library/jest-dom': ^5.16.6 || ^5.17.0 || ^6.0.0 || ^7.0.0
       solid-js: ^1.7.2
@@ -3199,6 +3378,14 @@ packages:
       vite:
         optional: true
 
+  vitefu@1.1.4:
+    resolution: {integrity: sha512-qbEIDswfXH3x3IYRMScl/bf1AVW0dn7Z8qkr7g7nohkusfuC7tcFa7t5EoTOz60AunosLM9sDrDjHxsX+Up+CQ==}
+    peerDependencies:
+      vite: ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+    peerDependenciesMeta:
+      vite:
+        optional: true
+
   vitest-axe@0.1.0:
     resolution: {integrity: sha512-jvtXxeQPg8R/2ANTY8QicA5pvvdRP4F0FsVUAHANJ46YCDASie/cuhlSzu0DGcLmZvGBSBNsNuK3HqfaeknyvA==}
     peerDependencies:
@@ -3282,6 +3469,18 @@ packages:
       utf-8-validate:
         optional: true
 
+  ws@8.23.2:
+    resolution: {integrity: sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
   xml-name-validator@5.0.0:
     resolution: {integrity: sha512-EvGK8EJ3DhaHfbRlETOWAS5pO9MZITeauHKJyb8wyajUfQUenkIg2MvLDTZ4T/TgIcm3HU0TFBgWWboAZ30UHg==}
     engines: {node: '>=18'}
@@ -3305,7 +3504,7 @@ snapshots:
   '@asamuzakjp/css-color@3.2.0':
     dependencies:
       '@csstools/css-calc': 2.1.4(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)
-      '@csstools/css-color-parser': 3.0.10(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)
+      '@csstools/css-color-parser': 3.1.0(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)
       '@csstools/css-parser-algorithms': 3.0.5(@csstools/css-tokenizer@3.0.4)
       '@csstools/css-tokenizer': 3.0.4
       lru-cache: 10.4.3
@@ -3317,11 +3516,19 @@ snapshots:
       js-tokens: 4.0.0
       picocolors: 1.1.1
 
+  '@babel/code-frame@7.29.17':
+    dependencies:
+      '@babel/helper-validator-identifier': 7.29.17
+      js-tokens: 4.0.0
+      picocolors: 1.1.1
+
   '@babel/code-frame@7.29.7':
     dependencies:
       '@babel/helper-validator-identifier': 7.29.7
       js-tokens: 4.0.0
       picocolors: 1.1.1
+
+  '@babel/compat-data@7.29.17': {}
 
   '@babel/compat-data@7.29.7': {}
 
@@ -3345,12 +3552,40 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@babel/core@7.29.17':
+    dependencies:
+      '@babel/code-frame': 7.29.17
+      '@babel/generator': 7.29.17
+      '@babel/helper-compilation-targets': 7.29.17
+      '@babel/helper-module-transforms': 7.29.17(@babel/core@7.29.17)
+      '@babel/helpers': 7.29.17
+      '@babel/parser': 7.29.18
+      '@babel/template': 7.29.17
+      '@babel/traverse': 7.29.18
+      '@babel/types': 7.29.18
+      '@jridgewell/remapping': 2.3.5
+      convert-source-map: 2.0.0
+      debug: 4.4.3
+      gensync: 1.0.0-beta.2
+      json5: 2.2.3
+      semver: 6.3.2
+    transitivePeerDependencies:
+      - supports-color
+
   '@babel/generator@7.29.13':
     dependencies:
       '@babel/parser': 7.29.13
       '@babel/types': 7.29.11
       '@jridgewell/gen-mapping': 0.3.12
       '@jridgewell/trace-mapping': 0.3.29
+      jsesc: 3.1.0
+
+  '@babel/generator@7.29.17':
+    dependencies:
+      '@babel/parser': 7.29.18
+      '@babel/types': 7.29.18
+      '@jridgewell/gen-mapping': 0.3.13
+      '@jridgewell/trace-mapping': 0.3.31
       jsesc: 3.1.0
 
   '@babel/helper-compilation-targets@7.29.13':
@@ -3361,11 +3596,28 @@ snapshots:
       lru-cache: 5.1.1
       semver: 6.3.1
 
+  '@babel/helper-compilation-targets@7.29.17':
+    dependencies:
+      '@babel/compat-data': 7.29.17
+      '@babel/helper-validator-option': 7.29.17
+      browserslist: 4.29.6
+      lru-cache: 5.1.1
+      semver: 6.3.2
+
+  '@babel/helper-globals@7.29.17': {}
+
   '@babel/helper-globals@7.29.7': {}
 
   '@babel/helper-module-imports@7.18.6':
     dependencies:
       '@babel/types': 7.29.11
+
+  '@babel/helper-module-imports@7.29.17':
+    dependencies:
+      '@babel/traverse': 7.29.18
+      '@babel/types': 7.29.18
+    transitivePeerDependencies:
+      - supports-color
 
   '@babel/helper-module-imports@7.29.7':
     dependencies:
@@ -3383,13 +3635,30 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@babel/helper-module-transforms@7.29.17(@babel/core@7.29.17)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@babel/helper-module-imports': 7.29.17
+      '@babel/helper-validator-identifier': 7.29.17
+      '@babel/traverse': 7.29.18
+    transitivePeerDependencies:
+      - supports-color
+
+  '@babel/helper-plugin-utils@7.29.17': {}
+
   '@babel/helper-plugin-utils@7.29.7': {}
 
   '@babel/helper-string-parser@7.29.11': {}
 
+  '@babel/helper-string-parser@7.29.17': {}
+
   '@babel/helper-validator-identifier@7.25.9': {}
 
+  '@babel/helper-validator-identifier@7.29.17': {}
+
   '@babel/helper-validator-identifier@7.29.7': {}
+
+  '@babel/helper-validator-option@7.29.17': {}
 
   '@babel/helper-validator-option@7.29.7': {}
 
@@ -3398,6 +3667,11 @@ snapshots:
       '@babel/template': 7.29.7
       '@babel/types': 7.29.11
 
+  '@babel/helpers@7.29.17':
+    dependencies:
+      '@babel/template': 7.29.17
+      '@babel/types': 7.29.18
+
   '@babel/parser@7.29.12':
     dependencies:
       '@babel/types': 7.29.11
@@ -3405,6 +3679,15 @@ snapshots:
   '@babel/parser@7.29.13':
     dependencies:
       '@babel/types': 7.29.11
+
+  '@babel/parser@7.29.18':
+    dependencies:
+      '@babel/types': 7.29.18
+
+  '@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@babel/helper-plugin-utils': 7.29.17
 
   '@babel/plugin-syntax-jsx@7.29.7(@babel/core@7.29.13)':
     dependencies:
@@ -3420,6 +3703,12 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.13
       '@babel/helper-plugin-utils': 7.29.7
+
+  '@babel/template@7.29.17':
+    dependencies:
+      '@babel/code-frame': 7.29.17
+      '@babel/parser': 7.29.18
+      '@babel/types': 7.29.18
 
   '@babel/template@7.29.7':
     dependencies:
@@ -3439,14 +3728,31 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@babel/traverse@7.29.18':
+    dependencies:
+      '@babel/code-frame': 7.29.17
+      '@babel/generator': 7.29.17
+      '@babel/helper-globals': 7.29.17
+      '@babel/parser': 7.29.18
+      '@babel/template': 7.29.17
+      '@babel/types': 7.29.18
+      debug: 4.4.3
+    transitivePeerDependencies:
+      - supports-color
+
   '@babel/types@7.29.11':
     dependencies:
       '@babel/helper-string-parser': 7.29.11
       '@babel/helper-validator-identifier': 7.29.7
 
+  '@babel/types@7.29.18':
+    dependencies:
+      '@babel/helper-string-parser': 7.29.17
+      '@babel/helper-validator-identifier': 7.29.17
+
   '@bcoe/v8-coverage@1.0.2': {}
 
-  '@csstools/color-helpers@5.0.2':
+  '@csstools/color-helpers@5.1.0':
     optional: true
 
   '@csstools/css-calc@2.1.4(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)':
@@ -3455,9 +3761,9 @@ snapshots:
       '@csstools/css-tokenizer': 3.0.4
     optional: true
 
-  '@csstools/css-color-parser@3.0.10(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)':
+  '@csstools/css-color-parser@3.1.0(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)':
     dependencies:
-      '@csstools/color-helpers': 5.0.2
+      '@csstools/color-helpers': 5.1.0
       '@csstools/css-calc': 2.1.4(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)
       '@csstools/css-parser-algorithms': 3.0.5(@csstools/css-tokenizer@3.0.4)
       '@csstools/css-tokenizer': 3.0.4
@@ -3618,116 +3924,307 @@ snapshots:
   '@esbuild/win32-x64@0.25.12':
     optional: true
 
-  '@ew-color-picker/alpha@2.0.25':
+  '@ew-color-picker/alpha@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
     dependencies:
-      '@ew-color-picker/core': 2.0.25
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/box@2.0.25':
-    dependencies:
-      '@ew-color-picker/core': 2.0.25
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/button@2.0.25':
-    dependencies:
-      '@ew-color-picker/core': 2.0.25
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/checkbox@2.0.25':
-    dependencies:
-      '@ew-color-picker/core': 2.0.25
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/color-mode@2.0.25':
-    dependencies:
-      '@ew-color-picker/core': 2.0.25
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/copy-color@2.0.25':
-    dependencies:
-      '@ew-color-picker/core': 2.0.25
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/core@2.0.25':
-    dependencies:
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/ew-color-picker@2.0.25':
-    dependencies:
-      '@ew-color-picker/alpha': 2.0.25
-      '@ew-color-picker/box': 2.0.25
-      '@ew-color-picker/button': 2.0.25
-      '@ew-color-picker/checkbox': 2.0.25
-      '@ew-color-picker/color-mode': 2.0.25
-      '@ew-color-picker/copy-color': 2.0.25
-      '@ew-color-picker/core': 2.0.25
-      '@ew-color-picker/eyedropper': 2.0.25
-      '@ew-color-picker/gradient': 2.0.25
-      '@ew-color-picker/hue': 2.0.25
-      '@ew-color-picker/input': 2.0.25
-      '@ew-color-picker/input-number': 2.0.25
-      '@ew-color-picker/panel': 2.0.25
-      '@ew-color-picker/predefine': 2.0.25
-      '@ew-color-picker/select': 2.0.25
-      '@ew-color-picker/style': 2.0.25
-      '@ew-color-picker/tooltip': 2.0.25(@ew-color-picker/core@2.0.25)
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/eyedropper@2.0.25':
-    dependencies:
-      '@ew-color-picker/core': 2.0.25
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/gradient@2.0.25':
-    dependencies:
-      '@ew-color-picker/checkbox': 2.0.25
-      '@ew-color-picker/core': 2.0.25
-      '@ew-color-picker/input-number': 2.0.25
-      '@ew-color-picker/select': 2.0.25
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/hue@2.0.25':
-    dependencies:
-      '@ew-color-picker/core': 2.0.25
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/input-number@2.0.25':
-    dependencies:
-      '@ew-color-picker/core': 2.0.25
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/input@2.0.25':
-    dependencies:
-      '@ew-color-picker/core': 2.0.25
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/panel@2.0.25':
-    dependencies:
-      '@ew-color-picker/core': 2.0.25
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/predefine@2.0.25':
-    dependencies:
-      '@ew-color-picker/core': 2.0.25
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/select@2.0.25':
-    dependencies:
-      '@ew-color-picker/core': 2.0.25
-      '@ew-color-picker/tooltip': 2.0.25(@ew-color-picker/core@2.0.25)
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
-
-  '@ew-color-picker/style@2.0.25': {}
-
-  '@ew-color-picker/tooltip@2.0.25(@ew-color-picker/core@2.0.25)':
-    dependencies:
-      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
     transitivePeerDependencies:
-      - '@ew-color-picker/core'
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
 
-  '@ew-color-picker/utils@2.0.25(@ew-color-picker/core@2.0.25)':
+  '@ew-color-picker/box@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/button@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/checkbox@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/color-mode@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/copy-color@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/ew-color-picker@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/alpha': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/box': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/button': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/checkbox': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/color-mode': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/copy-color': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/eyedropper': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/gradient': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/hue': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/input': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/input-number': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/panel': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/predefine': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/select': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/style': 2.0.30
+      '@ew-color-picker/switch': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/tabs': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/theme': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@ew-color-picker/ew-color-picker@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@ew-color-picker/style@2.0.30)(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/tooltip': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/eyedropper@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/gradient@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/checkbox': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/input-number': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/select': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/hue@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/input-number@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/input@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/panel@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/predefine@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/select@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/tooltip': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/style@2.0.30': {}
+
+  '@ew-color-picker/switch@2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@ew-color-picker/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/tabs@2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@ew-color-picker/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/theme@2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@ew-color-picker/ew-color-picker@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@ew-color-picker/style@2.0.30)(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/select': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/switch': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/tabs': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
     optionalDependencies:
-      '@ew-color-picker/core': 2.0.25
+      '@ew-color-picker/ew-color-picker': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/style': 2.0.30
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@ew-color-picker/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/tooltip@2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@ew-color-picker/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  '@ew-color-picker/utils@2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)':
+    dependencies:
+      ew-responsive-store: 0.0.6(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+    optionalDependencies:
+      '@ew-color-picker/core': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      preact: 10.29.8
+      react: 19.3.1
+      solid-js: 1.9.18
+    transitivePeerDependencies:
+      - '@vue/reactivity'
+      - svelte
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
@@ -3737,6 +4234,11 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.5.0
       '@jridgewell/trace-mapping': 0.3.29
+
+  '@jridgewell/gen-mapping@0.3.13':
+    dependencies:
+      '@jridgewell/sourcemap-codec': 1.6.0
+      '@jridgewell/trace-mapping': 0.3.31
 
   '@jridgewell/remapping@2.3.5':
     dependencies:
@@ -4063,7 +4565,7 @@ snapshots:
       '@shikijs/types': 1.29.2
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
-      hast-util-to-html: 9.0.6
+      hast-util-to-html: 9.0.7
 
   '@shikijs/engine-javascript@1.29.2':
     dependencies:
@@ -4346,6 +4848,15 @@ snapshots:
       html-entities: 2.3.3
       parse5: 7.3.0
 
+  babel-plugin-jsx-dom-expressions@0.40.14(@babel/core@7.29.17):
+    dependencies:
+      '@babel/core': 7.29.17
+      '@babel/helper-module-imports': 7.18.6
+      '@babel/plugin-syntax-jsx': 7.29.17(@babel/core@7.29.17)
+      '@babel/types': 7.29.18
+      html-entities: 2.3.3
+      parse5: 7.3.0
+
   babel-preset-solid@1.9.16(@babel/core@7.29.13)(solid-js@1.9.18):
     dependencies:
       '@babel/core': 7.29.13
@@ -4353,9 +4864,18 @@ snapshots:
     optionalDependencies:
       solid-js: 1.9.18
 
+  babel-preset-solid@1.9.19(@babel/core@7.29.17)(solid-js@1.9.18):
+    dependencies:
+      '@babel/core': 7.29.17
+      babel-plugin-jsx-dom-expressions: 0.40.14(@babel/core@7.29.17)
+    optionalDependencies:
+      solid-js: 1.9.18
+
   balanced-match@1.0.2: {}
 
   balanced-match@4.0.4: {}
+
+  baseline-browser-mapping@2.11.43: {}
 
   brace-expansion@2.0.1:
     dependencies:
@@ -4376,6 +4896,14 @@ snapshots:
       node-releases: 2.0.19
       update-browserslist-db: 1.1.1(browserslist@4.24.3)
 
+  browserslist@4.29.6:
+    dependencies:
+      baseline-browser-mapping: 2.11.43
+      caniuse-lite: 1.0.30001832
+      electron-to-chromium: 1.5.505
+      node-releases: 2.0.69
+      update-browserslist-db: 1.4.0(browserslist@4.29.6)
+
   buffer-image-size@0.6.4:
     dependencies:
       '@types/node': 20.19.4
@@ -4383,6 +4911,8 @@ snapshots:
   cac@6.7.14: {}
 
   caniuse-lite@1.0.30001690: {}
+
+  caniuse-lite@1.0.30001832: {}
 
   ccount@2.0.1: {}
 
@@ -4436,6 +4966,10 @@ snapshots:
     dependencies:
       ms: 2.1.3
 
+  debug@4.4.3:
+    dependencies:
+      ms: 2.1.3
+
   decimal.js@10.6.0:
     optional: true
 
@@ -4457,6 +4991,8 @@ snapshots:
       path-type: 4.0.0
 
   dom-accessibility-api@0.5.16: {}
+
+  electron-to-chromium@1.5.505: {}
 
   electron-to-chromium@1.5.76: {}
 
@@ -4550,15 +5086,23 @@ snapshots:
       react: 19.3.1
       solid-js: 1.9.18
 
-  ew-solid-press-theme-skins@0.0.2-beta.1(ew-solid-press@0.0.6-beta.1(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)))(solid-js@1.9.18):
+  ew-solid-press-theme-skins@0.0.2(@vue/reactivity@3.5.44)(ew-solid-press@0.0.6(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)))(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18):
     dependencies:
-      '@ew-color-picker/ew-color-picker': 2.0.25
-      '@ew-color-picker/style': 2.0.25
-      ew-solid-press: 0.0.6-beta.1(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0))
+      '@ew-color-picker/ew-color-picker': 2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
+      '@ew-color-picker/style': 2.0.30
+      ew-solid-press: 0.0.6(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0))
       solid-js: 1.9.18
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@vue/reactivity'
+      - preact
+      - react
+      - svelte
+      - vue
 
-  ew-solid-press@0.0.6-beta.1(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)):
+  ew-solid-press@0.0.6(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)):
     dependencies:
+      '@ew-color-picker/utils': 2.0.30(@ew-color-picker/core@2.0.30(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18))(@vue/reactivity@3.5.44)(preact@10.29.8)(react@19.3.1)(solid-js@1.9.18)
       '@types/markdown-it': 14.2.0
       gray-matter: 4.0.3
       jiti: 2.7.0
@@ -4567,10 +5111,17 @@ snapshots:
       shiki: 1.29.2
       solid-js: 1.9.18
       vite: 6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)
-      vite-plugin-solid: 2.11.15(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0))
+      vite-plugin-solid: 2.11.17(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0))
     transitivePeerDependencies:
+      - '@angular/core'
+      - '@ew-color-picker/core'
       - '@testing-library/jest-dom'
+      - '@vue/reactivity'
+      - preact
+      - react
       - supports-color
+      - svelte
+      - vue
 
   expect-type@1.2.2: {}
 
@@ -4673,7 +5224,7 @@ snapshots:
 
   gray-matter@4.0.3:
     dependencies:
-      js-yaml: 3.15.2
+      js-yaml: 3.15.3
       kind-of: 6.0.3
       section-matter: 1.0.0
       strip-bom-string: 1.0.0
@@ -4699,7 +5250,7 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  hast-util-to-html@9.0.6:
+  hast-util-to-html@9.0.7:
     dependencies:
       '@types/hast': 3.0.5
       '@types/unist': 3.0.3
@@ -4707,10 +5258,10 @@ snapshots:
       comma-separated-tokens: 2.0.3
       hast-util-whitespace: 3.0.0
       html-void-elements: 3.0.0
-      mdast-util-to-hast: 13.2.1
+      mdast-util-to-hast: 13.2.2
       property-information: 7.2.0
       space-separated-tokens: 2.0.2
-      stringify-entities: 4.0.4
+      stringify-entities: 4.0.5
       zwitch: 2.0.4
 
   hast-util-whitespace@3.0.0:
@@ -4731,7 +5282,7 @@ snapshots:
   http-proxy-agent@7.0.2:
     dependencies:
       agent-base: 7.1.4
-      debug: 4.4.1
+      debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
     optional: true
@@ -4739,7 +5290,7 @@ snapshots:
   https-proxy-agent@7.0.6:
     dependencies:
       agent-base: 7.1.4
-      debug: 4.4.1
+      debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
     optional: true
@@ -4812,7 +5363,7 @@ snapshots:
 
   js-tokens@9.0.1: {}
 
-  js-yaml@3.15.2:
+  js-yaml@3.15.3:
     dependencies:
       argparse: 1.0.10
       esprima: 4.0.1
@@ -4826,7 +5377,7 @@ snapshots:
       http-proxy-agent: 7.0.2
       https-proxy-agent: 7.0.6
       is-potential-custom-element-name: 1.0.1
-      nwsapi: 2.2.20
+      nwsapi: 2.2.28
       parse5: 7.3.0
       rrweb-cssom: 0.8.0
       saxes: 6.0.0
@@ -4837,7 +5388,7 @@ snapshots:
       whatwg-encoding: 3.1.1
       whatwg-mimetype: 4.0.0
       whatwg-url: 14.2.0
-      ws: 8.22.1
+      ws: 8.23.2
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - bufferutil
@@ -4913,7 +5464,7 @@ snapshots:
       punycode.js: 2.3.1
       uc.micro: 2.1.0
 
-  mdast-util-to-hast@13.2.1:
+  mdast-util-to-hast@13.2.2:
     dependencies:
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
@@ -4985,7 +5536,9 @@ snapshots:
 
   node-releases@2.0.19: {}
 
-  nwsapi@2.2.20:
+  node-releases@2.0.69: {}
+
+  nwsapi@2.2.28:
     optional: true
 
   oniguruma-to-es@2.3.0:
@@ -5292,6 +5845,8 @@ snapshots:
 
   semver@6.3.1: {}
 
+  semver@6.3.2: {}
+
   semver@7.6.3: {}
 
   serialize-javascript@2.1.2: {}
@@ -5350,7 +5905,7 @@ snapshots:
 
   std-env@3.9.0: {}
 
-  stringify-entities@4.0.4:
+  stringify-entities@4.0.5:
     dependencies:
       character-entities-html4: 2.1.0
       character-entities-legacy: 3.0.0
@@ -5478,7 +6033,13 @@ snapshots:
       escalade: 3.2.0
       picocolors: 1.1.1
 
-  vfile-message@4.0.3:
+  update-browserslist-db@1.4.0(browserslist@4.29.6):
+    dependencies:
+      browserslist: 4.29.6
+      escalade: 3.2.0
+      picocolors: 1.1.1
+
+  vfile-message@4.0.4:
     dependencies:
       '@types/unist': 3.0.3
       unist-util-stringify-position: 4.0.0
@@ -5486,7 +6047,7 @@ snapshots:
   vfile@6.0.3:
     dependencies:
       '@types/unist': 3.0.3
-      vfile-message: 4.0.3
+      vfile-message: 4.0.4
 
   vite-node@3.2.4(@types/node@20.19.4)(sass@1.108.0):
     dependencies:
@@ -5519,16 +6080,16 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vite-plugin-solid@2.11.15(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)):
+  vite-plugin-solid@2.11.17(solid-js@1.9.18)(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)):
     dependencies:
-      '@babel/core': 7.29.13
+      '@babel/core': 7.29.17
       '@types/babel__core': 7.20.5
-      babel-preset-solid: 1.9.16(@babel/core@7.29.13)(solid-js@1.9.18)
+      babel-preset-solid: 1.9.19(@babel/core@7.29.17)(solid-js@1.9.18)
       merge-anything: 5.1.7
       solid-js: 1.9.18
       solid-refresh: 0.6.3(solid-js@1.9.18)
       vite: 6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)
-      vitefu: 1.1.3(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0))
+      vitefu: 1.1.4(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0))
     transitivePeerDependencies:
       - supports-color
 
@@ -5570,7 +6131,7 @@ snapshots:
     optionalDependencies:
       vite: 5.4.19(@types/node@20.19.4)(sass@1.83.0)
 
-  vitefu@1.1.3(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)):
+  vitefu@1.1.4(vite@6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)):
     optionalDependencies:
       vite: 6.4.6(@types/node@20.19.4)(jiti@2.7.0)(sass@1.108.0)
 
@@ -5675,6 +6236,9 @@ snapshots:
       stackback: 0.0.2
 
   ws@8.22.1: {}
+
+  ws@8.23.2:
+    optional: true
 
   xml-name-validator@5.0.0:
     optional: true
