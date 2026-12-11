@@ -117,6 +117,52 @@ describe("Gradient plugin", () => {
     document.dispatchEvent(new MouseEvent("mouseup"));
   });
 
+  it("nudges the focused stop with the keyboard", () => {
+    mockCore.options.gradientStops = STOPS;
+    plugin = new GradientPlugin(mockCore);
+
+    const press = (key: string, shiftKey = false) => {
+      getHandles(container)[0].dispatchEvent(
+        new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true })
+      );
+    };
+
+    // 方向键每次 1%，Shift 加速到 10%
+    press("ArrowRight");
+    expect(plugin.getStops()[0].position).toBe(1);
+    press("ArrowRight", true);
+    expect(plugin.getStops()[0].position).toBe(11);
+
+    // Home / End 直接归位
+    press("End");
+    expect(plugin.getStops()[0].position).toBe(100);
+    press("Home");
+    expect(plugin.getStops()[0].position).toBe(0);
+
+    // 重建后焦点回到同一个色标
+    expect(document.activeElement).toBe(getHandles(container)[0]);
+  });
+
+  it("clamps stop positions to 0-100 when nudged past the edges", () => {
+    mockCore.options.gradientStops = STOPS;
+    plugin = new GradientPlugin(mockCore);
+
+    const press = (key: string) =>
+      getHandles(container)[0].dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })
+      );
+
+    press("ArrowLeft");
+    expect(plugin.getStops()[0].position).toBe(0);
+
+    press("End");
+    press("ArrowRight");
+    expect(plugin.getStops()[0].position).toBe(100);
+
+    press("ArrowLeft");
+    expect(plugin.getStops()[0].position).toBe(99);
+  });
+
   it("writes core color changes back to the selected stop", () => {
     const gradientChange = vi.fn();
     mockCore.options.gradientStops = STOPS;

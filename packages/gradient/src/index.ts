@@ -4,6 +4,7 @@ import {
   create,
   addClass,
   setAttr,
+  setStyle,
   insertNode,
   removeElement,
   isFunction,
@@ -441,7 +442,7 @@ export default class ewColorPickerGradientPlugin {
 
   private updatePreview() {
     if (!this.bar) return;
-    this.bar.style.background = this.buildPreviewCss();
+    setStyle(this.bar, { background: this.buildPreviewCss() });
     this.renderHandles();
   }
 
@@ -477,10 +478,19 @@ export default class ewColorPickerGradientPlugin {
         "aria-label": `${stop.color} ${positions[index]}%`,
         title: `${stop.color} ${positions[index]}%`,
       });
-      handle.style.left = `${positions[index]}%`;
-      handle.style.backgroundColor = stop.color;
+      // 统一走 utils 的差异写入，避免直接操作 style 属性
+      // Use the utils style writer instead of touching the style object directly
+      setStyle(handle, {
+        left: `${positions[index]}%`,
+        backgroundColor: stop.color,
+      });
       on(handle, "mousedown", (event) =>
         this.handleHandleMousedown(event as MouseEvent, index)
+      );
+      // 键盘移动：方向键微调位置，Shift 加速；Tab 在色标间切换
+      // Keyboard nudge: arrow keys move the stop, Shift accelerates; Tab walks the stops
+      on(handle, "keydown", (event) =>
+        this.handleHandleKeydown(event as KeyboardEvent, index)
       );
       insertNode(this.bar!, handle);
     });
@@ -510,7 +520,7 @@ export default class ewColorPickerGradientPlugin {
       this.pos2Input?.setValue(position, false);
     }
     this.renderHandles();
-    if (this.bar) this.bar.style.background = this.buildPreviewCss();
+    if (this.bar) setStyle(this.bar, { background: this.buildPreviewCss() });
     this.emitChange();
   };
 
@@ -518,6 +528,50 @@ export default class ewColorPickerGradientPlugin {
     this.draggingIndex = -1;
     this.dragUnbind = null;
   };
+
+  // 色标键盘操作：方向键 ±1%，Shift ±10%，Home/End 归位
+  // Stop keyboard support: arrows step 1% (10% with Shift), Home/End snap
+  private handleHandleKeydown(event: KeyboardEvent, index: number) {
+    const step = event.shiftKey ? 10 : 1;
+    let delta = 0;
+    if (event.key === "ArrowLeft" || event.key === "ArrowDown") delta = -step;
+    if (event.key === "ArrowRight" || event.key === "ArrowUp") delta = step;
+
+    const stop = this.value.stops[index];
+    if (!stop) return;
+
+    let next: number;
+    if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = 100;
+    } else if (delta !== 0) {
+      next = clamp((this.getResolvedPositions()[index] ?? stop.position) + delta, 0, 100);
+    } else {
+      return;
+    }
+
+    // 阻止方向键把焦点或面板滚动带走 / Keep focus and scrolling where they belong
+    event.preventDefault();
+    event.stopPropagation();
+
+    this.selectStop(index);
+    stop.position = roundPercent(next);
+    this.posInput?.setValue(stop.position, false);
+    if (stop.position2 !== undefined) {
+      this.pos2Input?.setValue(stop.position, false);
+    }
+    this.renderHandles();
+    if (this.bar) setStyle(this.bar, { background: this.buildPreviewCss() });
+    this.emitChange();
+
+    // renderHandles 会重建节点，焦点要还给同一个色标
+    // renderHandles rebuilds the nodes, so hand focus back to the same stop
+    $<HTMLElement>(
+      `.${this.prefix}gradient-handle[data-gradient-index="${index}"]`,
+      this.bar
+    )?.focus();
+  }
 
   private getPositionByClientX(clientX: number): number {
     const bar = this.bar;

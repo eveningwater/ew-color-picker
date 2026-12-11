@@ -8,6 +8,8 @@ import {
   create,
   extend,
   $,
+  $$,
+  getAttr,
   setStyle,
   setAttr,
   isString,
@@ -568,8 +570,9 @@ export default class ewColorPickerPredefinePlugin {
       this.trigger && this.trigger.parentNode === extraRow;
 
     if (!triggerInRow) {
-      const row = this.container.querySelector<HTMLElement>(
-        `.${p}color-picker-predefine-row`
+      const row = $<HTMLElement>(
+        `.${p}color-picker-predefine-row`,
+        this.container
       );
       if (row) {
         removeElement(row);
@@ -685,9 +688,68 @@ export default class ewColorPickerPredefinePlugin {
     insertNode(this.container, popover);
     this.popover = popover;
 
+    // 弹出层键盘操作：Esc 关闭、方向键移动、Enter/Space 选色
+    // Popover keyboard support: Esc closes, arrows move, Enter/Space picks
+    on(popover, "keydown", (event: Event) =>
+      this.handlePopoverKeydown(event as KeyboardEvent)
+    );
+
     if (this.popoverOpen) {
       this.renderContent();
     }
+  }
+
+  // 弹出层内可聚焦的色块与渐变预设
+  // Focusable swatches and gradient presets inside the popover
+  private getPopoverFocusables(): HTMLElement[] {
+    if (!this.popover) return [];
+    const p = this.prefix;
+    return $$<HTMLElement>(
+      `.${p}color-picker-predefine-color[tabindex]:not(.${p}color-picker-predefine-color-disabled), .${p}color-picker-predefine-gradient`,
+      this.popover
+    );
+  }
+
+  private handlePopoverKeydown(event: KeyboardEvent) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.setPopoverOpen(false);
+      // 关闭后把焦点还给入口按钮，避免焦点掉到 body
+      // Return focus to the trigger so it does not fall back to body
+      this.trigger?.focus?.();
+      return;
+    }
+
+    const items = this.getPopoverFocusables();
+    if (items.length === 0) return;
+    const current = items.indexOf(document.activeElement as HTMLElement);
+
+    if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+      if (current < 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      items[current].click?.();
+      return;
+    }
+
+    let next = -1;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      next = current < 0 ? 0 : (current + 1) % items.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      next =
+        current < 0
+          ? items.length - 1
+          : (current - 1 + items.length) % items.length;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = items.length - 1;
+    }
+
+    if (next < 0) return;
+    event.preventDefault();
+    items[next]?.focus?.();
   }
 
   // 开关弹出层：只是切换类名，不改变面板高度
@@ -855,6 +917,11 @@ export default class ewColorPickerPredefinePlugin {
     }
     if (item.disabled) {
       addClass(wrapper, `${p}color-picker-predefine-color-disabled`);
+      setAttr(wrapper, { "aria-disabled": "true" });
+    } else {
+      // 色块是 div，需要显式补 role 与 tabindex 才能进入 Tab 序列
+      // Swatches are divs, so expose them as focusable buttons explicitly
+      setAttr(wrapper, { role: "button", tabindex: "0" });
     }
 
     const colorItem = create("div");
@@ -1018,21 +1085,21 @@ export default class ewColorPickerPredefinePlugin {
     // 优先级1: mode-container
     const modeContainer = $(`.${p}color-picker-mode-container`, panelContainer);
     if (modeContainer) {
-      panelContainer.insertBefore(this.container, modeContainer);
+      insertNode(panelContainer, this.container, null, modeContainer);
       return;
     }
 
     // 优先级2: bottom-row
     const bottomRow = $(`.${p}color-picker-bottom-row`, panelContainer);
     if (bottomRow) {
-      panelContainer.insertBefore(this.container, bottomRow);
+      insertNode(panelContainer, this.container, null, bottomRow);
       return;
     }
 
     // 优先级3: panel 之后
     const panel = $(`.${p}color-picker-panel`, panelContainer);
     if (panel && panel.nextSibling) {
-      panelContainer.insertBefore(this.container, panel.nextSibling);
+      insertNode(panelContainer, this.container, null, panel.nextSibling);
       return;
     }
     if (panel) {
@@ -1060,7 +1127,7 @@ export default class ewColorPickerPredefinePlugin {
       // 禁用项在创建时已带禁用类，不参与交互
       if (hasClass(item, `${p}color-picker-predefine-color-disabled`)) return;
 
-      const color = item.getAttribute("data-color") || "";
+      const color = getAttr(item, "data-color") || "";
 
       on(item, "click", (event: Event) => {
         this.debouncedOnPredefineColorClick(event, color);
@@ -1274,7 +1341,7 @@ export default class ewColorPickerPredefinePlugin {
     const currentRgba = color ? colorToRgba(color) : "";
 
     [...this.predefineItems, ...this.popoverItems].forEach((item) => {
-      const itemColor = item.getAttribute("data-color") || "";
+      const itemColor = getAttr(item, "data-color") || "";
       const itemRgba = colorToRgba(itemColor);
 
       if (currentRgba && itemRgba === currentRgba) {
