@@ -10,6 +10,7 @@ import {
 } from "./type";
 import { canUseDOM } from "./env";
 import { warn } from "./assert";
+import { hasOwn, toArray } from "./base";
 
 export type SafeCSSStyleDeclaration = {
   [key: string]: string;
@@ -77,9 +78,67 @@ export const isDom = (
 export const isNode = (v: unknown): v is Node =>
   typeof Node !== "undefined" && v instanceof Node;
 
+const normalizeStyleProp = (property: string) =>
+  property.startsWith("--")
+    ? property
+    : property.replace(/([A-Z])/g, "-$1").toLowerCase();
+
+/**
+ * 只用纯数字表达的样式属性 / Style properties that take a bare number
+ * 数字值对这些属性不加单位，其余属性按 px 处理
+ * Numeric values stay unitless for these properties and get a px suffix otherwise
+ */
+const UNITLESS_STYLE_PROPS = new Set([
+  "animation-iteration-count",
+  "aspect-ratio",
+  "border-image-slice",
+  "border-image-width",
+  "column-count",
+  "columns",
+  "fill-opacity",
+  "flex",
+  "flex-grow",
+  "flex-shrink",
+  "flood-opacity",
+  "font-weight",
+  "grid-area",
+  "grid-column",
+  "grid-column-end",
+  "grid-column-start",
+  "grid-row",
+  "grid-row-end",
+  "grid-row-start",
+  "line-clamp",
+  "line-height",
+  "opacity",
+  "order",
+  "orphans",
+  "scale",
+  "stop-opacity",
+  "stroke-dashoffset",
+  "stroke-miterlimit",
+  "stroke-opacity",
+  "stroke-width",
+  "tab-size",
+  "widows",
+  "z-index",
+  "zoom",
+]);
+
 export const baseSetStyle = (el: HTMLElement, property: string, value: string) => {
-  const prop = property.startsWith('--') ? property : property.replace(/([A-Z])/g, '-$1').toLowerCase();
-  el.style.setProperty(prop, value);
+  el.style.setProperty(normalizeStyleProp(property), value);
+};
+
+/**
+ * 把数字值转成合法的 CSS 值 / Turn a numeric value into a valid CSS value
+ * 无单位属性直接转字符串，其余补 px；自定义属性保持原有的 px 行为
+ * Unitless properties are stringified as-is, others get px; custom properties keep the previous px behaviour
+ */
+const toStyleValue = (property: string, value: string | number) => {
+  if (!isNumber(value)) return value;
+  return UNITLESS_STYLE_PROPS.has(normalizeStyleProp(property))
+    ? `${value}`
+    : `${value}px`;
 };
 
 export const setStyle = (
@@ -87,18 +146,26 @@ export const setStyle = (
   style: Partial<SafeCSSStyleDeclaration> | string | Array<{ prop: string; value: string }> = {},
   value?: string | number
 ) => {
-  if (isString(style) && !isUndefined(value)) {
-    const finalValue = isNumber(value) ? `${value}px` : value;
+  if (isString(style)) {
+    // 只传一段 CSS 文本时按追加处理，与对象形式一样只增不减
+    // A lone CSS text string is appended, matching the additive semantics of the object form
+    if (isUndefined(value)) {
+      el.style.cssText += style;
+      return;
+    }
+    const finalValue = toStyleValue(style, value);
     baseSetStyle(el, style, finalValue);
-  } else if (Array.isArray(style)) {
+    return;
+  }
+  if (Array.isArray(style)) {
     style.forEach(({ prop, value }) => {
       baseSetStyle(el, prop, value);
     });
-  } else {
-    // 处理CSS变量和普通样式
-    for (const [key, value] of Object.entries(style)) {
-      baseSetStyle(el, key, value as string);
-    }
+    return;
+  }
+  // 处理CSS变量和普通样式
+  for (const [key, value] of Object.entries(style)) {
+    baseSetStyle(el, key, value as string);
   }
 };
 export const removeStyle = (el: HTMLElement, props: string[] = []) => {
@@ -112,42 +179,61 @@ export const camelCase = <T extends string>(name: T) =>
       offset ? letter.toUpperCase() : letter
     )
     .replace(/^moz([A-Z])/, "Moz$1");
+/**
+ * 读取元素样式 / Read an element style
+ * 标准属性按 camelCase 名称取计算值；`--*` 自定义属性走 getPropertyValue，未命中再取内联值
+ * Standard properties resolve by camelCase name; `--*` custom properties go through getPropertyValue
+ * and fall back to the inline value
+ */
 export const getStyle = (
   el: HTMLElement,
-  styleName: keyof CSSStyleDeclaration,
+  styleName: keyof CSSStyleDeclaration | string,
   pseudoElt?: string
 ) => {
   if (!el || !styleName) return null;
-  styleName = camelCase(styleName as string) as keyof CSSStyleDeclaration;
-  if (styleName === "float") {
-    styleName = "cssFloat";
+
+  // 自定义属性不能做 camelCase 转换，只能按原样查询
+  // Custom properties keep their original name instead of being camelCased
+  const name = styleName as string;
+  const isCustomProp = name.startsWith("--");
+  let property = name as keyof CSSStyleDeclaration;
+  if (!isCustomProp) {
+    property = camelCase(name) as keyof CSSStyleDeclaration;
+    if (property === "float") {
+      property = "cssFloat";
+    }
   }
+
   let result = null;
   tryErrorHandler(() => {
     const computed = document.defaultView
       ? document.defaultView.getComputedStyle(el, pseudoElt)
       : window.getComputedStyle(el, pseudoElt);
-    result = el.style[styleName] || computed ? computed[styleName] : null;
+    result = isCustomProp
+      ? computed.getPropertyValue(name)
+      : el.style[property] || computed
+        ? computed[property]
+        : null;
   });
-  return result || el.style[styleName];
+
+  if (isCustomProp) {
+    const custom = result || el.style.getPropertyValue(name);
+    return custom ? custom.trim() : null;
+  }
+  return result || el.style[property];
 };
 
 /**
  * 读取 CSS 变量在当前元素上的计算值 / Read the computed value of a CSS variable
- * 与 getStyle 不同，这里返回 `--*` 自定义属性的实际取值；SSR 下返回空串。
- * Unlike getStyle this returns the resolved value of a `--*` custom property; returns '' under SSR.
+ * 复用 getStyle 的 `--*` 分支，返回值去掉首尾空白；SSR 下返回空串。
+ * Reuses the `--*` branch of getStyle and trims the result; returns '' under SSR.
  * @param name 变量名，如 `'--ewcp-color-primary'` / variable name such as `'--ewcp-color-primary'`
  * @param el 目标元素，默认 documentElement / target element, defaults to the document element
  */
 export const readCssVar = (name: string, el?: HTMLElement | null): string => {
-  if (!name || !canUseDOM() || typeof getComputedStyle !== "function") return "";
-  try {
-    return getComputedStyle(el || document.documentElement)
-      .getPropertyValue(name)
-      .trim();
-  } catch {
-    return "";
-  }
+  if (!name || !canUseDOM()) return "";
+  const value = getStyle(el || document.documentElement, name);
+  return isString(value) ? value.trim() : "";
 };
 
 export const setAttr = <T>(el: HTMLElement, values: Record<string, T>) => {
@@ -187,6 +273,10 @@ export type AttrValue = string | number | boolean | null | undefined;
 /** 组件透传属性集合 / Pass-through attribute record */
 export type AttrRecord = Record<string, AttrValue>;
 
+/** 空值属性一律按移除处理 / Empty attribute values are always removed */
+const isEmptyAttrValue = (value: AttrValue) =>
+  isNull(value) || isUndefined(value) || value === "";
+
 /**
  * 把透传属性写到目标节点 / Write pass-through attributes onto the target element
  * 返回本次实际写入的键，便于下一次做差异清理 / Returns applied keys so the next call can diff
@@ -197,21 +287,31 @@ export const applyExtraAttrs = (
   attrs: AttrRecord = {},
   previous: AttrRecord = {}
 ): AttrRecord => {
-  if (!el) return { ...attrs };
+  if (!el) {
+    // 未挂载时只记下真正会写入的键，空值不进 previous
+    // Record only the keys that would be written; empty values stay out of previous
+    const pending: AttrRecord = {};
+    Object.entries(attrs).forEach(([key, value]) => {
+      if (!isEmptyAttrValue(value)) pending[key] = value;
+    });
+    return pending;
+  }
 
   Object.keys(previous).forEach((key) => {
-    if (!(key in attrs)) {
+    // 用 hasOwn 判断，避免 "toString" 这类原型链键被误认为仍然存在
+    // hasOwn keeps prototype keys such as "toString" from looking present
+    if (!hasOwn(attrs, key)) {
       el.removeAttribute(key);
     }
   });
 
   const applied: AttrRecord = {};
   Object.entries(attrs).forEach(([key, value]) => {
-    if (isNull(value) || isUndefined(value) || value === "") {
+    if (isEmptyAttrValue(value)) {
       el.removeAttribute(key);
       return;
     }
-    el.setAttribute(key, String(value));
+    el.setAttribute(key, `${value}`);
     applied[key] = value;
   });
   return applied;
@@ -236,10 +336,54 @@ export const readClassName = (value: unknown): string[] =>
   isString(value) || isArray(value)
     ? normalizeClassName(value as string | string[])
     : [];
-export const $ = <T extends HTMLElement>(selector: string, el: HTMLElement | Document = document) =>
-  el.querySelector<T>(selector);
-export const $$ = <T extends HTMLElement>(selector: string, el: HTMLElement | Document = document) =>
-  el.querySelectorAll<T>(selector);
+
+/**
+ * 类名去重 / Deduplicate class names
+ * 保持首次出现顺序，供组件拼装类名列表时复用
+ * Keeps the first occurrence of each name; shared by component class resolvers
+ */
+export const uniqueClasses = (classes: string[] = []): string[] =>
+  Array.from(new Set(classes));
+
+export const getElement = <T extends HTMLElement>(
+  selector: string,
+  el?: HTMLElement | Document | null
+): T | null => {
+  if (!canUseDOM()) return null;
+  const scope = isUndefined(el) ? document : el;
+  return scope ? scope.querySelector<T>(selector) : null;
+};
+
+export const getElements = <T extends HTMLElement>(
+  selector: string,
+  el?: HTMLElement | Document | null
+): T[] => {
+  if (!canUseDOM()) return [];
+  const scope = isUndefined(el) ? document : el;
+  if (!scope) return [];
+  return toArray(scope.querySelectorAll<T>(selector));
+};
+/**
+ * 按选择器查询元素 / Query an element by selector
+ * 第二参数省略时从 document 查；显式传 null（如尚未挂载的容器）直接返回 null，
+ * 调用方无需再写一层存在性判断
+ * Omit the second argument to query the document; an explicit null (e.g. a container
+ * that is not mounted yet) short-circuits to null so callers can skip the guard
+ */
+export const $ = <T extends HTMLElement>(
+  selector: string,
+  el?: HTMLElement | Document | null
+) => getElement<T>(selector, el);
+/**
+ * 按选择器查询多个元素 / Query multiple elements by selector
+ * 语义与 `$` 一致：省略作用域查 document，显式 null 返回空数组
+ * Same scope rules as `$`: omitted queries the document, an explicit null yields []
+ * 注意返回数组而非 NodeList / Note this returns an array instead of a NodeList
+ */
+export const $$ = <T extends HTMLElement>(
+  selector: string,
+  el?: HTMLElement | Document | null
+): T[] => getElements<T>(selector, el);
 /**
  * 把选择器或元素统一解析成元素 / Resolve a selector or an element into an element
  * 空值返回 null，调用方可直接当成存在性判断，避免各处重复 `isString(x) ? $(x) : x`
@@ -253,7 +397,7 @@ export const resolveElement = (
   target?: HTMLElement | string | null
 ): HTMLElement | null => {
   if (!target) return null;
-  return isString(target) ? $(target) : target;
+  return isString(target) ? getElement(target) : target;
 };
 export const removeElement = (el: HTMLElement) => {
   if (el?.parentElement) {

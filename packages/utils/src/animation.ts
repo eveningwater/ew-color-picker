@@ -316,27 +316,45 @@ export function close(expression: string, picker: HTMLElement, time: number = DE
   return runAnimation('close', expression, picker, time);
 } 
 
+/** 带取消能力的防抖函数 / Debounced function with a cancel handle */
+export interface DebouncedFunction<T extends (...args: any[]) => any> {
+  (...args: Parameters<T>): void;
+  /** 取消尚未执行的调用 / Cancel the pending invocation */
+  cancel: () => void;
+}
+
 // 防抖函数
 export function debounce<T extends (...args: any[]) => any>(
   func: T,
   wait: number,
   immediate = false
-): (...args: any[]) => void {
+): DebouncedFunction<T> {
   let timeout: ReturnType<typeof setTimeout> | null = null;
-  
-  return function executedFunction(...args: any[]) {
+
+  const executedFunction = (...args: Parameters<T>) => {
     const later = () => {
       timeout = null;
       if (!immediate) func(...args);
     };
-    
+
     const callNow = immediate && !timeout;
-    
+
     if (timeout) clearTimeout(timeout);
     timeout = setTimeout(later, wait);
-    
+
     if (callNow) func(...args);
   };
+
+  // 组件销毁时取消挂起的调用，避免定时器泄漏
+  // Cancel pending calls on destroy so the timer cannot leak
+  executedFunction.cancel = () => {
+    if (timeout) {
+      clearTimeout(timeout);
+      timeout = null;
+    }
+  };
+
+  return executedFunction as DebouncedFunction<T>;
 }
 
 // 节流函数
