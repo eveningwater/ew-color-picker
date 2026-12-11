@@ -1,6 +1,7 @@
 import {
   $,
   addClass,
+  cancelFrame,
   clamp,
   create,
   EventEmitter,
@@ -18,6 +19,7 @@ import {
   isString,
   isUndefined,
   off,
+  nextFrame,
   on,
   parsePlacement,
   removeClass,
@@ -353,12 +355,8 @@ export default class Tooltip {
   private applyPopperStyle(node: HTMLElement) {
     const style = this.options.popperStyle;
     if (!style) return;
-    // 字符串是整段 CSS 文本，只能追加到 cssText；对象形式逐条写入
-    // A string is raw CSS text and can only be appended to cssText; objects are written property by property
-    if (isString(style)) {
-      node.style.cssText += style;
-      return;
-    }
+    // setStyle 同时支持整段 CSS 文本与样式对象
+    // setStyle handles both raw CSS text and a style object
     setStyle(node, style);
   }
 
@@ -561,7 +559,7 @@ export default class Tooltip {
   // 滚动/resize 时按帧合并重算，避免高频 reflow
   private scheduleUpdate = () => {
     if (this.positionFrame !== null) return;
-    this.positionFrame = requestAnimationFrame(() => {
+    this.positionFrame = nextFrame(() => {
       this.positionFrame = null;
       this.updatePosition();
     });
@@ -768,7 +766,7 @@ export default class Tooltip {
     this.unbindClickOutside();
     this.globalBound = false;
     if (this.positionFrame !== null) {
-      cancelAnimationFrame(this.positionFrame);
+      cancelFrame(this.positionFrame);
       this.positionFrame = null;
     }
   }

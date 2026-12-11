@@ -168,8 +168,8 @@ export default class ewColorPickerInputPlugin {
       addClass(inputContainer, `${this.prefix}color-picker-input-container-flex`);
       
       // 如果存在按钮组，插入到按钮组之前
-      if (btnGroup && btnGroup.parentNode) {
-        btnGroup.parentNode.insertBefore(inputContainer, btnGroup);
+      if (btnGroup?.parentElement) {
+        insertNode(btnGroup.parentElement, inputContainer, null, btnGroup);
       } else {
         // 如果没有按钮组，直接插入到 bottomRow
         insertNode(bottomRow, inputContainer);

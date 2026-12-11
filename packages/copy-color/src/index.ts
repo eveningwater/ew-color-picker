@@ -110,7 +110,7 @@ export default class ewColorPickerCopyColorPlugin {
       title: this.defaultTitle,
       "aria-label": this.defaultTitle,
     });
-    this.button.innerHTML = copyIcon(undefined, 14, this.prefix);
+    setContent(this.button, copyIcon(undefined, 14, this.prefix), { html: true });
 
     this.syncColor(this.ewColorPicker.getColor());
 

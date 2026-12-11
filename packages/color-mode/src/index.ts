@@ -9,6 +9,7 @@ import {
   $,
   create,
   setAttr,
+  setContent,
   warn,
   debounce,
   extend,
@@ -224,7 +225,7 @@ export default class ewColorPickerColorModePlugin {
       type: 'button',
       title: translateWith(this.ewColorPicker, 'colorMode.prev')
     });
-    this.upButton.innerHTML = upArrowIcon('', 16, p);
+    setContent(this.upButton, upArrowIcon('', 16, p), { html: true });
 
     // 创建模式文本显示
     this.modeText = create('div');
@@ -237,7 +238,7 @@ export default class ewColorPickerColorModePlugin {
       type: 'button',
       title: translateWith(this.ewColorPicker, 'colorMode.next')
     });
-    this.downButton.innerHTML = downArrowIcon('', 16, p);
+    setContent(this.downButton, downArrowIcon('', 16, p), { html: true });
 
     // 组装模式切换器
     insertNode(this.modeContainer, this.upButton);
@@ -369,7 +370,7 @@ export default class ewColorPickerColorModePlugin {
     if (this.inputPlugin && !this.inputPlugin.hasInput) {
       // 如果input插件被禁用，清空容器但不创建任何输入框
       this.clearInputNumberInstances();
-      inputContainer.innerHTML = '';
+      setContent(inputContainer, '');
       return;
     }
 
@@ -382,7 +383,7 @@ export default class ewColorPickerColorModePlugin {
       this.restoreDefaultInput();
     } else {
       // rgb 或 hsl 模式下，清空容器并创建多输入框
-      inputContainer.innerHTML = '';
+      setContent(inputContainer, '');
       this.createInputsForMode(inputContainer);
     }
   }
@@ -402,7 +403,7 @@ export default class ewColorPickerColorModePlugin {
     }
     
     // 清空容器
-    container.innerHTML = '';
+    setContent(container, '');
     
     // 计算模式和标签
     let labels: string[] = [];
@@ -708,12 +709,12 @@ export default class ewColorPickerColorModePlugin {
     // 检查input插件是否被禁用
     if (this.inputPlugin && !this.inputPlugin.hasInput) {
       // 如果input插件被禁用，清空容器但不创建任何输入框
-      inputContainer.innerHTML = '';
+      setContent(inputContainer, '');
       return;
     }
 
     // 清空容器，移除所有 rgba/hsl 模式相关的 DOM
-    inputContainer.innerHTML = '';
+    setContent(inputContainer, '');
 
     // 恢复 input 容器的默认样式
     addClass(inputContainer, `${p}color-picker-input-container-flex`);

@@ -153,16 +153,16 @@ export default class ewColorPickerHuePlugin {
     if (this.isHorizontal) {
       // 水平方向：插入到 bottom-row 之前（底部）
       const bottomRow = $(`.${p}color-picker-bottom-row`, panelContainer);
-      if (bottomRow && bottomRow.parentNode) {
-        bottomRow.parentNode.insertBefore(hueSlider, bottomRow);
+      if (bottomRow?.parentElement) {
+        insertNode(bottomRow.parentElement, hueSlider, null, bottomRow);
       } else {
         insertNode(panelContainer, hueSlider);
       }
     } else {
       // 垂直方向：插入到面板之后（顶部）
       const panel = $(`.${p}color-picker-panel`, panelContainer);
-      if (panel && panel.parentNode) {
-        panel.parentNode.insertBefore(hueSlider, panel.nextSibling);
+      if (panel?.parentElement) {
+        insertNode(panel.parentElement, hueSlider, null, panel.nextSibling);
       } else {
         insertNode(panelContainer, hueSlider);
       }

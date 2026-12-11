@@ -11,6 +11,7 @@ import {
   create,
   setAttr,
   setStyle,
+  getStyle,
   removeElement,
   insertNode,
   tryErrorHandler,
@@ -613,7 +614,7 @@ export default class ewColorPicker extends EventEmitter {
       let maxZIndex = 0;
       let current: HTMLElement | null = this.wrapper?.parentElement || null;
       while (current && current !== document.body) {
-        const value = window.getComputedStyle(current).zIndex;
+        const value = getStyle(current, "zIndex");
         if (value && value !== "auto") {
           const parsed = Number(value);
           if (!isNaN(parsed)) {
