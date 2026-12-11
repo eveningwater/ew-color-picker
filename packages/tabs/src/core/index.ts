@@ -64,11 +64,22 @@ export interface TabsCoreA11y {
   panel(key: string): TabsA11yAttrs;
 }
 
+/** 切换选中项的选项 / Options for switching the active tab */
+export interface TabsSetActiveOptions {
+  /**
+   * 只同步状态、不触发 onChange：用于受控用法下回填外部状态，
+   * 避免「同步 props → 触发 onChange → 再次改动外部状态」的循环
+   * Sync state only without calling onChange; use it when feeding external
+   * state back in (controlled usage) so prop sync cannot loop into navigation
+   */
+  silent?: boolean;
+}
+
 /** Tabs 内核 / Tabs core instance */
 export interface TabsCore {
   getState(): TabsCoreState;
   setItems(items: TabItem[]): void;
-  setActive(key: string): void;
+  setActive(key: string, options?: TabsSetActiveOptions): void;
   /** 键盘导航：-1 / 1，自动跳过禁用项 / Keyboard navigation, skipping disabled tabs */
   move(step: number): void;
   subscribe(listener: (state: TabsCoreState) => void): () => void;
@@ -161,13 +172,15 @@ export function createTabsCore(options: TabsCoreOptions): TabsCore {
     listeners.forEach((listener) => listener(snapshot));
   };
 
-  const setActive = (key: string): void => {
+  const setActive = (key: string, opts?: TabsSetActiveOptions): void => {
     if (destroyed) return;
     const target = items.find((item) => item.key === key);
     if (!target || target.disabled || key === activeKey) return;
     activeKey = key;
     notify();
-    options.onChange?.(key);
+    // silent 只抑制 onChange，订阅者仍然会收到新状态
+    // silent suppresses onChange only; subscribers still receive the new state
+    if (!opts?.silent) options.onChange?.(key);
   };
 
   const setItems = (next: TabItem[]): void => {
