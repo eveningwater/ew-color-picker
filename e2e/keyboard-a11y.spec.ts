@@ -8,12 +8,23 @@ const PRE_SWATCH = `${PRE_POPOVER} .ew-color-picker-predefine-color`
 const GRADIENT_BOX = '#compare-gradient .ew-color-picker-box'
 const HANDLE = '#compare-gradient .ew-gradient-handle'
 
-const gotoFixture = async (page: Page) => {
-  await page.setViewportSize({ width: 1024, height: 900 })
+const gotoFixture = async (page: Page, viewport = { width: 1024, height: 900 }) => {
+  await page.setViewportSize(viewport)
   await page.goto('/')
   await page.waitForFunction(
     () => (window as unknown as { __ready?: boolean }).__ready === true
   )
+}
+
+// 弹层四边都必须落在视口内，只断言打开类名会漏掉溢出
+// All four edges must stay inside the viewport; the open class alone does not prove it
+const expectInsideViewport = async (page: Page, locator: ReturnType<Page['locator']>) => {
+  const rect = (await locator.boundingBox())!
+  const viewport = page.viewportSize()!
+  expect(rect.x).toBeGreaterThanOrEqual(0)
+  expect(rect.y).toBeGreaterThanOrEqual(0)
+  expect(rect.x + rect.width).toBeLessThanOrEqual(viewport.width + 1)
+  expect(rect.y + rect.height).toBeLessThanOrEqual(viewport.height + 1)
 }
 
 test.describe('键盘可达性', () => {
@@ -25,6 +36,7 @@ test.describe('键盘可达性', () => {
 
     const popover = page.locator(PRE_POPOVER)
     await expect(popover).toHaveClass(/predefine-popover-open/)
+    await expectInsideViewport(page, popover)
 
     const swatches = page.locator(PRE_SWATCH)
     await expect(swatches).toHaveCount(3)
@@ -41,6 +53,26 @@ test.describe('键盘可达性', () => {
     await page.keyboard.press('Escape')
     await expect(popover).not.toHaveClass(/predefine-popover-open/)
     await expect(page.locator(PRE_TRIGGER)).toBeFocused()
+  })
+
+  test('窄视口下弹层仍完整落在视口内', async ({ page }) => {
+    // fixture 横向排列示例，700px 已是可交互的下限
+    // The fixture lays demos out side by side, so 700px is the interactive floor
+    await gotoFixture(page, { width: 700, height: 720 })
+
+    // 先把入口滚进视口，窄屏下它可能在折叠区外
+    // Scroll the trigger into view first; on narrow screens it may start off-screen
+    const pickerBox = page.locator(PRE_BOX)
+    await pickerBox.scrollIntoViewIfNeeded()
+    await pickerBox.click({ timeout: 5000 })
+
+    const trigger = page.locator(PRE_TRIGGER)
+    await trigger.scrollIntoViewIfNeeded()
+    await trigger.click({ timeout: 5000 })
+
+    const popover = page.locator(PRE_POPOVER)
+    await expect(popover).toHaveClass(/predefine-popover-open/)
+    await expectInsideViewport(page, popover)
   })
 
   test('渐变色标支持方向键移动且不会越界', async ({ page }) => {

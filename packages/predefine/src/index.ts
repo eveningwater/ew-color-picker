@@ -725,6 +725,10 @@ export default class ewColorPickerPredefinePlugin {
     if (items.length === 0) return;
     const current = items.indexOf(document.activeElement as HTMLElement);
 
+    // 搜索框内的方向键与 Home/End 属于文本编辑，交给输入框自己处理
+    // Arrow keys and Home/End inside the search box are text editing, not navigation
+    if (current < 0 && document.activeElement === this.searchInput) return;
+
     if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
       if (current < 0) return;
       event.preventDefault();
@@ -907,13 +911,13 @@ export default class ewColorPickerPredefinePlugin {
     addClass(wrapper, `${p}color-picker-predefine-color`);
     setAttr(wrapper, { "data-color": item.color });
 
+    // 名称优先取 label，缺失时回退颜色值，避免读屏读到无名按钮
+    // Prefer the label; fall back to the color so screen readers never see an unnamed button
+    setAttr(wrapper, { "aria-label": item.label || item.color });
+
     if (item.label) {
-      // 悬停提示同时兼顾读屏可访问名称
-      setAttr(wrapper, {
-        "data-label": item.label,
-        title: item.label,
-        "aria-label": item.label,
-      });
+      // 悬停提示同时保留自定义 label
+      setAttr(wrapper, { "data-label": item.label, title: item.label });
     }
     if (item.disabled) {
       addClass(wrapper, `${p}color-picker-predefine-color-disabled`);
@@ -922,6 +926,21 @@ export default class ewColorPickerPredefinePlugin {
       // 色块是 div，需要显式补 role 与 tabindex 才能进入 Tab 序列
       // Swatches are divs, so expose them as focusable buttons explicitly
       setAttr(wrapper, { role: "button", tabindex: "0" });
+      // 常驻行不在弹层内，键盘激活要绑在色块自身
+      // The row sits outside the popover, so bind activation on the swatch itself
+      on(wrapper, "keydown", (event: Event) => {
+        const keyboardEvent = event as KeyboardEvent;
+        if (
+          keyboardEvent.key !== "Enter" &&
+          keyboardEvent.key !== " " &&
+          keyboardEvent.key !== "Spacebar"
+        ) {
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        wrapper.click();
+      });
     }
 
     const colorItem = create("div");

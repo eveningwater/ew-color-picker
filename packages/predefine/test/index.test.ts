@@ -304,6 +304,67 @@ describe('Predefine Plugin', () => {
       expect(spaceSpy).toHaveBeenCalledTimes(1);
     });
 
+    it('should fall back to the color as the accessible name without a label', () => {
+      mockCore.options.ewColorPickerPredefine = {
+        predefineColor: ['#ff0000', '#00ff00'],
+      };
+
+      const plugin = new PredefinePlugin(mockCore);
+      plugin.install(mockCore);
+
+      const swatch = container.querySelector(
+        '.ew-color-picker-predefine-color'
+      ) as HTMLElement;
+      expect(swatch.getAttribute('aria-label')).toBe('#ff0000');
+    });
+
+    it('should activate row swatches with Enter outside the popover', () => {
+      const plugin = new PredefinePlugin(mockCore);
+      plugin.install(mockCore);
+
+      // 常驻行不在弹层内，键盘激活要自己处理
+      // The row lives outside the popover, so it handles activation on its own
+      const rowSwatch = container.querySelector(
+        '.ew-color-picker-predefine-color'
+      ) as HTMLElement;
+      const clickSpy = vi.spyOn(rowSwatch, 'click');
+
+      rowSwatch.focus();
+      rowSwatch.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+      );
+
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should leave arrow keys to the search box', () => {
+      mockCore.options.ewColorPickerPredefine = {
+        predefineColor: ['#ff0000', '#00ff00'],
+        predefineSearch: true,
+      };
+
+      const plugin = new PredefinePlugin(mockCore);
+      plugin.install(mockCore);
+      openPopover();
+
+      const popover = container.querySelector(
+        '.ew-color-picker-predefine-popover'
+      ) as HTMLElement;
+      const searchInput = popover.querySelector(
+        '.ew-color-picker-predefine-search-input'
+      ) as HTMLInputElement;
+      expect(searchInput).toBeTruthy();
+
+      searchInput.focus();
+      popover.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })
+      );
+
+      // 搜索框内的方向键属于文本编辑，不能把焦点挪到色块
+      // Arrow keys inside the search box edit text instead of moving focus
+      expect(document.activeElement).toBe(searchInput);
+    });
+
     it('should keep disabled swatches out of the tab order', () => {
       mockCore.options.ewColorPickerPredefine = {
         predefineColor: [

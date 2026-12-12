@@ -68,6 +68,18 @@ describe('DOM Utils', () => {
       expect(hasClass(element, 'non-existent')).toBe(false);
     });
 
+    it('should treat regex metacharacters in class names as literals', () => {
+      // Tailwind 类名含 `[`、`(`，直接拼进 RegExp 会抛 SyntaxError
+      // Brackets and parens in Tailwind names must be matched literally
+      const element = create('div');
+      const tailwindClass = 'bg-[linear-gradient(red,blue)]';
+      addClass(element, tailwindClass);
+
+      expect(hasClass(element, tailwindClass)).toBe(true);
+      removeClass(element, tailwindClass);
+      expect(element.className).toBe('');
+    });
+
     it('should dedupe class names while keeping order', () => {
       // 组件拼装类名列表时复用，去重且保留首次出现的顺序
       // Shared by component class resolvers: dedupe but keep first occurrence order

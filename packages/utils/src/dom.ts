@@ -23,8 +23,16 @@ export const createByTemplate = (temp: string) =>
     .createContextualFragment(
       temp
     );
+/**
+ * 转义正则元字符 / Escape regex metacharacters
+ * 类名可能含 Tailwind 的 `[`、`(` 等字符，直接拼进 RegExp 会抛 SyntaxError
+ * Class names may contain Tailwind syntax such as `[` or `(`, which breaks RegExp
+ */
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 export const hasClass = (el: HTMLElement, className: string) => {
-  let reg = new RegExp("(^|\\s)" + className + "(\\s|$)");
+  let reg = new RegExp("(^|\\s)" + escapeRegExp(className) + "(\\s|$)");
   return reg.test(el.className);
 };
 
@@ -46,7 +54,10 @@ export const removeClass = (el: HTMLElement, className: string | string[]) => {
     return;
   }
 
-  const reg = new RegExp("(^|\\s)(" + classNames.join("|") + ")(\\s|$)", "g");
+  const reg = new RegExp(
+    "(^|\\s)(" + classNames.map(escapeRegExp).join("|") + ")(\\s|$)",
+    "g"
+  );
   el.className = el.className.replace(reg, " ").replace(/\s+/g, " ").trim();
 };
 

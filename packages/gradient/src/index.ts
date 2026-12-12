@@ -557,10 +557,9 @@ export default class ewColorPickerGradientPlugin {
 
     this.selectStop(index);
     stop.position = roundPercent(next);
-    this.posInput?.setValue(stop.position, false);
-    if (stop.position2 !== undefined) {
-      this.pos2Input?.setValue(stop.position, false);
-    }
+    // 双位置色标的第二个输入框要保留自己的 position2，不能跟着覆盖
+    // A two-position stop keeps its own position2 instead of being overwritten
+    this.syncStopInputs();
     this.renderHandles();
     if (this.bar) setStyle(this.bar, { background: this.buildPreviewCss() });
     this.emitChange();

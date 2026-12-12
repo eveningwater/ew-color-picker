@@ -143,6 +143,28 @@ describe("Gradient plugin", () => {
     expect(document.activeElement).toBe(getHandles(container)[0]);
   });
 
+  it("keeps both position inputs in sync when nudging a two-position stop", () => {
+    mockCore.options.gradientStops = [
+      { color: "#ff0000", position: 20, position2: 40 },
+      { color: "#0000ff", position: 80 },
+    ];
+    plugin = new GradientPlugin(mockCore);
+
+    getHandles(container)[0].dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true })
+    );
+
+    const inputs = Array.from(
+      container.querySelectorAll<HTMLInputElement>(".ew-gradient-row-stop input")
+    );
+    expect(inputs).toHaveLength(2);
+    expect(plugin.getStops()[0].position).toBe(21);
+    // 第一个输入框跟随新位置，第二个保持 position2
+    // The first input follows the new position; the second keeps position2
+    expect(inputs[0].value).toBe("21");
+    expect(inputs[1].value).toBe("40");
+  });
+
   it("clamps stop positions to 0-100 when nudged past the edges", () => {
     mockCore.options.gradientStops = STOPS;
     plugin = new GradientPlugin(mockCore);
