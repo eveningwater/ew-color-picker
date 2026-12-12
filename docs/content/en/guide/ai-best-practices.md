@@ -208,6 +208,12 @@ const tabs = createTabs({
   items: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }],
 })
 
+tabs.setActive('b')
+
+// Sync the UI and subscribers without firing onChange (handy when mirroring external state).
+// Omitting the second argument keeps the old behaviour and still fires onChange.
+tabs.setActive('b', { silent: true })
+
 tabs.destroy()
 ```
 
@@ -221,6 +227,8 @@ tabs.destroy()
 - Storage options are forwarded to `ew-responsive-store` as-is (`serializer` / `deserializer` / `version` + `migrate` / `memoryFallback`, …); only `storage` is narrowed to `'local' | 'session'`. For reactive storage inside components use the framework sub paths, e.g. `useSolidStorage` from `@ew-color-picker/utils/solid`.
 - HTML: use `createElement` / `escapeAttribute` / `toCssUrl` / `handleTemplate` instead of `document.createElement('template')` or string-concatenated `innerHTML`.
 - Prefer the utils DOM/event/type helpers (`$`, `on`, `addClass`, `isString`) and guard SSR work with `canUseDOM()`.
+- `$` / `$$` query `document` when the second argument is omitted; an explicit `null` (e.g. an unmounted container) yields `null` / `[]`. `$$` returns a real array, so `map` / `forEach` work directly.
+- `setStyle` accepts an object, an `[{ prop, value }]` array or a single property: numbers get `px` appended except for unitless properties such as `zIndex`, `opacity` and `lineHeight`; a lone CSS text string is appended as-is.
 
 ```ts
 import { createElement, createStorage, escapeAttribute } from '@ew-color-picker/utils'
