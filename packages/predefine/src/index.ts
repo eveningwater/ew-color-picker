@@ -1090,6 +1090,11 @@ export default class ewColorPickerPredefinePlugin {
     const active = document.activeElement as HTMLElement | null;
     const focusedColor =
       active && this.rowList.contains(active) ? getAttr(active, "data-color") : null;
+    // 最近使用会存归一化后的 rgba，比较前统一转换，避免 hex 与 rgba 匹配不上
+    // Recent colors are stored normalized as rgba, so compare through colorToRgba
+    const normalizeColor = (color: string | null) =>
+      color ? colorToRgba(color) || color : null;
+    const focusedKey = normalizeColor(focusedColor);
 
     this.rowList.textContent = "";
     const previous = this.predefineItems;
@@ -1104,9 +1109,9 @@ export default class ewColorPickerPredefinePlugin {
 
     // 只在焦点原本就在常驻行内时还原，用户已移走焦点则不打扰
     // Restore only when focus was inside the row; leave it alone once the user moved on
-    if (focusedColor) {
+    if (focusedKey) {
       const target = this.predefineItems.find(
-        (item) => getAttr(item, "data-color") === focusedColor
+        (item) => normalizeColor(getAttr(item, "data-color")) === focusedKey
       );
       target?.focus();
     }

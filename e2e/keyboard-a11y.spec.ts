@@ -99,4 +99,27 @@ test.describe('键盘可达性', () => {
     // 焦点仍在同一色标上，键盘可以继续操作 / Focus stays on the same stop
     await expect(handle).toBeFocused()
   })
+
+  test('Enter 与 Space 选中色标且保持焦点', async ({ page }) => {
+    await gotoFixture(page)
+    await page.locator(GRADIENT_BOX).click()
+
+    const handles = page.locator(HANDLE)
+    await expect(handles.nth(1)).toBeVisible()
+
+    // 聚焦非活动色标，选择后位置不能变化
+    // Focus a non-active stop; selecting it must not move it
+    await handles.nth(1).focus()
+    const before = (await handles.nth(1).boundingBox())!
+
+    await page.keyboard.press('Enter')
+    await expect(handles.nth(1)).toHaveClass(/gradient-handle-active/)
+    await expect(handles.nth(1)).toBeFocused()
+    const afterEnter = (await handles.nth(1).boundingBox())!
+    expect(Math.abs(afterEnter.x - before.x)).toBeLessThan(2)
+
+    await page.keyboard.press('Space')
+    await expect(handles.nth(1)).toHaveClass(/gradient-handle-active/)
+    await expect(handles.nth(1)).toBeFocused()
+  })
 })

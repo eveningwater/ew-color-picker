@@ -176,6 +176,8 @@ describe("Gradient plugin", () => {
     expect(handles.length).toBeGreaterThan(1);
     const before = plugin!.getStops().map((stop) => stop.position);
 
+    handles[1].focus();
+    expect(document.activeElement).toBe(handles[1]);
     handles[1].dispatchEvent(
       new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })
     );
@@ -183,7 +185,26 @@ describe("Gradient plugin", () => {
     // 只切换选中色标，位置保持不变
     // Enter only selects the stop; positions stay untouched
     expect(plugin!.getStops().map((stop) => stop.position)).toEqual(before);
-    expect(getHandles(container)[1].className).toContain("gradient-handle-active");
+    const selected = getHandles(container)[1];
+    expect(selected.className).toContain("gradient-handle-active");
+    // 重建按钮后焦点必须回到该色标，否则后续键盘操作会失效
+    // The rebuilt button must keep focus, otherwise keyboard control is lost
+    expect(document.activeElement).toBe(selected);
+  });
+
+  it("exports stops in the same order as the preview", () => {
+    mockCore.options.gradientStops = [
+      { color: "#ff0000", position: 20 },
+      { color: "#00ff00", position: 0 },
+      { color: "#0000ff", position: 80 },
+    ];
+    plugin = new GradientPlugin(mockCore);
+
+    const gradient = plugin.getGradient();
+    // 导出顺序与预览一致，0% 的绿色排在红色之前
+    // Export matches the preview order: green at 0% comes before red
+    expect(gradient).toContain("linear-gradient");
+    expect(gradient.indexOf("#00ff00")).toBeLessThan(gradient.indexOf("#ff0000"));
   });
 
   it("keeps the preview sorted after stops cross", () => {

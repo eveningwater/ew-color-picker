@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import PredefinePlugin from '../src/index';
+import { colorToRgba } from '@ew-color-picker/utils';
 import { createMockCore } from '../../../test/mockCore';
 
 function create(tag: string) {
@@ -383,6 +384,31 @@ describe('Predefine Plugin', () => {
       ) as HTMLElement;
       expect(next).not.toBe(swatch);
       expect(document.activeElement).toBe(next);
+    });
+
+    it('should restore focus after recent colors normalize the committed color', () => {
+      mockCore.options.ewColorPickerPredefine = {
+        predefineColor: ['#ff0000', '#00ff00'],
+        recentColors: true,
+      };
+      const plugin = new PredefinePlugin(mockCore);
+      plugin.install(mockCore);
+
+      const swatch = container.querySelector(
+        '.ew-color-picker-predefine-color'
+      ) as HTMLElement;
+      swatch.focus();
+
+      // 最近使用存的是归一化 rgba，重建后的色块 data-color 也随之变化
+      // Recent colors are stored as rgba, so the rebuilt swatch carries rgba too
+      (plugin as any).recordRecentColor('#ff0000');
+      (plugin as any).refreshRow();
+
+      const active = document.activeElement as HTMLElement;
+      expect(active).not.toBe(document.body);
+      expect(colorToRgba(active.getAttribute('data-color') || '')).toBe(
+        colorToRgba('#ff0000')
+      );
     });
 
     it('should keep disabled swatches out of the tab order', () => {

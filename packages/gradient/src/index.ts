@@ -1002,7 +1002,10 @@ export default class ewColorPickerGradientPlugin {
   }
 
   public getGradient(): string {
-    return serializeGradient(this.value);
+    // 导出与预览使用同一顺序，避免色标交叉后用户看到的和拿到的不一致
+    // Export shares the preview order so crossing stops never diverge
+    const stops = this.getSortedStops().map(({ stop }) => stop);
+    return serializeGradient({ ...this.value, stops });
   }
 
   public getGradientValue(): GradientValue {
