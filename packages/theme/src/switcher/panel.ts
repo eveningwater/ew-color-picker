@@ -7,17 +7,22 @@
  * Every section can be turned off: `modes`, an empty `themes` and `showReset`.
  */
 import {
+  addClass,
   computePlacementCoords,
   create,
   getViewportBounds,
+  getRect,
   insertNode,
   off,
   onClickOutside,
   on,
   parseColor,
   readCssVar,
+  removeClass,
+  removeElement,
   resolvePlacement,
   setContent,
+  setStyle,
   shiftIntoBounds,
   themeIcon,
 } from "@ew-color-picker/utils";
@@ -39,7 +44,7 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
 
   const trigger = create<HTMLButtonElement>("button");
   trigger.type = "button";
-  trigger.className = "ew-theme-switcher__trigger";
+  addClass(trigger, "ew-theme-switcher__trigger");
   trigger.setAttribute("aria-label", t("theme.trigger"));
   trigger.setAttribute("aria-haspopup", "dialog");
   trigger.setAttribute("aria-expanded", "false");
@@ -47,7 +52,7 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
   insertNode(root, trigger);
 
   const panel = create("div");
-  panel.className = "ew-theme-switcher__panel";
+  addClass(panel, "ew-theme-switcher__panel");
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-label", t("theme.panelTitle"));
   panel.tabIndex = -1;
@@ -59,7 +64,7 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
 
   const buildSectionTitle = (text: string): HTMLElement => {
     const title = create("div");
-    title.className = "ew-theme-switcher__section-title";
+    addClass(title, "ew-theme-switcher__section-title");
     title.textContent = text;
     return title;
   };
@@ -67,18 +72,18 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
   // 1. 明暗模式 / Color mode
   if (modes.length) {
     const modeSection = create("div");
-    modeSection.className = "ew-theme-switcher__section";
+    addClass(modeSection, "ew-theme-switcher__section");
     insertNode(modeSection,buildSectionTitle(t("theme.modColorMode")));
 
     const modeGroup = create("div");
-    modeGroup.className = "ew-theme-switcher__modes";
+    addClass(modeGroup, "ew-theme-switcher__modes");
     modeGroup.setAttribute("role", "radiogroup");
     modeGroup.setAttribute("aria-label", t("theme.modColorMode"));
 
     modes.forEach((mode) => {
       const button = create<HTMLButtonElement>("button");
       button.type = "button";
-      button.className = "ew-theme-switcher__mode";
+      addClass(button, "ew-theme-switcher__mode");
       button.setAttribute("role", "radio");
       button.setAttribute("aria-checked", "false");
       button.textContent = t(`theme.${mode}`);
@@ -105,32 +110,34 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
   const themes = options.themes || [];
   if (themes.length) {
     const paletteSection = create("div");
-    paletteSection.className = "ew-theme-switcher__section";
+    addClass(paletteSection, "ew-theme-switcher__section");
     insertNode(paletteSection,buildSectionTitle(t("theme.themePalette")));
 
     const grid = create("div");
-    grid.className = "ew-theme-switcher__grid";
+    addClass(grid, "ew-theme-switcher__grid");
     grid.setAttribute("role", "radiogroup");
     grid.setAttribute("aria-label", t("theme.themePalette"));
 
     themes.forEach((preset) => {
       const button = create<HTMLButtonElement>("button");
       button.type = "button";
-      button.className = "ew-theme-switcher__preset";
+      addClass(button, "ew-theme-switcher__preset");
       button.setAttribute("role", "radio");
       button.setAttribute("aria-checked", "false");
       button.dataset.palette = preset.id;
 
       const swatch = create("span");
-      swatch.className = "ew-theme-switcher__preset-swatch";
+      addClass(swatch, "ew-theme-switcher__preset-swatch");
       const stops = preset.swatch && preset.swatch.length ? preset.swatch : ["#4096ef"];
-      swatch.style.background =
-        stops.length > 1
-          ? `linear-gradient(135deg, ${stops.join(", ")})`
-          : stops[0];
+      setStyle(swatch, {
+        background:
+          stops.length > 1
+            ? `linear-gradient(135deg, ${stops.join(", ")})`
+            : stops[0],
+      });
 
       const name = create("span");
-      name.className = "ew-theme-switcher__preset-name";
+      addClass(name, "ew-theme-switcher__preset-name");
       name.textContent = localizeText(preset.name, options.locale);
 
       insertNode(button,swatch);
@@ -139,7 +146,7 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
       const description = localizeText(preset.description, options.locale);
       if (description) {
         const desc = create("span");
-        desc.className = "ew-theme-switcher__preset-desc";
+        addClass(desc, "ew-theme-switcher__preset-desc");
         desc.textContent = description;
         insertNode(button,desc);
       }
@@ -159,7 +166,7 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
   let customSection: HTMLElement | null = null;
   if (modes.includes("custom")) {
     customSection = create("div");
-    customSection.className = "ew-theme-switcher__section";
+    addClass(customSection, "ew-theme-switcher__section");
     insertNode(customSection,buildSectionTitle(t("theme.custom")));
     editor = createCustomEditor(context);
     insertNode(customSection,editor.el);
@@ -173,7 +180,7 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
   if (options.showReset !== false) {
     const reset = create<HTMLButtonElement>("button");
     reset.type = "button";
-    reset.className = "ew-theme-switcher__reset";
+    addClass(reset, "ew-theme-switcher__reset");
     reset.textContent = t("theme.reset");
     on(reset, "click", () => manager.reset());
     insertNode(panel,reset);
@@ -184,12 +191,20 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
     modeButtons.forEach((button, mode) => {
       const active = state.mode === mode;
       button.setAttribute("aria-checked", active ? "true" : "false");
-      button.classList.toggle("is-active", active);
+      if (active) {
+        addClass(button, "is-active");
+      } else {
+        removeClass(button, "is-active");
+      }
     });
     presetButtons.forEach((button, id) => {
       const active = state.paletteId === id;
       button.setAttribute("aria-checked", active ? "true" : "false");
-      button.classList.toggle("is-active", active);
+      if (active) {
+        addClass(button, "is-active");
+      } else {
+        removeClass(button, "is-active");
+      }
     });
 
     const isCustom = state.mode === "custom";
@@ -206,8 +221,8 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
   // 复用 utils 的浮层定位：默认右下对齐，放不下时翻转并夹进视口
   // Reuse the shared popper math: right-aligned below the trigger, flipped and clamped into view
   const positionPanel = (): void => {
-    const anchorRect = trigger.getBoundingClientRect();
-    const panelRect = panel.getBoundingClientRect();
+    const anchorRect = getRect(trigger);
+    const panelRect = getRect(panel);
     const size = { width: panelRect.width, height: panelRect.height };
     const bounds = getViewportBounds();
     const placement = resolvePlacement(
@@ -224,10 +239,12 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
       bounds
     );
 
-    panel.style.position = "fixed";
-    panel.style.right = "auto";
-    panel.style.left = `${coords.left}px`;
-    panel.style.top = `${coords.top}px`;
+    setStyle(panel, {
+      position: "fixed",
+      right: "auto",
+      left: `${coords.left}px`,
+      top: `${coords.top}px`,
+    });
   };
 
   const reposition = (): void => {
@@ -281,7 +298,7 @@ export function mountPanel(context: ThemeSwitcherContext): () => void {
     off(window, "resize", reposition);
     off(window, "scroll", reposition, true);
     editor?.destroy();
-    trigger.remove();
-    panel.remove();
+    removeElement(trigger);
+    removeElement(panel);
   };
 }

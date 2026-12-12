@@ -30,7 +30,7 @@ export interface AlphaOptions {
 export default class ewColorPickerAlphaPlugin {
   static pluginName = "ewColorPickerAlpha";
   static applyOrder = ApplyOrder.Post;
-  options: AlphaOptions & Omit<ewColorPickerOptions, "el"> = {};
+  options: AlphaOptions & ewColorPickerOptions = {};
   alphaBar: HTMLElement | null = null;
   alphaThumb: HTMLElement | null = null;
   alphaBg: HTMLElement | null = null;
@@ -165,16 +165,16 @@ export default class ewColorPickerAlphaPlugin {
     if (this.isHorizontal) {
       // 水平方向：插入到 bottom-row 之前（底部）
       const bottomRow = $(`.${this.prefix}color-picker-bottom-row`, panelContainer);
-      if (bottomRow && bottomRow.parentNode) {
-        bottomRow.parentNode.insertBefore(alphaSlider, bottomRow);
+      if (bottomRow?.parentElement) {
+        insertNode(bottomRow.parentElement, alphaSlider, null, bottomRow);
       } else {
         insertNode(panelContainer, alphaSlider);
       }
     } else {
       // 垂直方向：插入到面板之后（顶部）
       const panel = $(`.${this.prefix}color-picker-panel`, panelContainer);
-      if (panel && panel.parentNode) {
-        panel.parentNode.insertBefore(alphaSlider, panel.nextSibling);
+      if (panel?.parentElement) {
+        insertNode(panel.parentElement, alphaSlider, null, panel.nextSibling);
       } else {
         insertNode(panelContainer, alphaSlider);
       }

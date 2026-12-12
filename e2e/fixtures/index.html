@@ -81,6 +81,8 @@
       <!-- 前后对比：渐变模式与深色主题作用域 -->
       <div id="compare-gradient"></div>
       <div id="compare-scope"><div id="compare-themed"></div></div>
+      <!-- 预定义色：键盘操作（Esc / 方向键） -->
+      <div id="predefine-host"></div>
     </div>
 
     <div id="tooltip-buttons">
@@ -146,6 +148,20 @@
 
       window.__picker = picker
       window.__select = select
+
+      // 预定义色：验证弹层键盘操作（Esc 关闭、方向键在色块间移动）
+      window.__predefinePicker = createEwColorPicker({
+        el: '#predefine-host',
+        autoPanelPosition: true,
+        showGradient: false,
+        showSure: false,
+        hasClear: false,
+        ewColorPickerPredefine: {
+          predefineColor: [
+            { label: '品牌色', colors: ['#ff0000', '#00ff00', '#0000ff'] },
+          ],
+        },
+      })
 
       // Switch 组件：基础、禁用、尺寸矩阵
       window.__switchEvents = []

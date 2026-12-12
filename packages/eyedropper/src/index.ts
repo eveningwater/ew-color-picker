@@ -33,7 +33,7 @@ export interface EyedropperOptions {
 export default class ewColorPickerEyedropperPlugin {
   static pluginName = "ewColorPickerEyedropper";
   static applyOrder = ApplyOrder.Post;
-  options: EyedropperOptions & Omit<ewColorPickerOptions, "el"> = {};
+  options: EyedropperOptions & ewColorPickerOptions = {};
   container: HTMLDivElement | null = null;
   button: HTMLButtonElement | null = null;
 
@@ -102,7 +102,7 @@ export default class ewColorPickerEyedropperPlugin {
       title: labelText,
       "aria-label": labelText,
     });
-    this.button.innerHTML = eyedropperIcon(undefined, 16, this.prefix);
+    setContent(this.button, eyedropperIcon(undefined, 16, this.prefix), { html: true });
 
     if (label) {
       const text = create<HTMLSpanElement>("span");

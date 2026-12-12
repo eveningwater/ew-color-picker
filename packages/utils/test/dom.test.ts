@@ -3,11 +3,15 @@ import {
   create,
   addClass,
   removeClass,
+  uniqueClasses,
   hasClass,
   setStyle,
+  baseSetStyle,
+  removeStyle,
   getStyle,
   setAttr,
   getAttr,
+  applyExtraAttrs,
   $,
   $$,
   resolveElement,
@@ -63,6 +67,34 @@ describe('DOM Utils', () => {
       expect(hasClass(element, 'test-class')).toBe(true);
       expect(hasClass(element, 'non-existent')).toBe(false);
     });
+
+    it('should remove adjacent class names in one call', () => {
+      // 合并成正则会吃掉两个类名之间的空格，导致后一个删不掉
+      // A combined pattern swallows the shared space and leaves the neighbour behind
+      const element = create('div');
+      element.className = 'bg-[red] text-[black] keep';
+      removeClass(element, ['bg-[red]', 'text-[black]']);
+      expect(element.className).toBe('keep');
+    });
+
+    it('should treat regex metacharacters in class names as literals', () => {
+      // Tailwind 类名含 `[`、`(`，直接拼进 RegExp 会抛 SyntaxError
+      // Brackets and parens in Tailwind names must be matched literally
+      const element = create('div');
+      const tailwindClass = 'bg-[linear-gradient(red,blue)]';
+      addClass(element, tailwindClass);
+
+      expect(hasClass(element, tailwindClass)).toBe(true);
+      removeClass(element, tailwindClass);
+      expect(element.className).toBe('');
+    });
+
+    it('should dedupe class names while keeping order', () => {
+      // 组件拼装类名列表时复用，去重且保留首次出现的顺序
+      // Shared by component class resolvers: dedupe but keep first occurrence order
+      expect(uniqueClasses(['a', 'b', 'a', 'c', 'b'])).toEqual(['a', 'b', 'c']);
+      expect(uniqueClasses([])).toEqual([]);
+    });
   });
 
   describe('style operations', () => {
@@ -79,11 +111,112 @@ describe('DOM Utils', () => {
       expect(element.style.color).toBe('blue');
     });
 
+    it('appends raw CSS text when only a string is passed', () => {
+      // 第二参数是一整段 CSS 文本时按追加处理，已有内联样式保留
+      // A lone CSS text string is appended, keeping existing inline styles
+      const element = create('div');
+      element.style.cssText = 'color: red;';
+      setStyle(element, 'font-size: 12px');
+      expect(element.style.color).toBe('red');
+      expect(element.style.fontSize).toBe('12px');
+    });
+
+    it('lets appended CSS text override the same property', () => {
+      const element = create('div');
+      element.style.cssText = 'color: red;';
+      setStyle(element, 'color: blue');
+      expect(element.style.color).toBe('blue');
+    });
+
+    it('appends px to numeric values of length properties', () => {
+      const element = create('div');
+      setStyle(element, 'left', 10);
+      expect(element.style.left).toBe('10px');
+    });
+
+    it('keeps numeric values unitless for unitless properties', () => {
+      // z-index / opacity / line-height 这类属性不能带 px
+      // Properties such as z-index, opacity and line-height must not take px
+      const element = create('div');
+      setStyle(element, 'zIndex', 100);
+      setStyle(element, 'opacity', 0.5);
+      setStyle(element, 'lineHeight', 1.5);
+      setStyle(element, 'z-index', 200);
+      expect(element.style.zIndex).toBe('200');
+      expect(element.style.opacity).toBe('0.5');
+      expect(element.style.lineHeight).toBe('1.5');
+    });
+
+    it('handles numeric values passed as the third argument', () => {
+      // 单属性写法同样遵循单位规则
+      // The single-property form follows the same unit rule
+      const element = create('div');
+      setStyle(element, 'width', 20);
+      setStyle(element, 'zIndex', 9);
+      setStyle(element, 'flexGrow', 2);
+      expect(element.style.width).toBe('20px');
+      expect(element.style.zIndex).toBe('9');
+      expect(element.style.flexGrow).toBe('2');
+    });
+
+    it('sets styles from an array form', () => {
+      const element = create('div');
+      setStyle(element, [
+        { prop: 'color', value: 'red' },
+        { prop: 'marginTop', value: '4px' },
+      ]);
+      expect(element.style.color).toBe('red');
+      expect(element.style.marginTop).toBe('4px');
+    });
+
+    it('sets camelCase and CSS variable properties from an object', () => {
+      const element = create('div');
+      setStyle(element, {
+        backgroundImage: 'linear-gradient(90deg, #fff, #000)',
+        '--picker-size': '12px',
+      });
+      expect(element.style.backgroundImage).toContain('linear-gradient');
+      expect(element.style.getPropertyValue('--picker-size')).toBe('12px');
+    });
+
+    it('removes style properties', () => {
+      const element = create('div');
+      setStyle(element, { color: 'red', marginTop: '4px' });
+      removeStyle(element, ['color', 'margin-top']);
+      expect(element.style.color).toBe('');
+      expect(element.style.marginTop).toBe('');
+    });
+
+    it('normalizes property names in baseSetStyle', () => {
+      // camelCase 转 kebab-case，自定义属性原样保留
+      // camelCase becomes kebab-case while custom properties stay untouched
+      const element = create('div');
+      baseSetStyle(element, 'borderTopColor', 'red');
+      baseSetStyle(element, '--picker-size', '8px');
+      expect(element.style.borderTopColor).toBe('red');
+      expect(element.style.getPropertyValue('--picker-size')).toBe('8px');
+    });
+
     it('should get computed style', () => {
       const element = create('div');
       element.style.color = 'red';
       const color = getStyle(element, 'color');
       expect(color).toBe('red');
+    });
+
+    it('reads custom properties through getStyle', () => {
+      // --* 走 getPropertyValue 分支，不能做 camelCase 转换
+      // --* goes through getPropertyValue and must not be camelCased
+      const element = create('div');
+      setStyle(element, '--picker-size', '12px');
+      expect(getStyle(element, '--picker-size')).toBe('12px');
+      expect(getStyle(element, '--picker-missing')).toBeNull();
+    });
+
+    it('accepts kebab-case standard property names', () => {
+      const element = create('div');
+      element.style.borderTopColor = 'blue';
+      expect(getStyle(element, 'border-top-color')).toBe('blue');
     });
   });
 
@@ -127,6 +260,45 @@ describe('DOM Utils', () => {
     });
   });
 
+  describe('applyExtraAttrs', () => {
+    it('writes attributes and returns the applied record', () => {
+      const el = create('div');
+      const applied = applyExtraAttrs(el, {
+        role: 'button',
+        'aria-checked': false,
+      });
+      expect(el.getAttribute('role')).toBe('button');
+      expect(el.getAttribute('aria-checked')).toBe('false');
+      expect(applied).toEqual({ role: 'button', 'aria-checked': false });
+    });
+
+    it('removes attributes whose value is empty', () => {
+      const el = create('div');
+      setAttr(el, { title: 'x', 'data-a': '1' });
+      applyExtraAttrs(el, { title: null, 'data-a': undefined, 'data-b': '' });
+      expect(el.hasAttribute('title')).toBe(false);
+      expect(el.hasAttribute('data-a')).toBe(false);
+      expect(el.hasAttribute('data-b')).toBe(false);
+    });
+
+    it('removes keys that disappeared since the previous call', () => {
+      const el = create('div');
+      const previous = applyExtraAttrs(el, { role: 'tab', tabindex: '0' });
+      const applied = applyExtraAttrs(el, { role: 'tab' }, previous);
+      expect(el.getAttribute('role')).toBe('tab');
+      expect(el.hasAttribute('tabindex')).toBe(false);
+      expect(applied).toEqual({ role: 'tab' });
+    });
+
+    it('returns only writable keys when the element is missing', () => {
+      // 未挂载时也不应把空值记进 previous
+      // Empty values must stay out of previous while the element is unmounted
+      expect(applyExtraAttrs(null, { role: 'tab', title: '' })).toEqual({
+        role: 'tab',
+      });
+    });
+  });
+
   describe('resolveElement', () => {
     it('should resolve a selector into an element', () => {
       expect(resolveElement('#test-container')).toBe(container);
@@ -144,6 +316,68 @@ describe('DOM Utils', () => {
 
     it('should return null when the selector matches nothing', () => {
       expect(resolveElement('.not-exist')).toBeNull();
+    });
+  });
+
+  describe('$', () => {
+    beforeEach(() => {
+      const child = create('span');
+      addClass(child, 'scope-child');
+      container.appendChild(child);
+    });
+
+    it('queries the document when the scope is omitted', () => {
+      expect($('.scope-child')).toBe(container.querySelector('.scope-child'));
+    });
+
+    it('queries inside the given scope', () => {
+      expect($('.scope-child', container)).toBe(
+        container.querySelector('.scope-child')
+      );
+    });
+
+    it('returns null for a null scope instead of searching the document', () => {
+      // 容器尚未挂载时传 null，应短路返回而不是回落到 document
+      // A null scope must short-circuit instead of falling back to the document
+      expect($('.scope-child', null)).toBeNull();
+    });
+  });
+
+  describe('$$', () => {
+    beforeEach(() => {
+      const child = create('span');
+      addClass(child, 'scope-child');
+      container.appendChild(child);
+    });
+
+    it('queries the document when the scope is omitted', () => {
+      expect($$('.scope-child')).toEqual([
+        container.querySelector('.scope-child'),
+      ]);
+    });
+
+    it('queries inside the given scope', () => {
+      expect($$('.scope-child', container)).toEqual([
+        container.querySelector('.scope-child'),
+      ]);
+    });
+
+    it('returns a real array instead of a NodeList', () => {
+      // $$ 的返回值由 NodeList 改为数组，调用方可直接使用数组方法
+      // $$ now returns an array rather than a NodeList so array helpers work directly
+      const results = $$('.scope-child', container);
+      expect(Array.isArray(results)).toBe(true);
+      expect(typeof results.map).toBe('function');
+    });
+
+    it('returns an empty array for a null scope instead of searching the document', () => {
+      // 与 $ 一致：显式 null 不应回落到 document
+      // Same rule as $: an explicit null must not fall back to the document
+      expect($$('.scope-child', null)).toEqual([]);
+    });
+
+    it('returns an empty array when nothing matches', () => {
+      expect($$('.scope-missing', container)).toEqual([]);
     });
   });
 

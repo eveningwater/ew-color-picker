@@ -649,6 +649,22 @@ describe("Tooltip 运行时配置", () => {
     expect(arrow.style.display).toBe("");
   });
 
+  it("applies raw CSS text as popperStyle", () => {
+    // 字符串形式的 popperStyle 与对象形式一样生效，且不覆盖已有定位样式
+    // A raw CSS text popperStyle works like the object form and keeps positioning intact
+    const anchor = createAnchor();
+    const tooltip = create({
+      content: "样式",
+      popperStyle: "border: 1px solid red;",
+    });
+    tooltip.show(undefined, anchor);
+
+    const node = getNode();
+    expect(node.style.borderTopWidth).toBe("1px");
+    expect(node.style.borderTopColor).toBe("red");
+    expect(node.style.position).not.toBe("");
+  });
+
   it("resolves a selector target", () => {
     const anchor = document.createElement("button");
     anchor.id = "tooltip-trigger";

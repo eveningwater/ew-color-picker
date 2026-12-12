@@ -7,8 +7,12 @@ import {
   setAttr,
   setContent,
   extend,
+  cancelFrame,
+  debounce,
+  nextFrame,
   removeElement,
   insertNode,
+  getAttr,
   isFunction,
   canUseDOM,
   isString,
@@ -21,6 +25,7 @@ import {
   resolveElement,
   applyExtraAttrs,
   normalizeClassName,
+  uniqueClasses,
   readClassName,
   escapeHTML,
   serializeAttrs,
@@ -328,7 +333,7 @@ const resolveInputNumberClasses = (options: InputNumberOptions): string[] => {
   );
   if (options.disabled) classes.push(`${p}input-number--disabled`);
   if (options.readOnly) classes.push(`${p}input-number--readonly`);
-  return Array.from(new Set(classes));
+  return uniqueClasses(classes);
 };
 
 // 步进按钮图标：横向布局用极简 − / ＋，右侧竖排用箭头
@@ -484,7 +489,18 @@ export default class InputNumber {
   private spinnerList: HTMLElement | null = null;
   private spinnerItems: number[] = [];
   private spinnerNodes: HTMLElement[] = [];
-  private spinnerTimer: ReturnType<typeof setTimeout> | null = null;
+  // 滚动停止后同步取值的防抖，destroy 时通过 cancel 清理
+  // Debounced sync once scrolling stops; cancel() clears it on destroy
+  private debouncedSpinnerSync = debounce(() => {
+    if (!this.spinnerList) return;
+    const index = Math.round(
+      this.spinnerList.scrollTop / InputNumber.SPINNER_ITEM_HEIGHT
+    );
+    const value = this.spinnerItems[index];
+    if (value !== undefined) {
+      this.syncValue(value, true, { type: "input" });
+    }
+  }, 80);
   private spinnerFrame: number | null = null;
   private spinnerSyncTries = 0;
   private static readonly SPINNER_ITEM_HEIGHT = 28;
@@ -646,7 +662,7 @@ export default class InputNumber {
           html: isString(clearConfig.clearIcon),
         });
       } else {
-        this.clearButton.innerHTML = defaultClearIcon();
+        setContent(this.clearButton, defaultClearIcon(), { html: true });
       }
       insertNode(this.container, this.clearButton);
     }
@@ -736,17 +752,7 @@ export default class InputNumber {
   }
 
   private handleSpinnerScroll = () => {
-    if (this.spinnerTimer) clearTimeout(this.spinnerTimer);
-    this.spinnerTimer = setTimeout(() => {
-      if (!this.spinnerList) return;
-      const index = Math.round(
-        this.spinnerList.scrollTop / InputNumber.SPINNER_ITEM_HEIGHT
-      );
-      const value = this.spinnerItems[index];
-      if (value !== undefined) {
-        this.syncValue(value, true, { type: "input" });
-      }
-    }, 80);
+    this.debouncedSpinnerSync();
   };
 
   private syncSpinnerScroll() {
@@ -760,7 +766,7 @@ export default class InputNumber {
         return;
       }
       this.spinnerSyncTries++;
-      this.spinnerFrame = requestAnimationFrame(() => {
+      this.spinnerFrame = nextFrame(() => {
         this.spinnerFrame = null;
         this.syncSpinnerScroll();
       });
@@ -846,11 +852,15 @@ export default class InputNumber {
     if (custom) {
       setContent(button, custom, { html: isString(custom) });
     } else {
-      button.innerHTML = controlIconHTML(
-        direction,
-        isHorizontalControls(this.options),
-        `${p}input-number__icon`,
-        p
+      setContent(
+        button,
+        controlIconHTML(
+          direction,
+          isHorizontalControls(this.options),
+          `${p}input-number__icon`,
+          p
+        ),
+        { html: true }
       );
     }
     return button;
@@ -905,7 +915,7 @@ export default class InputNumber {
           "[data-index]"
         ) as HTMLElement | null;
         if (!target) return;
-        const index = Number(target.getAttribute("data-index"));
+        const index = Number(getAttr(target, "data-index"));
         const value = this.spinnerItems[index];
         if (value !== undefined) {
           this.syncValue(value, true, { type: "input" });
@@ -1090,6 +1100,10 @@ export default class InputNumber {
     if (triggerChange && normalized !== this.lastEmitted) {
       this.lastEmitted = normalized;
       this.options.onChange?.(normalized, info);
+    } else if (!triggerChange) {
+      // 静默赋值也要同步去重状态，否则用户重新输入相同值会被当成重复而丢弃
+      // Silent writes still update the dedupe state, so retyping the same value is not dropped
+      this.lastEmitted = normalized;
     }
   }
 
@@ -1630,12 +1644,9 @@ export default class InputNumber {
         off(this.spinnerList, "click", this.boundHandlers.spinnerClick);
       }
     }
-    if (this.spinnerTimer) {
-      clearTimeout(this.spinnerTimer);
-      this.spinnerTimer = null;
-    }
+    this.debouncedSpinnerSync.cancel();
     if (this.spinnerFrame !== null) {
-      cancelAnimationFrame(this.spinnerFrame);
+      cancelFrame(this.spinnerFrame);
       this.spinnerFrame = null;
     }
     if (this.container) {

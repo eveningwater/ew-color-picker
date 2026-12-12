@@ -37,6 +37,39 @@ const press = (el: HTMLElement, key: string) => {
 };
 
 describe("createTabs", () => {
+  it("syncs the active tab silently without calling onChange", () => {
+    const { container, tabs, onChange } = setup();
+
+    tabs.setActive("b", { silent: true });
+
+    expect(onChange).not.toHaveBeenCalled();
+    const selected = tabEls(container).find(
+      (el) => el.getAttribute("aria-selected") === "true"
+    );
+    expect(selected?.textContent).toContain("B");
+    tabs.destroy();
+  });
+
+  it("merges custom className with built-in classes", () => {
+    // 根节点用 addClass 写入数组形式的类名，自定义类名也要保留
+    const { tabs } = setup({
+      className: "my-tabs",
+      variant: "segmented",
+      size: "small",
+    });
+    const root = tabs.el;
+
+    expect(root.classList.contains("my-tabs")).toBe(true);
+    expect(root.classList.contains("ew-tabs")).toBe(true);
+    expect(root.classList.contains("ew-tabs--segmented")).toBe(true);
+    expect(root.classList.contains("ew-tabs--small")).toBe(true);
+
+    const list = tabEls(root);
+    expect(list[0].classList.contains("ew-tabs__tab--active")).toBe(true);
+    expect(list[1].classList.contains("ew-tabs__tab--active")).toBe(false);
+    tabs.destroy();
+  });
+
   it("renders the nav and panels", () => {
     const { tabs } = setup();
     const root = tabs.el;

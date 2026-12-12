@@ -17,6 +17,7 @@ import {
   DEFAULT_PREFIX,
   applyExtraAttrs,
   normalizeClassName,
+  uniqueClasses,
   readClassName,
   escapeHTML,
   serializeAttrs,
@@ -58,7 +59,7 @@ const resolveSwitchClasses = (
   );
   if (checked) classes.push(`${p}switch--checked`);
   if (options.disabled) classes.push(`${p}switch--disabled`);
-  return Array.from(new Set(classes));
+  return uniqueClasses(classes);
 };
 
 export default class Switch {

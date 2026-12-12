@@ -33,13 +33,12 @@ import { ewColorPickerOptions } from "@ew-color-picker/core";
 /** 输入框插件选项 / Input plugin options */
 export interface InputOptions {
   disabled?: boolean;
-  changeColor?: Function;
 }
 
 export default class ewColorPickerInputPlugin {
   static pluginName = "ewColorPickerInput";
   static applyOrder = ApplyOrder.Post;
-  options: InputOptions & Omit<ewColorPickerOptions, "el"> = {};
+  options: InputOptions & ewColorPickerOptions = {};
   input: HTMLInputElement | null = null;
   
   // 内部状态控制
@@ -168,8 +167,8 @@ export default class ewColorPickerInputPlugin {
       addClass(inputContainer, `${this.prefix}color-picker-input-container-flex`);
       
       // 如果存在按钮组，插入到按钮组之前
-      if (btnGroup && btnGroup.parentNode) {
-        btnGroup.parentNode.insertBefore(inputContainer, btnGroup);
+      if (btnGroup?.parentElement) {
+        insertNode(btnGroup.parentElement, inputContainer, null, btnGroup);
       } else {
         // 如果没有按钮组，直接插入到 bottomRow
         insertNode(bottomRow, inputContainer);

@@ -8,6 +8,8 @@ import {
   create,
   extend,
   $,
+  $$,
+  getAttr,
   setStyle,
   setAttr,
   isString,
@@ -111,7 +113,6 @@ export interface PredefineOptions {
   predefineLocale?: "zh-CN" | "en-US";
   /** 文案覆盖，逐项优先于内置文案 / Copy overrides, each item wins over the built-in copy */
   predefineTexts?: Partial<PredefineTexts>;
-  changeColor?: Function;
 }
 
 // 内部归一化后的分组 / Normalized group used while rendering
@@ -157,7 +158,7 @@ const DEFAULT_STORAGE_KEY = "ew-color-picker-recent-colors";
 export default class ewColorPickerPredefinePlugin {
   static pluginName = "ewColorPickerPredefine";
   // 刻意不声明 applyOrder：缺省 0 让色板先于面板相关插件渲染到 panelContainer。
-  options: PredefineOptions & Omit<ewColorPickerOptions, "el"> = {};
+  options: PredefineOptions & ewColorPickerOptions = {};
   // predefineItems 只包含常驻单行里的色块，保持 setDisabled(index) 的既有语义
   predefineItems: HTMLElement[] = [];
   container: HTMLElement | null = null;
@@ -282,7 +283,11 @@ export default class ewColorPickerPredefinePlugin {
 
   // 归一化 predefineColor：兼容扁平数组与分组数组
   private normalizeGroups(): NormalizedGroup[] {
-    const raw = this.options.predefineColor;
+    // 与 core 的 predefineColor 交叉后是三层联合的交集，直接调用数组方法会报签名不兼容，
+    // 这里显式收敛回本包的三种写法（两者结构一致，无需断言）
+    // Intersecting with core's declaration leaves a union of intersections where array
+    // methods lose their signatures, so narrow back to the shapes this package accepts
+    const raw: PredefineColorValue | undefined = this.options.predefineColor;
     if (!isArray(raw) || raw.length === 0) return [];
 
     // 只要是把 { colors: [] } 当成一项的写法，就按分组处理
@@ -568,8 +573,9 @@ export default class ewColorPickerPredefinePlugin {
       this.trigger && this.trigger.parentNode === extraRow;
 
     if (!triggerInRow) {
-      const row = this.container.querySelector<HTMLElement>(
-        `.${p}color-picker-predefine-row`
+      const row = $<HTMLElement>(
+        `.${p}color-picker-predefine-row`,
+        this.container
       );
       if (row) {
         removeElement(row);
@@ -685,9 +691,72 @@ export default class ewColorPickerPredefinePlugin {
     insertNode(this.container, popover);
     this.popover = popover;
 
+    // 弹出层键盘操作：Esc 关闭、方向键移动、Enter/Space 选色
+    // Popover keyboard support: Esc closes, arrows move, Enter/Space picks
+    on(popover, "keydown", (event: Event) =>
+      this.handlePopoverKeydown(event as KeyboardEvent)
+    );
+
     if (this.popoverOpen) {
       this.renderContent();
     }
+  }
+
+  // 弹出层内可聚焦的色块与渐变预设
+  // Focusable swatches and gradient presets inside the popover
+  private getPopoverFocusables(): HTMLElement[] {
+    if (!this.popover) return [];
+    const p = this.prefix;
+    return $$<HTMLElement>(
+      `.${p}color-picker-predefine-color[tabindex]:not(.${p}color-picker-predefine-color-disabled), .${p}color-picker-predefine-gradient`,
+      this.popover
+    );
+  }
+
+  private handlePopoverKeydown(event: KeyboardEvent) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.setPopoverOpen(false);
+      // 关闭后把焦点还给入口按钮，避免焦点掉到 body
+      // Return focus to the trigger so it does not fall back to body
+      this.trigger?.focus?.();
+      return;
+    }
+
+    const items = this.getPopoverFocusables();
+    if (items.length === 0) return;
+    const current = items.indexOf(document.activeElement as HTMLElement);
+
+    // 搜索框内的方向键与 Home/End 属于文本编辑，交给输入框自己处理
+    // Arrow keys and Home/End inside the search box are text editing, not navigation
+    if (current < 0 && document.activeElement === this.searchInput) return;
+
+    if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+      if (current < 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      items[current].click?.();
+      return;
+    }
+
+    let next = -1;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      next = current < 0 ? 0 : (current + 1) % items.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      next =
+        current < 0
+          ? items.length - 1
+          : (current - 1 + items.length) % items.length;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = items.length - 1;
+    }
+
+    if (next < 0) return;
+    event.preventDefault();
+    items[next]?.focus?.();
   }
 
   // 开关弹出层：只是切换类名，不改变面板高度
@@ -845,16 +914,36 @@ export default class ewColorPickerPredefinePlugin {
     addClass(wrapper, `${p}color-picker-predefine-color`);
     setAttr(wrapper, { "data-color": item.color });
 
+    // 名称优先取 label，缺失时回退颜色值，避免读屏读到无名按钮
+    // Prefer the label; fall back to the color so screen readers never see an unnamed button
+    setAttr(wrapper, { "aria-label": item.label || item.color });
+
     if (item.label) {
-      // 悬停提示同时兼顾读屏可访问名称
-      setAttr(wrapper, {
-        "data-label": item.label,
-        title: item.label,
-        "aria-label": item.label,
-      });
+      // 悬停提示同时保留自定义 label
+      setAttr(wrapper, { "data-label": item.label, title: item.label });
     }
     if (item.disabled) {
       addClass(wrapper, `${p}color-picker-predefine-color-disabled`);
+      setAttr(wrapper, { "aria-disabled": "true" });
+    } else {
+      // 色块是 div，需要显式补 role 与 tabindex 才能进入 Tab 序列
+      // Swatches are divs, so expose them as focusable buttons explicitly
+      setAttr(wrapper, { role: "button", tabindex: "0" });
+      // 常驻行不在弹层内，键盘激活要绑在色块自身
+      // The row sits outside the popover, so bind activation on the swatch itself
+      on(wrapper, "keydown", (event: Event) => {
+        const keyboardEvent = event as KeyboardEvent;
+        if (
+          keyboardEvent.key !== "Enter" &&
+          keyboardEvent.key !== " " &&
+          keyboardEvent.key !== "Spacebar"
+        ) {
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        wrapper.click();
+      });
     }
 
     const colorItem = create("div");
@@ -998,6 +1087,18 @@ export default class ewColorPickerPredefinePlugin {
   private refreshRow() {
     if (!this.rowList) return;
     const p = this.prefix;
+
+    // 重建会删掉焦点节点，先记下焦点色块的颜色，重建后还原
+    // The rebuild removes the focused node, so remember its color and restore focus after
+    const active = document.activeElement as HTMLElement | null;
+    const focusedColor =
+      active && this.rowList.contains(active) ? getAttr(active, "data-color") : null;
+    // 最近使用会存归一化后的 rgba，比较前统一转换，避免 hex 与 rgba 匹配不上
+    // Recent colors are stored normalized as rgba, so compare through colorToRgba
+    const normalizeColor = (color: string | null) =>
+      color ? colorToRgba(color) || color : null;
+    const focusedKey = normalizeColor(focusedColor);
+
     this.rowList.textContent = "";
     const previous = this.predefineItems;
     this.predefineItems = [];
@@ -1008,6 +1109,15 @@ export default class ewColorPickerPredefinePlugin {
     previous.forEach((item) => this.boundItems.delete(item));
     this.bindSwatchEvents();
     this.updateActivePredefineColor(this.ewColorPicker.getColor?.() || "");
+
+    // 只在焦点原本就在常驻行内时还原，用户已移走焦点则不打扰
+    // Restore only when focus was inside the row; leave it alone once the user moved on
+    if (focusedKey) {
+      const target = this.predefineItems.find(
+        (item) => normalizeColor(getAttr(item, "data-color")) === focusedKey
+      );
+      target?.focus();
+    }
   }
 
   // 确保容器在正确位置
@@ -1018,21 +1128,21 @@ export default class ewColorPickerPredefinePlugin {
     // 优先级1: mode-container
     const modeContainer = $(`.${p}color-picker-mode-container`, panelContainer);
     if (modeContainer) {
-      panelContainer.insertBefore(this.container, modeContainer);
+      insertNode(panelContainer, this.container, null, modeContainer);
       return;
     }
 
     // 优先级2: bottom-row
     const bottomRow = $(`.${p}color-picker-bottom-row`, panelContainer);
     if (bottomRow) {
-      panelContainer.insertBefore(this.container, bottomRow);
+      insertNode(panelContainer, this.container, null, bottomRow);
       return;
     }
 
     // 优先级3: panel 之后
     const panel = $(`.${p}color-picker-panel`, panelContainer);
     if (panel && panel.nextSibling) {
-      panelContainer.insertBefore(this.container, panel.nextSibling);
+      insertNode(panelContainer, this.container, null, panel.nextSibling);
       return;
     }
     if (panel) {
@@ -1060,7 +1170,7 @@ export default class ewColorPickerPredefinePlugin {
       // 禁用项在创建时已带禁用类，不参与交互
       if (hasClass(item, `${p}color-picker-predefine-color-disabled`)) return;
 
-      const color = item.getAttribute("data-color") || "";
+      const color = getAttr(item, "data-color") || "";
 
       on(item, "click", (event: Event) => {
         this.debouncedOnPredefineColorClick(event, color);
@@ -1274,7 +1384,7 @@ export default class ewColorPickerPredefinePlugin {
     const currentRgba = color ? colorToRgba(color) : "";
 
     [...this.predefineItems, ...this.popoverItems].forEach((item) => {
-      const itemColor = item.getAttribute("data-color") || "";
+      const itemColor = getAttr(item, "data-color") || "";
       const itemRgba = colorToRgba(itemColor);
 
       if (currentRgba && itemRgba === currentRgba) {

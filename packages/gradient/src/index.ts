@@ -4,6 +4,7 @@ import {
   create,
   addClass,
   setAttr,
+  setStyle,
   insertNode,
   removeElement,
   isFunction,
@@ -97,7 +98,7 @@ export default class ewColorPickerGradientPlugin {
   static pluginName = "ewColorPickerGradient";
   static applyOrder = ApplyOrder.Post;
 
-  options: GradientPluginOptions & Omit<ewColorPickerOptions, "el"> = {};
+  options: GradientPluginOptions & ewColorPickerOptions = {};
   private ewColorPicker: ewColorPicker | null;
 
   private value: GradientValue = createGradientValue();
@@ -156,7 +157,7 @@ export default class ewColorPickerGradientPlugin {
       DEFAULT_OPTIONS,
       this.options,
       options || {}
-    ) as GradientPluginOptions & Omit<ewColorPickerOptions, "el">;
+    ) as GradientPluginOptions & ewColorPickerOptions;
   }
 
   updateOptions() {
@@ -441,14 +442,13 @@ export default class ewColorPickerGradientPlugin {
 
   private updatePreview() {
     if (!this.bar) return;
-    this.bar.style.background = this.buildPreviewCss();
+    setStyle(this.bar, { background: this.buildPreviewCss() });
     this.renderHandles();
   }
 
   private buildPreviewCss(): string {
-    const positions = this.getResolvedPositions();
-    const stops = this.value.stops
-      .map((stop, index) => `${stop.color} ${positions[index]}%`)
+    const stops = this.getSortedStops()
+      .map(({ stop, position }) => `${stop.color} ${position}%`)
       .join(", ");
     return `linear-gradient(90deg, ${stops})`;
   }
@@ -459,13 +459,28 @@ export default class ewColorPickerGradientPlugin {
     );
   }
 
+  /**
+   * 按解析后的位置排序 / Sort by resolved position
+   * 预览渲染与取色共用这一顺序，色标交叉后两处结果才一致
+   * Preview and sampling share this order so crossing stops stay consistent
+   */
+  private getSortedStops(): Array<{
+    stop: GradientStop;
+    index: number;
+    position: number;
+  }> {
+    const positions = this.getResolvedPositions();
+    return this.value.stops
+      .map((stop, index) => ({ stop, index, position: positions[index] }))
+      .sort((a, b) => a.position - b.position);
+  }
+
   private renderHandles() {
     if (!this.bar) return;
     const p = this.prefix;
     this.bar.textContent = "";
-    const positions = this.getResolvedPositions();
 
-    this.value.stops.forEach((stop, index) => {
+    this.getSortedStops().forEach(({ stop, index, position }) => {
       const handle = create<HTMLButtonElement>("button");
       addClass(handle, `${p}gradient-handle`);
       if (index === this.selectedIndex) {
@@ -474,13 +489,22 @@ export default class ewColorPickerGradientPlugin {
       setAttr(handle, {
         type: "button",
         "data-gradient-index": index,
-        "aria-label": `${stop.color} ${positions[index]}%`,
-        title: `${stop.color} ${positions[index]}%`,
+        "aria-label": `${stop.color} ${position}%`,
+        title: `${stop.color} ${position}%`,
       });
-      handle.style.left = `${positions[index]}%`;
-      handle.style.backgroundColor = stop.color;
+      // 统一走 utils 的差异写入，避免直接操作 style 属性
+      // Use the utils style writer instead of touching the style object directly
+      setStyle(handle, {
+        left: `${position}%`,
+        backgroundColor: stop.color,
+      });
       on(handle, "mousedown", (event) =>
         this.handleHandleMousedown(event as MouseEvent, index)
+      );
+      // 键盘移动：方向键微调位置，Shift 加速；Tab 在色标间切换
+      // Keyboard nudge: arrow keys move the stop, Shift accelerates; Tab walks the stops
+      on(handle, "keydown", (event) =>
+        this.handleHandleKeydown(event as KeyboardEvent, index)
       );
       insertNode(this.bar!, handle);
     });
@@ -510,7 +534,7 @@ export default class ewColorPickerGradientPlugin {
       this.pos2Input?.setValue(position, false);
     }
     this.renderHandles();
-    if (this.bar) this.bar.style.background = this.buildPreviewCss();
+    if (this.bar) setStyle(this.bar, { background: this.buildPreviewCss() });
     this.emitChange();
   };
 
@@ -518,6 +542,62 @@ export default class ewColorPickerGradientPlugin {
     this.draggingIndex = -1;
     this.dragUnbind = null;
   };
+
+  // 色标键盘操作：方向键 ±1%，Shift ±10%，Home/End 归位
+  // Stop keyboard support: arrows step 1% (10% with Shift), Home/End snap
+  private handleHandleKeydown(event: KeyboardEvent, index: number) {
+    const step = event.shiftKey ? 10 : 1;
+    let delta = 0;
+    if (event.key === "ArrowLeft" || event.key === "ArrowDown") delta = -step;
+    if (event.key === "ArrowRight" || event.key === "ArrowUp") delta = step;
+
+    // Enter / Space 只切换选中色标，不改变位置
+    // Enter / Space select the stop reached by Tab without moving it
+    if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.selectStop(index);
+      $<HTMLElement>(
+        `.${this.prefix}gradient-handle[data-gradient-index="${index}"]`,
+        this.bar
+      )?.focus();
+      return;
+    }
+
+    const stop = this.value.stops[index];
+    if (!stop) return;
+
+    let next: number;
+    if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = 100;
+    } else if (delta !== 0) {
+      next = clamp((this.getResolvedPositions()[index] ?? stop.position) + delta, 0, 100);
+    } else {
+      return;
+    }
+
+    // 阻止方向键把焦点或面板滚动带走 / Keep focus and scrolling where they belong
+    event.preventDefault();
+    event.stopPropagation();
+
+    this.selectStop(index);
+    stop.position = roundPercent(next);
+    // 双位置色标的第二个输入框要保留自己的 position2，不能跟着覆盖
+    // A two-position stop keeps its own position2 instead of being overwritten
+    this.syncStopInputs();
+    this.renderHandles();
+    if (this.bar) setStyle(this.bar, { background: this.buildPreviewCss() });
+    this.emitChange();
+
+    // renderHandles 会重建节点，焦点要还给同一个色标
+    // renderHandles rebuilds the nodes, so hand focus back to the same stop
+    $<HTMLElement>(
+      `.${this.prefix}gradient-handle[data-gradient-index="${index}"]`,
+      this.bar
+    )?.focus();
+  }
 
   private getPositionByClientX(clientX: number): number {
     const bar = this.bar;
@@ -922,7 +1002,10 @@ export default class ewColorPickerGradientPlugin {
   }
 
   public getGradient(): string {
-    return serializeGradient(this.value);
+    // 导出与预览使用同一顺序，避免色标交叉后用户看到的和拿到的不一致
+    // Export shares the preview order so crossing stops never diverge
+    const stops = this.getSortedStops().map(({ stop }) => stop);
+    return serializeGradient({ ...this.value, stops });
   }
 
   public getGradientValue(): GradientValue {
