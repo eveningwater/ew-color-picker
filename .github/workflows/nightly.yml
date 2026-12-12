@@ -67,41 +67,57 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
 
-      # 与上一次 nightly 的提交对比，源码没有变更就整轮跳过，
-      # 避免每天给所有包都发一个内容相同的快照版本
-      # Compare with the commit behind the previous nightly and skip the run when
-      # no source changed, so identical snapshots are not published every day
+      # 与上一次 nightly 的提交对比：源码没变更、且当天所有包都已发布时才整轮跳过。
+      # 上一轮中途失败（只有部分包发成功）时，这里会判定需要发布，重跑即补发缺失的包
+      # Compare with the commit behind the previous nightly: skip the run only when no
+      # source changed AND every package already has today's version, so a partially
+      # failed publish is backfilled on the next run
       - name: Check for source changes
         id: changes
         run: |
           set -euo pipefail
+          today="0.0.$(TZ=Asia/Shanghai date +%Y%m%d)"
+          echo "nightly version: $today"
+          # 版本号在同一步算出，供后续步骤复用
+          # Resolve the version here so later steps can reuse it
+          echo "NIGHTLY_VERSION=$today" >> "$GITHUB_ENV"
+
+          publish=true
           last_head="$(npm view @ew-color-picker/core@nightly gitHead 2>/dev/null || true)"
           echo "previous nightly gitHead: ${last_head:-<none>}"
-          # 首次发布、取不到 gitHead 或提交已不在历史里时，保守地继续发布
-          # Publish when there is no previous nightly, no gitHead, or the commit is gone
+          # 首次发布或提交已不在历史里（force push）时，保守地继续发布
+          # Publish when there is no previous nightly or the commit is gone
           if [ -z "$last_head" ] || ! git cat-file -e "${last_head}^{commit}" 2>/dev/null; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+
           changed="$(git diff --name-only "$last_head" HEAD -- \
             packages scripts package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json)"
-          if [ -z "$changed" ]; then
-            echo "no source changes since $last_head, skip publishing"
-            echo "publish=false" >> "$GITHUB_OUTPUT"
-          else
+          if [ -n "$changed" ]; then
             echo "changed since $last_head:"
             echo "$changed"
-            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "no source changes since $last_head, verifying published packages"
+            publish=false
+            for dir in packages/*/; do
+              [ -f "$dir/package.json" ] || continue
+              name="$(node -p "require('./$dir/package.json').name")"
+              if ! npm view "$name@$today" version >/dev/null 2>&1; then
+                echo "missing today's nightly: $name@$today"
+                publish=true
+              fi
+            done
+            if [ "$publish" = "false" ]; then
+              echo "all packages already published, skip"
+            fi
           fi
+
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
 
       - name: Install dependencies
         if: steps.changes.outputs.publish == 'true'
         run: pnpm install --frozen-lockfile
-
-      # nightly 版本按当天日期生成，例如 0.0.20261208
-      - name: Resolve nightly version
-        if: steps.changes.outputs.publish == 'true'
-        run: echo "NIGHTLY_VERSION=0.0.$(TZ=Asia/Shanghai date +%Y%m%d)" >> "$GITHUB_ENV"
 
       - name: Inject nightly version
         if: steps.changes.outputs.publish == 'true'
