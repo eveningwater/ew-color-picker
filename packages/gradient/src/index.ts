@@ -98,7 +98,7 @@ export default class ewColorPickerGradientPlugin {
   static pluginName = "ewColorPickerGradient";
   static applyOrder = ApplyOrder.Post;
 
-  options: GradientPluginOptions & Omit<ewColorPickerOptions, "el"> = {};
+  options: GradientPluginOptions & ewColorPickerOptions = {};
   private ewColorPicker: ewColorPicker | null;
 
   private value: GradientValue = createGradientValue();
@@ -157,7 +157,7 @@ export default class ewColorPickerGradientPlugin {
       DEFAULT_OPTIONS,
       this.options,
       options || {}
-    ) as GradientPluginOptions & Omit<ewColorPickerOptions, "el">;
+    ) as GradientPluginOptions & ewColorPickerOptions;
   }
 
   updateOptions() {

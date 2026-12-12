@@ -33,13 +33,12 @@ import { ewColorPickerOptions } from "@ew-color-picker/core";
 /** 输入框插件选项 / Input plugin options */
 export interface InputOptions {
   disabled?: boolean;
-  changeColor?: Function;
 }
 
 export default class ewColorPickerInputPlugin {
   static pluginName = "ewColorPickerInput";
   static applyOrder = ApplyOrder.Post;
-  options: InputOptions & Omit<ewColorPickerOptions, "el"> = {};
+  options: InputOptions & ewColorPickerOptions = {};
   input: HTMLInputElement | null = null;
   
   // 内部状态控制

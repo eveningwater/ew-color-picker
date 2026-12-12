@@ -30,7 +30,7 @@ export interface HueOptions {
 export default class ewColorPickerHuePlugin {
   static pluginName = "ewColorPickerHue";
   static applyOrder = ApplyOrder.Post;
-  options: HueOptions & Omit<ewColorPickerOptions, "el"> = {};
+  options: HueOptions & ewColorPickerOptions = {};
   hueBar: HTMLElement | null = null;
   hueThumb: HTMLElement | null = null;
   isHorizontal: boolean = false;

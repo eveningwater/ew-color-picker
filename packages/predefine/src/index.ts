@@ -113,7 +113,6 @@ export interface PredefineOptions {
   predefineLocale?: "zh-CN" | "en-US";
   /** 文案覆盖，逐项优先于内置文案 / Copy overrides, each item wins over the built-in copy */
   predefineTexts?: Partial<PredefineTexts>;
-  changeColor?: Function;
 }
 
 // 内部归一化后的分组 / Normalized group used while rendering
@@ -159,7 +158,7 @@ const DEFAULT_STORAGE_KEY = "ew-color-picker-recent-colors";
 export default class ewColorPickerPredefinePlugin {
   static pluginName = "ewColorPickerPredefine";
   // 刻意不声明 applyOrder：缺省 0 让色板先于面板相关插件渲染到 panelContainer。
-  options: PredefineOptions & Omit<ewColorPickerOptions, "el"> = {};
+  options: PredefineOptions & ewColorPickerOptions = {};
   // predefineItems 只包含常驻单行里的色块，保持 setDisabled(index) 的既有语义
   predefineItems: HTMLElement[] = [];
   container: HTMLElement | null = null;
@@ -284,7 +283,11 @@ export default class ewColorPickerPredefinePlugin {
 
   // 归一化 predefineColor：兼容扁平数组与分组数组
   private normalizeGroups(): NormalizedGroup[] {
-    const raw = this.options.predefineColor;
+    // 与 core 的 predefineColor 交叉后是三层联合的交集，直接调用数组方法会报签名不兼容，
+    // 这里显式收敛回本包的三种写法（两者结构一致，无需断言）
+    // Intersecting with core's declaration leaves a union of intersections where array
+    // methods lose their signatures, so narrow back to the shapes this package accepts
+    const raw: PredefineColorValue | undefined = this.options.predefineColor;
     if (!isArray(raw) || raw.length === 0) return [];
 
     // 只要是把 { colors: [] } 当成一项的写法，就按分组处理

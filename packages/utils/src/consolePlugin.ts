@@ -1,5 +1,5 @@
 import type ewColorPicker from "@ew-color-picker/core";
-import type { ewColorPickerMergeOptionsData } from "@ew-color-picker/core";
+import type { ewColorPickerOptions } from "@ew-color-picker/core";
 import { extend } from "./base";
 import { log } from "./assert";
 
@@ -18,8 +18,7 @@ let hasPrintedTips = false;
 
 export default class ewColorPickerConsolePlugin {
   static pluginName = "ewColorPickerConsole";
-  options: ewColorPickerConsolePluginOptions &
-    Omit<ewColorPickerMergeOptionsData, "el"> = {};
+  options: ewColorPickerConsolePluginOptions & ewColorPickerOptions = {};
   constructor(public ewColorPicker: ewColorPicker) {
     this.handleOptions();
     this.run();

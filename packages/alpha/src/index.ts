@@ -30,7 +30,7 @@ export interface AlphaOptions {
 export default class ewColorPickerAlphaPlugin {
   static pluginName = "ewColorPickerAlpha";
   static applyOrder = ApplyOrder.Post;
-  options: AlphaOptions & Omit<ewColorPickerOptions, "el"> = {};
+  options: AlphaOptions & ewColorPickerOptions = {};
   alphaBar: HTMLElement | null = null;
   alphaThumb: HTMLElement | null = null;
   alphaBg: HTMLElement | null = null;

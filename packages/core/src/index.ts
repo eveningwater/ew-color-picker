@@ -1100,17 +1100,23 @@ export default class ewColorPicker extends EventEmitter {
     switch (event) {
       case "clear":
         if (isFunction(clear)) {
-          clear();
+          // 与 Button 插件保持一致：clear 回调收到实例
+          // Same as the Button plugin: the clear callback receives the instance
+          clear(args[0] as ewColorPicker);
         }
         break;
       case "sure":
         if (isFunction(sure)) {
-          sure();
+          // 与 Button 插件保持一致：sure 回调收到颜色与实例
+          // Same as the Button plugin: the sure callback receives the color and instance
+          sure(args[0] as string, args[1] as ewColorPicker);
         }
         break;
       case "toggle":
         if (isFunction(togglePicker)) {
-          togglePicker(...args);
+          // emit 的参数是泛型数组，toggle 事件只会带一个 boolean
+          // emit carries a generic array; the toggle event only passes one boolean
+          togglePicker(args[0] as boolean);
         }
         break;
     }

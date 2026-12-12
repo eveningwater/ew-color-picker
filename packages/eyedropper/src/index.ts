@@ -33,7 +33,7 @@ export interface EyedropperOptions {
 export default class ewColorPickerEyedropperPlugin {
   static pluginName = "ewColorPickerEyedropper";
   static applyOrder = ApplyOrder.Post;
-  options: EyedropperOptions & Omit<ewColorPickerOptions, "el"> = {};
+  options: EyedropperOptions & ewColorPickerOptions = {};
   container: HTMLDivElement | null = null;
   button: HTMLButtonElement | null = null;
 

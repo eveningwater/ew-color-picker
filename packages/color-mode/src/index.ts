@@ -36,7 +36,7 @@ export type ColorMode = 'hex' | 'rgb' | 'hsl';
 /** 颜色模式插件选项 / Color mode plugin options */
 export interface ColorModeOptions {
   defaultMode?: ColorMode;
-  changeMode?: Function;
+  changeMode?: (mode: ColorMode, instance: ewColorPicker) => void;
   /** 是否显示颜色模式切换器 / Whether to render the color mode switcher */
   showColorMode?: boolean;
 }
@@ -44,7 +44,7 @@ export interface ColorModeOptions {
 export default class ewColorPickerColorModePlugin {
   static pluginName = "ewColorPickerColorMode";
   static applyOrder = ApplyOrder.Post;
-  options: ColorModeOptions & Omit<ewColorPickerOptions, "el"> = {} as ColorModeOptions & Omit<ewColorPickerOptions, "el">;
+  options: ColorModeOptions & ewColorPickerOptions = {};
   
   // 当前颜色模式
   currentMode: ColorMode = 'hex';

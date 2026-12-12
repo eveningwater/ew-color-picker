@@ -29,8 +29,6 @@ export interface ButtonOptions {
   /** 对应文案为字符串时是否按 HTML 解析（XSS 风险，仅限可信内容）/ Parse the matching text as HTML when it is a string (XSS risk, trusted content only) */
   clearTextHtml?: boolean;
   sureTextHtml?: boolean;
-  clear?: Function;
-  sure?: Function;
   showButton?: boolean;
   hasClear?: boolean;
   hasSure?: boolean;
@@ -39,7 +37,7 @@ export interface ButtonOptions {
 export default class ewColorPickerButtonPlugin {
   static pluginName = "ewColorPickerButton";
   static applyOrder = ApplyOrder.Post;
-  options: ButtonOptions & Omit<ewColorPickerOptions, "el"> = {};
+  options: ButtonOptions & ewColorPickerOptions = {};
   clearButton: HTMLButtonElement | null = null;
   sureButton: HTMLButtonElement | null = null;
   

@@ -8,6 +8,9 @@ import {
   type Locale,
   type MessageOverrides,
 } from "@ew-color-picker/utils";
+// 仅取实例类型用于回调签名，import type 会被擦除，不产生运行时循环依赖
+// Instance type used by callback signatures only; import type is erased, so no runtime cycle
+import type ewColorPicker from "./index";
 
 export interface WrapperElement extends HTMLElement {
   isEwColorPickerContainer?: boolean;
@@ -89,29 +92,31 @@ export interface ewColorPickerOptions {
    * @param color 当前颜色 / current color
    * @param instance 选择器实例 / picker instance
    */
-  sure?: Function;
+  sure?: (color: string, instance: ewColorPicker) => void;
   /** 点击清空时触发 / Fires when the clear button is pressed
    * @param instance 选择器实例 / picker instance
    */
-  clear?: Function;
+  clear?: (instance: ewColorPicker) => void;
   /** 面板开合时触发 / Fires when the panel opens or closes
    * @param open 是否打开 / whether the panel is open
    */
-  togglePicker?: Function;
+  togglePicker?: (isShow: boolean) => void;
   /** 颜色变化时触发 / Fires when the color changes
    * @param color 当前颜色 / current color
    */
-  changeColor?: Function;
+  changeColor?: (color: string) => void;
   /** 一次交互结束时触发（拖拽结束 / 输入提交 / 色板点击 / 确定按钮）
    * Fires once an interaction ends (drag end, input commit, swatch click, confirm button)
    * @param color 当前颜色 / current color
    */
-  changeCompleteColor?: Function;
+  changeCompleteColor?: (color: string) => void;
   /** 允许插件扩展自定义选项 / Extra options contributed by plugins */
   [key: string]: any;
 }
 
-export const defaultConfig: Omit<ewColorPickerOptions, "el"> = {
+// 同上，Omit 会因索引签名丢失具名字段的类型检查，这里直接用原接口（el 为可选）
+// Same reason as above: Omit would drop the named-field checking, so use the interface directly (el is optional)
+export const defaultConfig: ewColorPickerOptions = {
   disabled: false,
   predefineColor: [],
   size: "normal",
@@ -144,8 +149,13 @@ export interface ewColorPickerMountedElement extends HTMLElement {
   isEwColorPickerContainer?: boolean;
 }
 /** 合并后的最终选项 / Fully merged options */
+// 注意：不能写成 Omit<ewColorPickerOptions, "el">。接口带 [key: string]: any 索引签名时
+// keyof 会退化成 string | number，Omit 只剩索引签名，所有具名选项的类型都会被抹成 any。
+// Note: do not use Omit<ewColorPickerOptions, "el"> here. With the [key: string]: any
+// index signature, keyof degrades to string | number, so Omit keeps only the index
+// signature and every named option collapses to any.
 export interface ewColorPickerMergeOptionsData
-  extends Omit<ewColorPickerOptions, "el">,
+  extends ewColorPickerOptions,
     ewColorPickerCustomOptions {
   el: ewColorPickerMountedElement;
 }
