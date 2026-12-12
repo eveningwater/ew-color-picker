@@ -54,11 +54,13 @@ export const removeClass = (el: HTMLElement, className: string | string[]) => {
     return;
   }
 
-  const reg = new RegExp(
-    "(^|\\s)(" + classNames.map(escapeRegExp).join("|") + ")(\\s|$)",
-    "g"
-  );
-  el.className = el.className.replace(reg, " ").replace(/\s+/g, " ").trim();
+  // 逐个移除：合并成正则时两个相邻类名共享一个空格，后一个会匹配失败
+  // Remove one by one; a combined pattern consumes the shared space and misses neighbours
+  classNames.forEach((cls) => {
+    const reg = new RegExp("(^|\\s)" + escapeRegExp(cls) + "(\\s|$)", "g");
+    el.className = el.className.replace(reg, " ");
+  });
+  el.className = el.className.replace(/\s+/g, " ").trim();
 };
 
 export const isHTMLElement = (el: any): el is HTMLElement =>

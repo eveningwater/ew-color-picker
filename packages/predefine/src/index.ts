@@ -1084,6 +1084,13 @@ export default class ewColorPickerPredefinePlugin {
   private refreshRow() {
     if (!this.rowList) return;
     const p = this.prefix;
+
+    // 重建会删掉焦点节点，先记下焦点色块的颜色，重建后还原
+    // The rebuild removes the focused node, so remember its color and restore focus after
+    const active = document.activeElement as HTMLElement | null;
+    const focusedColor =
+      active && this.rowList.contains(active) ? getAttr(active, "data-color") : null;
+
     this.rowList.textContent = "";
     const previous = this.predefineItems;
     this.predefineItems = [];
@@ -1094,6 +1101,15 @@ export default class ewColorPickerPredefinePlugin {
     previous.forEach((item) => this.boundItems.delete(item));
     this.bindSwatchEvents();
     this.updateActivePredefineColor(this.ewColorPicker.getColor?.() || "");
+
+    // 只在焦点原本就在常驻行内时还原，用户已移走焦点则不打扰
+    // Restore only when focus was inside the row; leave it alone once the user moved on
+    if (focusedColor) {
+      const target = this.predefineItems.find(
+        (item) => getAttr(item, "data-color") === focusedColor
+      );
+      target?.focus();
+    }
   }
 
   // 确保容器在正确位置

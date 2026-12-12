@@ -165,6 +165,48 @@ describe("Gradient plugin", () => {
     expect(inputs[1].value).toBe("40");
   });
 
+  it("selects a stop with Enter without moving it", () => {
+    mockCore.options.gradientStops = [
+      { color: "#ff0000", position: 20 },
+      { color: "#00ff00", position: 60 },
+    ];
+    plugin = new GradientPlugin(mockCore);
+
+    const handles = getHandles(container);
+    expect(handles.length).toBeGreaterThan(1);
+    const before = plugin!.getStops().map((stop) => stop.position);
+
+    handles[1].dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })
+    );
+
+    // 只切换选中色标，位置保持不变
+    // Enter only selects the stop; positions stay untouched
+    expect(plugin!.getStops().map((stop) => stop.position)).toEqual(before);
+    expect(getHandles(container)[1].className).toContain("gradient-handle-active");
+  });
+
+  it("keeps the preview sorted after stops cross", () => {
+    mockCore.options.gradientStops = [
+      { color: "#ff0000", position: 20 },
+      { color: "#00ff00", position: 40 },
+      { color: "#0000ff", position: 80 },
+    ];
+    plugin = new GradientPlugin(mockCore);
+
+    getHandles(container)[1].dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Home", bubbles: true, cancelable: true })
+    );
+
+    const bar = container.querySelector(".ew-gradient-preview-bar") as HTMLElement;
+    const background = bar.style.background;
+    // 移到 0% 的绿色必须排在红色之前，预览与取色顺序一致
+    // Green moved to 0% must precede red so preview and sampling agree
+    expect(background.indexOf("#00ff00")).toBeLessThan(
+      background.indexOf("#ff0000")
+    );
+  });
+
   it("clamps stop positions to 0-100 when nudged past the edges", () => {
     mockCore.options.gradientStops = STOPS;
     plugin = new GradientPlugin(mockCore);

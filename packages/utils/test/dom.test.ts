@@ -68,6 +68,15 @@ describe('DOM Utils', () => {
       expect(hasClass(element, 'non-existent')).toBe(false);
     });
 
+    it('should remove adjacent class names in one call', () => {
+      // 合并成正则会吃掉两个类名之间的空格，导致后一个删不掉
+      // A combined pattern swallows the shared space and leaves the neighbour behind
+      const element = create('div');
+      element.className = 'bg-[red] text-[black] keep';
+      removeClass(element, ['bg-[red]', 'text-[black]']);
+      expect(element.className).toBe('keep');
+    });
+
     it('should treat regex metacharacters in class names as literals', () => {
       // Tailwind 类名含 `[`、`(`，直接拼进 RegExp 会抛 SyntaxError
       // Brackets and parens in Tailwind names must be matched literally

@@ -447,9 +447,8 @@ export default class ewColorPickerGradientPlugin {
   }
 
   private buildPreviewCss(): string {
-    const positions = this.getResolvedPositions();
-    const stops = this.value.stops
-      .map((stop, index) => `${stop.color} ${positions[index]}%`)
+    const stops = this.getSortedStops()
+      .map(({ stop, position }) => `${stop.color} ${position}%`)
       .join(", ");
     return `linear-gradient(90deg, ${stops})`;
   }
@@ -460,13 +459,28 @@ export default class ewColorPickerGradientPlugin {
     );
   }
 
+  /**
+   * 按解析后的位置排序 / Sort by resolved position
+   * 预览渲染与取色共用这一顺序，色标交叉后两处结果才一致
+   * Preview and sampling share this order so crossing stops stay consistent
+   */
+  private getSortedStops(): Array<{
+    stop: GradientStop;
+    index: number;
+    position: number;
+  }> {
+    const positions = this.getResolvedPositions();
+    return this.value.stops
+      .map((stop, index) => ({ stop, index, position: positions[index] }))
+      .sort((a, b) => a.position - b.position);
+  }
+
   private renderHandles() {
     if (!this.bar) return;
     const p = this.prefix;
     this.bar.textContent = "";
-    const positions = this.getResolvedPositions();
 
-    this.value.stops.forEach((stop, index) => {
+    this.getSortedStops().forEach(({ stop, index, position }) => {
       const handle = create<HTMLButtonElement>("button");
       addClass(handle, `${p}gradient-handle`);
       if (index === this.selectedIndex) {
@@ -475,13 +489,13 @@ export default class ewColorPickerGradientPlugin {
       setAttr(handle, {
         type: "button",
         "data-gradient-index": index,
-        "aria-label": `${stop.color} ${positions[index]}%`,
-        title: `${stop.color} ${positions[index]}%`,
+        "aria-label": `${stop.color} ${position}%`,
+        title: `${stop.color} ${position}%`,
       });
       // 统一走 utils 的差异写入，避免直接操作 style 属性
       // Use the utils style writer instead of touching the style object directly
       setStyle(handle, {
-        left: `${positions[index]}%`,
+        left: `${position}%`,
         backgroundColor: stop.color,
       });
       on(handle, "mousedown", (event) =>
@@ -536,6 +550,19 @@ export default class ewColorPickerGradientPlugin {
     let delta = 0;
     if (event.key === "ArrowLeft" || event.key === "ArrowDown") delta = -step;
     if (event.key === "ArrowRight" || event.key === "ArrowUp") delta = step;
+
+    // Enter / Space 只切换选中色标，不改变位置
+    // Enter / Space select the stop reached by Tab without moving it
+    if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.selectStop(index);
+      $<HTMLElement>(
+        `.${this.prefix}gradient-handle[data-gradient-index="${index}"]`,
+        this.bar
+      )?.focus();
+      return;
+    }
 
     const stop = this.value.stops[index];
     if (!stop) return;

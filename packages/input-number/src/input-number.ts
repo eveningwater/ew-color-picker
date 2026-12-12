@@ -1100,6 +1100,10 @@ export default class InputNumber {
     if (triggerChange && normalized !== this.lastEmitted) {
       this.lastEmitted = normalized;
       this.options.onChange?.(normalized, info);
+    } else if (!triggerChange) {
+      // 静默赋值也要同步去重状态，否则用户重新输入相同值会被当成重复而丢弃
+      // Silent writes still update the dedupe state, so retyping the same value is not dropped
+      this.lastEmitted = normalized;
     }
   }
 

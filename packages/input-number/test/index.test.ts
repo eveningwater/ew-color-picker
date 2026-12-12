@@ -63,6 +63,25 @@ describe('InputNumber Plugin', () => {
     });
   });
 
+  describe('setValue dedupe', () => {
+    it('emits onChange after a silent write moves the value away', () => {
+      const onChange = vi.fn();
+      const input = new InputNumber({ value: 20, onChange });
+
+      input.setValue(25, true);
+      input.setValue(20, true);
+      // 静默同步写成 21，去重状态也要跟着更新
+      // A silent write to 21 must update the dedupe state as well
+      input.setValue(21, false);
+      input.setValue(20, true);
+
+      // 25、20、20 各触发一次；修复前最后一次会被误判为重复
+      // 25, 20 and 20 each emit once; without the fix the last one was dropped
+      expect(onChange).toHaveBeenCalledTimes(3);
+      expect(onChange).toHaveBeenLastCalledWith(20, expect.anything());
+    });
+  });
+
   describe('input number functionality', () => {
     it('should handle input change events', async () => {
       const plugin = new InputNumberPlugin();

@@ -365,6 +365,26 @@ describe('Predefine Plugin', () => {
       expect(document.activeElement).toBe(searchInput);
     });
 
+    it('should keep focus on the swatch when the row is rebuilt', () => {
+      const plugin = new PredefinePlugin(mockCore);
+      plugin.install(mockCore);
+
+      const swatch = container.querySelector(
+        '.ew-color-picker-predefine-color'
+      ) as HTMLElement;
+      swatch.focus();
+
+      // 最近使用刷新会重建整行，焦点要回到同色色块
+      // A recent-colors refresh rebuilds the row, so focus must return to the same swatch
+      (plugin as any).refreshRow();
+
+      const next = container.querySelector(
+        '.ew-color-picker-predefine-color'
+      ) as HTMLElement;
+      expect(next).not.toBe(swatch);
+      expect(document.activeElement).toBe(next);
+    });
+
     it('should keep disabled swatches out of the tab order', () => {
       mockCore.options.ewColorPickerPredefine = {
         predefineColor: [
