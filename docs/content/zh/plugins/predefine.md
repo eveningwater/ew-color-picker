@@ -163,6 +163,21 @@ picker.plugins.ewColorPickerPredefine.updatePredefineColors([
 picker.plugins.ewColorPickerPredefine.setDisabled(0, true)
 ```
 
+## 键盘操作
+
+色块以 `role="button"` + `tabindex="0"` 渲染，禁用项带 `aria-disabled="true"` 且不进入 Tab 序列；「预设」入口通过 `aria-expanded` 暴露浮层状态。弹出层内支持：
+
+| 按键 | 行为 |
+| --- | --- |
+| `Tab` / `Shift + Tab` | 在「预设」入口与浮层内色块之间移动焦点 |
+| `←` / `↑` | 聚焦上一个色块 |
+| `→` / `↓` | 聚焦下一个色块 |
+| `Home` / `End` | 跳到当前分组的第一 / 最后一个色块 |
+| `Enter` / `Space` | 选中当前聚焦的色块 |
+| `Esc` | 关闭浮层，并把焦点还给「预设」入口 |
+
+焦点移动只遍历可用色块（跳过 `-disabled` 项），选中后与鼠标点击走同一条改色路径。
+
 ## 点击行为
 
 1. 命中色块并检查是否带 `-disabled` 类；

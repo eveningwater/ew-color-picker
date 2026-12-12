@@ -118,6 +118,21 @@ Presets are rendered by the predefine plugin and applied through the gradient pl
 | `predefineItems` | `HTMLElement[]` | Swatch DOM |
 | `container` | `HTMLElement \| null` | Container |
 
+## Keyboard support
+
+Swatches render as `role="button"` with `tabindex="0"`; disabled items carry `aria-disabled="true"` and stay out of the tab order, while the trigger exposes `aria-expanded`. Inside the popover:
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift + Tab` | Move between the trigger and the swatches |
+| `←` / `↑` | Focus the previous swatch |
+| `→` / `↓` | Focus the next swatch |
+| `Home` / `End` | Jump to the first / last swatch of the group |
+| `Enter` / `Space` | Pick the focused swatch |
+| `Esc` | Close the popover and return focus to the trigger |
+
+Focus skips `-disabled` swatches, and picking uses the same path as a mouse click.
+
 ## Click behaviour
 
 Checks the disabled class and global `disabled`, highlights the active swatch, validates and converts the color, syncs `core.hsvaColor`, calls `core.setColor(rgba)`, then `options.changeColor?.(rgba)`.

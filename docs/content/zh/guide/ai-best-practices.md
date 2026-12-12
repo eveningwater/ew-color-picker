@@ -208,6 +208,12 @@ const tabs = createTabs({
   items: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }],
 })
 
+tabs.setActive('b')
+
+// 只同步界面与订阅者、不触发 onChange，适合把外部状态回灌进来
+// 第二个参数省略时行为不变，仍会正常触发 onChange
+tabs.setActive('b', { silent: true })
+
 tabs.destroy()
 ```
 
@@ -221,6 +227,8 @@ tabs.destroy()
 - 存储配置直接透传 `ew-responsive-store` 的选项（`serializer` / `deserializer` / `version` + `migrate` / `memoryFallback` 等），只有 `storage` 收敛为 `'local' | 'session'`；组件内需要响应式存储时用框架子入口，如 `@ew-color-picker/utils/solid` 的 `useSolidStorage`。
 - HTML 片段走 `createElement` / `escapeAttribute` / `toCssUrl` / `handleTemplate`，不要手写 `document.createElement('template')` 或拼接字符串后直接写入 `innerHTML`。
 - DOM / 事件 / 类型判断优先用 utils 的 `$`、`on`、`addClass`、`isString` 等；SSR 下用 `canUseDOM()` 守卫。
+- `$` / `$$` 省略第二参数时查 `document`，显式传 `null`（如尚未挂载的容器）分别返回 `null` / `[]`；`$$` 返回的是数组，可直接 `map` / `forEach`。
+- `setStyle` 支持对象、`[{ prop, value }]` 数组与单属性三种写法：数字自动补 `px`，`zIndex`、`opacity`、`lineHeight` 等无单位属性不加；只传一整段 CSS 文本时按追加处理。
 
 ```ts
 import { createElement, createStorage, escapeAttribute } from '@ew-color-picker/utils'
