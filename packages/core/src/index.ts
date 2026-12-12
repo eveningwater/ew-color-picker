@@ -534,8 +534,8 @@ export default class ewColorPicker extends EventEmitter {
     // 也不会在还原「之前」时把用户渐变的首个色标改成红色
     // Fall back to the gradient's first stop before the red default: otherwise a pure
     // gradient would report red and be rewritten to red when restoring the snapshot
-    const { pickerAnimationTime, togglePicker, defaultColor } = this.options || {};
-    const prefix = this.options?.prefix || DEFAULT_PREFIX;
+    const { pickerAnimationTime, togglePicker, defaultColor } = this.options;
+    const prefix = this.options.prefix || DEFAULT_PREFIX;
     if (!this.currentColor) {
       const gradientPlugin = this.plugins.ewColorPickerGradient;
       const gradientCss = isFunction(gradientPlugin?.getGradient)
@@ -641,8 +641,8 @@ export default class ewColorPicker extends EventEmitter {
     const panelContainer = this.mountPoints.get("panelContainer");
     if (!panelContainer) return;
 
-    const { pickerAnimationTime, togglePicker, autoPanelPosition } = this.options || {};
-    const prefix = this.options?.prefix || DEFAULT_PREFIX;
+    const { pickerAnimationTime, togglePicker, autoPanelPosition } = this.options;
+    const prefix = this.options.prefix || DEFAULT_PREFIX;
     const hasBox = this.plugins.ewColorPickerBox || false;
     const type = animationType || getAnimationType(this);
     const time =
@@ -1026,7 +1026,7 @@ export default class ewColorPicker extends EventEmitter {
     // 触发颜色变化事件
     this.trigger("change", color);
 
-    if (isFunction(this.options?.changeColor)) {
+    if (isFunction(this.options.changeColor)) {
       this.options.changeColor(color);
     }
   }
@@ -1044,8 +1044,8 @@ export default class ewColorPicker extends EventEmitter {
   public t(key: string, params?: Record<string, string | number>): string {
     if (!this.translator) {
       this.translator = createTranslator(
-        this.options?.locale,
-        this.options?.messages
+        this.options.locale,
+        this.options.messages
       );
     }
     return this.translator(key, params);
@@ -1067,7 +1067,7 @@ export default class ewColorPicker extends EventEmitter {
 
     this.trigger("changeComplete", target);
 
-    if (isFunction(this.options?.changeCompleteColor)) {
+    if (isFunction(this.options.changeCompleteColor)) {
       this.options.changeCompleteColor(target);
     }
   }
@@ -1096,7 +1096,7 @@ export default class ewColorPicker extends EventEmitter {
   public emit<T>(event: string, ...args: T[]): void {
     this.trigger(event, ...args);
 
-    const { clear, sure, togglePicker } = this.options || {};
+    const { clear, sure, togglePicker } = this.options;
     switch (event) {
       case "clear":
         if (isFunction(clear)) {
