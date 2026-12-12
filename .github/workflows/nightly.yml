@@ -50,6 +50,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # 需要完整历史才能 diff 上一次 nightly 的提交
+          # Full history so the previous nightly commit can be diffed
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -63,26 +67,60 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
 
+      # 与上一次 nightly 的提交对比，源码没有变更就整轮跳过，
+      # 避免每天给所有包都发一个内容相同的快照版本
+      # Compare with the commit behind the previous nightly and skip the run when
+      # no source changed, so identical snapshots are not published every day
+      - name: Check for source changes
+        id: changes
+        run: |
+          set -euo pipefail
+          last_head="$(npm view @ew-color-picker/core@nightly gitHead 2>/dev/null || true)"
+          echo "previous nightly gitHead: ${last_head:-<none>}"
+          # 首次发布、取不到 gitHead 或提交已不在历史里时，保守地继续发布
+          # Publish when there is no previous nightly, no gitHead, or the commit is gone
+          if [ -z "$last_head" ] || ! git cat-file -e "${last_head}^{commit}" 2>/dev/null; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed="$(git diff --name-only "$last_head" HEAD -- \
+            packages scripts package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json)"
+          if [ -z "$changed" ]; then
+            echo "no source changes since $last_head, skip publishing"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed since $last_head:"
+            echo "$changed"
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install dependencies
+        if: steps.changes.outputs.publish == 'true'
         run: pnpm install --frozen-lockfile
 
       # nightly 版本按当天日期生成，例如 0.0.20261208
       - name: Resolve nightly version
+        if: steps.changes.outputs.publish == 'true'
         run: echo "NIGHTLY_VERSION=0.0.$(TZ=Asia/Shanghai date +%Y%m%d)" >> "$GITHUB_ENV"
 
       - name: Inject nightly version
+        if: steps.changes.outputs.publish == 'true'
         run: node scripts/bump-version.js "$NIGHTLY_VERSION" --no-readme --git-head "$GITHUB_SHA"
 
       - name: Build packages
+        if: steps.changes.outputs.publish == 'true'
         run: pnpm build
 
       - name: Install Playwright browser
+        if: steps.changes.outputs.publish == 'true'
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Run e2e and release smoke tests
+        if: steps.changes.outputs.publish == 'true'
         run: pnpm test:e2e
 
       - name: Publish packages to nightly tag
+        if: steps.changes.outputs.publish == 'true'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |

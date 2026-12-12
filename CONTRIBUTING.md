@@ -208,7 +208,7 @@ Please do not paste credentials, tokens or private data into issues.
 | Package Size Report | Pull request | Compares gzip sizes between base and head and comments on the pull request |
 | CI / E2E | Push, pull request | Required `Test & Build` and `Playwright` checks |
 | Publish | GitHub Release created | Publishes to npm with provenance, deploys docs and syncs Gitee |
-| Nightly | Daily at 00:00 (GMT+8) | Publishes `0.0.YYYYMMDD` to the `nightly` dist-tag |
+| Nightly | Daily at 00:00 (GMT+8) | Publishes `0.0.YYYYMMDD` to the `nightly` dist-tag only when sources such as `packages` changed since the previous snapshot |
 
 The repository needs the `NPM_TOKEN` secret (required) and the `GITEE_TOKEN` secret (Gitee sync; the step is skipped automatically when it is missing).
 
@@ -269,7 +269,7 @@ Before creating the Release, write that version's changelog to `/tmp/release-not
 
 Prerelease bumps do not touch `README.md` / `README.zh-CN.md`; those always advertise the latest stable version.
 
-To try the newest code without cutting a release, use the daily snapshot published at 00:00 to the `nightly` dist-tag: `pnpm add @ew-color-picker/theme@nightly`.
+To try the newest code without cutting a release, use the daily snapshot published at 00:00 to the `nightly` dist-tag: `pnpm add @ew-color-picker/theme@nightly`. Days without source changes do not produce a new version.
 
 ## License
 
