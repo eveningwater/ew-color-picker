@@ -83,6 +83,8 @@
       <div id="compare-scope"><div id="compare-themed"></div></div>
       <!-- 预定义色：键盘操作（Esc / 方向键） -->
       <div id="predefine-host"></div>
+      <!-- 开合动画：验证打开动画期间再次点击色块可以取消打开 -->
+      <div id="animation-host"></div>
     </div>
 
     <div id="tooltip-buttons">
@@ -161,6 +163,16 @@
             { label: '品牌色', colors: ['#ff0000', '#00ff00', '#0000ff'] },
           ],
         },
+      })
+
+      // 开合动画：用较长的打开动画验证第二次点击可以取消打开
+      window.__animationPicker = createEwColorPicker({
+        el: '#animation-host',
+        togglePickerAnimation: 'height',
+        pickerAnimationTime: 600,
+        showGradient: false,
+        showSure: false,
+        hasClear: false,
       })
 
       // Switch 组件：基础、禁用、尺寸矩阵
