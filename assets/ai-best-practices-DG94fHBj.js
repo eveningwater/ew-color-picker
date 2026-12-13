@@ -12,17 +12,12 @@ const s=[{id:"1-choose-the-right-entry-point",level:2,text:"1. Choose the right 
 </thead>
 <tbody>
 <tr>
-<td>Standard picker with all UI</td>
+<td>Standard picker with all UI (quick start)</td>
 <td><code>@ew-color-picker/ew-color-picker</code> + <code>@ew-color-picker/style</code></td>
 <td><code>import ewColorPicker from '@ew-color-picker/ew-color-picker'</code></td>
 </tr>
 <tr>
-<td>Keep the v1 package name</td>
-<td><code>ew-color-picker</code></td>
-<td><code>import ewColorPicker from 'ew-color-picker'</code></td>
-</tr>
-<tr>
-<td>Only specific UI parts</td>
+<td>Only specific UI parts (recommended for production)</td>
 <td><code>@ew-color-picker/core</code> + plugin packages</td>
 <td><code>ewColorPicker.use(Box).use(Panel)</code></td>
 </tr>
@@ -46,13 +41,15 @@ const s=[{id:"1-choose-the-right-entry-point",level:2,text:"1. Choose the right 
 `},{type:"html",html:`<p>Rules:</p>
 `},{type:"html",html:`<ul>
 <li>Do <strong>not</strong> mix v1 and v2 APIs. v2 is a plugin architecture; v1 options such as the old <code>hasAlpha</code> are gone.</li>
-<li>The unscoped <code>ew-color-picker</code> package contains no implementation. It only re-exports <code>@ew-color-picker/ew-color-picker</code> and the styles.</li>
+<li>The unscoped <code>ew-color-picker</code> package is <strong>deprecating soon</strong>: it contains no implementation, only re-exports <code>@ew-color-picker/ew-color-picker</code> and the styles, and will be removed in a future major release. Do not use it in new projects.</li>
 </ul>
 `},{type:"html",html:`<h2 id="2-always-import-both-stylesheets">2. Always import both stylesheets</h2>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/style/dist/index.css'</span></span>
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/style/dist/input-number.css'</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<p><code>input-number.css</code> is <strong>not</strong> optional: RGB and HSL channel inputs render broken without it. Add <code>select.css</code> and <code>tooltip.css</code> only if you render the Select or Gradient components.</p>
-`},{type:"html",html:`<p>For the theme switcher, prefer <code>all.css</code>. With <code>theme.css</code> alone you must also load <code>select.css</code> (select variant) and <code>checkbox.css</code> (gradient switch), otherwise those controls lose their styles.</p>
+<span class="line"></span></code></pre>`},{type:"html",html:`<p><code>input-number.css</code> is <strong>not</strong> optional: RGB and HSL channel inputs render broken without it. Add <code>select.css</code>, <code>checkbox.css</code> and <code>tooltip.css</code> only if you render the Select, Gradient or Tooltip components.</p>
+`},{type:"html",html:`<p>If you would rather not track each file, import the aggregate <code>all.css</code> (~13 KB gzipped):</p>
+`},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/style/dist/all.css'</span></span>
+<span class="line"></span></code></pre>`},{type:"html",html:`<p>For the theme switcher, prefer <code>all.css</code>. With <code>theme.css</code> alone you must also load <code>select.css</code> (select variant) and <code>checkbox.css</code> (gradient switch), otherwise those controls lose their styles.</p>
 `},{type:"html",html:`<p>For CDN usage, include both <code>&lt;link&gt;</code> tags. Users who load only the static CSS must not rely on styles injected at runtime by the core entry.</p>
 `},{type:"html",html:`<h2 id="3-mount-one-instance-per-element">3. Mount: one instance per element</h2>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> picker</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
@@ -214,6 +211,13 @@ const s=[{id:"1-choose-the-right-entry-point",level:2,text:"1. Choose the right 
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  items: [{ key: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'a'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, label: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'A'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }, { key: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'b'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, label: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'B'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }],</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
 <span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">tabs.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setActive</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'b'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// normal switch, fires onChange</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">tabs.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setActive</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'a'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// switch back so the silent call below really changes the target</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// Sync the UI and subscribers without firing onChange (handy when mirroring external state).</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// Omitting the second argument keeps the old behaviour and still fires onChange.</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">tabs.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setActive</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'b'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, { silent: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> })</span></span>
+<span class="line"></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">tabs.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">destroy</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
 <span class="line"></span></code></pre>`},{type:"html",html:`<ul>
 <li>The main entry implements the WAI-ARIA Tabs pattern (arrow keys, Home / End, roving tabindex). Do not add another keyboard layer.</li>
@@ -226,6 +230,8 @@ const s=[{id:"1-choose-the-right-entry-point",level:2,text:"1. Choose the right 
 <li>Storage options are forwarded to <code>ew-responsive-store</code> as-is (<code>serializer</code> / <code>deserializer</code> / <code>version</code> + <code>migrate</code> / <code>memoryFallback</code>, …); only <code>storage</code> is narrowed to <code>'local' | 'session'</code>. For reactive storage inside components use the framework sub paths, e.g. <code>useSolidStorage</code> from <code>@ew-color-picker/utils/solid</code>.</li>
 <li>HTML: use <code>createElement</code> / <code>escapeAttribute</code> / <code>toCssUrl</code> / <code>handleTemplate</code> instead of <code>document.createElement('template')</code> or string-concatenated <code>innerHTML</code>.</li>
 <li>Prefer the utils DOM/event/type helpers (<code>$</code>, <code>on</code>, <code>addClass</code>, <code>isString</code>) and guard SSR work with <code>canUseDOM()</code>.</li>
+<li><code>$</code> / <code>$$</code> query <code>document</code> when the second argument is omitted; an explicit <code>null</code> (e.g. an unmounted container) yields <code>null</code> / <code>[]</code>. <code>$$</code> returns a real array, so <code>map</code> / <code>forEach</code> work directly.</li>
+<li><code>setStyle</code> accepts an object, an <code>[{ prop, value }]</code> array or a single property: numbers get <code>px</code> appended except for unitless properties such as <code>zIndex</code>, <code>opacity</code> and <code>lineHeight</code>; a lone CSS text string is appended as-is.</li>
 </ul>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { createElement, createStorage, escapeAttribute } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/utils'</span></span>
 <span class="line"></span>

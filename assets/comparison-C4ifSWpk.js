@@ -20,7 +20,7 @@ Poor fit: a one-off color input where customization is unnecessary — the nativ
 <tbody>
 <tr>
 <td><strong>ew-color-picker</strong></td>
-<td>Aggregate package + 14 plugin packages (plus the <code>ew-color-picker</code> compat entry)</td>
+<td>Aggregate package + 14 plugin packages (the <code>ew-color-picker</code> compat entry is deprecating soon)</td>
 <td>None (plain DOM)</td>
 <td>Plugin registration / custom plugins</td>
 <td>Aggregate 315.8 KB; CSS 45.6 KB (gzip 7.4 KB); <code>core.min</code> 15.2 KB (gzip 4.9 KB) + <code>utils.min</code> 52.2 KB (gzip 17.8 KB)</td>
@@ -114,7 +114,7 @@ Poor fit: a one-off color input where customization is unnecessary — the nativ
 `},{type:"html",html:`<h3 id="3-single-source-of-truth-with-per-instance-events">3. Single source of truth with per-instance events</h3>
 `},{type:"html",html:`<p>Every plugin changes color through <code>core.setColor()</code>, and the <code>change</code> event keeps the rest in sync, so there is never a second copy of the color state. Each instance owns its event bus, DOM and plugin instances, so multi-instance pages do not leak into each other.</p>
 `},{type:"html",html:`<h3 id="4-complete-out-of-the-box">4. Complete out of the box</h3>
-`},{type:"html",html:`<p>The aggregate package (or the <code>ew-color-picker</code> compat entry) ships Hex / RGB / HSL mode switching, alpha adjustment, predefined swatches, clear/confirm buttons and input validation — things you would otherwise assemble by hand on top of react-colorful.</p>
+`},{type:"html",html:`<p>The aggregate package (the <code>ew-color-picker</code> compat entry is deprecating soon) ships Hex / RGB / HSL mode switching, alpha adjustment, predefined swatches, clear/confirm buttons and input validation — things you would otherwise assemble by hand on top of react-colorful.</p>
 `},{type:"html",html:`<h3 id="5-typescript-types-everywhere">5. TypeScript types everywhere</h3>
 `},{type:"html",html:`<p>Every package emits <code>.d.ts</code>; plugins extend the core options via <code>declare module</code>, so custom plugins keep type inference too.</p>
 `},{type:"html",html:`<h3 id="6-documentation-as-part-of-the-product">6. Documentation as part of the product</h3>

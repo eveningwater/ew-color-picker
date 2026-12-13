@@ -55,7 +55,7 @@ const t=[{id:"why-a-plugin-architecture",level:2,text:"Why a plugin architecture
 </tr>
 <tr>
 <td><code>@ew-color-picker/style</code></td>
-<td>CSS (<code>index.css</code> + <code>input-number.css</code>)</td>
+<td>CSS (<code>all.css</code> aggregate, or <code>index.css</code> + <code>input-number.css</code>)</td>
 </tr>
 <tr>
 <td><code>@ew-color-picker/ew-color-picker</code></td>
@@ -63,7 +63,7 @@ const t=[{id:"why-a-plugin-architecture",level:2,text:"Why a plugin architecture
 </tr>
 <tr>
 <td><code>ew-color-picker</code></td>
-<td>Unscoped compat entry for v1 users; forwards the aggregate package and styles</td>
+<td>Unscoped compat entry for v1 users (deprecating soon, not recommended); forwards the aggregate package and styles</td>
 </tr>
 <tr>
 <td><code>@ew-color-picker/box</code></td>

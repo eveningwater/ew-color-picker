@@ -232,8 +232,11 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a150" class="ew-doc-block ew-doc-block--html"><h2 id="mount-points">Mount points</h2>
-</div><div data-hk="0000003030301a160" class="ew-doc-block ew-doc-block--html"><table>
+</div><div data-hk="0000003030301a150" class="ew-doc-block ew-doc-block--html"><div class="custom-block tip"><p class="custom-block-title">Tooltip is not listed above</p>
+<p><code>@ew-color-picker/tooltip</code> is a standalone DOM utility reused by Select and Gradient, <strong>not a core plugin</strong>. There is no <code>use()</code> call — instantiate it with <code>new Tooltip(options)</code>. See <a href="/ew-color-picker/plugins/tooltip">Tooltip</a>.</p>
+</div>
+</div><div data-hk="0000003030301a160" class="ew-doc-block ew-doc-block--html"><h2 id="mount-points">Mount points</h2>
+</div><div data-hk="0000003030301a170" class="ew-doc-block ew-doc-block--html"><table>
 <thead>
 <tr>
 <th>Mount point</th>
@@ -254,9 +257,9 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a170" class="ew-doc-block ew-doc-block--html"><p>The panel container carries <code>ew-color-picker-panel-container-hidden</code> while closed.</p>
-</div><div data-hk="0000003030301a180" class="ew-doc-block ew-doc-block--html"><h2 id="collaboration">Collaboration</h2>
-</div><div data-hk="0000003030301a190" class="ew-doc-block ew-doc-code"><div><pre class="shiki"><code>User action (Box / Panel / Hue / Alpha / Input / Predefine / Button)
+</div><div data-hk="0000003030301a180" class="ew-doc-block ew-doc-block--html"><p>The panel container carries <code>ew-color-picker-panel-container-hidden</code> while closed.</p>
+</div><div data-hk="0000003030301a190" class="ew-doc-block ew-doc-block--html"><h2 id="collaboration">Collaboration</h2>
+</div><div data-hk="0000003030301a200" class="ew-doc-block ew-doc-code"><div><pre class="shiki"><code>User action (Box / Panel / Hue / Alpha / Input / Predefine / Button)
         │
         ▼
    core.setColor(color)   ← the only color entry
@@ -265,16 +268,54 @@
         │     ├─ Panel / Hue / Alpha / Input / ColorMode / Box sync
         │
         └─► options.changeColor(color)
-</code></pre></div><!--$--><button data-hk="0000003030301a191000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a200" class="ew-doc-block ew-doc-block--html"><p>Rules:</p>
-</div><div data-hk="0000003030301a210" class="ew-doc-block ew-doc-block--html"><ul>
+</code></pre></div><!--$--><button data-hk="0000003030301a201000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a210" class="ew-doc-block ew-doc-block--html"><p>Rules:</p>
+</div><div data-hk="0000003030301a220" class="ew-doc-block ew-doc-block--html"><ul>
 <li>Only <code>core.setColor()</code> changes color.</li>
 <li>Subscribe to <code>change</code>; don't poll <code>currentColor</code>.</li>
 <li>Read other plugin state via <code>core.plugins.xxx</code>.</li>
 <li>Use <code>core.updateOptions()</code> to refresh configuration.</li>
 </ul>
-</div><div data-hk="0000003030301a220" class="ew-doc-block ew-doc-block--html"><h2 id="trimming-the-ui">Trimming the UI</h2>
-</div><div data-hk="0000003030301a230" class="ew-doc-block ew-doc-block--html"><p>All plugins are registered by the bundle; disable via options instead of unregistering:</p>
-</div><div data-hk="0000003030301a240" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+</div><div data-hk="0000003030301a230" class="ew-doc-block ew-doc-block--html"><h2 id="plugin-lifecycle">Plugin lifecycle</h2>
+</div><div data-hk="0000003030301a240" class="ew-doc-block ew-doc-block--html"><ol>
+<li><code>ewColorPicker.use(Plugin)</code> — registers by <code>pluginName</code>; registering the same name twice is a no-op.</li>
+<li><code>new ewColorPicker(options)</code> — the core creates <code>root</code> and <code>panelContainer</code>, then constructs plugins by <code>applyOrder</code> → built-in structural priority (Box and Panel skeletons first) → registration order. Registration order only matters when structural priority ties.</li>
+<li><code>picker.updateOptions(partial)</code> — merges options and broadcasts <code>options-update</code> once; each plugin decides inside its own <code>updateOptions(changedKeys)</code> whether to re-render. The core only calls it for plugins listed in <code>OPTION_PLUGIN_MAP</code>; custom plugins must subscribe to <code>options-update</code> themselves.</li>
+<li><code>picker.destroy()</code> — calls every plugin's <code>destroy()</code> in actual construction order, then removes mount points. The core does not clear the event table, so callers must <code>off</code> their own listeners.</li>
+</ol>
+</div><div data-hk="0000003030301a250" class="ew-doc-block ew-doc-block--html"><p>Plugins own their resources. <code>@ew-color-picker/utils</code> ships the matching cleanup helpers:</p>
+</div><div data-hk="0000003030301a260" class="ew-doc-block ew-doc-block--html"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Cleanup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DOM events</td>
+<td>pair <code>on</code> / <code>off</code>, unbind in <code>destroy()</code></td>
+</tr>
+<tr>
+<td>Frame callbacks</td>
+<td><code>nextFrame</code> / <code>cancelFrame</code></td>
+</tr>
+<tr>
+<td>Debounce timers</td>
+<td><code>cancel()</code> on the function returned by <code>debounce()</code></td>
+</tr>
+<tr>
+<td>Overlays and tips</td>
+<td><code>Tooltip#destroy()</code>, the unbind function from <code>onClickOutside</code></td>
+</tr>
+<tr>
+<td>DOM nodes</td>
+<td><code>removeElement</code></td>
+</tr>
+</tbody>
+</table>
+</div><div data-hk="0000003030301a270" class="ew-doc-block ew-doc-block--html"><h2 id="trimming-the-ui">Trimming the UI</h2>
+</div><div data-hk="0000003030301a280" class="ew-doc-block ew-doc-block--html"><p>All plugins are registered by the bundle; disable via options instead of unregistering:</p>
+</div><div data-hk="0000003030301a290" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  el: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#app'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  hasPanel: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">false</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  hue: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">false</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
@@ -285,18 +326,21 @@
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  showColorMode: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">false</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  size: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'large'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
-<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a241000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a250" class="ew-doc-block ew-doc-block--html"><div class="custom-block tip"><p class="custom-block-title">Smaller bundle</p>
-<p>Register plugins manually — see <a href="/ew-color-picker/guide/installation#per-package-imports">Installation</a>.</p>
+<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a291000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a300" class="ew-doc-block ew-doc-block--html"><div class="custom-block tip"><p class="custom-block-title">Select / Checkbox / Gradient have their own switches</p>
+<p><code>showSelect</code>, <code>showCheckbox</code> and <code>showGradient</code> are explicit visibility switches that coexist with data conditions: for example <code>showGradient: true</code> shows the editor even without gradient data, while <code>showGradient: false</code> hides it even when data exists. Predefine is driven only by whether <code>predefineColor</code> has values. See <a href="/ew-color-picker/api/options">Options</a> for the full list.</p>
 </div>
-</div><div data-hk="0000003030301a260" class="ew-doc-block ew-doc-block--html"><h2 id="next-steps">Next steps</h2>
-</div><div data-hk="0000003030301a270" class="ew-doc-block ew-doc-block--html"><ul>
+</div><div data-hk="0000003030301a310" class="ew-doc-block ew-doc-block--html"><div class="custom-block tip"><p class="custom-block-title">Smaller bundle</p>
+<p>Register plugins manually — see <a href="/ew-color-picker/guide/installation#per-package-imports-recommended">Installation</a>.</p>
+</div>
+</div><div data-hk="0000003030301a320" class="ew-doc-block ew-doc-block--html"><h2 id="next-steps">Next steps</h2>
+</div><div data-hk="0000003030301a330" class="ew-doc-block ew-doc-block--html"><ul>
 <li><a href="/ew-color-picker/plugins/box">Box</a> · <a href="/ew-color-picker/plugins/panel">Panel</a> · <a href="/ew-color-picker/plugins/hue">Hue</a> · <a href="/ew-color-picker/plugins/alpha">Alpha</a></li>
 <li><a href="/ew-color-picker/plugins/input">Input</a> · <a href="/ew-color-picker/plugins/input-number">InputNumber</a> · <a href="/ew-color-picker/plugins/select">Select</a> · <a href="/ew-color-picker/plugins/checkbox">Checkbox</a> · <a href="/ew-color-picker/plugins/button">Button</a></li>
 <li><a href="/ew-color-picker/plugins/predefine">Predefine</a> · <a href="/ew-color-picker/plugins/color-mode">ColorMode</a> · <a href="/ew-color-picker/plugins/eyedropper">Eyedropper</a></li>
 <li><a href="/ew-color-picker/plugins/copy-color">CopyColor</a> · <a href="/ew-color-picker/plugins/gradient">Gradient</a> · <a href="/ew-color-picker/plugins/tooltip">Tooltip</a></li>
 <li><a href="/ew-color-picker/plugins/console">Console</a> · <a href="/ew-color-picker/guide/plugin-dev">Writing a plugin</a></li>
 </ul>
-</div></div><!--/--><!--$--><!--/--><nav class="ew-doc-prevnext"><!--$--><!--/--><!--$--><a data-hk="000000303060" class="ew-doc-prevnext__link ew-doc-prevnext__link--next" href="/ew-color-picker/plugins/box"><span class="ew-doc-prevnext__label">Next</span><span class="ew-doc-prevnext__title">Box Plugin</span></a><!--/--></nav></article></main><!--$--><aside data-hk="000000400" class="ew-doc-aside"><!--$--><p data-hk="0000004010" class="ew-doc-aside__title">On this page</p><!--/--><ul class="ew-doc-toc"><li data-hk="0000004020" class=""><a href="#how-a-plugin-works">How a plugin works</a></li><li data-hk="0000004021" class=""><a href="#execution-order-applyorder">Execution order (applyOrder)</a></li><li data-hk="0000004022" class=""><a href="#built-in-plugins">Built-in plugins</a></li><li data-hk="0000004023" class=""><a href="#mount-points">Mount points</a></li><li data-hk="0000004024" class=""><a href="#collaboration">Collaboration</a></li><li data-hk="0000004025" class=""><a href="#trimming-the-ui">Trimming the UI</a></li><li data-hk="0000004026" class=""><a href="#next-steps">Next steps</a></li></ul></aside><!--/--></div><!--$--><footer data-hk="00000050" class="ew-doc-footer"><div class="ew-doc-footer__inner"><p>Released under the MIT License · <a href="/ew-color-picker/llms.txt">llms.txt</a> · <a href="https://ew-color-picker.eveningwater.com/" target="_blank" rel="noopener">China site</a></p><!--$--><p data-hk="000000510" class="ew-doc-footer__copy">Copyright © 2024-present eveningwater</p><!--/--><!--$--><div data-hk="000000520" class="ew-doc-footer__links"><span class="ew-doc-footer__links-label">Links</span><!--$--><a data-hk="0000005210" href="https://www.eveningwater.com/canxiaoman/website/#/" target="_blank" rel="noreferrer">Canxiaoman (ordering system for small restaurants)</a><a data-hk="0000005211" href="https://aspoem.eveningwater.com" target="_blank" rel="noreferrer">Xishui Literature (clean classical poetry site)</a><a data-hk="0000005212" href="https://article.eveningwater.com/public" target="_blank" rel="noreferrer">Original poems by Xishui</a><a data-hk="0000005213" href="https://www.eveningwater.com/snack-convenient/website/#/" target="_blank" rel="noreferrer">Wholesale snack ordering, one app is enough</a><a data-hk="0000005214" href="https://eveningwater.github.io/ew-solid-ui/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press (static docs framework for Solid)</a><a data-hk="0000005215" href="https://ew-solid-ui.eveningwater.com/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press (China site)</a><a data-hk="0000005216" href="https://www.eveningwater.com" target="_blank" rel="noreferrer">Eveningwater's personal site</a><!--/--></div><!--/--></div></footer><!--/--><!--$--><!--/--><!--$--><!--/--><!--$--><!--/--></div></div>
-    <script type="module" src="/ew-color-picker/assets/app-LycHYk0Z.js"></script>
+</div></div><!--/--><!--$--><!--/--><nav class="ew-doc-prevnext"><!--$--><!--/--><!--$--><a data-hk="000000303060" class="ew-doc-prevnext__link ew-doc-prevnext__link--next" href="/ew-color-picker/plugins/box"><span class="ew-doc-prevnext__label">Next</span><span class="ew-doc-prevnext__title">Box Plugin</span></a><!--/--></nav></article></main><!--$--><aside data-hk="000000400" class="ew-doc-aside"><!--$--><p data-hk="0000004010" class="ew-doc-aside__title">On this page</p><!--/--><ul class="ew-doc-toc"><li data-hk="0000004020" class=""><a href="#how-a-plugin-works">How a plugin works</a></li><li data-hk="0000004021" class=""><a href="#execution-order-applyorder">Execution order (applyOrder)</a></li><li data-hk="0000004022" class=""><a href="#built-in-plugins">Built-in plugins</a></li><li data-hk="0000004023" class=""><a href="#mount-points">Mount points</a></li><li data-hk="0000004024" class=""><a href="#collaboration">Collaboration</a></li><li data-hk="0000004025" class=""><a href="#plugin-lifecycle">Plugin lifecycle</a></li><li data-hk="0000004026" class=""><a href="#trimming-the-ui">Trimming the UI</a></li><li data-hk="0000004027" class=""><a href="#next-steps">Next steps</a></li></ul></aside><!--/--></div><!--$--><footer data-hk="00000050" class="ew-doc-footer"><div class="ew-doc-footer__inner"><p>Released under the MIT License · <a href="/ew-color-picker/llms.txt">llms.txt</a> · <a href="https://ew-color-picker.eveningwater.com/" target="_blank" rel="noopener">China site</a></p><!--$--><p data-hk="000000510" class="ew-doc-footer__copy">Copyright © 2024-present eveningwater</p><!--/--><!--$--><div data-hk="000000520" class="ew-doc-footer__links"><span class="ew-doc-footer__links-label">Links</span><!--$--><a data-hk="0000005210" href="https://www.eveningwater.com/canxiaoman/website/#/" target="_blank" rel="noreferrer">Canxiaoman (ordering system for small restaurants)</a><a data-hk="0000005211" href="https://aspoem.eveningwater.com" target="_blank" rel="noreferrer">Xishui Literature (clean classical poetry site)</a><a data-hk="0000005212" href="https://article.eveningwater.com/public" target="_blank" rel="noreferrer">Original poems by Xishui</a><a data-hk="0000005213" href="https://www.eveningwater.com/snack-convenient/website/#/" target="_blank" rel="noreferrer">Wholesale snack ordering, one app is enough</a><a data-hk="0000005214" href="https://eveningwater.github.io/ew-solid-ui/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press (static docs framework for Solid)</a><a data-hk="0000005215" href="https://ew-solid-ui.eveningwater.com/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press (China site)</a><a data-hk="0000005216" href="https://www.eveningwater.com" target="_blank" rel="noreferrer">Eveningwater's personal site</a><!--/--></div><!--/--></div></footer><!--/--><!--$--><!--/--><!--$--><!--/--><!--$--><!--/--></div></div>
+    <script type="module" src="/ew-color-picker/assets/app-M-wo6jI5.js"></script>
   </body>
 </html>

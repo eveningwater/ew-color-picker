@@ -1,5 +1,5 @@
 const e=[{id:"covered-examples",level:2,text:"Covered examples"},{id:"powered-by-ew-iframe-editor",level:2,text:"Powered by ew-iframe-editor"},{id:"related",level:2,text:"Related"}],i=[{type:"html",html:`<h1 id="online-playground">Online Playground</h1>
-`},{type:"html",html:`<p>34 presets cover the basics, layout and orientation, events, panel placement, plugins, the standalone Input / Button / Select / InputNumber / Checkbox / Tooltip components, the standalone Eyedropper / copyText / checkContainer tools, the enhanced predefine panel, localization, and the standalone theme switcher / Tabs / Switch packages. The playground runs in its own window: pick a preset, edit the HTML / CSS / JS, and check the preview on the right.</p>
+`},{type:"html",html:`<p>35 presets cover the 3-line quick start, the basics, layout and orientation, events, panel placement, plugins, the standalone Input / Button / Select / InputNumber / Checkbox / Tooltip components, the standalone Eyedropper / copyText / checkContainer tools, the enhanced predefine panel, localization, and the standalone theme switcher / Tabs / Switch packages. The playground runs in its own window: pick a preset, edit the HTML / CSS / JS, and check the preview on the right.</p>
 `},{type:"html",html:'<a class="playground-entry" href="/ew-color-picker/playground.html" target="_blank" rel="noopener">Open the Playground</a>'},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">Notes</p>
 <ul>
 <li>The playground is a standalone page that opens in a new window; this site only links to it.</li>
@@ -17,6 +17,10 @@ const e=[{id:"covered-examples",level:2,text:"Covered examples"},{id:"powered-by
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>00</td>
+<td>3-line quick start (all.css, full bundle)</td>
+</tr>
 <tr>
 <td>01 - 05</td>
 <td>Basics, size and orientation, predefined colors, buttons, events and callbacks</td>

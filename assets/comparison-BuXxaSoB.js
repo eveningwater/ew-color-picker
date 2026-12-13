@@ -20,7 +20,7 @@ const t=[{id:"一句话定位",level:2,text:"一句话定位"},{id:"横向对比
 <tbody>
 <tr>
 <td><strong>ew-color-picker</strong></td>
-<td>聚合包 + 14 个插件包（含兼容入口 <code>ew-color-picker</code>）</td>
+<td>聚合包 + 14 个插件包（兼容入口 <code>ew-color-picker</code> 即将废弃）</td>
 <td>无（原生 DOM）</td>
 <td>插件注册 / 自写插件</td>
 <td>聚合包 315.8 KB；CSS 45.6 KB（gzip 7.4 KB）；<code>core.min</code> 15.2 KB（gzip 4.9 KB）+ <code>utils.min</code> 52.2 KB（gzip 17.8 KB）</td>
@@ -114,7 +114,7 @@ const t=[{id:"一句话定位",level:2,text:"一句话定位"},{id:"横向对比
 `},{type:"html",html:`<h3 id="3-单一数据源-实例级事件总线">3. 单一数据源 + 实例级事件总线</h3>
 `},{type:"html",html:`<p>任何插件改色都只走 <code>core.setColor()</code>，再由 <code>change</code> 事件驱动其他插件同步，不存在多份颜色状态；每个实例有独立事件总线、DOM 与插件实例，多实例场景不会互相污染。</p>
 `},{type:"html",html:`<h3 id="4-开箱即用的完整能力">4. 开箱即用的完整能力</h3>
-`},{type:"html",html:`<p>聚合包（或兼容入口 <code>ew-color-picker</code>）默认就带 Hex / RGB / HSL 模式切换、透明度调节、预定义色板、清空/确定按钮与输入校验，不需要像 <code>react-colorful</code> 那样自己拼输入框和按钮。</p>
+`},{type:"html",html:`<p>聚合包（兼容入口 <code>ew-color-picker</code> 已不推荐）默认就带 Hex / RGB / HSL 模式切换、透明度调节、预定义色板、清空/确定按钮与输入校验，不需要像 <code>react-colorful</code> 那样自己拼输入框和按钮。</p>
 `},{type:"html",html:`<h3 id="5-全量-typescript-类型">5. 全量 TypeScript 类型</h3>
 `},{type:"html",html:`<p>每个包都输出 <code>.d.ts</code>，插件通过 <code>declare module</code> 扩展核心配置类型，使用自定义插件时配置项也能获得类型提示。</p>
 `},{type:"html",html:`<h3 id="6-文档即产品的一部分">6. 文档即产品的一部分</h3>

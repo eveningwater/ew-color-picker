@@ -1,4 +1,4 @@
-const s=[{id:"options",level:2,text:"Options"},{id:"copy-and-i18n",level:3,text:"Copy and i18n"},{id:"layout-one-fixed-row-popover",level:3,text:"Layout: one fixed row + popover"},{id:"search",level:3,text:"Search"},{id:"recent-colors",level:3,text:"Recent colors"},{id:"gradient-presets",level:3,text:"Gradient presets"},{id:"methods",level:2,text:"Methods"},{id:"click-behaviour",level:2,text:"Click behaviour"},{id:"events",level:2,text:"Events"},{id:"dom",level:2,text:"DOM"},{id:"example",level:2,text:"Example"},{id:"related",level:2,text:"Related"}],i=[{type:"html",html:`<h1 id="predefine">Predefine</h1>
+const s=[{id:"options",level:2,text:"Options"},{id:"copy-and-i18n",level:3,text:"Copy and i18n"},{id:"layout-one-fixed-row-popover",level:3,text:"Layout: one fixed row + popover"},{id:"search",level:3,text:"Search"},{id:"recent-colors",level:3,text:"Recent colors"},{id:"gradient-presets",level:3,text:"Gradient presets"},{id:"methods",level:2,text:"Methods"},{id:"keyboard-support",level:2,text:"Keyboard support"},{id:"click-behaviour",level:2,text:"Click behaviour"},{id:"events",level:2,text:"Events"},{id:"dom",level:2,text:"DOM"},{id:"example",level:2,text:"Example"},{id:"related",level:2,text:"Related"}],i=[{type:"html",html:`<h1 id="predefine">Predefine</h1>
 `},{type:"html",html:`<p><code>ewColorPickerPredefine</code> renders a row of quick color swatches inside the panel.</p>
 `},{type:"html",html:`<table>
 <thead>
@@ -189,6 +189,43 @@ const s=[{id:"options",level:2,text:"Options"},{id:"copy-and-i18n",level:3,text:
 </tr>
 </tbody>
 </table>
+`},{type:"html",html:`<h2 id="keyboard-support">Keyboard support</h2>
+`},{type:"html",html:`<p>Swatches render as <code>role=&quot;button&quot;</code> with <code>tabindex=&quot;0&quot;</code>; disabled items carry <code>aria-disabled=&quot;true&quot;</code> and stay out of the tab order, while the trigger exposes <code>aria-expanded</code>. Inside the popover:</p>
+`},{type:"html",html:`<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Tab</code> / <code>Shift + Tab</code></td>
+<td>Move between the trigger and the swatches</td>
+</tr>
+<tr>
+<td><code>←</code> / <code>↑</code></td>
+<td>Focus the previous swatch</td>
+</tr>
+<tr>
+<td><code>→</code> / <code>↓</code></td>
+<td>Focus the next swatch</td>
+</tr>
+<tr>
+<td><code>Home</code> / <code>End</code></td>
+<td>Jump to the first / last swatch of the group</td>
+</tr>
+<tr>
+<td><code>Enter</code> / <code>Space</code></td>
+<td>Pick the focused swatch</td>
+</tr>
+<tr>
+<td><code>Esc</code></td>
+<td>Close the popover and return focus to the trigger</td>
+</tr>
+</tbody>
+</table>
+`},{type:"html",html:`<p>Focus skips <code>-disabled</code> swatches, and picking uses the same path as a mouse click. Keyboard support requires 2.0.31+ (install <code>@next</code> for the pre-release).</p>
 `},{type:"html",html:`<h2 id="click-behaviour">Click behaviour</h2>
 `},{type:"html",html:`<p>Checks the disabled class and global <code>disabled</code>, highlights the active swatch, validates and converts the color, syncs <code>core.hsvaColor</code>, calls <code>core.setColor(rgba)</code>, then <code>options.changeColor?.(rgba)</code>.</p>
 `},{type:"html",html:`<h2 id="events">Events</h2>

@@ -1,5 +1,5 @@
 const i=[{id:"示例覆盖范围",level:2,text:"示例覆盖范围"},{id:"由-ew-iframe-editor-提供编辑能力",level:2,text:"由 ew-iframe-editor 提供编辑能力"},{id:"相关",level:2,text:"相关"}],s=[{type:"html",html:`<h1 id="在线-playground">在线 Playground</h1>
-`},{type:"html",html:`<p>内置 34 个示例，覆盖基础用法、布局与朝向、事件、面板定位、插件、Input / Button / Select / InputNumber / Checkbox / Tooltip 等独立组件、独立 Eyedropper / copyText / checkContainer 工具、预设增强、多语言，以及独立的主题切换 / Tabs / Switch 包。Playground 在独立窗口中运行，选择示例后可直接修改 HTML / CSS / JS，并在右侧查看预览。</p>
+`},{type:"html",html:`<p>内置 35 个示例，覆盖三行快速上手、基础用法、布局与朝向、事件、面板定位、插件、Input / Button / Select / InputNumber / Checkbox / Tooltip 等独立组件、独立 Eyedropper / copyText / checkContainer 工具、预设增强、多语言，以及独立的主题切换 / Tabs / Switch 包。Playground 在独立窗口中运行，选择示例后可直接修改 HTML / CSS / JS，并在右侧查看预览。</p>
 `},{type:"html",html:'<a class="playground-entry" href="/ew-color-picker/playground.html" target="_blank" rel="noopener">打开在线 Playground</a>'},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">说明</p>
 <ul>
 <li>Playground 是独立页面，会在新窗口打开，文档站只提供入口。</li>
@@ -17,6 +17,10 @@ const i=[{id:"示例覆盖范围",level:2,text:"示例覆盖范围"},{id:"由-ew
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>00</td>
+<td>三行快速上手（all.css 全量引入）</td>
+</tr>
 <tr>
 <td>01 - 05</td>
 <td>基础用法、尺寸与朝向、预定义颜色、按钮、事件与回调</td>

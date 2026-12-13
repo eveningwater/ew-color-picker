@@ -12,17 +12,12 @@ const s=[{id:"1-选择正确的入口",level:2,text:"1. 选择正确的入口"},
 </thead>
 <tbody>
 <tr>
-<td>完整 UI 的标准选择器</td>
+<td>完整 UI 的标准选择器（开箱即用）</td>
 <td><code>@ew-color-picker/ew-color-picker</code> + <code>@ew-color-picker/style</code></td>
 <td><code>import ewColorPicker from '@ew-color-picker/ew-color-picker'</code></td>
 </tr>
 <tr>
-<td>沿用 v1 包名</td>
-<td><code>ew-color-picker</code></td>
-<td><code>import ewColorPicker from 'ew-color-picker'</code></td>
-</tr>
-<tr>
-<td>只用部分 UI</td>
+<td>只用部分 UI（生产环境推荐）</td>
 <td><code>@ew-color-picker/core</code> + 各插件包</td>
 <td><code>ewColorPicker.use(Box).use(Panel)</code></td>
 </tr>
@@ -46,13 +41,15 @@ const s=[{id:"1-选择正确的入口",level:2,text:"1. 选择正确的入口"},
 `},{type:"html",html:`<p>规则：</p>
 `},{type:"html",html:`<ul>
 <li><strong>不要</strong>混用 v1 与 v2 API。v2 是插件化架构，v1 的旧配置（如 <code>hasAlpha</code>）已不存在。</li>
-<li>非作用域的 <code>ew-color-picker</code> 包不含实现代码，只是转出 <code>@ew-color-picker/ew-color-picker</code> 与样式。</li>
+<li>非作用域的 <code>ew-color-picker</code> 包<strong>即将废弃</strong>：它不含实现代码，只是转出 <code>@ew-color-picker/ew-color-picker</code> 与样式，计划在未来大版本移除，新项目不要使用。</li>
 </ul>
 `},{type:"html",html:`<h2 id="2-两个样式表都必须引入">2. 两个样式表都必须引入</h2>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/style/dist/index.css'</span></span>
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/style/dist/input-number.css'</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<p><code>input-number.css</code> <strong>不是可选项</strong>：缺少它时 RGB / HSL 分通道数字输入框会错乱。只有渲染 Select 或 Gradient 组件时才需要额外的 <code>select.css</code> 与 <code>tooltip.css</code>。</p>
-`},{type:"html",html:`<p>用主题切换组件时推荐直接引 <code>all.css</code>；只引 <code>theme.css</code> 时必须再补 <code>select.css</code>（select 形态）与 <code>checkbox.css</code>（渐变开关），否则控件会掉样式。</p>
+<span class="line"></span></code></pre>`},{type:"html",html:`<p><code>input-number.css</code> <strong>不是可选项</strong>：缺少它时 RGB / HSL 分通道数字输入框会错乱。只有渲染 Select、Gradient 或 Tooltip 时才需要额外的 <code>select.css</code>、<code>checkbox.css</code>、<code>tooltip.css</code>。</p>
+`},{type:"html",html:`<p>不想逐项确认时，直接引入聚合样式 <code>all.css</code>（gzip 后约 13KB）：</p>
+`},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/style/dist/all.css'</span></span>
+<span class="line"></span></code></pre>`},{type:"html",html:`<p>用主题切换组件时推荐直接引 <code>all.css</code>；只引 <code>theme.css</code> 时必须再补 <code>select.css</code>（select 形态）与 <code>checkbox.css</code>（渐变开关），否则控件会掉样式。</p>
 `},{type:"html",html:`<p>CDN 场景需要同时引入两个 <code>&lt;link&gt;</code>。只用静态 CSS 的用户不能依赖 core 入口运行时注入的样式。</p>
 `},{type:"html",html:`<h2 id="3-挂载一个元素只对应一个实例">3. 挂载：一个元素只对应一个实例</h2>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> picker</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
@@ -214,6 +211,13 @@ const s=[{id:"1-选择正确的入口",level:2,text:"1. 选择正确的入口"},
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  items: [{ key: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'a'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, label: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'A'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }, { key: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'b'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, label: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'B'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }],</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
 <span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">tabs.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setActive</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'b'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 正常切换，触发 onChange</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">tabs.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setActive</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'a'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 再切回 a，确保下一次 silent 切换会真正改变目标项</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 只同步界面与订阅者、不触发 onChange，适合把外部状态回灌进来</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 第二个参数省略时行为不变，仍会正常触发 onChange</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">tabs.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setActive</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'b'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, { silent: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> })</span></span>
+<span class="line"></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">tabs.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">destroy</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
 <span class="line"></span></code></pre>`},{type:"html",html:`<ul>
 <li>主入口已实现 WAI-ARIA Tabs 行为（方向键、Home / End、roving tabindex），不要另写键盘逻辑。</li>
@@ -226,6 +230,8 @@ const s=[{id:"1-选择正确的入口",level:2,text:"1. 选择正确的入口"},
 <li>存储配置直接透传 <code>ew-responsive-store</code> 的选项（<code>serializer</code> / <code>deserializer</code> / <code>version</code> + <code>migrate</code> / <code>memoryFallback</code> 等），只有 <code>storage</code> 收敛为 <code>'local' | 'session'</code>；组件内需要响应式存储时用框架子入口，如 <code>@ew-color-picker/utils/solid</code> 的 <code>useSolidStorage</code>。</li>
 <li>HTML 片段走 <code>createElement</code> / <code>escapeAttribute</code> / <code>toCssUrl</code> / <code>handleTemplate</code>，不要手写 <code>document.createElement('template')</code> 或拼接字符串后直接写入 <code>innerHTML</code>。</li>
 <li>DOM / 事件 / 类型判断优先用 utils 的 <code>$</code>、<code>on</code>、<code>addClass</code>、<code>isString</code> 等；SSR 下用 <code>canUseDOM()</code> 守卫。</li>
+<li><code>$</code> / <code>$$</code> 省略第二参数时查 <code>document</code>，显式传 <code>null</code>（如尚未挂载的容器）分别返回 <code>null</code> / <code>[]</code>；<code>$$</code> 返回的是数组，可直接 <code>map</code> / <code>forEach</code>。</li>
+<li><code>setStyle</code> 支持对象、<code>[{ prop, value }]</code> 数组与单属性三种写法：数字自动补 <code>px</code>，<code>zIndex</code>、<code>opacity</code>、<code>lineHeight</code> 等无单位属性不加；只传一整段 CSS 文本时按追加处理。</li>
 </ul>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { createElement, createStorage, escapeAttribute } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/utils'</span></span>
 <span class="line"></span>

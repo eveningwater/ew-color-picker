@@ -1,4 +1,4 @@
-const s=[{id:"配置项",level:2,text:"配置项"},{id:"文案与国际化",level:3,text:"文案与国际化"},{id:"布局常驻单行-弹出层",level:3,text:"布局：常驻单行 + 弹出层"},{id:"三种数组写法",level:3,text:"三种数组写法"},{id:"搜索",level:3,text:"搜索"},{id:"最近使用",level:3,text:"最近使用"},{id:"渐变预设",level:3,text:"渐变预设"},{id:"校验规则",level:3,text:"校验规则"},{id:"实例方法",level:2,text:"实例方法"},{id:"运行时更新",level:3,text:"运行时更新"},{id:"点击行为",level:2,text:"点击行为"},{id:"事件",level:2,text:"事件"},{id:"dom-结构",level:2,text:"DOM 结构"},{id:"完整示例",level:2,text:"完整示例"},{id:"相关",level:2,text:"相关"}],i=[{type:"html",html:`<h1 id="predefine-预定义颜色">Predefine 预定义颜色</h1>
+const s=[{id:"配置项",level:2,text:"配置项"},{id:"文案与国际化",level:3,text:"文案与国际化"},{id:"布局常驻单行-弹出层",level:3,text:"布局：常驻单行 + 弹出层"},{id:"三种数组写法",level:3,text:"三种数组写法"},{id:"搜索",level:3,text:"搜索"},{id:"最近使用",level:3,text:"最近使用"},{id:"渐变预设",level:3,text:"渐变预设"},{id:"校验规则",level:3,text:"校验规则"},{id:"实例方法",level:2,text:"实例方法"},{id:"运行时更新",level:3,text:"运行时更新"},{id:"键盘操作",level:2,text:"键盘操作"},{id:"点击行为",level:2,text:"点击行为"},{id:"事件",level:2,text:"事件"},{id:"dom-结构",level:2,text:"DOM 结构"},{id:"完整示例",level:2,text:"完整示例"},{id:"相关",level:2,text:"相关"}],i=[{type:"html",html:`<h1 id="predefine-预定义颜色">Predefine 预定义颜色</h1>
 `},{type:"html",html:`<p><code>ewColorPickerPredefine</code> 在面板内渲染一排预设色块，点击即可快速切换到常用颜色。</p>
 `},{type:"html",html:`<table>
 <thead>
@@ -230,7 +230,44 @@ const s=[{id:"配置项",level:2,text:"配置项"},{id:"文案与国际化",leve
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">])</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">picker.plugins.ewColorPickerPredefine.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setDisabled</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<h2 id="点击行为">点击行为</h2>
+<span class="line"></span></code></pre>`},{type:"html",html:`<h2 id="键盘操作">键盘操作</h2>
+`},{type:"html",html:`<p>色块以 <code>role=&quot;button&quot;</code> + <code>tabindex=&quot;0&quot;</code> 渲染，禁用项带 <code>aria-disabled=&quot;true&quot;</code> 且不进入 Tab 序列；「预设」入口通过 <code>aria-expanded</code> 暴露浮层状态。弹出层内支持：</p>
+`},{type:"html",html:`<table>
+<thead>
+<tr>
+<th>按键</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Tab</code> / <code>Shift + Tab</code></td>
+<td>在「预设」入口与浮层内色块之间移动焦点</td>
+</tr>
+<tr>
+<td><code>←</code> / <code>↑</code></td>
+<td>聚焦上一个色块</td>
+</tr>
+<tr>
+<td><code>→</code> / <code>↓</code></td>
+<td>聚焦下一个色块</td>
+</tr>
+<tr>
+<td><code>Home</code> / <code>End</code></td>
+<td>跳到当前分组的第一 / 最后一个色块</td>
+</tr>
+<tr>
+<td><code>Enter</code> / <code>Space</code></td>
+<td>选中当前聚焦的色块</td>
+</tr>
+<tr>
+<td><code>Esc</code></td>
+<td>关闭浮层，并把焦点还给「预设」入口</td>
+</tr>
+</tbody>
+</table>
+`},{type:"html",html:`<p>焦点移动只遍历可用色块（跳过 <code>-disabled</code> 项），选中后与鼠标点击走同一条改色路径。键盘操作需要 2.0.31 及以上版本（预发布可安装 <code>@next</code>）。</p>
+`},{type:"html",html:`<h2 id="点击行为">点击行为</h2>
 `},{type:"html",html:`<ol>
 <li>命中色块并检查是否带 <code>-disabled</code> 类；</li>
 <li>若全局 <code>disabled</code> 为 <code>true</code>，直接阻止事件；</li>

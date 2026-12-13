@@ -52,7 +52,7 @@ const t=[{id:"设计理念",level:2,text:"设计理念"},{id:"包结构",level:2
 </tr>
 <tr>
 <td><code>@ew-color-picker/style</code></td>
-<td>全部样式（<code>index.css</code>、<code>input-number.css</code> 等）</td>
+<td>全部样式（<code>all.css</code> 聚合入口，或 <code>index.css</code>、<code>input-number.css</code> 等）</td>
 </tr>
 <tr>
 <td><code>@ew-color-picker/ew-color-picker</code></td>
@@ -60,7 +60,7 @@ const t=[{id:"设计理念",level:2,text:"设计理念"},{id:"包结构",level:2
 </tr>
 <tr>
 <td><code>ew-color-picker</code></td>
-<td>兼容 v1 的无 scope 入口，转发聚合包与样式</td>
+<td>兼容 v1 的无 scope 入口（即将废弃，不推荐使用），转发聚合包与样式</td>
 </tr>
 <tr>
 <td><code>@ew-color-picker/box</code></td>

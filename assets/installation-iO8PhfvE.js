@@ -1,40 +1,41 @@
-const s=[{id:"环境要求",level:2,text:"环境要求"},{id:"方式一聚合包推荐",level:2,text:"方式一：聚合包（推荐）"},{id:"从-v1-升级到-v2",level:2,text:"从 v1 升级到 v2"},{id:"方式二按需安装子包",level:2,text:"方式二：按需安装子包"},{id:"方式三umd-浏览器直连",level:2,text:"方式三：UMD / 浏览器直连"},{id:"typescript",level:2,text:"TypeScript"},{id:"开发仓库自身",level:2,text:"开发仓库自身"}],i=[{type:"html",html:`<h1 id="安装">安装</h1>
+const s=[{id:"环境要求",level:2,text:"环境要求"},{id:"方式一聚合包开箱即用",level:2,text:"方式一：聚合包（开箱即用）"},{id:"从-v1-升级到-v2",level:2,text:"从 v1 升级到 v2"},{id:"方式二按需安装子包推荐",level:2,text:"方式二：按需安装子包（推荐）"},{id:"方式三umd-浏览器直连",level:2,text:"方式三：UMD / 浏览器直连"},{id:"typescript",level:2,text:"TypeScript"},{id:"开发仓库自身",level:2,text:"开发仓库自身"}],i=[{type:"html",html:`<h1 id="安装">安装</h1>
 `},{type:"html",html:`<h2 id="环境要求">环境要求</h2>
 `},{type:"html",html:`<ul>
 <li>Node.js ≥ 20.10（<code>dev:preview</code> 与文档站依赖该版本）</li>
 <li>任意支持 ES Module 的构建工具（Vite / Webpack / Rspack / Rollup）</li>
 </ul>
-`},{type:"html",html:`<h2 id="方式一聚合包推荐">方式一：聚合包（推荐）</h2>
-`},{type:"html",html:`<p>聚合包 <code>@ew-color-picker/ew-color-picker</code> 已注册全部内置插件，安装后即可获得完整功能。</p>
+`},{type:"html",html:`<h2 id="方式一聚合包开箱即用">方式一：聚合包（开箱即用）</h2>
+`},{type:"html",html:`<p>聚合包 <code>@ew-color-picker/ew-color-picker</code> 已注册全部内置插件，<code>all.css</code> 已包含全部样式，适合快速验证与原型。</p>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">pnpm</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> add</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> @ew-color-picker/ew-color-picker</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> @ew-color-picker/style</span></span>
 <span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 或</span></span>
 <span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">npm</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> @ew-color-picker/ew-color-picker</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> @ew-color-picker/style</span></span>
 <span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 或</span></span>
 <span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">yarn</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> add</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> @ew-color-picker/ew-color-picker</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> @ew-color-picker/style</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<p>引入样式：</p>
-`},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/style/dist/index.css'</span></span>
-<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/style/dist/input-number.css'</span></span>
+<span class="line"></span></code></pre>`},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> ewColorPicker </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/ew-color-picker'</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@ew-color-picker/style/dist/all.css'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({ el: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#app'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> })</span></span>
 <span class="line"></span></code></pre>`},{type:"html",html:`<blockquote>
-<p><code>index.css</code> 是核心样式，<code>input-number.css</code> 是数字输入框组件的独立样式入口，<strong>两者都需要引入</strong>，否则 RGB / HSL 模式下的数字框会失去样式。使用 Select 或 Gradient 组件时，再额外引入 <code>select.css</code> 与 <code>tooltip.css</code>。</p>
-<p>不想逐项确认依赖时，可以直接引入聚合样式 <code>all.css</code>（核心 + 全部插件/组件，gzip 后约 8KB），代价是包含用不到的样式：</p>
-<pre><code class="language-ts">import '@ew-color-picker/style/dist/all.css'
-</code></pre>
+<p><strong>生产环境推荐按需引入</strong>：只安装并注册实际用到的插件，见下方「方式二：按需安装子包（推荐）」。</p>
 </blockquote>
-`},{type:"html",html:`<p>如果希望沿用 v1 的包名，也可以直接安装无 scope 的聚合入口包，二者等价：</p>
-`},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">npm</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ew-color-picker</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">关于包名</p>
-<p><code>ew-color-picker</code> 是 v2 提供的兼容入口包，只做转发，内部依赖 <code>@ew-color-picker/ew-color-picker</code> 与 <code>@ew-color-picker/style</code>。适合从 v1 升级，或希望安装命令更简短的用户。</p>
+`},{type:"html",html:`<div class="custom-block warning"><p class="custom-block-title">关于样式</p>
+<p><code>all.css</code> 聚合了全部样式（核心 + 全部插件/组件，gzip 后约 13KB）。只想引入用得到的样式时，改为引入 <code>index.css</code> + <code>input-number.css</code>（后者是 RGB / HSL 数字输入框的必需样式），使用 Select、Gradient 或 Tooltip 时再加上 <code>select.css</code>、<code>checkbox.css</code>、<code>tooltip.css</code>。</p>
+</div>
+`},{type:"html",html:`<div class="custom-block warning"><p class="custom-block-title">v1 兼容包即将废弃，不建议使用</p>
+<p>无 scope 的 <code>ew-color-picker</code> 仅用于兼容 v1 包名，后续只随版本同步、不再新增能力，计划在未来大版本移除。新项目请安装 <code>@ew-color-picker/ew-color-picker</code>；仍在旧包名上的项目可临时安装，但请尽快迁移：</p>
+<pre><code class="language-bash">npm install ew-color-picker
+</code></pre>
 </div>
 `},{type:"html",html:`<h2 id="从-v1-升级到-v2">从 v1 升级到 v2</h2>
 `},{type:"html",html:`<p>v2 是破坏性重构，v1 与 v2 的 API 不能混用：</p>
 `},{type:"html",html:`<ul>
-<li><strong>架构</strong>：v1 是配置式单包；v2 拆分为 16 个包 + 1 个兼容入口，界面全部由插件组装，可通过 <code>Core.use(Plugin)</code> 自由组合与替换</li>
-<li><strong>包名</strong>：<code>ew-color-picker</code> 仍是入口，但内部指向 <code>@ew-color-picker/ew-color-picker</code></li>
-<li><strong>样式</strong>：需要显式引入 <code>index.css</code> 与 <code>input-number.css</code> 两个文件</li>
+<li><strong>架构</strong>：v1 是配置式单包；v2 拆分为 16 个包 + 1 个兼容入口（即将废弃），界面全部由插件组装，可通过 <code>Core.use(Plugin)</code> 自由组合与替换</li>
+<li><strong>包名</strong>：新代码请使用 <code>@ew-color-picker/ew-color-picker</code>；无 scope 的 <code>ew-color-picker</code> 仅为兼容旧包名保留，计划在未来大版本移除</li>
+<li><strong>样式</strong>：可引入聚合样式 <code>all.css</code>，或按组件引入 <code>index.css</code> 与 <code>input-number.css</code></li>
 <li><strong>配置与事件</strong>：插件相关配置项（如 <code>hasAlpha</code>、<code>hasBox</code>）与 v1 有差异，请按本站在线演示重新接入</li>
 </ul>
 `},{type:"html",html:`<p>需要继续使用旧版可以锁定 <code>ew-color-picker@1</code>；v1 源码保留在仓库的 <code>v1</code> 分支。</p>
-`},{type:"html",html:`<h2 id="方式二按需安装子包">方式二：按需安装子包</h2>
+`},{type:"html",html:`<h2 id="方式二按需安装子包推荐">方式二：按需安装子包（推荐）</h2>
 `},{type:"html",html:`<p>仅需要部分功能时，可以只安装对应子包。Core 与 Utils 是所有插件的基础依赖，必须显式安装。</p>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">pnpm</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> add</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> @ew-color-picker/core</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> @ew-color-picker/utils</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> @ew-color-picker/style</span></span>
 <span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">pnpm</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> add</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> @ew-color-picker/box</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> @ew-color-picker/panel</span></span>

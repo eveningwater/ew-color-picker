@@ -1,4 +1,4 @@
-const t=[{id:"插件是怎么工作的",level:2,text:"插件是怎么工作的"},{id:"执行顺序applyorder",level:2,text:"执行顺序（applyOrder）"},{id:"内置插件一览",level:2,text:"内置插件一览"},{id:"挂载点",level:2,text:"挂载点"},{id:"插件之间如何协作",level:2,text:"插件之间如何协作"},{id:"按需组合",level:2,text:"按需组合"},{id:"下一步",level:2,text:"下一步"}],e=[{type:"html",html:`<h1 id="插件总览">插件总览</h1>
+const e=[{id:"插件是怎么工作的",level:2,text:"插件是怎么工作的"},{id:"执行顺序applyorder",level:2,text:"执行顺序（applyOrder）"},{id:"内置插件一览",level:2,text:"内置插件一览"},{id:"挂载点",level:2,text:"挂载点"},{id:"插件之间如何协作",level:2,text:"插件之间如何协作"},{id:"插件生命周期",level:2,text:"插件生命周期"},{id:"按需组合",level:2,text:"按需组合"},{id:"下一步",level:2,text:"下一步"}],t=[{type:"html",html:`<h1 id="插件总览">插件总览</h1>
 `},{type:"html",html:`<p>ew-color-picker 的核心（<code>@ew-color-picker/core</code>）只负责三件事：维护颜色状态、派发事件、管理挂载点。<strong>所有可见的 UI 都由插件渲染</strong>，因此你可以按需组合出完全不同的选择器形态。</p>
 `},{type:"html",html:`<h2 id="插件是怎么工作的">插件是怎么工作的</h2>
 `},{type:"html",html:`<p>每个插件都是一个普通类，核心只要求：</p>
@@ -205,6 +205,9 @@ const t=[{id:"插件是怎么工作的",level:2,text:"插件是怎么工作的"}
 </tr>
 </tbody>
 </table>
+`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">Tooltip 不在上表内</p>
+<p><code>@ew-color-picker/tooltip</code> 是独立的 DOM 工具包，由 Select、Gradient 内部复用，<strong>不是核心插件</strong>，不需要 <code>use()</code> 注册，直接 <code>new Tooltip(options)</code> 即可，详见 <a href="/ew-color-picker/zh/plugins/tooltip">Tooltip 悬浮提示</a>。</p>
+</div>
 `},{type:"html",html:`<h2 id="挂载点">挂载点</h2>
 `},{type:"html",html:`<p>核心在挂载时创建两个容器，插件只能往这两个节点里渲染：</p>
 `},{type:"html",html:`<table>
@@ -251,6 +254,44 @@ const t=[{id:"插件是怎么工作的",level:2,text:"插件是怎么工作的"}
 <li>插件之间通过 <code>core.plugins.xxx</code> 读取状态，例如 ColorMode 会判断 <code>core.plugins.ewColorPickerAlpha</code> 是否存在来决定默认模式。</li>
 <li>需要刷新配置时调用 <code>core.updateOptions(options)</code>，核心会广播 <code>options-update</code>。</li>
 </ul>
+`},{type:"html",html:`<h2 id="插件生命周期">插件生命周期</h2>
+`},{type:"html",html:`<ol>
+<li><code>ewColorPicker.use(Plugin)</code>：按 <code>pluginName</code> 注册到核心，重复注册不会产生第二个实例；</li>
+<li><code>new ewColorPicker(options)</code>：核心创建 <code>root</code> 与 <code>panelContainer</code>，再按 <code>applyOrder</code> → 内置结构优先级（Box、Panel 骨架优先）→ 注册顺序依次 <code>new Plugin(core)</code>；只有结构优先级相同时才看注册顺序，不同结构优先级的插件不受注册顺序影响；</li>
+<li><code>picker.updateOptions(partial)</code>：合并配置后广播一次 <code>options-update</code>，插件在自己的 <code>updateOptions(changedKeys)</code> 中判断是否需要局部重绘。核心只会对 <code>OPTION_PLUGIN_MAP</code> 中登记的插件调用该方法，自定义插件需自行监听 <code>options-update</code> 事件刷新视图；</li>
+<li><code>picker.destroy()</code>：按插件的实际构造顺序调用各插件的 <code>destroy()</code>，再移除挂载节点。核心不会清空事件表，调用方需自行用 <code>off</code> 移除注册的监听器。</li>
+</ol>
+`},{type:"html",html:`<p>插件需要自行释放内部资源。<code>@ew-color-picker/utils</code> 已为常见场景准备好对应的回收能力：</p>
+`},{type:"html",html:`<table>
+<thead>
+<tr>
+<th>资源</th>
+<th>释放方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DOM 事件</td>
+<td><code>on</code> / <code>off</code> 成对使用，<code>destroy()</code> 中解绑</td>
+</tr>
+<tr>
+<td>逐帧回调</td>
+<td><code>nextFrame</code> / <code>cancelFrame</code></td>
+</tr>
+<tr>
+<td>防抖定时器</td>
+<td><code>debounce()</code> 返回函数的 <code>cancel()</code></td>
+</tr>
+<tr>
+<td>浮层与提示</td>
+<td><code>Tooltip#destroy()</code>、<code>onClickOutside</code> 返回的解绑函数</td>
+</tr>
+<tr>
+<td>DOM 节点</td>
+<td><code>removeElement</code></td>
+</tr>
+</tbody>
+</table>
 `},{type:"html",html:`<h2 id="按需组合">按需组合</h2>
 `},{type:"html",html:`<p>只要引用了聚合包，15 个插件就都已注册。你可以用配置项裁剪 UI，而不必卸载插件：</p>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
@@ -264,8 +305,11 @@ const t=[{id:"插件是怎么工作的",level:2,text:"插件是怎么工作的"}
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  showColorMode: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">false</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 不要模式切换</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  size: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'large'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
-<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">想要更小的体积？</p>
-<p>按需手动注册插件即可，见<a href="/ew-color-picker/zh/guide/installation#%E6%8C%89%E9%9C%80%E5%BC%95%E5%85%A5%E5%AD%90%E5%8C%85">安装</a>。</p>
+<span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">Select / Checkbox / Gradient 有独立开关</p>
+<p><code>showSelect</code>、<code>showCheckbox</code>、<code>showGradient</code> 是独立显示开关，与数据条件并存：例如 <code>showGradient: true</code> 即使没有渐变数据也会显示编辑器，<code>showGradient: false</code> 则会隐藏已有数据的编辑器。Predefine 只由 <code>predefineColor</code> 是否有值决定。完整列表见<a href="/ew-color-picker/zh/api/options">配置项</a>。</p>
+</div>
+`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">想要更小的体积？</p>
+<p>按需手动注册插件即可，见<a href="/ew-color-picker/zh/guide/installation#%E6%96%B9%E5%BC%8F%E4%BA%8C%E6%8C%89%E9%9C%80%E5%AE%89%E8%A3%85%E5%AD%90%E5%8C%85%E6%8E%A8%E8%8D%90">安装</a>。</p>
 </div>
 `},{type:"html",html:`<h2 id="下一步">下一步</h2>
 `},{type:"html",html:`<ul>
@@ -287,4 +331,4 @@ const t=[{id:"插件是怎么工作的",level:2,text:"插件是怎么工作的"}
 <li><a href="/ew-color-picker/zh/plugins/console">Console 控制台</a></li>
 <li><a href="/ew-color-picker/zh/guide/plugin-dev">编写自定义插件</a></li>
 </ul>
-`}];export{e as blocks,t as toc};
+`}];export{t as blocks,e as toc};
