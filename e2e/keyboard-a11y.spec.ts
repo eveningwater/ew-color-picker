@@ -100,26 +100,32 @@ test.describe('键盘可达性', () => {
     await expect(handle).toBeFocused()
   })
 
-  test('Enter 与 Space 选中色标且保持焦点', async ({ page }) => {
-    await gotoFixture(page)
-    await page.locator(GRADIENT_BOX).click()
+  // Enter 与 Space 拆成独立用例：同一个页面里连续执行时，第一个按键已经激活了色标，
+  // 第二个按键即使失效也能通过后续断言
+  // Run Enter and Space as separate cases: in one page the first key already activates the
+  // stop, so a broken second key would still satisfy the assertions
+  for (const key of ['Enter', 'Space'] as const) {
+    test(`${key} 选中非活动色标、不移动位置且保持焦点`, async ({ page }) => {
+      await gotoFixture(page)
+      await page.locator(GRADIENT_BOX).click()
 
-    const handles = page.locator(HANDLE)
-    await expect(handles.nth(1)).toBeVisible()
+      const handles = page.locator(HANDLE)
+      await expect(handles.nth(1)).toBeVisible()
+      // 从未激活的色标开始，确保是该按键本身完成了选择
+      // Start from an inactive stop so the key itself must perform the selection
+      await expect(handles.nth(1)).not.toHaveClass(/gradient-handle-active/)
 
-    // 聚焦非活动色标，选择后位置不能变化
-    // Focus a non-active stop; selecting it must not move it
-    await handles.nth(1).focus()
-    const before = (await handles.nth(1).boundingBox())!
+      await handles.nth(1).focus()
+      const before = (await handles.nth(1).boundingBox())!
 
-    await page.keyboard.press('Enter')
-    await expect(handles.nth(1)).toHaveClass(/gradient-handle-active/)
-    await expect(handles.nth(1)).toBeFocused()
-    const afterEnter = (await handles.nth(1).boundingBox())!
-    expect(Math.abs(afterEnter.x - before.x)).toBeLessThan(2)
+      await page.keyboard.press(key)
+      await expect(handles.nth(1)).toHaveClass(/gradient-handle-active/)
+      await expect(handles.nth(1)).toBeFocused()
 
-    await page.keyboard.press('Space')
-    await expect(handles.nth(1)).toHaveClass(/gradient-handle-active/)
-    await expect(handles.nth(1)).toBeFocused()
-  })
+      // 选择不应移动色标
+      // Selecting must not move the stop
+      const after = (await handles.nth(1).boundingBox())!
+      expect(Math.abs(after.x - before.x)).toBeLessThan(2)
+    })
+  }
 })

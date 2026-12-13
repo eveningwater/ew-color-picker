@@ -1002,9 +1002,15 @@ export default class ewColorPickerGradientPlugin {
   }
 
   public getGradient(): string {
-    // 导出与预览使用同一顺序，避免色标交叉后用户看到的和拿到的不一致
-    // Export shares the preview order so crossing stops never diverge
-    const stops = this.getSortedStops().map(({ stop }) => stop);
+    // 导出与预览使用同一顺序，并把解析后的位置写进导出副本：
+    // 缺省位置的色标若不带 position 导出，序列化时会按顺序重新平分，位置与预览不一致
+    // Export shares the preview order and writes the resolved position into a copy: a stop
+    // without an explicit position would otherwise be re-interpolated during serialisation
+    // and end up somewhere else than in the preview
+    const stops = this.getSortedStops().map(({ stop, position }) => ({
+      ...stop,
+      position,
+    }));
     return serializeGradient({ ...this.value, stops });
   }
 

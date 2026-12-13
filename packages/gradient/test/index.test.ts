@@ -258,9 +258,29 @@ describe("Gradient plugin", () => {
 
     expect(gradientChange).toHaveBeenCalledTimes(1);
     expect(gradientChange.mock.calls[0][0]).toBe(
-      "linear-gradient(180deg, #00ff00, #0000ff)"
+      "linear-gradient(180deg, #00ff00 0%, #0000ff 100%)"
     );
     expect(getHandles(container).length).toBe(2);
+  });
+
+  it("exports resolved positions for stops without an explicit position", () => {
+    mockCore.options.gradientStops = [
+      { color: "#ff0000", position: 10 },
+      { color: "#0000ff" },
+      { color: "#00ff00", position: 90 },
+      { color: "#ffff00", position: 30 },
+    ];
+    plugin = new GradientPlugin(mockCore);
+
+    // 缺省位置的蓝色在预览里插值为 50%，导出必须带上同一位置，否则序列化会重新平分
+    // The stop without a position resolves to 50% in the preview, and the export has to
+    // carry that position, otherwise serialisation interpolates it again
+    expect(plugin.getGradient()).toBe(
+      "linear-gradient(180deg, #ff0000 10%, #ffff00 30%, #0000ff 50%, #00ff00 90%)"
+    );
+    // 导出只写副本，不改动原始色标
+    // The export only writes a copy and never mutates the original stops
+    expect(plugin.getStops()[1].position).toBeUndefined();
   });
 
   it("ignores core changes when syncStopsOnChange is false", () => {
