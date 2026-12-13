@@ -1,5 +1,5 @@
-import { addClass, off, on, removeClass, setStyle } from "./dom";
-import { isFunction } from "./type";
+import { addClass, getStyle, off, on, removeClass, removeStyle, setStyle } from "./dom";
+import { isFunction, isString } from "./type";
 import type ewColorPicker from "@ew-color-picker/core";
 
 /** 动画工具模块 / Animation helpers */
@@ -32,6 +32,20 @@ const DEFAULT_EASING = "ease-out";
 // 调用 registerAnimation('<name>') 即可通过 togglePickerAnimation 使用
 const customAnimations = new Set<string>();
 
+// 同一元素共享的动画令牌：每次开始新的动画（含无动画的 show / hide）都会递增，
+// 旧动画在写入 display / 清理类名之前必须校验令牌，避免被取代后仍然收尾。
+// Per-element token: every new animation bumps it; stale animations must not write display.
+const elementAnimationTokens = new WeakMap<HTMLElement, number>();
+
+const nextElementToken = (element: HTMLElement): number => {
+  const token = (elementAnimationTokens.get(element) || 0) + 1;
+  elementAnimationTokens.set(element, token);
+  return token;
+};
+
+const isCurrentElementToken = (element: HTMLElement, token: number): boolean =>
+  elementAnimationTokens.get(element) === token;
+
 export const registerAnimation = (name: string): void => {
   customAnimations.add(name);
 };
@@ -57,8 +71,10 @@ export class Animation {
 
   // 保存元素当前 computed display 到 data 属性（用于 hide 之前）
   private saveDisplay(): void {
-    const computed = window.getComputedStyle(this.element).display;
-    this.element.dataset[DISPLAY_DATA_KEY] = computed;
+    const display = getStyle(this.element, "display");
+    if (isString(display) && display) {
+      this.element.dataset[DISPLAY_DATA_KEY] = display;
+    }
   }
 
   // 恢复元素的原始 display（用于 show），无保存时返回空字符串让 CSS 值生效
@@ -72,9 +88,7 @@ export class Animation {
       classNames.push(`${ANIMATION_TYPE_PREFIX}${type}`);
     }
     removeClass(this.element, classNames);
-    this.element.style.removeProperty(CSS_DURATION);
-    this.element.style.removeProperty(CSS_EASING);
-    this.element.style.removeProperty(CSS_DELAY);
+    removeStyle(this.element, [CSS_DURATION, CSS_EASING, CSS_DELAY]);
   }
 
   private shouldAnimate(duration: number, delay: number): boolean {
@@ -85,8 +99,10 @@ export class Animation {
     );
   }
 
-  private finish(type: string, action: AnimationAction, runId: number): void {
+  private finish(type: string, action: AnimationAction, runId: number, elementToken: number): void {
     if (runId !== this.runId) return;
+    // 被同一元素上更新的动画取代后，不能再写入 display 或清理新动画的类名
+    if (!isCurrentElementToken(this.element, elementToken)) return;
     try {
       if (action === "out") {
         setStyle(this.element, { display: "none" });
@@ -125,12 +141,13 @@ export class Animation {
     const duration = Math.max(0, this.options.duration);
     const delay = Math.max(0, this.options.delay);
     const runId = ++this.runId;
+    const elementToken = nextElementToken(element);
 
     this.cleanup(type);
 
     if (action === "in") {
       setStyle(element, { display: this.restoreDisplay() });
-    } else if (element.style.display !== "none") {
+    } else if (getStyle(element, "display") !== "none") {
       this.saveDisplay();
     }
 
@@ -138,7 +155,7 @@ export class Animation {
     void element.offsetHeight;
 
     if (!this.shouldAnimate(duration, delay)) {
-      this.finish(type, action, runId);
+      this.finish(type, action, runId, elementToken);
       return Promise.resolve();
     }
 
@@ -154,9 +171,9 @@ export class Animation {
     });
 
     // 样式未加载时 animation-name 为 none，直接结束避免空等
-    const animationName = window.getComputedStyle(element).animationName;
+    const animationName = getStyle(element, "animationName");
     if (!animationName || animationName === "none") {
-      this.finish(type, action, runId);
+      this.finish(type, action, runId, elementToken);
       return Promise.resolve();
     }
 
@@ -169,7 +186,7 @@ export class Animation {
         settled = true;
         off(element, "animationend", handleEnd);
         if (timer) clearTimeout(timer);
-        this.finish(type, action, runId);
+        this.finish(type, action, runId, elementToken);
         resolve();
       };
 
@@ -189,6 +206,8 @@ export class Animation {
   // 显示：没有动画，直接恢复 display
   show(): Promise<void> {
     this.runId++;
+    // 直接显示同样会让先前未结束的动画失效
+    nextElementToken(this.element);
     try {
       this.cleanup();
       setStyle(this.element, { display: this.restoreDisplay() });
@@ -201,9 +220,11 @@ export class Animation {
   // 隐藏：没有动画，直接设 none
   hide(): Promise<void> {
     this.runId++;
+    // 直接隐藏同样会让先前未结束的动画失效
+    nextElementToken(this.element);
     try {
       this.cleanup();
-      if (this.element.style.display !== "none") {
+      if (getStyle(this.element, "display") !== "none") {
         this.saveDisplay();
       }
       setStyle(this.element, { display: "none" });

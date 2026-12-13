@@ -278,6 +278,12 @@ export default class ewColorPicker extends EventEmitter {
   colorMode: readonly string[];
   currentMode: string;
   pickerFlag: boolean;
+  // 打开动画进行中（用于在动画结束前也能响应「再次点击关闭」）
+  // Panel is still opening; lets a second click close before the animation ends
+  private panelOpening = false;
+  // 面板开合任务序号，用于忽略被新操作取代的旧动画回调
+  // Task id so callbacks from superseded open/close animations are ignored
+  private panelTaskId = 0;
   _color_picker_uid: string;
 
   // 插件挂载点管理
@@ -524,6 +530,11 @@ export default class ewColorPicker extends EventEmitter {
     // 幂等守卫：面板已打开时再次调用打开应为空操作，
     // 避免重复执行 open 动画（如 slideDown 会先将高度置 0）导致面板异常关闭或闪烁。
     if (this.pickerFlag) return;
+    // 打开动画进行中仍允许重复调用：只同步层级，不重启动画
+    if (this.panelOpening) {
+      this.syncPanelZIndex();
+      return;
+    }
 
     const panelContainer = this.mountPoints.get("panelContainer");
     if (!panelContainer) return;
@@ -571,6 +582,8 @@ export default class ewColorPicker extends EventEmitter {
     removeClass(panelContainer, `${prefix}color-picker-panel-container-hidden`);
 
     const animationTask = open(type, panelContainer, time);
+    this.panelOpening = true;
+    const taskId = ++this.panelTaskId;
 
     // 定位必须赶在动画首帧渲染前完成：open() 内部已同步还原 display 并应用动画类，
     // 此时面板已完成布局但仍是透明首帧，测量与定位不会被人眼看到，
@@ -582,6 +595,9 @@ export default class ewColorPicker extends EventEmitter {
 
     animationTask
       .then(() => {
+        // 已被后续的关闭 / 重新打开取代，忽略这次旧动画的完成回调
+        if (this.isDestroyed || taskId !== this.panelTaskId) return;
+        this.panelOpening = false;
         this.pickerFlag = true;
         this.trigger("toggle", true);
 
@@ -598,6 +614,9 @@ export default class ewColorPicker extends EventEmitter {
         }, 0);
       })
       .catch((error) => {
+        if (taskId === this.panelTaskId) {
+          this.panelOpening = false;
+        }
         warn(`Failed to show panel: ${error}`);
       });
   }
@@ -631,12 +650,20 @@ export default class ewColorPicker extends EventEmitter {
     });
   }
 
+  // 面板是否正在播放打开动画（打开过程中仍允许再次点击色块关闭）
+  // Whether the panel is still running its opening animation
+  public isPanelOpening(): boolean {
+    return this.panelOpening;
+  }
+
   // 隐藏面板
   public hidePanel(animationType?: string, duration?: number): void {
     if (this.isDestroyed) return;
 
     // 幂等守卫：面板已关闭时再次调用关闭应为空操作，避免重复执行 close 动画。
-    if (!this.pickerFlag) return;
+    // 打开动画进行中允许关闭，这样点击色块可以立刻撤销这次打开。
+    // Allow closing while the opening animation is still running so a second click can cancel it.
+    if (!this.pickerFlag && !this.panelOpening) return;
 
     const panelContainer = this.mountPoints.get("panelContainer");
     if (!panelContainer) return;
@@ -648,9 +675,12 @@ export default class ewColorPicker extends EventEmitter {
     const time =
       duration || pickerAnimationTime || DEFAULT_ANIMATION_TIME;
 
+    const taskId = ++this.panelTaskId;
+    this.panelOpening = false;
     close(type, panelContainer, time)
       .then(() => {
-        if (this.isDestroyed) return;
+        // 已被后续的打开操作取代（例如关闭动画期间再次点击色块）
+        if (this.isDestroyed || taskId !== this.panelTaskId) return;
 
         // 动画结束后加上 hidden class，保持初始状态一致
         addClass(panelContainer, `${prefix}color-picker-panel-container-hidden`);

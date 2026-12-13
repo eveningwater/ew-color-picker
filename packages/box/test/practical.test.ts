@@ -27,6 +27,7 @@ describe('Box Plugin 实用功能测试', () => {
       },
       currentColor: '#ff0000',
       pickerFlag: false,
+      isPanelOpening: vi.fn(() => false),
       showPanel: vi.fn(),
       hidePanel: vi.fn(),
       on: vi.fn(),

@@ -224,8 +224,8 @@ export default class ewColorPickerBoxPlugin {
     const mouseDownHandler = (event: Event) => {
       const mouseEvent = event as MouseEvent;
       if (disabled || readonly || mouseEvent.button !== 0) return;
-      // 面板已打开时本次 click 负责切换关闭，不需要跳过
-      if (this.ewColorPicker.pickerFlag) {
+      // 面板已打开或仍在打开动画中时，本次 click 负责切换关闭，不需要跳过
+      if (this.ewColorPicker.pickerFlag || this.ewColorPicker.isPanelOpening()) {
         openedByMousedown = false;
         return;
       }
@@ -251,8 +251,11 @@ export default class ewColorPickerBoxPlugin {
         return;
       }
       
-      // 切换面板状态：如果面板隐藏则打开，如果面板显示则关闭
-      if (this.ewColorPicker.pickerFlag) {
+      // 切换面板状态：面板已打开或仍在打开动画中时关闭，否则打开
+      if (
+        this.ewColorPicker.pickerFlag ||
+        this.ewColorPicker.isPanelOpening()
+      ) {
         this.ewColorPicker.hidePanel(togglePickerAnimation, pickerAnimationTime);
       } else {
         this.ewColorPicker.showPanel(togglePickerAnimation, pickerAnimationTime);
