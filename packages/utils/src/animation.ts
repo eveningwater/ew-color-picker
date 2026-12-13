@@ -1,5 +1,5 @@
 import { addClass, getStyle, off, on, removeClass, removeStyle, setStyle } from "./dom";
-import { isFunction } from "./type";
+import { isFunction, isString } from "./type";
 import type ewColorPicker from "@ew-color-picker/core";
 
 /** 动画工具模块 / Animation helpers */
@@ -72,7 +72,7 @@ export class Animation {
   // 保存元素当前 computed display 到 data 属性（用于 hide 之前）
   private saveDisplay(): void {
     const display = getStyle(this.element, "display");
-    if (typeof display === "string" && display) {
+    if (isString(display) && display) {
       this.element.dataset[DISPLAY_DATA_KEY] = display;
     }
   }
