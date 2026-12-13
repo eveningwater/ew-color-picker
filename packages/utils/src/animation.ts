@@ -1,4 +1,4 @@
-import { addClass, off, on, removeClass, setStyle } from "./dom";
+import { addClass, off, on, removeClass, removeStyle, setStyle } from "./dom";
 import { isFunction } from "./type";
 import type ewColorPicker from "@ew-color-picker/core";
 
@@ -86,9 +86,7 @@ export class Animation {
       classNames.push(`${ANIMATION_TYPE_PREFIX}${type}`);
     }
     removeClass(this.element, classNames);
-    this.element.style.removeProperty(CSS_DURATION);
-    this.element.style.removeProperty(CSS_EASING);
-    this.element.style.removeProperty(CSS_DELAY);
+    removeStyle(this.element, [CSS_DURATION, CSS_EASING, CSS_DELAY]);
   }
 
   private shouldAnimate(duration: number, delay: number): boolean {
