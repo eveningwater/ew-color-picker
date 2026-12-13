@@ -92,6 +92,17 @@ jobs:
           # Resolve the version here so later steps can reuse it
           echo "NIGHTLY_VERSION=$version" >> "$GITHUB_ENV"
 
+          # 只允许发布当前分支的最新提交：手动重跑历史工作流时 GITHUB_SHA 已不是分支 tip，
+          # 继续发布会把仍缺旧版本的包以旧提交发布，导致部分 nightly 标签回退
+          # Only the branch tip may publish: when an old workflow run is re-run, GITHUB_SHA is
+          # no longer the tip and publishing would roll some nightly tags back to that commit
+          tip="$(git rev-parse --verify --quiet "origin/$GITHUB_REF_NAME" || true)"
+          if [ -n "$tip" ] && [ "$GITHUB_SHA" != "$tip" ]; then
+            echo "stale run: $GITHUB_SHA is not the tip of origin/$GITHUB_REF_NAME ($tip), skip publishing"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           publish=true
           last_head="$(npm view @ew-color-picker/core@nightly gitHead 2>/dev/null || true)"
           echo "previous nightly gitHead: ${last_head:-<none>}"
