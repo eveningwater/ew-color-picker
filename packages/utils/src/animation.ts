@@ -1,4 +1,4 @@
-import { addClass, off, on, removeClass, removeStyle, setStyle } from "./dom";
+import { addClass, getStyle, off, on, removeClass, removeStyle, setStyle } from "./dom";
 import { isFunction } from "./type";
 import type ewColorPicker from "@ew-color-picker/core";
 
@@ -145,7 +145,7 @@ export class Animation {
 
     if (action === "in") {
       setStyle(element, { display: this.restoreDisplay() });
-    } else if (element.style.display !== "none") {
+    } else if (getStyle(element, "display") !== "none") {
       this.saveDisplay();
     }
 
@@ -222,7 +222,7 @@ export class Animation {
     nextElementToken(this.element);
     try {
       this.cleanup();
-      if (this.element.style.display !== "none") {
+      if (getStyle(this.element, "display") !== "none") {
         this.saveDisplay();
       }
       setStyle(this.element, { display: "none" });
