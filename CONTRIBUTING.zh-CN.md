@@ -208,7 +208,7 @@ pnpm docs:build
 | Package Size Report | PR | 对比 base 与 head 的 gzip 体积并评论到 PR |
 | CI / E2E | push、PR | `Test & Build` 与 `Playwright` 两个必需检查 |
 | Publish | 创建 GitHub Release | 发布 npm（带 provenance）、部署文档、同步 Gitee |
-| Nightly | 每天 00:00（GMT+8） | `packages` 等源码相对上次快照有变更时，才发布 `0.0.YYYYMMDD` 到 `nightly` dist-tag |
+| Nightly | 每天 00:00（GMT+8） | `packages` 等源码相对上次快照有变更时，才发布 `0.0.YYYYMMDD-<sha7>`（内嵌提交短 SHA）到 `nightly` dist-tag |
 
 仓库 Secrets 需要 `NPM_TOKEN`（发布必需）与 `GITEE_TOKEN`（同步 Gitee，未配置时该步骤自动跳过）。
 
