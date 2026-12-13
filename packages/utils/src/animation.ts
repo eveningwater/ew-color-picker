@@ -71,8 +71,10 @@ export class Animation {
 
   // 保存元素当前 computed display 到 data 属性（用于 hide 之前）
   private saveDisplay(): void {
-    const computed = window.getComputedStyle(this.element).display;
-    this.element.dataset[DISPLAY_DATA_KEY] = computed;
+    const display = getStyle(this.element, "display");
+    if (typeof display === "string" && display) {
+      this.element.dataset[DISPLAY_DATA_KEY] = display;
+    }
   }
 
   // 恢复元素的原始 display（用于 show），无保存时返回空字符串让 CSS 值生效
