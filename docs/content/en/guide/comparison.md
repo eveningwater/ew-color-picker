@@ -20,7 +20,7 @@ The numbers below come from the npm registry (`unpackedSize` and last publish da
 
 | Option | Shape | Framework lock-in | Extension model | Unpacked size | Last publish |
 | --- | --- | --- | --- | --- | --- |
-| **ew-color-picker** | Aggregate package + 14 plugin packages (plus the `ew-color-picker` compat entry) | None (plain DOM) | Plugin registration / custom plugins | Aggregate 315.8 KB; CSS 45.6 KB (gzip 7.4 KB); `core.min` 15.2 KB (gzip 4.9 KB) + `utils.min` 52.2 KB (gzip 17.8 KB) | 2026-12 |
+| **ew-color-picker** | Aggregate package + 14 plugin packages (the `ew-color-picker` compat entry is deprecating soon) | None (plain DOM) | Plugin registration / custom plugins | Aggregate 315.8 KB; CSS 45.6 KB (gzip 7.4 KB); `core.min` 15.2 KB (gzip 4.9 KB) + `utils.min` 52.2 KB (gzip 17.8 KB) | 2026-12 |
 | [Pickr](https://github.com/Simonwep/pickr) | Single package (UMD/ESM) | None | Themes (classic/monolith/nano) + options | 287.7 KB | 2026-11 |
 | [iro.js](https://github.com/jaames/iro.js) | Single package | None | Options + component composition | 236.9 KB | 2022-04 |
 | [Coloris](https://github.com/melloware/coloris) | Single package + CSS | None | CSS variables + options | 156.8 KB | 2026-11 |
@@ -57,7 +57,7 @@ Every plugin changes color through `core.setColor()`, and the `change` event kee
 
 ### 4. Complete out of the box
 
-The aggregate package (or the `ew-color-picker` compat entry) ships Hex / RGB / HSL mode switching, alpha adjustment, predefined swatches, clear/confirm buttons and input validation — things you would otherwise assemble by hand on top of react-colorful.
+The aggregate package (the `ew-color-picker` compat entry is deprecating soon) ships Hex / RGB / HSL mode switching, alpha adjustment, predefined swatches, clear/confirm buttons and input validation — things you would otherwise assemble by hand on top of react-colorful.
 
 ### 5. TypeScript types everywhere
 

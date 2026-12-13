@@ -13,9 +13,8 @@ description: 面向 AI 编码助手的 ew-color-picker 集成规则：安装、�
 
 | 场景 | 安装 | 引入 |
 | --- | --- | --- |
-| 完整 UI 的标准选择器 | `@ew-color-picker/ew-color-picker` + `@ew-color-picker/style` | `import ewColorPicker from '@ew-color-picker/ew-color-picker'` |
-| 沿用 v1 包名 | `ew-color-picker` | `import ewColorPicker from 'ew-color-picker'` |
-| 只用部分 UI | `@ew-color-picker/core` + 各插件包 | `ewColorPicker.use(Box).use(Panel)` |
+| 完整 UI 的标准选择器（开箱即用） | `@ew-color-picker/ew-color-picker` + `@ew-color-picker/style` | `import ewColorPicker from '@ew-color-picker/ew-color-picker'` |
+| 只用部分 UI（生产环境推荐） | `@ew-color-picker/core` + 各插件包 | `ewColorPicker.use(Box).use(Panel)` |
 | 无构建工具（CDN） | 无 | `<script src="https://unpkg.com/@ew-color-picker/ew-color-picker/dist/index.min.js">` |
 | 明暗切换 / 主题包 / 自定义主题 | `@ew-color-picker/theme` | `import { createThemeSwitcher } from '@ew-color-picker/theme'` |
 | 标签页（含无渲染 core） | `@ew-color-picker/tabs` | `import { createTabs } from '@ew-color-picker/tabs'` |
@@ -23,7 +22,7 @@ description: 面向 AI 编码助手的 ew-color-picker 集成规则：安装、�
 规则：
 
 - **不要**混用 v1 与 v2 API。v2 是插件化架构，v1 的旧配置（如 `hasAlpha`）已不存在。
-- 非作用域的 `ew-color-picker` 包不含实现代码，只是转出 `@ew-color-picker/ew-color-picker` 与样式。
+- 非作用域的 `ew-color-picker` 包**即将废弃**：它不含实现代码，只是转出 `@ew-color-picker/ew-color-picker` 与样式，计划在未来大版本移除，新项目不要使用。
 
 ## 2. 两个样式表都必须引入
 
@@ -32,7 +31,13 @@ import '@ew-color-picker/style/dist/index.css'
 import '@ew-color-picker/style/dist/input-number.css'
 ```
 
-`input-number.css` **不是可选项**：缺少它时 RGB / HSL 分通道数字输入框会错乱。只有渲染 Select 或 Gradient 组件时才需要额外的 `select.css` 与 `tooltip.css`。
+`input-number.css` **不是可选项**：缺少它时 RGB / HSL 分通道数字输入框会错乱。只有渲染 Select、Gradient 或 Tooltip 时才需要额外的 `select.css`、`checkbox.css`、`tooltip.css`。
+
+不想逐项确认时，直接引入聚合样式 `all.css`（gzip 后约 13KB）：
+
+```ts
+import '@ew-color-picker/style/dist/all.css'
+```
 
 用主题切换组件时推荐直接引 `all.css`；只引 `theme.css` 时必须再补 `select.css`（select 形态）与 `checkbox.css`（渐变开关），否则控件会掉样式。
 
@@ -208,6 +213,13 @@ const tabs = createTabs({
   items: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }],
 })
 
+tabs.setActive('b') // 正常切换，触发 onChange
+tabs.setActive('a') // 再切回 a，确保下一次 silent 切换会真正改变目标项
+
+// 只同步界面与订阅者、不触发 onChange，适合把外部状态回灌进来
+// 第二个参数省略时行为不变，仍会正常触发 onChange
+tabs.setActive('b', { silent: true })
+
 tabs.destroy()
 ```
 
@@ -221,6 +233,8 @@ tabs.destroy()
 - 存储配置直接透传 `ew-responsive-store` 的选项（`serializer` / `deserializer` / `version` + `migrate` / `memoryFallback` 等），只有 `storage` 收敛为 `'local' | 'session'`；组件内需要响应式存储时用框架子入口，如 `@ew-color-picker/utils/solid` 的 `useSolidStorage`。
 - HTML 片段走 `createElement` / `escapeAttribute` / `toCssUrl` / `handleTemplate`，不要手写 `document.createElement('template')` 或拼接字符串后直接写入 `innerHTML`。
 - DOM / 事件 / 类型判断优先用 utils 的 `$`、`on`、`addClass`、`isString` 等；SSR 下用 `canUseDOM()` 守卫。
+- `$` / `$$` 省略第二参数时查 `document`，显式传 `null`（如尚未挂载的容器）分别返回 `null` / `[]`；`$$` 返回的是数组，可直接 `map` / `forEach`。
+- `setStyle` 支持对象、`[{ prop, value }]` 数组与单属性三种写法：数字自动补 `px`，`zIndex`、`opacity`、`lineHeight` 等无单位属性不加；只传一整段 CSS 文本时按追加处理。
 
 ```ts
 import { createElement, createStorage, escapeAttribute } from '@ew-color-picker/utils'

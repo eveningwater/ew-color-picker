@@ -5,6 +5,23 @@ description: 'Create your first ew-color-picker instance in minutes: container, 
 
 # Quick Start
 
+## 0. Quick start in 3 lines
+
+Out of the box: the aggregate package registers every built-in plugin and `all.css` ships every stylesheet.
+
+```html
+<div id="picker"></div>
+```
+
+```ts
+import ewColorPicker from '@ew-color-picker/ew-color-picker'
+import '@ew-color-picker/style/dist/all.css'
+
+new ewColorPicker({ el: '#picker' })
+```
+
+**Production recommendation: import on demand** — install and register only the plugins you use instead of the aggregate bundle. See [Per-package install](./installation) and the [plugins](../plugins/) guide.
+
 ## 1. Prepare a container
 
 ```html
@@ -13,9 +30,10 @@ description: 'Create your first ew-color-picker instance in minutes: container, 
 
 ```ts
 import ewColorPicker from '@ew-color-picker/ew-color-picker'
-import '@ew-color-picker/style/dist/index.css'
-import '@ew-color-picker/style/dist/input-number.css'
+import '@ew-color-picker/style/dist/all.css'
 ```
+
+> With per-package imports, swap these for `@ew-color-picker/core` plus the plugins you use, and import the matching styles (`index.css` + `input-number.css`, plus `select.css` / `checkbox.css` / `tooltip.css` when needed).
 
 ## 2. Create an instance
 
@@ -37,7 +55,6 @@ Or use the `createEwColorPicker` factory, which is exactly `new ewColorPicker(op
 
 ```ts
 import { createEwColorPicker } from '@ew-color-picker/ew-color-picker'
-// also available from the unscoped entry: import { createEwColorPicker } from 'ew-color-picker'
 
 const picker = createEwColorPicker({ el: '#picker', defaultColor: '#6366f1' })
 ```

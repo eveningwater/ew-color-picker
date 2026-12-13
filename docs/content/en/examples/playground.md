@@ -5,7 +5,7 @@ description: Edit and run every ew-color-picker example right in the browser.
 
 # Online Playground
 
-34 presets cover the basics, layout and orientation, events, panel placement, plugins, the standalone Input / Button / Select / InputNumber / Checkbox / Tooltip components, the standalone Eyedropper / copyText / checkContainer tools, the enhanced predefine panel, localization, and the standalone theme switcher / Tabs / Switch packages. The playground runs in its own window: pick a preset, edit the HTML / CSS / JS, and check the preview on the right.
+35 presets cover the 3-line quick start, the basics, layout and orientation, events, panel placement, plugins, the standalone Input / Button / Select / InputNumber / Checkbox / Tooltip components, the standalone Eyedropper / copyText / checkContainer tools, the enhanced predefine panel, localization, and the standalone theme switcher / Tabs / Switch packages. The playground runs in its own window: pick a preset, edit the HTML / CSS / JS, and check the preview on the right.
 
 <PlaygroundEntry label="Open the Playground" />
 
@@ -20,6 +20,7 @@ description: Edit and run every ew-color-picker example right in the browser.
 
 | No. | Examples |
 | --- | --- |
+| 00 | 3-line quick start (all.css, full bundle) |
 | 01 - 05 | Basics, size and orientation, predefined colors, buttons, events and callbacks |
 | 06 - 10 | Panel placement, animation, disabled state, color mode, instance API |
 | 11 - 15 | InputNumber, multiple instances, eyedropper, copy color, Select plugin |

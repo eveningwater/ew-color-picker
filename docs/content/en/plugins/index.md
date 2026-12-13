@@ -75,6 +75,10 @@ Registration order in `@ew-color-picker/ew-color-picker`:
 | 15 | Gradient | `ewColorPickerGradient` | gradient | Gradient editor with draggable stops (hidden by default) |
 | 16 | — | — | style | CSS artifacts (not a plugin) |
 
+::: tip Tooltip is not listed above
+`@ew-color-picker/tooltip` is a standalone DOM utility reused by Select and Gradient, **not a core plugin**. There is no `use()` call — instantiate it with `new Tooltip(options)`. See [Tooltip](./tooltip.md).
+:::
+
 ## Mount points
 
 | Mount point | Access | Contents |
@@ -105,6 +109,23 @@ Rules:
 - Read other plugin state via `core.plugins.xxx`.
 - Use `core.updateOptions()` to refresh configuration.
 
+## Plugin lifecycle
+
+1. `ewColorPicker.use(Plugin)` — registers by `pluginName`; registering the same name twice is a no-op.
+2. `new ewColorPicker(options)` — the core creates `root` and `panelContainer`, then constructs plugins by `applyOrder` → built-in structural priority (Box and Panel skeletons first) → registration order. Registration order only matters when structural priority ties.
+3. `picker.updateOptions(partial)` — merges options and broadcasts `options-update` once; each plugin decides inside its own `updateOptions(changedKeys)` whether to re-render. The core only calls it for plugins listed in `OPTION_PLUGIN_MAP`; custom plugins must subscribe to `options-update` themselves.
+4. `picker.destroy()` — calls every plugin's `destroy()` in actual construction order, then removes mount points. The core does not clear the event table, so callers must `off` their own listeners.
+
+Plugins own their resources. `@ew-color-picker/utils` ships the matching cleanup helpers:
+
+| Resource | Cleanup |
+| --- | --- |
+| DOM events | pair `on` / `off`, unbind in `destroy()` |
+| Frame callbacks | `nextFrame` / `cancelFrame` |
+| Debounce timers | `cancel()` on the function returned by `debounce()` |
+| Overlays and tips | `Tooltip#destroy()`, the unbind function from `onClickOutside` |
+| DOM nodes | `removeElement` |
+
 ## Trimming the UI
 
 All plugins are registered by the bundle; disable via options instead of unregistering:
@@ -123,8 +144,12 @@ new ewColorPicker({
 })
 ```
 
+::: tip Select / Checkbox / Gradient have their own switches
+`showSelect`, `showCheckbox` and `showGradient` are explicit visibility switches that coexist with data conditions: for example `showGradient: true` shows the editor even without gradient data, while `showGradient: false` hides it even when data exists. Predefine is driven only by whether `predefineColor` has values. See [Options](../api/options.md) for the full list.
+:::
+
 ::: tip Smaller bundle
-Register plugins manually — see [Installation](../guide/installation.md#per-package-imports).
+Register plugins manually — see [Installation](../guide/installation.md#per-package-imports-recommended).
 :::
 
 ## Next steps

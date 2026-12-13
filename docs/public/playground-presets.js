@@ -2,28 +2,19 @@
 // 所有示例都通过 CDN 加载已发布的产物，可直接在 ew-iframe-editor 中运行。
 
 const CDN = 'https://unpkg.com'
-const STYLE = `${CDN}/@ew-color-picker/style@2/dist`
 
-const helper = `
-var FILE_MAP = { 'ew-color-picker': 'index.min.js' };
-function fileOf(pkg) {
-  return FILE_MAP[pkg] || pkg.split('/').pop() + '.min.js';
-}
-function loadScripts(pkgs, cb) {
-  var left = pkgs.length;
-  if (!left) return cb();
-  pkgs.forEach(function (pkg) {
-    var script = document.createElement('script');
-    script.src = '${CDN}/' + pkg + '@2/dist/' + fileOf(pkg);
-    script.async = false;
-    script.onload = function () { if (--left === 0) cb(); };
-    script.onerror = function () {
-      var el = document.getElementById('out');
-      if (el) el.textContent = '资源加载失败：' + pkg;
-    };
-    document.head.appendChild(script);
-  });
-}
+// 依赖包名 → UMD 文件名；聚合包的文件名与包名不一致
+// Package name → UMD filename; the aggregate bundle does not match its package name
+const FILE_MAP = { 'ew-color-picker': 'index.min.js' }
+const fileOf = (pkg) => FILE_MAP[pkg] || `${pkg.split('/').pop()}.min.js`
+// 短名统一映射到 scoped 包，避免 UMD 落到即将废弃的 ew-color-picker
+// Short names map to scoped packages so UMD never hits the deprecated unscoped package
+const PKG_MAP = { 'ew-color-picker': '@ew-color-picker/ew-color-picker' }
+const pkgUrl = (pkg) => `${CDN}/${PKG_MAP[pkg] ?? pkg}@2/dist/${fileOf(pkg)}`
+
+// 各示例共用的输出函数，随 HTML 一起注入
+// Shared output helper injected together with the HTML pane
+const outHelper = `
 function out(value) {
   var el = document.getElementById('out');
   if (el) el.textContent = value;
@@ -73,22 +64,45 @@ button:hover { border-color: #94a3b8; }
 const defaultHtml = '<div id="app"></div><p class="out" id="out">颜色: 无</p>'
 
 function createPreset(id, label, js, options = {}) {
-  const styles = ['index.css', 'input-number.css', ...(options.styles ?? [])]
-  const imports = styles.map((file) => `@import url('${STYLE}/${file}');`).join('\n')
+  const styles = options.allStyles
+    ? ['all.css']
+    : ['index.css', 'input-number.css', ...(options.styles ?? [])]
   const packages = options.packages ?? ['ew-color-picker']
+  // 依赖直接写成 HTML 里的 <link> / <script>，示例代码只保留使用部分
+  // Dependencies become real <link> / <script> tags so the JS pane keeps usage only
+  const styleTags = styles
+    .map(
+      (file) =>
+        `<link rel="stylesheet" href="${CDN}/@ew-color-picker/style@2/dist/${file}" />`
+    )
+    .join('\n')
+  const scriptTags = packages
+    .map((pkg) => `<script src="${pkgUrl(pkg)}"></script>`)
+    .join('\n')
 
   return {
     id,
     label,
-    html: `<div class="wrap"><div class="card"><h3>${label}</h3>${
-      options.html ?? defaultHtml
-    }</div></div>`,
-    css: `${imports}\n${baseRules}\n${options.css ?? ''}`,
-    js: `${helper}\nloadScripts(${JSON.stringify(packages)}, function () {\n${js}\n});`,
+    html: `<div class="wrap"><div class="card"><h3>${label}</h3>
+${styleTags}
+<script>${outHelper}</script>
+${scriptTags}
+${options.html ?? defaultHtml}</div></div>`,
+    css: `${baseRules}\n${options.css ?? ''}`,
+    js,
   }
 }
 
 export const playgroundPresets = [
+  createPreset(
+    'quick-start',
+    '00 三行快速上手（全量引入）',
+    `new ewColorPicker({ el: '#app', defaultColor: '#6366f1' });`,
+    {
+      allStyles: true,
+      html: '<div id="app"></div>',
+    }
+  ),
   createPreset(
     'basic',
     '01 基础用法',
@@ -671,6 +685,7 @@ document.getElementById('open-edge').onclick = function () { edge.setOpen(true);
   predefineSearch: true,
   recentColors: 6,
   storageKey: 'ewcp-playground-recent',
+  showGradient: true,
   gradientPresets: true,
   predefineColor: [
     {
@@ -697,9 +712,9 @@ document.getElementById('open-edge').onclick = function () { edge.setOpen(true);
 picker.on('change', function (color) { out('颜色: ' + color); });
 picker.on('changeComplete', function (color) { out('一次交互结束: ' + color); });`,
     {
-      html: `<div class="wrap"><div class="card"><h3>预设增强：搜索 / 分组 / 最近使用 / 渐变预设</h3>
-<div class="row"><div id="app"></div></div>
-<p class="out" id="out">交互结束后展示 changeComplete</p></div></div>`,
+      styles: ['select.css', 'checkbox.css'],
+      html: `<div class="row"><div id="app"></div></div>
+<p class="out" id="out">交互结束后展示 changeComplete</p>`,
     }
   ),
   createPreset(

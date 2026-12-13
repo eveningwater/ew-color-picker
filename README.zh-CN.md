@@ -13,13 +13,30 @@
 
 事件驱动 + 插件化的现代颜色选择器。核心只维护颜色状态与事件，界面全部由插件组装，可按需组合、替换与扩展。
 
-**[在线 Playground（34 个可编辑示例）→](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[在线演示](https://eveningwater.github.io/ew-color-picker/zh/examples/demo)** · **[中文文档](https://eveningwater.github.io/ew-color-picker/zh/)**
+**[在线 Playground（35 个可编辑示例）→](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[在线演示](https://eveningwater.github.io/ew-color-picker/zh/examples/demo)** · **[中文文档](https://eveningwater.github.io/ew-color-picker/zh/)**
 
 ![ew-color-picker demo](./docs/public/demo-preview.gif)
+
+## 三行快速上手
+
+开箱即用：聚合包已注册全部内置插件，`all.css` 已包含全部样式。
 
 ```bash
 pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 ```
+
+```html
+<div id="colorPicker"></div>
+```
+
+```ts
+import ewColorPicker from '@ew-color-picker/ew-color-picker'
+import '@ew-color-picker/style/dist/all.css'
+
+new ewColorPicker({ el: '#colorPicker' })
+```
+
+> **生产环境推荐按需引入**：只安装并注册实际用到的插件，而不是直接使用聚合包，见[按需引入](#按需引入推荐)。
 
 最新版本：`2.0.30` · [更新日志](https://eveningwater.github.io/ew-color-picker/zh/guide/changelog)
 
@@ -76,7 +93,7 @@ pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 | --- | --- |
 | `@ew-color-picker/core` | 颜色状态、事件总线、挂载点、插件注册 |
 | `@ew-color-picker/utils` | DOM / 颜色 / 动画工具、`EventEmitter`、`Console` 插件 |
-| `@ew-color-picker/style` | 样式产物（`index.css` + `input-number.css`） |
+| `@ew-color-picker/style` | 样式产物（`all.css` 聚合入口，或 `index.css` + `input-number.css`） |
 | `@ew-color-picker/ew-color-picker` | 聚合包：注册全部插件并导出核心 |
 | `@ew-color-picker/box` | 触发器色块 |
 | `@ew-color-picker/panel` | 饱和度 / 明度面板 |
@@ -103,26 +120,16 @@ pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 
 ```bash
 pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
-# 或使用兼容 v1 的入口包（内部指向上面两个包）
-pnpm add ew-color-picker
 ```
 
-```ts
-import ewColorPicker from '@ew-color-picker/ew-color-picker'
-import '@ew-color-picker/style/dist/index.css'
-import '@ew-color-picker/style/dist/input-number.css'
+### 按需引入（推荐）
 
-const picker = new ewColorPicker({
-  el: '#colorPicker',
-  defaultColor: '#6366f1',
-})
+安装核心、实际用到的插件与样式包：
 
-picker.on('change', (color) => console.log('颜色改变：', color))
+```bash
+pnpm add @ew-color-picker/core @ew-color-picker/utils @ew-color-picker/style
+pnpm add @ew-color-picker/box @ew-color-picker/panel @ew-color-picker/hue @ew-color-picker/input @ew-color-picker/button
 ```
-
-> 两个样式文件都需要引入：`index.css` 负责选择器，`input-number.css` 负责 RGB/HSL 数字输入框。
-
-### 按需引入
 
 ```ts
 import ewColorPicker from '@ew-color-picker/core'
@@ -136,6 +143,8 @@ ewColorPicker.use(Box).use(Panel).use(Hue).use(Input).use(Button)
 
 new ewColorPicker({ el: '#colorPicker' })
 ```
+
+> 样式需要单独引入：一次性引入 `@ew-color-picker/style/dist/all.css`，或按组件引入（`index.css` + `input-number.css`，必要时再加 `select.css` / `checkbox.css` / `tooltip.css`）。
 
 ### Vue 3 / React
 
@@ -177,8 +186,7 @@ export function ColorField() {
 ### UMD
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@ew-color-picker/style/dist/index.css" />
-<link rel="stylesheet" href="https://unpkg.com/@ew-color-picker/style/dist/input-number.css" />
+<link rel="stylesheet" href="https://unpkg.com/@ew-color-picker/style/dist/all.css" />
 
 <div id="colorPicker"></div>
 <script src="https://unpkg.com/@ew-color-picker/ew-color-picker/dist/index.min.js"></script>

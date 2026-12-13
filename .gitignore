@@ -14,3 +14,5 @@ test-results
 
 # macOS
 .DS_Store
+# 文档站本地构建输出
+.tmp-docs-build/

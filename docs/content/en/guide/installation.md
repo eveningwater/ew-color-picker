@@ -13,7 +13,9 @@ description: Install ew-color-picker via npm, pnpm, yarn, UMD script, or per-pac
 | Package manager | pnpm (workspace) / npm / yarn |
 | Browser | Any modern browser (ES2019+) |
 
-## All-in-one bundle
+## All-in-one bundle (out of the box)
+
+The aggregate package `@ew-color-picker/ew-color-picker` registers every built-in plugin and `all.css` ships every stylesheet — ideal for quick trials and prototypes.
 
 ```bash
 pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
@@ -21,44 +23,37 @@ pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 
 ```ts
 import ewColorPicker from '@ew-color-picker/ew-color-picker'
-import '@ew-color-picker/style/dist/index.css'
-import '@ew-color-picker/style/dist/input-number.css'
-
-const picker = new ewColorPicker({ el: '#app' })
-```
-
-::: warning Two stylesheets
-`index.css` covers the picker. `input-number.css` is required for the numeric inputs used by RGB/HSL modes. Import both. The optional `select.css` and `tooltip.css` are only needed for the Select or Gradient components.
-
-If you would rather not track per-component dependencies, import the aggregated `all.css` (core plus every plugin/component, ~8 KB gzipped) instead — at the cost of shipping styles you may not use:
-
-```ts
 import '@ew-color-picker/style/dist/all.css'
+
+new ewColorPicker({ el: '#app' })
 ```
+
+> **Production recommendation**: install and register only the plugins you use — see [Per-package imports](#per-package-imports-recommended) below.
+
+::: warning Styles
+`all.css` aggregates every stylesheet (core plus every plugin/component, ~13 KB gzipped). To ship only what you need, import `index.css` + `input-number.css` (the latter is required for RGB/HSL numeric inputs); add `select.css`, `checkbox.css` and `tooltip.css` only when using Select, Gradient or Tooltip.
 :::
 
-To keep the v1 package name, install the unscoped entry package instead — it is equivalent:
+::: warning Deprecating soon: v1 package name
+The unscoped `ew-color-picker` only exists for the v1 name. It is kept in sync but no longer grows and will be removed in a future major release — do not adopt it for new projects. Projects still on the old name can install it temporarily but should migrate:
 
 ```bash
 npm install ew-color-picker
 ```
-
-::: tip About the package name
-`ew-color-picker` is a thin compatibility entry for v2. It only forwards to `@ew-color-picker/ew-color-picker` and `@ew-color-picker/style`; it contains no implementation code.
 :::
 
 ## Upgrading from v1
 
 v2 is a breaking rewrite; v1 and v2 APIs cannot be mixed:
 
-- **Architecture**: v1 was a single configurable package; v2 splits into 16 packages plus a compat entry where every UI part is a plugin, composable via `Core.use(Plugin)`
-- **Package name**: `ew-color-picker` remains the entry, but now points to `@ew-color-picker/ew-color-picker`
-- **Styles**: both `index.css` and `input-number.css` must be imported explicitly
+- **Architecture**: v1 was a single configurable package; v2 splits into 16 packages plus a compat entry (being deprecated) where every UI part is a plugin, composable via `Core.use(Plugin)`
+- **Package name**: use `@ew-color-picker/ew-color-picker` for new code; the unscoped `ew-color-picker` only exists for the old name and will be removed in a future major release
+- **Styles**: import the aggregate `all.css`, or the per-component `index.css` and `input-number.css`
 - **Options and events**: plugin options such as `hasAlpha` and `hasBox` differ from v1; re-integrate against the live demo on this site
 
 To stay on the old version, pin `ew-color-picker@1`; the v1 source is preserved on the `v1` branch.
 
-## Per-package imports
+## Per-package imports (recommended)
 
 The core has no UI. Register only what you need:
 

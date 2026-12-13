@@ -75,7 +75,7 @@ reviews:
       instructions: |
         - 中英文内容必须同步修改（docs/content/zh 与 docs/content/en）；新增页面同时更新 docs/ew-solid-press.config.ts 的导航与侧栏。
         - 更新日志写在 docs/content/{zh,en}/guide/changelog.md 顶部；博客按版本单独成文，不要删除历史版本文章。
-        - 示例代码必须同时引入 index.css 与 input-number.css。
+        - 示例代码必须引入样式：一般分别引入 index.css 与 input-number.css；开箱即用的快速上手示例可用聚合样式 all.css 代替。
         - 不要恢复已删除的 VitePress 文档站。
     - path: "e2e/**"
       instructions: |

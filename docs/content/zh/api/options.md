@@ -73,9 +73,9 @@ new ewColorPicker({ el: '#app' })                     // 桌面端，等同 2.0.
 两个选项都在面板底部操作行上方新增一行，由 Panel 插件渲染，默认关闭。
 
 ```ts
-import "ew-color-picker/dist/index.css"
-import "ew-color-picker/dist/input-number.css"
-import ewColorPicker from "ew-color-picker"
+import '@ew-color-picker/style/dist/index.css'
+import '@ew-color-picker/style/dist/input-number.css'
+import ewColorPicker from '@ew-color-picker/ew-color-picker'
 
 new ewColorPicker({
   el: '#app',

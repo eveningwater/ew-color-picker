@@ -5,6 +5,23 @@ description: 几分钟内创建第一个 ew-color-picker 实例：容器、配�
 
 # 快速开始
 
+## 0. 三行快速上手
+
+开箱即用：聚合包已注册全部内置插件，`all.css` 已包含全部样式。
+
+```html
+<div id="picker"></div>
+```
+
+```ts
+import ewColorPicker from '@ew-color-picker/ew-color-picker'
+import '@ew-color-picker/style/dist/all.css'
+
+new ewColorPicker({ el: '#picker' })
+```
+
+**生产环境推荐按需引入**：只安装并注册实际用到的插件，而不是直接使用聚合包，详见[安装](./installation)的「按需安装子包」与[插件](../plugins/)章节。
+
 ## 1. 准备容器
 
 颜色选择器会挂载到指定容器中。容器宽度由内容自适应，建议给容器留出足够空间。
@@ -17,8 +34,7 @@ description: 几分钟内创建第一个 ew-color-picker 实例：容器、配�
 
 ```ts
 import ewColorPicker from '@ew-color-picker/ew-color-picker'
-import '@ew-color-picker/style/dist/index.css'
-import '@ew-color-picker/style/dist/input-number.css'
+import '@ew-color-picker/style/dist/all.css'
 
 const picker = new ewColorPicker({
   el: '#picker',
@@ -27,6 +43,8 @@ const picker = new ewColorPicker({
 
 console.log(picker.getColor()) // '#6366f1'
 ```
+
+> 按需引入时，把上面两行换成 `@ew-color-picker/core` + 实际用到的插件包，并引入对应样式（`index.css` + `input-number.css`，必要时再加 `select.css` / `checkbox.css` / `tooltip.css`）。
 
 `el` 支持三种写法：
 
@@ -40,7 +58,6 @@ new ewColorPicker({ el: '#picker' })    // 配置对象
 
 ```ts
 import { createEwColorPicker } from '@ew-color-picker/ew-color-picker'
-// 无 scope 入口同样可用：import { createEwColorPicker } from 'ew-color-picker'
 
 const picker = createEwColorPicker({ el: '#picker', defaultColor: '#6366f1' })
 ```

@@ -23,10 +23,10 @@ If `el` (or the first argument) is provided, `mount()` is called automatically.
 
 ## createEwColorPicker
 
-The aggregate package `@ew-color-picker/ew-color-picker` and the unscoped `ew-color-picker` entry also export a factory. It is exactly `new ewColorPicker(options)` without the `new` keyword:
+The aggregate package `@ew-color-picker/ew-color-picker` also exports a factory. It is exactly `new ewColorPicker(options)` without the `new` keyword:
 
 ```ts
-import { createEwColorPicker } from 'ew-color-picker'
+import { createEwColorPicker } from '@ew-color-picker/ew-color-picker'
 
 const picker = createEwColorPicker({
   el: '#picker',

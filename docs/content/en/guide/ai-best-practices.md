@@ -13,9 +13,8 @@ Machine-readable index: [`llms.txt`](/llms.txt) · Full documentation: [`llms-fu
 
 | Need | Install | Import |
 | --- | --- | --- |
-| Standard picker with all UI | `@ew-color-picker/ew-color-picker` + `@ew-color-picker/style` | `import ewColorPicker from '@ew-color-picker/ew-color-picker'` |
-| Keep the v1 package name | `ew-color-picker` | `import ewColorPicker from 'ew-color-picker'` |
-| Only specific UI parts | `@ew-color-picker/core` + plugin packages | `ewColorPicker.use(Box).use(Panel)` |
+| Standard picker with all UI (quick start) | `@ew-color-picker/ew-color-picker` + `@ew-color-picker/style` | `import ewColorPicker from '@ew-color-picker/ew-color-picker'` |
+| Only specific UI parts (recommended for production) | `@ew-color-picker/core` + plugin packages | `ewColorPicker.use(Box).use(Panel)` |
 | No bundler (CDN) | none | `<script src="https://unpkg.com/@ew-color-picker/ew-color-picker/dist/index.min.js">` |
 | Light/dark switch, theme presets, custom themes | `@ew-color-picker/theme` | `import { createThemeSwitcher } from '@ew-color-picker/theme'` |
 | Tabs, including a render-free core | `@ew-color-picker/tabs` | `import { createTabs } from '@ew-color-picker/tabs'` |
@@ -23,7 +22,7 @@ Machine-readable index: [`llms.txt`](/llms.txt) · Full documentation: [`llms-fu
 Rules:
 
 - Do **not** mix v1 and v2 APIs. v2 is a plugin architecture; v1 options such as the old `hasAlpha` are gone.
-- The unscoped `ew-color-picker` package contains no implementation. It only re-exports `@ew-color-picker/ew-color-picker` and the styles.
+- The unscoped `ew-color-picker` package is **deprecating soon**: it contains no implementation, only re-exports `@ew-color-picker/ew-color-picker` and the styles, and will be removed in a future major release. Do not use it in new projects.
 
 ## 2. Always import both stylesheets
 
@@ -32,7 +31,13 @@ import '@ew-color-picker/style/dist/index.css'
 import '@ew-color-picker/style/dist/input-number.css'
 ```
 
-`input-number.css` is **not** optional: RGB and HSL channel inputs render broken without it. Add `select.css` and `tooltip.css` only if you render the Select or Gradient components.
+`input-number.css` is **not** optional: RGB and HSL channel inputs render broken without it. Add `select.css`, `checkbox.css` and `tooltip.css` only if you render the Select, Gradient or Tooltip components.
+
+If you would rather not track each file, import the aggregate `all.css` (~13 KB gzipped):
+
+```ts
+import '@ew-color-picker/style/dist/all.css'
+```
 
 For the theme switcher, prefer `all.css`. With `theme.css` alone you must also load `select.css` (select variant) and `checkbox.css` (gradient switch), otherwise those controls lose their styles.
 
@@ -208,6 +213,13 @@ const tabs = createTabs({
   items: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }],
 })
 
+tabs.setActive('b') // normal switch, fires onChange
+tabs.setActive('a') // switch back so the silent call below really changes the target
+
+// Sync the UI and subscribers without firing onChange (handy when mirroring external state).
+// Omitting the second argument keeps the old behaviour and still fires onChange.
+tabs.setActive('b', { silent: true })
+
 tabs.destroy()
 ```
 
@@ -221,6 +233,8 @@ tabs.destroy()
 - Storage options are forwarded to `ew-responsive-store` as-is (`serializer` / `deserializer` / `version` + `migrate` / `memoryFallback`, …); only `storage` is narrowed to `'local' | 'session'`. For reactive storage inside components use the framework sub paths, e.g. `useSolidStorage` from `@ew-color-picker/utils/solid`.
 - HTML: use `createElement` / `escapeAttribute` / `toCssUrl` / `handleTemplate` instead of `document.createElement('template')` or string-concatenated `innerHTML`.
 - Prefer the utils DOM/event/type helpers (`$`, `on`, `addClass`, `isString`) and guard SSR work with `canUseDOM()`.
+- `$` / `$$` query `document` when the second argument is omitted; an explicit `null` (e.g. an unmounted container) yields `null` / `[]`. `$$` returns a real array, so `map` / `forEach` work directly.
+- `setStyle` accepts an object, an `[{ prop, value }]` array or a single property: numbers get `px` appended except for unitless properties such as `zIndex`, `opacity` and `lineHeight`; a lone CSS text string is appended as-is.
 
 ```ts
 import { createElement, createStorage, escapeAttribute } from '@ew-color-picker/utils'

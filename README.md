@@ -13,13 +13,30 @@
 
 Event-driven, plugin-based modern color picker. The core only keeps color state and an event bus — all UI is assembled from plugins that can be composed, replaced, or extended.
 
-**[Playground — 34 editable examples →](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[Live demo](https://eveningwater.github.io/ew-color-picker/examples/demo)** · **[Documentation](https://eveningwater.github.io/ew-color-picker/)**
+**[Playground — 35 editable examples →](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[Live demo](https://eveningwater.github.io/ew-color-picker/examples/demo)** · **[Documentation](https://eveningwater.github.io/ew-color-picker/)**
 
 ![ew-color-picker demo](./docs/public/demo-preview.gif)
+
+## Quick start
+
+Out of the box in three lines: the aggregate package registers every built-in plugin and `all.css` ships every stylesheet.
 
 ```bash
 pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 ```
+
+```html
+<div id="colorPicker"></div>
+```
+
+```ts
+import ewColorPicker from '@ew-color-picker/ew-color-picker'
+import '@ew-color-picker/style/dist/all.css'
+
+new ewColorPicker({ el: '#colorPicker' })
+```
+
+> **Production recommendation**: import only the packages you actually use instead of the aggregate bundle — see [Per-package imports](#per-package-imports-recommended).
 
 Latest release: `2.0.30` · [Changelog](https://eveningwater.github.io/ew-color-picker/guide/changelog)
 
@@ -76,7 +93,7 @@ Import individual plugin packages instead to ship only what you register.
 | --- | --- |
 | `@ew-color-picker/core` | Color state, event bus, mount points, plugin registry |
 | `@ew-color-picker/utils` | DOM / color / animation helpers, `EventEmitter`, `Console` plugin |
-| `@ew-color-picker/style` | CSS (`index.css` + `input-number.css`) |
+| `@ew-color-picker/style` | CSS (`all.css` aggregate, or `index.css` + `input-number.css`) |
 | `@ew-color-picker/ew-color-picker` | All-in-one bundle: registers all plugins, exports the core |
 | `@ew-color-picker/box` | Trigger swatch |
 | `@ew-color-picker/panel` | Saturation/value panel |
@@ -103,26 +120,16 @@ Import individual plugin packages instead to ship only what you register.
 
 ```bash
 pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
-# or the v1-compatible entry package (forwards to the two packages above)
-pnpm add ew-color-picker
 ```
 
-```ts
-import ewColorPicker from '@ew-color-picker/ew-color-picker'
-import '@ew-color-picker/style/dist/index.css'
-import '@ew-color-picker/style/dist/input-number.css'
+### Per-package imports (recommended)
 
-const picker = new ewColorPicker({
-  el: '#colorPicker',
-  defaultColor: '#6366f1',
-})
+Install the core, the plugins you use, and the style package:
 
-picker.on('change', (color) => console.log('color:', color))
+```bash
+pnpm add @ew-color-picker/core @ew-color-picker/utils @ew-color-picker/style
+pnpm add @ew-color-picker/box @ew-color-picker/panel @ew-color-picker/hue @ew-color-picker/input @ew-color-picker/button
 ```
-
-> Both stylesheets are required: `index.css` styles the picker, `input-number.css` styles the RGB/HSL numeric inputs.
-
-### Per-package imports
 
 ```ts
 import ewColorPicker from '@ew-color-picker/core'
@@ -136,6 +143,8 @@ ewColorPicker.use(Box).use(Panel).use(Hue).use(Input).use(Button)
 
 new ewColorPicker({ el: '#colorPicker' })
 ```
+
+> Styles are separate: import `@ew-color-picker/style/dist/all.css` once, or the per-component files (`index.css` + `input-number.css`, plus `select.css` / `checkbox.css` / `tooltip.css` when needed).
 
 ### Vue 3 / React
 
@@ -177,8 +186,7 @@ The wrappers only own the host element and the instance lifecycle; options and e
 ### UMD
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@ew-color-picker/style/dist/index.css" />
-<link rel="stylesheet" href="https://unpkg.com/@ew-color-picker/style/dist/input-number.css" />
+<link rel="stylesheet" href="https://unpkg.com/@ew-color-picker/style/dist/all.css" />
 
 <div id="colorPicker"></div>
 <script src="https://unpkg.com/@ew-color-picker/ew-color-picker/dist/index.min.js"></script>
