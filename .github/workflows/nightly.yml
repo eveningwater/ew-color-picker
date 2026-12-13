@@ -70,7 +70,7 @@ jobs:
       # 与上一次 nightly 的提交对比：源码没变更、且当天所有包都已发布时才整轮跳过。
       # 上一轮中途失败（只有部分包发成功）时，这里会判定需要发布，重跑即补发缺失的包
       # Compare with the commit behind the previous nightly: skip the run only when no
-      # source changed AND every package already has today's version, so a partially
+      # source changed AND the previous snapshot covers every package, so a partially
       # failed publish is backfilled on the next run
       - name: Check for source changes
         id: changes
@@ -98,18 +98,30 @@ jobs:
             echo "changed since $last_head:"
             echo "$changed"
           else
-            echo "no source changes since $last_head, verifying published packages"
-            publish=false
-            for dir in packages/*/; do
-              [ -f "$dir/package.json" ] || continue
-              name="$(node -p "require('./$dir/package.json').name")"
-              if ! npm view "$name@$today" version >/dev/null 2>&1; then
-                echo "missing today's nightly: $name@$today"
-                publish=true
+            # 源码没变时，校验上一次快照是否覆盖了全部包：任一个包缺少该版本，
+            # 说明上一轮中途中断，需要补发；比对的是上一次的版本而不是今天的版本，
+            # 否则每个没有改动的日子都会因为「今天的版本尚不存在」而重新发布
+            # Without source changes, verify the previous snapshot covered every package.
+            # A missing version means the previous run aborted halfway, so publishing has
+            # to resume. Compare against that version, not today's, otherwise every
+            # unchanged day would republish just because today's version does not exist yet
+            last_version="$(npm view @ew-color-picker/core@nightly version 2>/dev/null || true)"
+            echo "previous nightly version: ${last_version:-<none>}"
+            if [ -z "$last_version" ]; then
+              publish=true
+            else
+              publish=false
+              for dir in packages/*/; do
+                [ -f "$dir/package.json" ] || continue
+                name="$(node -p "require('./$dir/package.json').name")"
+                if ! npm view "$name@$last_version" version >/dev/null 2>&1; then
+                  echo "missing from previous nightly: $name@$last_version"
+                  publish=true
+                fi
+              done
+              if [ "$publish" = "false" ]; then
+                echo "all packages already published as $last_version, skip"
               fi
-            done
-            if [ "$publish" = "false" ]; then
-              echo "all packages already published, skip"
             fi
           fi
 
