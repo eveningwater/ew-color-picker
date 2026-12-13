@@ -32,7 +32,7 @@ new ewColorPicker({ el: '#app' })
 > **生产环境推荐按需引入**：只安装并注册实际用到的插件，见下方「方式二：按需安装子包（推荐）」。
 
 ::: warning 关于样式
-`all.css` 聚合了全部样式（核心 + 全部插件/组件，gzip 后约 13KB）。只想引入用得到的样式时，改为引入 `index.css` + `input-number.css`（后者是 RGB / HSL 数字输入框的必需样式），使用 Select 或 Gradient 时再加上 `select.css` / `tooltip.css`。
+`all.css` 聚合了全部样式（核心 + 全部插件/组件，gzip 后约 13KB）。只想引入用得到的样式时，改为引入 `index.css` + `input-number.css`（后者是 RGB / HSL 数字输入框的必需样式），使用 Select、Gradient 或 Tooltip 时再加上 `select.css`、`checkbox.css`、`tooltip.css`。
 :::
 
 ::: warning v1 兼容包即将废弃，不建议使用

@@ -22,7 +22,7 @@ Machine-readable index: [`llms.txt`](/llms.txt) · Full documentation: [`llms-fu
 Rules:
 
 - Do **not** mix v1 and v2 APIs. v2 is a plugin architecture; v1 options such as the old `hasAlpha` are gone.
-- The unscoped `ew-color-picker` package is **deprecated**: it contains no implementation, only re-exports `@ew-color-picker/ew-color-picker` and the styles, and will be removed in a future major release. Do not use it in new projects.
+- The unscoped `ew-color-picker` package is **deprecating soon**: it contains no implementation, only re-exports `@ew-color-picker/ew-color-picker` and the styles, and will be removed in a future major release. Do not use it in new projects.
 
 ## 2. Always import both stylesheets
 
@@ -31,7 +31,7 @@ import '@ew-color-picker/style/dist/index.css'
 import '@ew-color-picker/style/dist/input-number.css'
 ```
 
-`input-number.css` is **not** optional: RGB and HSL channel inputs render broken without it. Add `select.css` and `tooltip.css` only if you render the Select or Gradient components.
+`input-number.css` is **not** optional: RGB and HSL channel inputs render broken without it. Add `select.css`, `checkbox.css` and `tooltip.css` only if you render the Select, Gradient or Tooltip components.
 
 If you would rather not track each file, import the aggregate `all.css` (~13 KB gzipped):
 
@@ -213,7 +213,8 @@ const tabs = createTabs({
   items: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }],
 })
 
-tabs.setActive('b')
+tabs.setActive('b') // normal switch, fires onChange
+tabs.setActive('a') // switch back so the silent call below really changes the target
 
 // Sync the UI and subscribers without firing onChange (handy when mirroring external state).
 // Omitting the second argument keeps the old behaviour and still fires onChange.

@@ -31,7 +31,7 @@ import '@ew-color-picker/style/dist/index.css'
 import '@ew-color-picker/style/dist/input-number.css'
 ```
 
-`input-number.css` **不是可选项**：缺少它时 RGB / HSL 分通道数字输入框会错乱。只有渲染 Select 或 Gradient 组件时才需要额外的 `select.css` 与 `tooltip.css`。
+`input-number.css` **不是可选项**：缺少它时 RGB / HSL 分通道数字输入框会错乱。只有渲染 Select、Gradient 或 Tooltip 时才需要额外的 `select.css`、`checkbox.css`、`tooltip.css`。
 
 不想逐项确认时，直接引入聚合样式 `all.css`（gzip 后约 13KB）：
 
@@ -213,7 +213,8 @@ const tabs = createTabs({
   items: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }],
 })
 
-tabs.setActive('b')
+tabs.setActive('b') // 正常切换，触发 onChange
+tabs.setActive('a') // 再切回 a，确保下一次 silent 切换会真正改变目标项
 
 // 只同步界面与订阅者、不触发 onChange，适合把外部状态回灌进来
 // 第二个参数省略时行为不变，仍会正常触发 onChange

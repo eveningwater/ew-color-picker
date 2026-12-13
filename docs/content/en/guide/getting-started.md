@@ -9,6 +9,10 @@ description: 'Create your first ew-color-picker instance in minutes: container, 
 
 Out of the box: the aggregate package registers every built-in plugin and `all.css` ships every stylesheet.
 
+```html
+<div id="picker"></div>
+```
+
 ```ts
 import ewColorPicker from '@ew-color-picker/ew-color-picker'
 import '@ew-color-picker/style/dist/all.css'
@@ -29,7 +33,7 @@ import ewColorPicker from '@ew-color-picker/ew-color-picker'
 import '@ew-color-picker/style/dist/all.css'
 ```
 
-> With per-package imports, swap these for `@ew-color-picker/core` plus the plugins you use, and import the matching styles (`index.css` + `input-number.css`, plus `select.css` / `tooltip.css` when needed).
+> With per-package imports, swap these for `@ew-color-picker/core` plus the plugins you use, and import the matching styles (`index.css` + `input-number.css`, plus `select.css` / `checkbox.css` / `tooltip.css` when needed).
 
 ## 2. Create an instance
 

@@ -685,7 +685,7 @@ document.getElementById('open-edge').onclick = function () { edge.setOpen(true);
   predefineSearch: true,
   recentColors: 6,
   storageKey: 'ewcp-playground-recent',
-  gradient: true,
+  showGradient: true,
   gradientPresets: true,
   predefineColor: [
     {

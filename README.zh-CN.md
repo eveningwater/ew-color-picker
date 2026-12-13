@@ -25,6 +25,10 @@
 pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 ```
 
+```html
+<div id="colorPicker"></div>
+```
+
 ```ts
 import ewColorPicker from '@ew-color-picker/ew-color-picker'
 import '@ew-color-picker/style/dist/all.css'
@@ -140,7 +144,7 @@ ewColorPicker.use(Box).use(Panel).use(Hue).use(Input).use(Button)
 new ewColorPicker({ el: '#colorPicker' })
 ```
 
-> 样式需要单独引入：一次性引入 `@ew-color-picker/style/dist/all.css`，或按组件引入（`index.css` + `input-number.css`，必要时再加 `select.css` / `tooltip.css`）。
+> 样式需要单独引入：一次性引入 `@ew-color-picker/style/dist/all.css`，或按组件引入（`index.css` + `input-number.css`，必要时再加 `select.css` / `checkbox.css` / `tooltip.css`）。
 
 ### Vue 3 / React
 

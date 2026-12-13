@@ -131,7 +131,7 @@ Swatches render as `role="button"` with `tabindex="0"`; disabled items carry `ar
 | `Enter` / `Space` | Pick the focused swatch |
 | `Esc` | Close the popover and return focus to the trigger |
 
-Focus skips `-disabled` swatches, and picking uses the same path as a mouse click.
+Focus skips `-disabled` swatches, and picking uses the same path as a mouse click. Keyboard support requires 2.0.31+ (install `@next` for the pre-release).
 
 ## Click behaviour
 

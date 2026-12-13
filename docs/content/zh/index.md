@@ -93,14 +93,13 @@ features:
 </div>
 
 ```html
-<link rel="stylesheet" href="@ew-color-picker/style/dist/all.css" />
+<link rel="stylesheet" href="https://unpkg.com/@ew-color-picker/style@2/dist/all.css" />
 
 <div id="picker"></div>
 
-<script type="module">
-  import ewColorPicker from '@ew-color-picker/ew-color-picker'
-
-  const picker = new ewColorPicker({
+<script src="https://unpkg.com/@ew-color-picker/ew-color-picker@2/dist/index.min.js"></script>
+<script>
+  new ewColorPicker({
     el: '#picker',
     defaultColor: '#6366f1',
     predefineColor: ['#6366f1', '#8b5cf6', '#06b6d4', '#22c55e'],

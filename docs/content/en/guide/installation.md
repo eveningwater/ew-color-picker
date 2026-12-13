@@ -28,13 +28,13 @@ import '@ew-color-picker/style/dist/all.css'
 new ewColorPicker({ el: '#app' })
 ```
 
-> **Production recommendation**: install and register only the plugins you use — see [Per-package install](#per-package-install-recommended) below.
+> **Production recommendation**: install and register only the plugins you use — see [Per-package imports](#per-package-imports-recommended) below.
 
 ::: warning Styles
-`all.css` aggregates every stylesheet (core plus every plugin/component, ~13 KB gzipped). To ship only what you need, import `index.css` + `input-number.css` (the latter is required for RGB/HSL numeric inputs) and add `select.css` / `tooltip.css` only when using Select or Gradient.
+`all.css` aggregates every stylesheet (core plus every plugin/component, ~13 KB gzipped). To ship only what you need, import `index.css` + `input-number.css` (the latter is required for RGB/HSL numeric inputs); add `select.css`, `checkbox.css` and `tooltip.css` only when using Select, Gradient or Tooltip.
 :::
 
-::: warning Deprecated v1 package name
+::: warning Deprecating soon: v1 package name
 The unscoped `ew-color-picker` only exists for the v1 name. It is kept in sync but no longer grows and will be removed in a future major release — do not adopt it for new projects. Projects still on the old name can install it temporarily but should migrate:
 
 ```bash

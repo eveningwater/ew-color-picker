@@ -121,9 +121,9 @@ export default class MyPlugin {
 ## 插件生命周期
 
 1. `ewColorPicker.use(Plugin)`：按 `pluginName` 注册到核心，重复注册不会产生第二个实例；
-2. `new ewColorPicker(options)`：核心创建 `root` 与 `panelContainer`，再按 `applyOrder` + 注册顺序依次 `new Plugin(core)`；
-3. `picker.updateOptions(partial)`：合并配置后广播一次 `options-update`，插件在自己的 `updateOptions(changedKeys)` 中判断是否需要局部重绘；
-4. `picker.destroy()`：按注册顺序调用各插件的 `destroy()`，再移除挂载节点与核心事件。
+2. `new ewColorPicker(options)`：核心创建 `root` 与 `panelContainer`，再按 `applyOrder` → 内置结构优先级（Box、Panel 骨架优先）→ 注册顺序依次 `new Plugin(core)`；只有结构优先级相同时才看注册顺序，不同结构优先级的插件不受注册顺序影响；
+3. `picker.updateOptions(partial)`：合并配置后广播一次 `options-update`，插件在自己的 `updateOptions(changedKeys)` 中判断是否需要局部重绘。核心只会对 `OPTION_PLUGIN_MAP` 中登记的插件调用该方法，自定义插件需自行监听 `options-update` 事件刷新视图；
+4. `picker.destroy()`：按插件的实际构造顺序调用各插件的 `destroy()`，再移除挂载节点。核心不会清空事件表，调用方需自行用 `off` 移除注册的监听器。
 
 插件需要自行释放内部资源。`@ew-color-picker/utils` 已为常见场景准备好对应的回收能力：
 
@@ -153,12 +153,12 @@ new ewColorPicker({
 })
 ```
 
-::: tip 其余插件靠数据决定是否渲染
-Select、Checkbox、Predefine、Gradient 这类插件没有独立开关，分别由 `selectItems`、`checkboxLabel`、`predefineColor`、`gradient` / `gradientStops` 是否有值来决定，完整列表见[配置项](../api/options.md)。
+::: tip Select / Checkbox / Gradient 有独立开关
+`showSelect`、`showCheckbox`、`showGradient` 是独立显示开关，与数据条件并存：例如 `showGradient: true` 即使没有渐变数据也会显示编辑器，`showGradient: false` 则会隐藏已有数据的编辑器。Predefine 只由 `predefineColor` 是否有值决定。完整列表见[配置项](../api/options.md)。
 :::
 
 ::: tip 想要更小的体积？
-按需手动注册插件即可，见[安装](../guide/installation.md#按需引入子包)。
+按需手动注册插件即可，见[安装](../guide/installation.md#方式二按需安装子包推荐)。
 :::
 
 ## 下一步

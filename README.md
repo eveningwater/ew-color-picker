@@ -25,6 +25,10 @@ Out of the box in three lines: the aggregate package registers every built-in pl
 pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 ```
 
+```html
+<div id="colorPicker"></div>
+```
+
 ```ts
 import ewColorPicker from '@ew-color-picker/ew-color-picker'
 import '@ew-color-picker/style/dist/all.css'
@@ -140,7 +144,7 @@ ewColorPicker.use(Box).use(Panel).use(Hue).use(Input).use(Button)
 new ewColorPicker({ el: '#colorPicker' })
 ```
 
-> Styles are separate: import `@ew-color-picker/style/dist/all.css` once, or the per-component files (`index.css` + `input-number.css`, plus `select.css` / `tooltip.css` when needed).
+> Styles are separate: import `@ew-color-picker/style/dist/all.css` once, or the per-component files (`index.css` + `input-number.css`, plus `select.css` / `checkbox.css` / `tooltip.css` when needed).
 
 ### Vue 3 / React
 

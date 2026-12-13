@@ -35,7 +35,7 @@ Core (@ew-color-picker/core)
 | `@ew-color-picker/utils` | DOM/color/animation helpers, `EventEmitter`, `Console` plugin |
 | `@ew-color-picker/style` | CSS (`all.css` aggregate, or `index.css` + `input-number.css`) |
 | `@ew-color-picker/ew-color-picker` | All-in-one bundle: registers all plugins and re-exports the core |
-| `ew-color-picker` | Unscoped compat entry for v1 users (deprecated, not recommended); forwards the aggregate package and styles |
+| `ew-color-picker` | Unscoped compat entry for v1 users (deprecating soon, not recommended); forwards the aggregate package and styles |
 | `@ew-color-picker/box` | Trigger swatch that opens/closes the panel |
 | `@ew-color-picker/panel` | Saturation/value 2D panel |
 | `@ew-color-picker/hue` | Hue slider (0–360°) |

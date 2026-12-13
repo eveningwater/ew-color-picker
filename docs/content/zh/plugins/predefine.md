@@ -176,7 +176,7 @@ picker.plugins.ewColorPickerPredefine.setDisabled(0, true)
 | `Enter` / `Space` | 选中当前聚焦的色块 |
 | `Esc` | 关闭浮层，并把焦点还给「预设」入口 |
 
-焦点移动只遍历可用色块（跳过 `-disabled` 项），选中后与鼠标点击走同一条改色路径。
+焦点移动只遍历可用色块（跳过 `-disabled` 项），选中后与鼠标点击走同一条改色路径。键盘操作需要 2.0.31 及以上版本（预发布可安装 `@next`）。
 
 ## 点击行为
 

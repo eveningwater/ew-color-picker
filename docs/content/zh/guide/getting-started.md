@@ -9,6 +9,10 @@ description: 几分钟内创建第一个 ew-color-picker 实例：容器、配�
 
 开箱即用：聚合包已注册全部内置插件，`all.css` 已包含全部样式。
 
+```html
+<div id="picker"></div>
+```
+
 ```ts
 import ewColorPicker from '@ew-color-picker/ew-color-picker'
 import '@ew-color-picker/style/dist/all.css'
@@ -40,7 +44,7 @@ const picker = new ewColorPicker({
 console.log(picker.getColor()) // '#6366f1'
 ```
 
-> 按需引入时，把上面两行换成 `@ew-color-picker/core` + 实际用到的插件包，并引入对应样式（`index.css` + `input-number.css`，必要时再加 `select.css` / `tooltip.css`）。
+> 按需引入时，把上面两行换成 `@ew-color-picker/core` + 实际用到的插件包，并引入对应样式（`index.css` + `input-number.css`，必要时再加 `select.css` / `checkbox.css` / `tooltip.css`）。
 
 `el` 支持三种写法：
 

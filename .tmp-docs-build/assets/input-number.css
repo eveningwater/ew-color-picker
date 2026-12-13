@@ -1,0 +1,313 @@
+@charset "UTF-8";
+.ew-input-number {
+  display: flex;
+  align-items: stretch;
+  border: var(--input-number-border-width, 1.5px) solid var(--ewcp-color-border, #d9d9d9);
+  border-radius: var(--input-number-radius, 8px);
+  background: var(--ewcp-color-bg, #fff);
+  overflow: hidden;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  max-width: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+  height: var(--input-number-height, 32px);
+}
+
+.ew-input-number:focus-within {
+  border-color: var(--ewcp-color-primary, #4096ef);
+}
+
+.ew-input-number__input {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: var(--input-number-input-padding, 4px 10px);
+  font-size: var(--input-number-input-font-size, 14px);
+  background: transparent;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  color: var(--ewcp-color-text, #222);
+  font-family: inherit;
+  line-height: 1;
+}
+
+.ew-input-number__buttons {
+  width: var(--input-number-buttons-width, 32px);
+  min-width: var(--input-number-buttons-min-width, 24px);
+  display: flex;
+  flex-direction: column;
+  background: var(--ewcp-color-bg, #fff);
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border-left: var(--input-number-border-width, 1.5px) solid var(--ewcp-color-border-light, #e5e6eb);
+  flex-shrink: 0;
+}
+
+.ew-input-number__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50%;
+  width: 100%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  line-height: 0;
+  transition: background 0.2s;
+  color: var(--ewcp-color-text-secondary, #666);
+}
+
+.ew-input-number__button--up {
+  border-bottom: 1px solid var(--ewcp-color-border-light, #e5e6eb);
+}
+
+.ew-input-number__button:active {
+  background: var(--ewcp-color-bg-hover, #f0f8ff);
+}
+
+.ew-input-number__icon {
+  width: var(--input-number-icon-size, 10px);
+  height: var(--input-number-icon-size, 10px);
+  flex: 0 0 var(--input-number-icon-size, 10px);
+  display: block;
+  margin: 0 auto;
+  pointer-events: none;
+}
+
+/* 横向步进：− 值 ＋ 单行 */
+.ew-input-number--horizontal {
+  border-radius: var(--input-number-radius, 10px);
+}
+
+.ew-input-number--horizontal:focus-within {
+  border-color: #1677ff;
+  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.12);
+}
+
+.ew-input-number--horizontal .ew-input-number__button {
+  width: var(--input-number-buttons-width, 32px);
+  height: 100%;
+  flex: 0 0 auto;
+}
+
+.ew-input-number--horizontal .ew-input-number__button:hover {
+  background: var(--ewcp-color-bg-disabled, #f5f5f5);
+  color: #1677ff;
+}
+
+.ew-input-number--horizontal .ew-input-number__button--down {
+  border-right: 1px solid var(--ewcp-color-border-light, #e5e6eb);
+  border-bottom: none;
+}
+
+.ew-input-number--horizontal .ew-input-number__button--up {
+  border-left: 1px solid var(--ewcp-color-border-light, #e5e6eb);
+  border-bottom: none;
+}
+
+.ew-input-number--horizontal .ew-input-number__icon {
+  width: 12px;
+  height: 12px;
+  flex-basis: 12px;
+}
+
+.ew-input-number--horizontal .ew-input-number__input {
+  text-align: center;
+}
+
+/* 尺寸 */
+.ew-input-number--small {
+  height: var(--input-number-height-sm, 28px);
+}
+
+.ew-input-number--large {
+  height: var(--input-number-height-lg, 38px);
+}
+
+/* 内前缀 / 内后缀 */
+.ew-input-number__prefix,
+.ew-input-number__suffix {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  color: var(--ewcp-color-text-tertiary, #999);
+  font-size: var(--input-number-input-font-size, 13px);
+  white-space: nowrap;
+}
+
+.ew-input-number__prefix {
+  padding-left: 8px;
+}
+
+.ew-input-number__suffix {
+  padding-right: 8px;
+}
+
+/* 外置前后缀 */
+.ew-input-number__addon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding: 0 8px;
+  background: var(--ewcp-color-bg-secondary, #fafafa);
+  color: var(--ewcp-color-text-secondary, #666);
+  font-size: var(--input-number-input-font-size, 13px);
+  white-space: nowrap;
+}
+
+.ew-input-number__addon--before {
+  border-right: 1px solid var(--ewcp-color-border-light, #e5e6eb);
+}
+
+/* 清除按钮 */
+.ew-input-number__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  /* 根节点为 stretch，固定高度的清除按钮需单独居中，否则会贴顶 */
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  margin: 0 6px 0 4px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #c9cdd4;
+  color: var(--ewcp-color-bg, #fff);
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.ew-input-number__clear:hover {
+  background: var(--ewcp-color-info, #909399);
+}
+
+.ew-input-number__clear--hidden {
+  display: none;
+}
+
+/* 变体 */
+.ew-input-number--filled {
+  background: var(--ewcp-color-bg-disabled, #f5f5f5);
+  border-color: transparent;
+}
+
+.ew-input-number--filled:focus-within {
+  background: var(--ewcp-color-bg, #fff);
+  border-color: var(--ewcp-color-primary, #4096ef);
+}
+
+.ew-input-number--borderless {
+  background: transparent;
+  border-color: transparent;
+}
+
+.ew-input-number--borderless:focus-within {
+  border-color: transparent;
+}
+
+.ew-input-number--underlined {
+  background: transparent;
+  border-width: 0 0 var(--input-number-border-width, 1.5px) 0;
+  border-radius: 0;
+}
+
+/* 状态 */
+.ew-input-number--error,
+.ew-input-number--error:focus-within {
+  border-color: var(--ewcp-color-danger, #ff4d4f);
+}
+
+.ew-input-number--warning,
+.ew-input-number--warning:focus-within {
+  border-color: var(--ewcp-color-warning, #faad14);
+}
+
+/* 只读 / 禁用 */
+.ew-input-number--readonly,
+.ew-input-number--disabled {
+  background: var(--ewcp-color-bg-disabled, #f5f5f5);
+  cursor: not-allowed;
+}
+
+.ew-input-number--disabled .ew-input-number__input {
+  cursor: not-allowed;
+  color: #b0b3b8;
+}
+
+.ew-input-number__button:disabled {
+  cursor: not-allowed;
+  color: #c9cdd4;
+  background: transparent;
+}
+
+/* 拨轮模式 */
+.ew-input-number--spinner {
+  height: auto;
+  border: none;
+  background: transparent;
+  overflow: visible;
+}
+
+.ew-input-number__input--hidden {
+  display: none;
+}
+
+.ew-input-number__spinner {
+  position: relative;
+  width: 100%;
+  height: 84px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent);
+}
+
+.ew-input-number__spinner-list {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+/* 上下留白让首尾项也能滚动到正中，与 scrollTop = index * 行高 的算法对齐 */
+.ew-input-number__spinner-list::before,
+.ew-input-number__spinner-list::after {
+  content: "";
+  display: block;
+  height: calc((84px - 28px) / 2);
+}
+
+.ew-input-number__spinner-list::-webkit-scrollbar {
+  display: none;
+}
+
+.ew-input-number__spinner-item {
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  font-size: var(--input-number-input-font-size, 13px);
+  color: var(--ewcp-color-text-tertiary, #999);
+  scroll-snap-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.2s;
+}
+
+.ew-input-number__spinner-item:hover {
+  color: var(--ewcp-color-primary, #4096ef);
+}
+
+.ew-input-number__spinner-item--active {
+  color: var(--ewcp-color-text, #222);
+  font-weight: 600;
+}
