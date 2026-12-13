@@ -70,8 +70,8 @@ jobs:
       # 与上一次 nightly 的提交对比：源码没变更、且当天所有包都已发布时才整轮跳过。
       # 上一轮中途失败（只有部分包发成功）时，这里会判定需要发布，重跑即补发缺失的包
       # Compare with the commit behind the previous nightly: skip the run only when no
-      # source changed AND the previous snapshot covers every package, so a partially
-      # failed publish is backfilled on the next run
+      # source changed AND every package's nightly dist-tag points to the same version,
+      # so a partially failed publish is backfilled on the next run
       - name: Check for source changes
         id: changes
         run: |
@@ -98,13 +98,17 @@ jobs:
             echo "changed since $last_head:"
             echo "$changed"
           else
-            # 源码没变时，校验上一次快照是否覆盖了全部包：任一个包缺少该版本，
-            # 说明上一轮中途中断，需要补发；比对的是上一次的版本而不是今天的版本，
+            # 源码没变时，校验每个包的 nightly dist-tag 是否仍指向同一个版本：
+            # 上一轮可能已经发布了部分包（标签已前移）后中断，只检查版本是否存在，
+            # 会让这些标签停留在已被 revert 的源码上；标签不一致就继续发布，
+            # 让所有标签重新对应当前源码。比对的是上一次的版本而不是今天的版本，
             # 否则每个没有改动的日子都会因为「今天的版本尚不存在」而重新发布
-            # Without source changes, verify the previous snapshot covered every package.
-            # A missing version means the previous run aborted halfway, so publishing has
-            # to resume. Compare against that version, not today's, otherwise every
-            # unchanged day would republish just because today's version does not exist yet
+            # Without source changes, verify every package's nightly dist-tag still points
+            # to the same version. A partial run may already have moved some tags before
+            # aborting; an existence check alone would keep those tags on reverted sources.
+            # Publishing resumes on any mismatch. Compare against that version, not today's,
+            # otherwise every unchanged day would republish just because today's version
+            # does not exist yet
             last_version="$(npm view @ew-color-picker/core@nightly version 2>/dev/null || true)"
             echo "previous nightly version: ${last_version:-<none>}"
             if [ -z "$last_version" ]; then
@@ -114,13 +118,14 @@ jobs:
               for dir in packages/*/; do
                 [ -f "$dir/package.json" ] || continue
                 name="$(node -p "require('./$dir/package.json').name")"
-                if ! npm view "$name@$last_version" version >/dev/null 2>&1; then
-                  echo "missing from previous nightly: $name@$last_version"
+                tag_version="$(npm view "$name@nightly" version 2>/dev/null || true)"
+                if [ "$tag_version" != "$last_version" ]; then
+                  echo "dist-tag mismatch: $name@nightly=${tag_version:-<none>}, expected $last_version"
                   publish=true
                 fi
               done
               if [ "$publish" = "false" ]; then
-                echo "all packages already published as $last_version, skip"
+                echo "all packages point to $last_version, skip"
               fi
             fi
           fi
