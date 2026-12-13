@@ -683,6 +683,7 @@ document.getElementById('open-edge').onclick = function () { edge.setOpen(true);
   predefineSearch: true,
   recentColors: 6,
   storageKey: 'ewcp-playground-recent',
+  gradient: true,
   gradientPresets: true,
   predefineColor: [
     {
@@ -709,6 +710,7 @@ document.getElementById('open-edge').onclick = function () { edge.setOpen(true);
 picker.on('change', function (color) { out('颜色: ' + color); });
 picker.on('changeComplete', function (color) { out('一次交互结束: ' + color); });`,
     {
+      styles: ['select.css', 'checkbox.css'],
       html: `<div class="wrap"><div class="card"><h3>预设增强：搜索 / 分组 / 最近使用 / 渐变预设</h3>
 <div class="row"><div id="app"></div></div>
 <p class="out" id="out">交互结束后展示 changeComplete</p></div></div>`,
