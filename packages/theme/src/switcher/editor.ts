@@ -11,6 +11,7 @@
 import { Switch } from "@ew-color-picker/switch";
 import {
   $,
+  addClass,
   create,
   insertNode,
   isSameColor,
@@ -21,9 +22,11 @@ import {
   on,
   parseColor,
   readCssVar,
+  removeElement,
   rgbaToHex,
   setAttr,
   setContent,
+  setStyle,
 } from "@ew-color-picker/utils";
 import type {
   CustomTheme,
@@ -92,10 +95,10 @@ export function createCustomEditor(
   const { manager, options, t } = context;
 
   const el = create("div");
-  el.className = "ew-theme-switcher__custom";
+  addClass(el, "ew-theme-switcher__custom");
 
   const rows = create("div");
-  rows.className = "ew-theme-switcher__rows";
+  addClass(rows, "ew-theme-switcher__rows");
 
   // 取色器前缀跟随透传配置 / Follow the forwarded picker prefix
   const prefix =
@@ -213,13 +216,13 @@ export function createCustomEditor(
   ): void => {
     const input = create<HTMLInputElement>("input");
     input.type = "color";
-    input.className = "ew-theme-switcher__native-color";
+    addClass(input, "ew-theme-switcher__native-color");
     const rgba = parseColor(current);
     input.value = rgba ? rgbaToHex(rgba) : DEFAULT_BASE;
     on(input, "input", () => applyField(key, input.value));
     on(input, "change", () => {
       applyField(key, input.value);
-      input.remove();
+      removeElement(input);
     });
     insertNode(anchor, input);
     input.click();
@@ -232,10 +235,10 @@ export function createCustomEditor(
       if (!host || host.childElementCount > 0) return;
       const button = create<HTMLButtonElement>("button");
       button.type = "button";
-      button.className = "ew-theme-switcher__row-fallback";
+      addClass(button, "ew-theme-switcher__row-fallback");
       setAttr(button, { "aria-label": t(field.labelKey), title: t(field.labelKey) });
       const swatch = create("span");
-      swatch.className = "ew-theme-switcher__row-fallback-swatch";
+      addClass(swatch, "ew-theme-switcher__row-fallback-swatch");
       insertNode(button, swatch);
       on(button, "click", () => {
         const state = manager.getState();
@@ -250,7 +253,9 @@ export function createCustomEditor(
   const syncFallback = (state: ThemeState): void => {
     fallbackSwatches.forEach((swatch, key) => {
       const color = fieldColor(state, key);
-      swatch.style.background = color || `var(${FIELD_MAP.get(key)!.token})`;
+      setStyle(swatch, {
+        background: color || `var(${FIELD_MAP.get(key)!.token})`,
+      });
     });
   };
 
@@ -312,7 +317,7 @@ export function createCustomEditor(
     ) as HTMLElement | null;
     if (box) {
       setAttr(box, { "aria-label": t(field.labelKey), title: t(field.labelKey) });
-      box.style.backgroundImage = fieldGradient(state, field.key) || "";
+      setStyle(box, { backgroundImage: fieldGradient(state, field.key) || "" });
     }
   };
 
@@ -366,16 +371,16 @@ export function createCustomEditor(
 
   FIELDS.forEach((field) => {
     const row = create("div");
-    row.className = "ew-theme-switcher__row";
+    addClass(row, "ew-theme-switcher__row");
 
     const label = create("span");
-    label.className = "ew-theme-switcher__row-label";
+    addClass(label, "ew-theme-switcher__row-label");
     label.textContent = t(field.labelKey);
 
     // 取色器挂载点：色块由取色器渲染，宽度与行内对齐
     // Picker host: the picker renders the swatch inside it
     const host = create("div");
-    host.className = "ew-theme-switcher__row-picker";
+    addClass(host, "ew-theme-switcher__row-picker");
 
     insertNode(row, label);
     insertNode(row, host);
@@ -388,7 +393,7 @@ export function createCustomEditor(
   // 渐变强调色预览：直接读 accent-image token，勾选后立刻可见
   // Accent preview reads the accent-image token, so the gradient shows up immediately
   const gradientPreview = create("div");
-  gradientPreview.className = "ew-theme-switcher__gradient-preview";
+  addClass(gradientPreview, "ew-theme-switcher__gradient-preview");
   setAttr(gradientPreview, { "aria-hidden": "true" });
   insertNode(el, gradientPreview);
 
@@ -443,7 +448,7 @@ export function createCustomEditor(
         ? ($(`.${prefix}color-picker-box`, host) as HTMLElement | null)
         : null;
       if (!box) return;
-      box.style.backgroundImage = fieldGradient(state, field.key) || "";
+      setStyle(box, { backgroundImage: fieldGradient(state, field.key) || "" });
     });
   };
 

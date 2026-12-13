@@ -18,10 +18,15 @@ import {
   isHTMLElement,
   DEFAULT_PREFIX,
   resolveElement,
+  getAttr,
+  getRect,
+  setStyle,
   closeIcon,
   downArrowIcon,
   applyExtraAttrs,
   normalizeClassName,
+  uniqueClasses,
+  debounce,
   readClassName,
   escapeHTML,
   serializeAttrs,
@@ -141,7 +146,11 @@ export default class Select {
   }
   private hiddenInput: HTMLInputElement | null = null;
   private typeaheadBuffer: string = "";
-  private typeaheadTimer: ReturnType<typeof setTimeout> | null = null;
+  // 连续按键输入暂停后重置缓冲，destroy 时通过 cancel 清理
+  // Resets the typeahead buffer after a pause in typing; cancel() clears it on destroy
+  private resetTypeahead = debounce(() => {
+    this.typeaheadBuffer = "";
+  }, 500);
   private appendContainer: HTMLElement | null = null;
   private container: HTMLDivElement | null = null;
   // 触发器容器：输入框模式下是 div，否则与 trigger 同一个 button
@@ -323,11 +332,15 @@ export default class Select {
     setAttr(this.clearNode, {
       "aria-hidden": "true",
     });
-    this.clearNode.innerHTML = closeIcon(`${p}select__clear-icon`, 12, p);
+    setContent(this.clearNode, closeIcon(`${p}select__clear-icon`, 12, p), {
+      html: true,
+    });
 
     const arrow = create<HTMLSpanElement>("span");
     addClass(arrow, `${p}select__arrow`);
-    arrow.innerHTML = downArrowIcon(`${p}select__arrow-icon`, 12, p);
+    setContent(arrow, downArrowIcon(`${p}select__arrow-icon`, 12, p), {
+      html: true,
+    });
 
     const triggerRoot: HTMLElement = this.wrapper || (this.trigger as HTMLElement);
     insertNode(triggerRoot, this.clearNode);
@@ -873,7 +886,7 @@ export default class Select {
       `[data-select-index]`
     ) as HTMLElement | null;
     if (!optionNode) return;
-    const index = Number(optionNode.getAttribute("data-select-index"));
+    const index = Number(getAttr(optionNode, "data-select-index"));
     this.selectIndex(index);
   };
 
@@ -964,11 +977,7 @@ export default class Select {
 
   private handleTypeahead(char: string) {
     this.typeaheadBuffer += char.toLowerCase();
-    if (this.typeaheadTimer) clearTimeout(this.typeaheadTimer);
-    this.typeaheadTimer = setTimeout(() => {
-      this.typeaheadBuffer = "";
-      this.typeaheadTimer = null;
-    }, 500);
+    this.resetTypeahead();
 
     if (!this.isOpen) this.open();
     if (this.items.length === 0) return;
@@ -1101,7 +1110,7 @@ export default class Select {
     this.appendContainer = container;
     addClass(this.dropdown, `${this.prefix}select__dropdown--teleported`);
 
-    const rect = this.trigger.getBoundingClientRect();
+    const rect = getRect(this.trigger);
     const dropHeight = this.dropdown.offsetHeight || 0;
     const size = { width: rect.width, height: dropHeight };
     const bounds = getViewportBounds();
@@ -1123,11 +1132,13 @@ export default class Select {
       bounds
     );
 
-    this.dropdown.style.position = "fixed";
-    this.dropdown.style.left = `${left}px`;
-    this.dropdown.style.width = `${rect.width}px`;
-    this.dropdown.style.top = `${top}px`;
-    this.dropdown.style.zIndex = "3000";
+    setStyle(this.dropdown, {
+      position: "fixed",
+      left: `${left}px`,
+      width: `${rect.width}px`,
+      top: `${top}px`,
+      zIndex: "3000",
+    });
   }
 
   public getValue(): string | number | undefined {
@@ -1343,7 +1354,7 @@ export default class Select {
     if (disabled) containerClasses.push(`${p}select--disabled`);
     if (isOpen) containerClasses.push(`${p}select--open`);
     const rootAttrs: Record<string, unknown> = {
-      class: Array.from(new Set(containerClasses)).join(" "),
+      class: uniqueClasses(containerClasses).join(" "),
     };
 
     const matched = items.find((item) => item.value === currentValue);
@@ -1429,7 +1440,7 @@ export default class Select {
     if (opts.popperClass) dropdownClasses.push(opts.popperClass);
     if (opts.dropdownClass) dropdownClasses.push(opts.dropdownClass);
     const dropdownAttrs: Record<string, unknown> = {
-      class: Array.from(new Set(dropdownClasses)).join(" "),
+      class: uniqueClasses(dropdownClasses).join(" "),
       role: "listbox",
       id: listboxId,
       "aria-label": opts.placeholder || "Options",
@@ -1522,10 +1533,7 @@ export default class Select {
   public destroy() {
     this.close();
     this.unbindClickOutside();
-    if (this.typeaheadTimer) {
-      clearTimeout(this.typeaheadTimer);
-      this.typeaheadTimer = null;
-    }
+    this.resetTypeahead.cancel();
     if (this.searchTimer) {
       clearTimeout(this.searchTimer);
       this.searchTimer = null;

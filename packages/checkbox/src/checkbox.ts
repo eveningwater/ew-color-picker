@@ -19,6 +19,7 @@ import {
   indeterminateIcon,
   applyExtraAttrs,
   normalizeClassName,
+  uniqueClasses,
   readClassName,
   escapeHTML,
   serializeAttrs,
@@ -69,7 +70,7 @@ const resolveCheckboxClasses = (
   if (state.checked) classes.push(`${p}checkbox--checked`);
   if (state.indeterminate) classes.push(`${p}checkbox--indeterminate`);
   if (options.disabled) classes.push(`${p}checkbox--disabled`);
-  return Array.from(new Set(classes));
+  return uniqueClasses(classes);
 };
 
 // 勾选 / 半选图标，静态输出用于 SSR 首屏
@@ -229,14 +230,16 @@ export default class Checkbox {
         this.box.textContent = "";
         insertNode(this.box, this.options.indeterminateIcon);
       } else if (isString(this.options.indeterminateIcon)) {
-        this.box.innerHTML = this.options.indeterminateIcon;
+        setContent(this.box, this.options.indeterminateIcon, { html: true });
       } else {
-        this.box.innerHTML = resolveIndeterminateIcon(p);
+        setContent(this.box, resolveIndeterminateIcon(p), { html: true });
       }
       return;
     }
 
-    this.box.innerHTML = checkIcon(`${p}checkbox__check-icon`, 10, p);
+    setContent(this.box, checkIcon(`${p}checkbox__check-icon`, 10, p), {
+      html: true,
+    });
   }
 
   private syncState() {

@@ -117,6 +117,137 @@ describe("Gradient plugin", () => {
     document.dispatchEvent(new MouseEvent("mouseup"));
   });
 
+  it("nudges the focused stop with the keyboard", () => {
+    mockCore.options.gradientStops = STOPS;
+    plugin = new GradientPlugin(mockCore);
+
+    const press = (key: string, shiftKey = false) => {
+      getHandles(container)[0].dispatchEvent(
+        new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true })
+      );
+    };
+
+    // 方向键每次 1%，Shift 加速到 10%
+    press("ArrowRight");
+    expect(plugin.getStops()[0].position).toBe(1);
+    press("ArrowRight", true);
+    expect(plugin.getStops()[0].position).toBe(11);
+
+    // Home / End 直接归位
+    press("End");
+    expect(plugin.getStops()[0].position).toBe(100);
+    press("Home");
+    expect(plugin.getStops()[0].position).toBe(0);
+
+    // 重建后焦点回到同一个色标
+    expect(document.activeElement).toBe(getHandles(container)[0]);
+  });
+
+  it("keeps both position inputs in sync when nudging a two-position stop", () => {
+    mockCore.options.gradientStops = [
+      { color: "#ff0000", position: 20, position2: 40 },
+      { color: "#0000ff", position: 80 },
+    ];
+    plugin = new GradientPlugin(mockCore);
+
+    getHandles(container)[0].dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true })
+    );
+
+    const inputs = Array.from(
+      container.querySelectorAll<HTMLInputElement>(".ew-gradient-row-stop input")
+    );
+    expect(inputs).toHaveLength(2);
+    expect(plugin.getStops()[0].position).toBe(21);
+    // 第一个输入框跟随新位置，第二个保持 position2
+    // The first input follows the new position; the second keeps position2
+    expect(inputs[0].value).toBe("21");
+    expect(inputs[1].value).toBe("40");
+  });
+
+  it("selects a stop with Enter without moving it", () => {
+    mockCore.options.gradientStops = [
+      { color: "#ff0000", position: 20 },
+      { color: "#00ff00", position: 60 },
+    ];
+    plugin = new GradientPlugin(mockCore);
+
+    const handles = getHandles(container);
+    expect(handles.length).toBeGreaterThan(1);
+    const before = plugin!.getStops().map((stop) => stop.position);
+
+    handles[1].focus();
+    expect(document.activeElement).toBe(handles[1]);
+    handles[1].dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })
+    );
+
+    // 只切换选中色标，位置保持不变
+    // Enter only selects the stop; positions stay untouched
+    expect(plugin!.getStops().map((stop) => stop.position)).toEqual(before);
+    const selected = getHandles(container)[1];
+    expect(selected.className).toContain("gradient-handle-active");
+    // 重建按钮后焦点必须回到该色标，否则后续键盘操作会失效
+    // The rebuilt button must keep focus, otherwise keyboard control is lost
+    expect(document.activeElement).toBe(selected);
+  });
+
+  it("exports stops in the same order as the preview", () => {
+    mockCore.options.gradientStops = [
+      { color: "#ff0000", position: 20 },
+      { color: "#00ff00", position: 0 },
+      { color: "#0000ff", position: 80 },
+    ];
+    plugin = new GradientPlugin(mockCore);
+
+    const gradient = plugin.getGradient();
+    // 导出顺序与预览一致，0% 的绿色排在红色之前
+    // Export matches the preview order: green at 0% comes before red
+    expect(gradient).toContain("linear-gradient");
+    expect(gradient.indexOf("#00ff00")).toBeLessThan(gradient.indexOf("#ff0000"));
+  });
+
+  it("keeps the preview sorted after stops cross", () => {
+    mockCore.options.gradientStops = [
+      { color: "#ff0000", position: 20 },
+      { color: "#00ff00", position: 40 },
+      { color: "#0000ff", position: 80 },
+    ];
+    plugin = new GradientPlugin(mockCore);
+
+    getHandles(container)[1].dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Home", bubbles: true, cancelable: true })
+    );
+
+    const bar = container.querySelector(".ew-gradient-preview-bar") as HTMLElement;
+    const background = bar.style.background;
+    // 移到 0% 的绿色必须排在红色之前，预览与取色顺序一致
+    // Green moved to 0% must precede red so preview and sampling agree
+    expect(background.indexOf("#00ff00")).toBeLessThan(
+      background.indexOf("#ff0000")
+    );
+  });
+
+  it("clamps stop positions to 0-100 when nudged past the edges", () => {
+    mockCore.options.gradientStops = STOPS;
+    plugin = new GradientPlugin(mockCore);
+
+    const press = (key: string) =>
+      getHandles(container)[0].dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })
+      );
+
+    press("ArrowLeft");
+    expect(plugin.getStops()[0].position).toBe(0);
+
+    press("End");
+    press("ArrowRight");
+    expect(plugin.getStops()[0].position).toBe(100);
+
+    press("ArrowLeft");
+    expect(plugin.getStops()[0].position).toBe(99);
+  });
+
   it("writes core color changes back to the selected stop", () => {
     const gradientChange = vi.fn();
     mockCore.options.gradientStops = STOPS;
@@ -127,9 +258,29 @@ describe("Gradient plugin", () => {
 
     expect(gradientChange).toHaveBeenCalledTimes(1);
     expect(gradientChange.mock.calls[0][0]).toBe(
-      "linear-gradient(180deg, #00ff00, #0000ff)"
+      "linear-gradient(180deg, #00ff00 0%, #0000ff 100%)"
     );
     expect(getHandles(container).length).toBe(2);
+  });
+
+  it("exports resolved positions for stops without an explicit position", () => {
+    mockCore.options.gradientStops = [
+      { color: "#ff0000", position: 10 },
+      { color: "#0000ff" },
+      { color: "#00ff00", position: 90 },
+      { color: "#ffff00", position: 30 },
+    ];
+    plugin = new GradientPlugin(mockCore);
+
+    // 缺省位置的蓝色在预览里插值为 50%，导出必须带上同一位置，否则序列化会重新平分
+    // The stop without a position resolves to 50% in the preview, and the export has to
+    // carry that position, otherwise serialisation interpolates it again
+    expect(plugin.getGradient()).toBe(
+      "linear-gradient(180deg, #ff0000 10%, #ffff00 30%, #0000ff 50%, #00ff00 90%)"
+    );
+    // 导出只写副本，不改动原始色标
+    // The export only writes a copy and never mutates the original stops
+    expect(plugin.getStops()[1].position).toBeUndefined();
   });
 
   it("ignores core changes when syncStopsOnChange is false", () => {

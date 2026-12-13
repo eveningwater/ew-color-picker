@@ -1,7 +1,7 @@
 {
   "name": "ew-color-picker-monorepo",
   "private": true,
-  "version": "2.0.30",
+  "version": "2.0.31-beta.1",
   "description": "EW Color Picker 多包仓库：框架无关、插件化的颜色选择器，支持渐变、主题切换与持久化",
   "type": "module",
   "scripts": {

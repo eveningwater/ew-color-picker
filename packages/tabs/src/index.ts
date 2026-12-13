@@ -6,7 +6,7 @@
  * Native DOM renderer on top of the core; the markup and keyboard behaviour follow
  * the WAI-ARIA Tabs pattern and panel content is supplied by the caller.
  */
-import { applyExtraAttrs, checkContainer, create, insertNode, isString, off, on } from "@ew-color-picker/utils";
+import { addClass, applyExtraAttrs, checkContainer, create, insertNode, isString, off, on, removeElement } from "@ew-color-picker/utils";
 import {
   createTabsCore,
   findEnabledKey,
@@ -17,6 +17,7 @@ import {
   type TabsCoreState,
   type TabsCoreOptions,
   type TabsOrientation,
+  type TabsSetActiveOptions,
 } from "./core";
 
 export * from "./core";
@@ -51,7 +52,8 @@ export interface TabsInstance {
   /** 组件根节点 / Root element */
   el: HTMLElement;
   core: TabsCore;
-  setActive(key: string): void;
+  /** 切换选中项；受控同步时传 `{ silent: true }` 以跳过 onChange / Switch tab; pass `{ silent: true }` for controlled sync */
+  setActive(key: string, options?: TabsSetActiveOptions): void;
   destroy(): void;
 }
 
@@ -92,21 +94,22 @@ export function createTabs(options: CreateTabsOptions): TabsInstance {
   });
 
   const root = create("div");
-  root.className = [
-    `${prefix}tabs`,
-    `${prefix}tabs--${variant}`,
-    `${prefix}tabs--${size}`,
-    options.className || "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  addClass(
+    root,
+    [
+      `${prefix}tabs`,
+      `${prefix}tabs--${variant}`,
+      `${prefix}tabs--${size}`,
+      options.className || "",
+    ].filter(Boolean)
+  );
 
   const nav = create("div");
-  nav.className = `${prefix}tabs__nav`;
+  addClass(nav, `${prefix}tabs__nav`);
   insertNode(root,nav);
   const body: HTMLElement | null = renderPanels ? create("div") : null;
   if (body) {
-    body.className = `${prefix}tabs__body`;
+    addClass(body, `${prefix}tabs__body`);
     insertNode(root,body);
   }
 
@@ -142,24 +145,24 @@ export function createTabs(options: CreateTabsOptions): TabsInstance {
     items.forEach((item) => {
       const tab = create<HTMLButtonElement>("button");
       tab.type = "button";
-      tab.className = `${prefix}tabs__tab`;
+      addClass(tab, `${prefix}tabs__tab`);
       if (item.key === state.activeKey) {
-        tab.className += ` ${prefix}tabs__tab--active`;
+        addClass(tab, `${prefix}tabs__tab--active`);
       }
       if (item.disabled) {
-        tab.className += ` ${prefix}tabs__tab--disabled`;
+        addClass(tab, `${prefix}tabs__tab--disabled`);
       }
       applyAttrs(tab, core.getA11y().tab(item.key));
       tab.dataset.key = item.key;
 
       const label = create("span");
-      label.className = `${prefix}tabs__label`;
+      addClass(label, `${prefix}tabs__label`);
       label.textContent = item.label;
       insertNode(tab,label);
 
       if (item.closable) {
         const close = create("span");
-        close.className = `${prefix}tabs__close`;
+        addClass(close, `${prefix}tabs__close`);
         close.setAttribute("role", "button");
         close.setAttribute("aria-label", `Close ${item.label}`);
         close.textContent = "×";
@@ -192,7 +195,7 @@ export function createTabs(options: CreateTabsOptions): TabsInstance {
     const keys = new Set(items.map((item) => item.key));
     panelEls.forEach((panel, key) => {
       if (!keys.has(key)) {
-        panel.remove();
+        removeElement(panel);
         panelEls.delete(key);
         renderedPanels.delete(key);
       }
@@ -202,7 +205,7 @@ export function createTabs(options: CreateTabsOptions): TabsInstance {
       let panel = panelEls.get(item.key);
       if (!panel) {
         panel = create("div");
-        panel.className = `${prefix}tabs__panel`;
+        addClass(panel, `${prefix}tabs__panel`);
         panelEls.set(item.key, panel);
         insertNode(body,panel);
       }
@@ -305,8 +308,8 @@ export function createTabs(options: CreateTabsOptions): TabsInstance {
   return {
     el: root,
     core,
-    setActive(key) {
-      core.setActive(key);
+    setActive(key, opts) {
+      core.setActive(key, opts);
     },
     destroy() {
       if (destroyed) return;
@@ -314,7 +317,7 @@ export function createTabs(options: CreateTabsOptions): TabsInstance {
       unsubscribe();
       off(nav, "keydown", keydownHandler);
       core.destroy();
-      root.remove();
+      removeElement(root);
     },
   };
 }

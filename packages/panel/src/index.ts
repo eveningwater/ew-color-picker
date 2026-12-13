@@ -85,7 +85,7 @@ export default class ewColorPickerPanelPlugin {
   static pluginName = "ewColorPickerPanel";
   static applyOrder = ApplyOrder.Post;
 
-  options: PanelOptions & Omit<ewColorPickerOptions, "el"> = {};
+  options: PanelOptions & ewColorPickerOptions = {};
 
   // DOM 元素
   panel: HTMLElement | null = null;

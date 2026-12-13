@@ -6,7 +6,7 @@
  * State, persistence, a11y and teardown live here; each entry only passes its own mount
  * function, so on-demand entries never bundle the other two variants.
  */
-import { checkContainer, create, createTranslator, insertNode } from "@ew-color-picker/utils";
+import { addClass, checkContainer, create, createTranslator, insertNode, removeElement } from "@ew-color-picker/utils";
 import { createThemeManager } from "../manager";
 import type {
   ThemeSwitcherContext,
@@ -36,7 +36,7 @@ export function createSwitcher(
   const t = createTranslator(options.locale, options.messages);
 
   const root = create("div");
-  root.className = `ew-theme-switcher ew-theme-switcher--${variant}`;
+  addClass(root, ["ew-theme-switcher", `ew-theme-switcher--${variant}`]);
   insertNode(container, root);
 
   const context: ThemeSwitcherContext = { root, manager, options, t };
@@ -53,7 +53,7 @@ export function createSwitcher(
     destroy() {
       cleanup();
       manager.destroy();
-      root.remove();
+      removeElement(root);
     },
   };
 }

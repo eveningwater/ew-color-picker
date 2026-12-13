@@ -1,6 +1,6 @@
 {
   "name": "@ew-color-picker/tabs",
-  "version": "2.0.30",
+  "version": "2.0.31-beta.1",
   "description": "Framework-agnostic tabs: a zero-dependency core plus a native DOM renderer",
   "main": "dist/tabs.min.js",
   "module": "dist/tabs.esm.mjs",

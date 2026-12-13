@@ -112,6 +112,44 @@ describe("tabs core", () => {
     core.destroy();
   });
 
+  it("keeps state in sync without calling onChange when silent", () => {
+    const onChange = vi.fn();
+    const core = createTabsCore({ items, onChange });
+    const listener = vi.fn();
+    core.subscribe(listener);
+
+    // 受控同步：只要状态，不要 onChange
+    // Controlled sync: take the state, skip onChange
+    core.setActive("c", { silent: true });
+    expect(core.getState().activeKey).toBe("c");
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(onChange).not.toHaveBeenCalled();
+
+    // 之后用户交互仍正常回调 / User-driven changes keep calling onChange
+    core.setActive("a");
+    expect(onChange).toHaveBeenCalledWith("a");
+    core.destroy();
+  });
+
+  it("ignores silent switches to disabled or already active keys", () => {
+    const onChange = vi.fn();
+    const core = createTabsCore({ items, onChange });
+    const listener = vi.fn();
+    core.subscribe(listener);
+
+    // b 是禁用项，静默切换同样要拒绝
+    // b is disabled, so a silent switch must be rejected too
+    core.setActive("b", { silent: true });
+    expect(core.getState().activeKey).toBe("a");
+    expect(listener).not.toHaveBeenCalled();
+
+    // 切到当前项不应产生通知 / Switching to the active key is a no-op
+    core.setActive("a", { silent: true });
+    expect(listener).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+    core.destroy();
+  });
+
   it("stops notifying after destroy", () => {
     const onChange = vi.fn();
     const core = createTabsCore({ items, onChange });

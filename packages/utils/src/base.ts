@@ -56,7 +56,7 @@ export const clone = function f<T>(obj: T) {
     }
     const res = (isArray(obj) ? [] : {}) as T;
     for (const k in obj) {
-        if (obj.hasOwnProperty(k)) {
+        if (hasOwn(obj as object, k)) {
             (res as any)[k] = isShallowObject((obj as any)[k]) ? f((obj as any)[k]) : (obj as any)[k];
         }
     }

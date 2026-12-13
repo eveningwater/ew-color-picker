@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import PredefinePlugin from '../src/index';
+import { colorToRgba } from '@ew-color-picker/utils';
 import { createMockCore } from '../../../test/mockCore';
 
 function create(tag: string) {
@@ -216,6 +217,222 @@ describe('Predefine Plugin', () => {
       expect(trigger).toBeTruthy();
       trigger.click();
     };
+
+    it('should close the popover on Escape and return focus to the trigger', () => {
+      const plugin = new PredefinePlugin(mockCore);
+      plugin.install(mockCore);
+      openPopover();
+
+      const popover = container.querySelector(
+        '.ew-color-picker-predefine-popover'
+      ) as HTMLElement;
+      const trigger = container.querySelector(
+        '.ew-color-picker-predefine-trigger'
+      ) as HTMLElement;
+      expect(
+        popover.classList.contains('ew-color-picker-predefine-popover-open')
+      ).toBe(true);
+
+      popover.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      );
+
+      expect(
+        popover.classList.contains('ew-color-picker-predefine-popover-open')
+      ).toBe(false);
+      expect(document.activeElement).toBe(trigger);
+    });
+
+    it('should expose swatches as focusable buttons and walk them with arrow keys', () => {
+      const plugin = new PredefinePlugin(mockCore);
+      plugin.install(mockCore);
+      openPopover();
+
+      const popover = container.querySelector(
+        '.ew-color-picker-predefine-popover'
+      ) as HTMLElement;
+      const swatches = Array.from(
+        popover.querySelectorAll('.ew-color-picker-predefine-color')
+      ) as HTMLElement[];
+
+      expect(swatches[0].getAttribute('role')).toBe('button');
+      expect(swatches[0].getAttribute('tabindex')).toBe('0');
+
+      swatches[0].focus();
+      popover.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })
+      );
+      expect(document.activeElement).toBe(swatches[1]);
+
+      popover.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })
+      );
+      expect(document.activeElement).toBe(swatches[0]);
+
+      // 末尾继续右移回到第一个 / Wrapping past the end returns to the first
+      popover.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true })
+      );
+      expect(document.activeElement).toBe(swatches[swatches.length - 1]);
+    });
+
+    it('should activate the focused swatch with Enter or Space', () => {
+      const plugin = new PredefinePlugin(mockCore);
+      plugin.install(mockCore);
+      openPopover();
+
+      const popover = container.querySelector(
+        '.ew-color-picker-predefine-popover'
+      ) as HTMLElement;
+      const swatches = Array.from(
+        popover.querySelectorAll('.ew-color-picker-predefine-color')
+      ) as HTMLElement[];
+
+      // 色块不是原生按钮，Enter/Space 需要手动转成 click
+      // Swatches are divs, so Enter/Space has to be translated into a click
+      const enterSpy = vi.spyOn(swatches[0], 'click');
+      swatches[0].focus();
+      popover.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+      );
+      expect(enterSpy).toHaveBeenCalledTimes(1);
+
+      const spaceSpy = vi.spyOn(swatches[1], 'click');
+      swatches[1].focus();
+      popover.dispatchEvent(
+        new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+      );
+      expect(spaceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should fall back to the color as the accessible name without a label', () => {
+      mockCore.options.ewColorPickerPredefine = {
+        predefineColor: ['#ff0000', '#00ff00'],
+      };
+
+      const plugin = new PredefinePlugin(mockCore);
+      plugin.install(mockCore);
+
+      const swatch = container.querySelector(
+        '.ew-color-picker-predefine-color'
+      ) as HTMLElement;
+      expect(swatch.getAttribute('aria-label')).toBe('#ff0000');
+    });
+
+    it('should activate row swatches with Enter outside the popover', () => {
+      const plugin = new PredefinePlugin(mockCore);
+      plugin.install(mockCore);
+
+      // 常驻行不在弹层内，键盘激活要自己处理
+      // The row lives outside the popover, so it handles activation on its own
+      const rowSwatch = container.querySelector(
+        '.ew-color-picker-predefine-color'
+      ) as HTMLElement;
+      const clickSpy = vi.spyOn(rowSwatch, 'click');
+
+      rowSwatch.focus();
+      rowSwatch.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+      );
+
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should leave arrow keys to the search box', () => {
+      mockCore.options.ewColorPickerPredefine = {
+        predefineColor: ['#ff0000', '#00ff00'],
+        predefineSearch: true,
+      };
+
+      const plugin = new PredefinePlugin(mockCore);
+      plugin.install(mockCore);
+      openPopover();
+
+      const popover = container.querySelector(
+        '.ew-color-picker-predefine-popover'
+      ) as HTMLElement;
+      const searchInput = popover.querySelector(
+        '.ew-color-picker-predefine-search-input'
+      ) as HTMLInputElement;
+      expect(searchInput).toBeTruthy();
+
+      searchInput.focus();
+      popover.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })
+      );
+
+      // 搜索框内的方向键属于文本编辑，不能把焦点挪到色块
+      // Arrow keys inside the search box edit text instead of moving focus
+      expect(document.activeElement).toBe(searchInput);
+    });
+
+    it('should keep focus on the swatch when the row is rebuilt', () => {
+      const plugin = new PredefinePlugin(mockCore);
+      plugin.install(mockCore);
+
+      const swatch = container.querySelector(
+        '.ew-color-picker-predefine-color'
+      ) as HTMLElement;
+      swatch.focus();
+
+      // 最近使用刷新会重建整行，焦点要回到同色色块
+      // A recent-colors refresh rebuilds the row, so focus must return to the same swatch
+      (plugin as any).refreshRow();
+
+      const next = container.querySelector(
+        '.ew-color-picker-predefine-color'
+      ) as HTMLElement;
+      expect(next).not.toBe(swatch);
+      expect(document.activeElement).toBe(next);
+    });
+
+    it('should restore focus after recent colors normalize the committed color', () => {
+      mockCore.options.ewColorPickerPredefine = {
+        predefineColor: ['#ff0000', '#00ff00'],
+        recentColors: true,
+      };
+      const plugin = new PredefinePlugin(mockCore);
+      plugin.install(mockCore);
+
+      const swatch = container.querySelector(
+        '.ew-color-picker-predefine-color'
+      ) as HTMLElement;
+      swatch.focus();
+
+      // 最近使用存的是归一化 rgba，重建后的色块 data-color 也随之变化
+      // Recent colors are stored as rgba, so the rebuilt swatch carries rgba too
+      (plugin as any).recordRecentColor('#ff0000');
+      (plugin as any).refreshRow();
+
+      const active = document.activeElement as HTMLElement;
+      expect(active).not.toBe(document.body);
+      expect(colorToRgba(active.getAttribute('data-color') || '')).toBe(
+        colorToRgba('#ff0000')
+      );
+    });
+
+    it('should keep disabled swatches out of the tab order', () => {
+      mockCore.options.ewColorPickerPredefine = {
+        predefineColor: [
+          { color: '#ff0000' },
+          { color: '#00ff00', disabled: true },
+        ],
+      };
+
+      const plugin = new PredefinePlugin(mockCore);
+      plugin.install(mockCore);
+      openPopover();
+
+      const swatches = Array.from(
+        container.querySelectorAll(
+          '.ew-color-picker-predefine-popover .ew-color-picker-predefine-color'
+        )
+      ) as HTMLElement[];
+
+      expect(swatches[0].getAttribute('tabindex')).toBe('0');
+      expect(swatches[1].hasAttribute('tabindex')).toBe(false);
+      expect(swatches[1].getAttribute('aria-disabled')).toBe('true');
+    });
 
     it('should keep a single fixed row and render groups in the popover', () => {
       mockCore.options.ewColorPickerPredefine = {

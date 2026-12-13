@@ -14,8 +14,10 @@ import {
   resolveElement,
   DEFAULT_PREFIX,
   closeIcon,
+  setContent,
   applyExtraAttrs,
   normalizeClassName,
+  uniqueClasses,
   readClassName,
   serializeAttrs,
   type AttrRecord,
@@ -27,7 +29,7 @@ const resolveInputClasses = (options: InputComponentOptions): string[] => {
   const classes = [`${p}input`, `${p}input--${options.size || "default"}`];
   if (options.disabled) classes.push(`${p}input--disabled`);
   if (options.readonly) classes.push(`${p}input--readonly`);
-  return Array.from(new Set(classes));
+  return uniqueClasses(classes);
 };
 
 // clearable 时根节点的容器类名
@@ -35,14 +37,12 @@ const resolveInputWrapperClasses = (
   options: InputComponentOptions
 ): string[] => {
   const p = options.prefix || DEFAULT_PREFIX;
-  return Array.from(
-    new Set([
-      `${p}input-wrapper`,
-      ...normalizeClassName(options.className),
-      ...readClassName(options.attrs?.class),
-      ...readClassName(options.attrs?.className),
-    ])
-  );
+  return uniqueClasses([
+    `${p}input-wrapper`,
+    ...normalizeClassName(options.className),
+    ...readClassName(options.attrs?.class),
+    ...readClassName(options.attrs?.className),
+  ]);
 };
 
 export interface InputComponentOptions {
@@ -174,7 +174,9 @@ export default class Input {
         tabindex: "-1",
         "aria-label": "Clear input",
       });
-      this.clearButton.innerHTML = closeIcon(`${p}input__clear-icon`, 12, p);
+      setContent(this.clearButton, closeIcon(`${p}input__clear-icon`, 12, p), {
+        html: true,
+      });
       insertNode(this.container, this.clearButton);
     }
 

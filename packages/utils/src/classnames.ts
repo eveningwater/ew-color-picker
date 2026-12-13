@@ -1,5 +1,6 @@
 import { _hasOwn } from "./const";
 import { isArray, isNumber, isString } from "./type";
+import { uniqueClasses } from "./dom";
 
 export type Value = boolean | string | number | undefined | null | Symbol;
 export type Mapping = Record<string, unknown>;
@@ -46,6 +47,5 @@ export const classnames = (...args: ArgumentArray) => {
     }
   }
   // 去重并返回
-  const uniqueClasses = Array.from(new Set(classes));
-  return uniqueClasses.join(" ");
+  return uniqueClasses(classes).join(" ");
 };

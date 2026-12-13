@@ -19,6 +19,7 @@ import {
   DEFAULT_PREFIX,
   applyExtraAttrs,
   normalizeClassName,
+  uniqueClasses,
   readClassName,
   escapeHTML,
   serializeAttrs,
@@ -69,7 +70,7 @@ const resolveButtonClasses = (options: ButtonComponentOptions): string[] => {
   );
   if (options.disabled) classes.push(`${p}button--disabled`);
   // 不同来源可能产生重复类名，去重后统一输出
-  return Array.from(new Set(classes));
+  return uniqueClasses(classes);
 };
 
 // 文本内容：html 为真时原样输出，否则转义

@@ -157,6 +157,31 @@ describe('Base Utils', () => {
       expect(cloned[1]).not.toBe(arr[1]);
       expect(cloned[2]).not.toBe(arr[2]);
     });
+
+    it('should clone objects with a null prototype', () => {
+      // 旧实现直接调用 obj.hasOwnProperty，空原型对象会抛错
+      // The old implementation called obj.hasOwnProperty, which throws on null-prototype objects
+      const obj = Object.create(null);
+      obj.a = 1;
+      obj.b = { c: 2 };
+
+      const cloned = clone(obj);
+
+      expect(cloned).toEqual(obj);
+      expect(cloned).not.toBe(obj);
+      expect(cloned.b).not.toBe(obj.b);
+    });
+
+    it('should clone objects whose hasOwnProperty is not a function', () => {
+      // 同名自定义属性会遮蔽原型方法，旧实现同样抛错
+      // A same-named own property shadows the prototype method and also broke the old implementation
+      const obj = { a: 1, hasOwnProperty: 1 };
+
+      const cloned = clone(obj);
+
+      expect(cloned).toEqual(obj);
+      expect(cloned).not.toBe(obj);
+    });
   });
 
   describe('isPromise', () => {

@@ -101,7 +101,7 @@ export default class Eyedropper {
       title: labelText,
       "aria-label": labelText,
     });
-    button.innerHTML = eyedropperIcon(undefined, 16, this.prefix);
+    setContent(button, eyedropperIcon(undefined, 16, this.prefix), { html: true });
 
     if (label) {
       const text = create<HTMLSpanElement>("span");

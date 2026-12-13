@@ -125,6 +125,17 @@ describe('Box Plugin 实用功能测试', () => {
       expect(boxElement).toBeTruthy();
       expect(boxElement.style.border).toBe('2px solid red');
     });
+
+    it('应该支持字符串形式的style配置', () => {
+      // 字符串是整段 CSS 文本，与对象形式一样生效
+      mockCore.options.style = 'border: 2px solid blue; opacity: 0.5;';
+      plugin = new BoxPlugin(mockCore);
+
+      const boxElement = container.querySelector('.ew-color-picker-box') as HTMLElement;
+      expect(boxElement).toBeTruthy();
+      expect(boxElement.style.borderTopColor).toBe('blue');
+      expect(boxElement.style.opacity).toBe('0.5');
+    });
   });
 
   describe('颜色处理测试', () => {
