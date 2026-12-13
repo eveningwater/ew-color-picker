@@ -171,7 +171,7 @@ export class Animation {
     });
 
     // 样式未加载时 animation-name 为 none，直接结束避免空等
-    const animationName = window.getComputedStyle(element).animationName;
+    const animationName = getStyle(element, "animationName");
     if (!animationName || animationName === "none") {
       this.finish(type, action, runId, elementToken);
       return Promise.resolve();
