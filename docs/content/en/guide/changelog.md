@@ -5,6 +5,37 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.31-beta.1
+
+Pre-release: DOM helpers now live in `@ew-color-picker/utils`, keyboard accessibility is covered end to end, and a class of type definitions that collapsed every option to `any` is fixed.
+
+### Fixes
+
+- Option types no longer collapse to `any`: because `ewColorPickerOptions` carries a `[key: string]: any` index signature, `Omit<..., "el">` kept only that signature. `ewColorPickerMergeOptionsData`, `defaultConfig` and every plugin's `options` now extend or intersect `ewColorPickerOptions` directly
+- Callback signatures are declared explicitly: `sure(color, instance)`, `clear(instance)`, `togglePicker(isShow)`, `changeColor(color)`, `changeCompleteColor(color)` and `changeMode(mode, instance)`; `emit` now forwards its arguments to the matching callback
+- Gradient export disagreed with the preview after stops crossed: the export is now ordered by resolved position and writes default positions into a copy, leaving the original stops and `position2` untouched
+- The number input did not sync its dedupe state on silent writes, so the next real input was dropped as a duplicate
+- `hasClass` / `removeClass` support class names containing regular-expression metacharacters
+
+### Features
+
+- `tabs.setActive(key, { silent: true })` switches tabs without firing callbacks
+- Keyboard accessibility: the predefine popover and gradient stops respond to arrow keys, Home, End, Enter and Space, and keep focus after selecting
+- `setStyle` accepts an object, an array, a single property or a CSS text block, and omits `px` for unitless properties such as `z-index`
+- `getStyle` reads CSS variables, with `readCssVar` now a thin wrapper around it
+- New utils: `getElement` / `getElements`, `uniqueClasses`, `hasOwn`, `debounce().cancel()`
+
+### Behaviour changes
+
+- `$` and `$$` are provided by utils, and `$$` returns an array
+- `setStyle` used to silently ignore a CSS text block; it now appends it to the element style
+- Gradient export switches from stop-array order to resolved-position order and includes explicit positions
+
+### Tests
+
+- New keyboard accessibility e2e coverage: popover arrow keys, narrow-viewport clamping, and Enter / Space selecting a stop while keeping focus
+- New unit tests for the utils DOM helpers, gradient ordering and exported positions, predefine focus restore and input-number dedupe
+
 ## 2.0.30
 
 No new components; this release focuses on bundle size, compat-package maintenance and documentation accuracy.

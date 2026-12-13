@@ -5,6 +5,37 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.31-beta.1
+
+预发布版本：把 DOM 操作统一到 `@ew-color-picker/utils`，补齐键盘无障碍，并修正一批会让选项类型坍缩为 `any` 的类型定义。
+
+### 修复
+
+- 选项类型不再坍缩为 `any`：`ewColorPickerOptions` 带 `[key: string]: any` 索引签名时，`Omit<..., "el">` 只会剩下索引签名，`ewColorPickerMergeOptionsData`、`defaultConfig` 与各插件的 `options` 改为直接继承或交叉 `ewColorPickerOptions`
+- 回调类型显式声明：`sure(color, instance)`、`clear(instance)`、`togglePicker(isShow)`、`changeColor(color)`、`changeCompleteColor(color)`、`changeMode(mode, instance)`；`emit` 分发时会把实参转发给对应回调
+- 渐变色标交叉后导出与预览不一致：导出改为按解析后的位置排序，并把缺省位置写入导出副本（不修改原始色标与 `position2`）
+- 数字输入框静默写值未同步去重状态，随后的真实输入会被去重丢弃
+- `hasClass` / `removeClass` 支持含正则元字符的类名
+
+### 新功能
+
+- `tabs.setActive(key, { silent: true })`：切换标签页但不触发回调
+- 键盘无障碍：预定义色浮层与渐变色标支持方向键 / Home / End / Enter / Space，选择后保持焦点
+- `setStyle` 支持对象、数组、单属性与 CSS 文本，并为无单位属性（如 `z-index`）省略 `px`
+- `getStyle` 支持读取 CSS 变量，`readCssVar` 改为它的薄封装
+- utils 新增 `getElement` / `getElements`、`uniqueClasses`、`hasOwn`、`debounce().cancel()`
+
+### 行为变化
+
+- `$` / `$$` 统一由 utils 提供，`$$` 返回数组
+- `setStyle` 传入 CSS 文本时此前不生效，现在会追加到元素样式
+- 渐变导出从「按色标数组顺序」改为「按解析后的位置排序」，并显式带上位置值
+
+### 测试
+
+- 新增键盘无障碍 e2e：浮层方向键、窄视口贴边、Enter / Space 选择色标并保持焦点
+- 补充 utils DOM 工具、gradient 排序与导出位置、predefine 焦点恢复、input-number 去重等单测
+
 ## 2.0.30
 
 本版不新增组件，聚焦打包体积、兼容包维护与文档准确性。
