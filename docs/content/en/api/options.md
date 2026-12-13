@@ -102,9 +102,8 @@ new ewColorPicker({ el: '#app' })
 Both options add a row above the panel's bottom action row, rendered by the Panel plugin, and are off by default.
 
 ```ts
-import "ew-color-picker/dist/index.css"
-import "ew-color-picker/dist/input-number.css"
-import ewColorPicker from "ew-color-picker"
+import '@ew-color-picker/style/dist/all.css'
+import ewColorPicker from '@ew-color-picker/ew-color-picker'
 
 new ewColorPicker({
   el: '#app',

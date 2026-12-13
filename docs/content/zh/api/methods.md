@@ -28,10 +28,10 @@ new ewColorPicker({ el: '#picker', ...options })
 
 ## createEwColorPicker
 
-聚合包 `@ew-color-picker/ew-color-picker` 与无 scope 入口 `ew-color-picker` 额外导出工厂函数，内部等价于 `new ewColorPicker(options)`，只是省去 `new`：
+聚合包 `@ew-color-picker/ew-color-picker` 额外导出工厂函数，内部等价于 `new ewColorPicker(options)`，只是省去 `new`：
 
 ```ts
-import { createEwColorPicker } from 'ew-color-picker'
+import { createEwColorPicker } from '@ew-color-picker/ew-color-picker'
 
 const picker = createEwColorPicker({
   el: '#picker',

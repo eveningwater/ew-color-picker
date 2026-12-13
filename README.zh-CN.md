@@ -17,9 +17,22 @@
 
 ![ew-color-picker demo](./docs/public/demo-preview.gif)
 
+## 三行快速上手
+
+开箱即用：聚合包已注册全部内置插件，`all.css` 已包含全部样式。
+
 ```bash
 pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 ```
+
+```ts
+import ewColorPicker from '@ew-color-picker/ew-color-picker'
+import '@ew-color-picker/style/dist/all.css'
+
+new ewColorPicker({ el: '#colorPicker' })
+```
+
+> **生产环境推荐按需引入**：只安装并注册实际用到的插件，而不是直接使用聚合包，见[按需引入](#按需引入推荐)。
 
 最新版本：`2.0.30` · [更新日志](https://eveningwater.github.io/ew-color-picker/zh/guide/changelog)
 
@@ -76,7 +89,7 @@ pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 | --- | --- |
 | `@ew-color-picker/core` | 颜色状态、事件总线、挂载点、插件注册 |
 | `@ew-color-picker/utils` | DOM / 颜色 / 动画工具、`EventEmitter`、`Console` 插件 |
-| `@ew-color-picker/style` | 样式产物（`index.css` + `input-number.css`） |
+| `@ew-color-picker/style` | 样式产物（`all.css` 聚合入口，或 `index.css` + `input-number.css`） |
 | `@ew-color-picker/ew-color-picker` | 聚合包：注册全部插件并导出核心 |
 | `@ew-color-picker/box` | 触发器色块 |
 | `@ew-color-picker/panel` | 饱和度 / 明度面板 |
@@ -103,22 +116,16 @@ pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 
 ```bash
 pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
-# 或使用兼容 v1 的入口包（内部指向上面两个包）
-pnpm add ew-color-picker
 ```
-
-### 三行快速上手
-
-```ts
-import ewColorPicker from '@ew-color-picker/ew-color-picker'
-import '@ew-color-picker/style/dist/all.css'
-
-new ewColorPicker({ el: '#colorPicker' })
-```
-
-`all.css` 已聚合全部样式（核心、输入框、Select、渐变等），聚合包也注册了全部插件，因此这是最快跑通的方式。生产环境建议使用下方的按需引入，只打包实际用到的插件。
 
 ### 按需引入（推荐）
+
+安装核心、实际用到的插件与样式包：
+
+```bash
+pnpm add @ew-color-picker/core @ew-color-picker/utils @ew-color-picker/style
+pnpm add @ew-color-picker/box @ew-color-picker/panel @ew-color-picker/hue @ew-color-picker/input @ew-color-picker/button
+```
 
 ```ts
 import ewColorPicker from '@ew-color-picker/core'

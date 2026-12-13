@@ -17,9 +17,22 @@ Event-driven, plugin-based modern color picker. The core only keeps color state 
 
 ![ew-color-picker demo](./docs/public/demo-preview.gif)
 
+## Quick start
+
+Out of the box in three lines: the aggregate package registers every built-in plugin and `all.css` ships every stylesheet.
+
 ```bash
 pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 ```
+
+```ts
+import ewColorPicker from '@ew-color-picker/ew-color-picker'
+import '@ew-color-picker/style/dist/all.css'
+
+new ewColorPicker({ el: '#colorPicker' })
+```
+
+> **Production recommendation**: import only the packages you actually use instead of the aggregate bundle — see [Per-package imports](#per-package-imports-recommended).
 
 Latest release: `2.0.30` · [Changelog](https://eveningwater.github.io/ew-color-picker/guide/changelog)
 
@@ -76,7 +89,7 @@ Import individual plugin packages instead to ship only what you register.
 | --- | --- |
 | `@ew-color-picker/core` | Color state, event bus, mount points, plugin registry |
 | `@ew-color-picker/utils` | DOM / color / animation helpers, `EventEmitter`, `Console` plugin |
-| `@ew-color-picker/style` | CSS (`index.css` + `input-number.css`) |
+| `@ew-color-picker/style` | CSS (`all.css` aggregate, or `index.css` + `input-number.css`) |
 | `@ew-color-picker/ew-color-picker` | All-in-one bundle: registers all plugins, exports the core |
 | `@ew-color-picker/box` | Trigger swatch |
 | `@ew-color-picker/panel` | Saturation/value panel |
@@ -103,22 +116,16 @@ Import individual plugin packages instead to ship only what you register.
 
 ```bash
 pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
-# or the v1-compatible entry package (forwards to the two packages above)
-pnpm add ew-color-picker
 ```
-
-### Quick start (3 lines)
-
-```ts
-import ewColorPicker from '@ew-color-picker/ew-color-picker'
-import '@ew-color-picker/style/dist/all.css'
-
-new ewColorPicker({ el: '#colorPicker' })
-```
-
-`all.css` bundles every stylesheet (core, inputs, select, gradient…), and the aggregate package registers all plugins, so this is the fastest way to get a working picker. For production, prefer the plugin-based imports below to ship only what you use.
 
 ### Per-package imports (recommended)
+
+Install the core, the plugins you use, and the style package:
+
+```bash
+pnpm add @ew-color-picker/core @ew-color-picker/utils @ew-color-picker/style
+pnpm add @ew-color-picker/box @ew-color-picker/panel @ew-color-picker/hue @ew-color-picker/input @ew-color-picker/button
+```
 
 ```ts
 import ewColorPicker from '@ew-color-picker/core'

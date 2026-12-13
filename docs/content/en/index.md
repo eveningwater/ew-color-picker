@@ -110,3 +110,7 @@ features:
   })
 </script>
 ```
+
+::: tip Production: import on demand
+The example above uses the aggregate package and the full stylesheet, so it works out of the box. For production, install and register only the plugins you use — see [Installation](./guide/installation) and [Plugins](./plugins/).
+:::

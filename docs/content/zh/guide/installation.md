@@ -10,9 +10,9 @@ description: 通过 pnpm/npm/yarn、UMD 脚本或按需子包安装 ew-color-pic
 - Node.js ≥ 20.10（`dev:preview` 与文档站依赖该版本）
 - 任意支持 ES Module 的构建工具（Vite / Webpack / Rspack / Rollup）
 
-## 方式一：聚合包（推荐）
+## 方式一：聚合包（开箱即用）
 
-聚合包 `@ew-color-picker/ew-color-picker` 已注册全部内置插件，安装后即可获得完整功能。
+聚合包 `@ew-color-picker/ew-color-picker` 已注册全部内置插件，`all.css` 已包含全部样式，适合快速验证与原型。
 
 ```bash
 pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
@@ -22,43 +22,39 @@ npm install @ew-color-picker/ew-color-picker @ew-color-picker/style
 yarn add @ew-color-picker/ew-color-picker @ew-color-picker/style
 ```
 
-引入样式：
-
 ```ts
-import '@ew-color-picker/style/dist/index.css'
-import '@ew-color-picker/style/dist/input-number.css'
+import ewColorPicker from '@ew-color-picker/ew-color-picker'
+import '@ew-color-picker/style/dist/all.css'
+
+new ewColorPicker({ el: '#app' })
 ```
 
-> `index.css` 是核心样式，`input-number.css` 是数字输入框组件的独立样式入口，**两者都需要引入**，否则 RGB / HSL 模式下的数字框会失去样式。使用 Select 或 Gradient 组件时，再额外引入 `select.css` 与 `tooltip.css`。
->
-> 不想逐项确认依赖时，可以直接引入聚合样式 `all.css`（核心 + 全部插件/组件，gzip 后约 13KB），代价是包含用不到的样式：
->
-> ```ts
-> import '@ew-color-picker/style/dist/all.css'
-> ```
+> **生产环境推荐按需引入**：只安装并注册实际用到的插件，见下方「方式二：按需安装子包（推荐）」。
 
-如果希望沿用 v1 的包名，也可以直接安装无 scope 的聚合入口包，二者等价：
+::: warning 关于样式
+`all.css` 聚合了全部样式（核心 + 全部插件/组件，gzip 后约 13KB）。只想引入用得到的样式时，改为引入 `index.css` + `input-number.css`（后者是 RGB / HSL 数字输入框的必需样式），使用 Select 或 Gradient 时再加上 `select.css` / `tooltip.css`。
+:::
+
+::: warning v1 兼容包即将废弃，不建议使用
+无 scope 的 `ew-color-picker` 仅用于兼容 v1 包名，后续只随版本同步、不再新增能力，计划在未来大版本移除。新项目请安装 `@ew-color-picker/ew-color-picker`；仍在旧包名上的项目可临时安装，但请尽快迁移：
 
 ```bash
 npm install ew-color-picker
 ```
-
-::: tip 关于包名
-`ew-color-picker` 是 v2 提供的兼容入口包，只做转发，内部依赖 `@ew-color-picker/ew-color-picker` 与 `@ew-color-picker/style`。适合从 v1 升级，或希望安装命令更简短的用户。
 :::
 
 ## 从 v1 升级到 v2
 
 v2 是破坏性重构，v1 与 v2 的 API 不能混用：
 
-- **架构**：v1 是配置式单包；v2 拆分为 16 个包 + 1 个兼容入口，界面全部由插件组装，可通过 `Core.use(Plugin)` 自由组合与替换
-- **包名**：`ew-color-picker` 仍是入口，但内部指向 `@ew-color-picker/ew-color-picker`
-- **样式**：需要显式引入 `index.css` 与 `input-number.css` 两个文件
+- **架构**：v1 是配置式单包；v2 拆分为 16 个包 + 1 个兼容入口（即将废弃），界面全部由插件组装，可通过 `Core.use(Plugin)` 自由组合与替换
+- **包名**：新代码请使用 `@ew-color-picker/ew-color-picker`；无 scope 的 `ew-color-picker` 仅为兼容旧包名保留，计划在未来大版本移除
+- **样式**：可引入聚合样式 `all.css`，或按组件引入 `index.css` 与 `input-number.css`
 - **配置与事件**：插件相关配置项（如 `hasAlpha`、`hasBox`）与 v1 有差异，请按本站在线演示重新接入
 
 需要继续使用旧版可以锁定 `ew-color-picker@1`；v1 源码保留在仓库的 `v1` 分支。
 
-## 方式二：按需安装子包
+## 方式二：按需安装子包（推荐）
 
 仅需要部分功能时，可以只安装对应子包。Core 与 Utils 是所有插件的基础依赖，必须显式安装。
 

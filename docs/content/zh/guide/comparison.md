@@ -20,7 +20,7 @@ ew-color-picker 不是一套「成品皮肤」，而是一个 **可组装的颜�
 
 | 方案 | 形态 | 框架约束 | 扩展方式 | 体积（unpacked） | 最近发布 |
 | --- | --- | --- | --- | --- | --- |
-| **ew-color-picker** | 聚合包 + 14 个插件包（含兼容入口 `ew-color-picker`） | 无（原生 DOM） | 插件注册 / 自写插件 | 聚合包 315.8 KB；CSS 45.6 KB（gzip 7.4 KB）；`core.min` 15.2 KB（gzip 4.9 KB）+ `utils.min` 52.2 KB（gzip 17.8 KB） | 2026-12 |
+| **ew-color-picker** | 聚合包 + 14 个插件包（兼容入口 `ew-color-picker` 即将废弃） | 无（原生 DOM） | 插件注册 / 自写插件 | 聚合包 315.8 KB；CSS 45.6 KB（gzip 7.4 KB）；`core.min` 15.2 KB（gzip 4.9 KB）+ `utils.min` 52.2 KB（gzip 17.8 KB） | 2026-12 |
 | [Pickr](https://github.com/Simonwep/pickr) | 单包，UMD/ESM | 无 | 主题（classic/monolith/nano）+ 选项 | 287.7 KB | 2026-11 |
 | [iro.js](https://github.com/jaames/iro.js) | 单包 | 无 | 选项 + 组件组合 | 236.9 KB | 2022-04 |
 | [Coloris](https://github.com/melloware/coloris) | 单包 + 一份 CSS | 无 | CSS 变量主题 + 选项 | 156.8 KB | 2026-11 |
@@ -57,7 +57,7 @@ ewColorPicker.use(Panel).use(Hue)
 
 ### 4. 开箱即用的完整能力
 
-聚合包（或兼容入口 `ew-color-picker`）默认就带 Hex / RGB / HSL 模式切换、透明度调节、预定义色板、清空/确定按钮与输入校验，不需要像 `react-colorful` 那样自己拼输入框和按钮。
+聚合包（兼容入口 `ew-color-picker` 已不推荐）默认就带 Hex / RGB / HSL 模式切换、透明度调节、预定义色板、清空/确定按钮与输入校验，不需要像 `react-colorful` 那样自己拼输入框和按钮。
 
 ### 5. 全量 TypeScript 类型
 

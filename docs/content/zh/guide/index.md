@@ -28,9 +28,9 @@ ew-color-picker 是一个基于 **事件驱动 + 插件系统** 的颜色选择�
 | --- | --- |
 | `@ew-color-picker/core` | 颜色状态、事件总线、插件注册与挂载点 |
 | `@ew-color-picker/utils` | DOM / 颜色 / 动画 / 事件 / 图标等基础工具 |
-| `@ew-color-picker/style` | 全部样式（`index.css`、`input-number.css` 等） |
+| `@ew-color-picker/style` | 全部样式（`all.css` 聚合入口，或 `index.css`、`input-number.css` 等） |
 | `@ew-color-picker/ew-color-picker` | 聚合包，注册全部内置插件，开箱即用 |
-| `ew-color-picker` | 兼容 v1 的无 scope 入口，转发聚合包与样式 |
+| `ew-color-picker` | 兼容 v1 的无 scope 入口（即将废弃，不推荐使用），转发聚合包与样式 |
 | `@ew-color-picker/box` | 触发面板的颜色盒 |
 | `@ew-color-picker/panel` | 饱和度/明度面板（核心必需插件） |
 | `@ew-color-picker/hue` | 色相滑块 |
