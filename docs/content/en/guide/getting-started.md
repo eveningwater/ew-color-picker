@@ -5,6 +5,19 @@ description: 'Create your first ew-color-picker instance in minutes: container, 
 
 # Quick Start
 
+## 0. Quick start in 3 lines
+
+Just need a working picker right away? Import the aggregate stylesheet and the all-in-one package:
+
+```ts
+import ewColorPicker from '@ew-color-picker/ew-color-picker'
+import '@ew-color-picker/style/dist/all.css'
+
+new ewColorPicker({ el: '#picker' })
+```
+
+`all.css` bundles every stylesheet (core, numeric inputs, Select, gradient…), and the aggregate package registers all built-in plugins, so there is nothing else to import. For production, read the per-package sections below and the [plugins](../plugins/) guide to ship only what you use.
+
 ## 1. Prepare a container
 
 ```html

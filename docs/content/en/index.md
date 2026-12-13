@@ -93,8 +93,7 @@ features:
 </div>
 
 ```html
-<link rel="stylesheet" href="@ew-color-picker/style/dist/index.css" />
-<link rel="stylesheet" href="@ew-color-picker/style/dist/input-number.css" />
+<link rel="stylesheet" href="@ew-color-picker/style/dist/all.css" />
 
 <div id="picker"></div>
 

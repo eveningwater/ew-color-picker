@@ -13,7 +13,7 @@
 
 事件驱动 + 插件化的现代颜色选择器。核心只维护颜色状态与事件，界面全部由插件组装，可按需组合、替换与扩展。
 
-**[在线 Playground（34 个可编辑示例）→](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[在线演示](https://eveningwater.github.io/ew-color-picker/zh/examples/demo)** · **[中文文档](https://eveningwater.github.io/ew-color-picker/zh/)**
+**[在线 Playground（35 个可编辑示例）→](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[在线演示](https://eveningwater.github.io/ew-color-picker/zh/examples/demo)** · **[中文文档](https://eveningwater.github.io/ew-color-picker/zh/)**
 
 ![ew-color-picker demo](./docs/public/demo-preview.gif)
 
@@ -107,22 +107,18 @@ pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 pnpm add ew-color-picker
 ```
 
+### 三行快速上手
+
 ```ts
 import ewColorPicker from '@ew-color-picker/ew-color-picker'
-import '@ew-color-picker/style/dist/index.css'
-import '@ew-color-picker/style/dist/input-number.css'
+import '@ew-color-picker/style/dist/all.css'
 
-const picker = new ewColorPicker({
-  el: '#colorPicker',
-  defaultColor: '#6366f1',
-})
-
-picker.on('change', (color) => console.log('颜色改变：', color))
+new ewColorPicker({ el: '#colorPicker' })
 ```
 
-> 两个样式文件都需要引入：`index.css` 负责选择器，`input-number.css` 负责 RGB/HSL 数字输入框。
+`all.css` 已聚合全部样式（核心、输入框、Select、渐变等），聚合包也注册了全部插件，因此这是最快跑通的方式。生产环境建议使用下方的按需引入，只打包实际用到的插件。
 
-### 按需引入
+### 按需引入（推荐）
 
 ```ts
 import ewColorPicker from '@ew-color-picker/core'
@@ -136,6 +132,8 @@ ewColorPicker.use(Box).use(Panel).use(Hue).use(Input).use(Button)
 
 new ewColorPicker({ el: '#colorPicker' })
 ```
+
+> 样式需要单独引入：一次性引入 `@ew-color-picker/style/dist/all.css`，或按组件引入（`index.css` + `input-number.css`，必要时再加 `select.css` / `tooltip.css`）。
 
 ### Vue 3 / React
 
@@ -177,8 +175,7 @@ export function ColorField() {
 ### UMD
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@ew-color-picker/style/dist/index.css" />
-<link rel="stylesheet" href="https://unpkg.com/@ew-color-picker/style/dist/input-number.css" />
+<link rel="stylesheet" href="https://unpkg.com/@ew-color-picker/style/dist/all.css" />
 
 <div id="colorPicker"></div>
 <script src="https://unpkg.com/@ew-color-picker/ew-color-picker/dist/index.min.js"></script>

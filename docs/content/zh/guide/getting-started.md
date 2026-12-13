@@ -5,6 +5,19 @@ description: 几分钟内创建第一个 ew-color-picker 实例：容器、配�
 
 # 快速开始
 
+## 0. 三行快速上手
+
+只想尽快看到一个能用的选择器，引入全量样式与聚合包即可：
+
+```ts
+import ewColorPicker from '@ew-color-picker/ew-color-picker'
+import '@ew-color-picker/style/dist/all.css'
+
+new ewColorPicker({ el: '#picker' })
+```
+
+`all.css` 已聚合核心、数字输入框、Select、渐变等全部样式，聚合包也注册了所有内置插件，不需要再逐个引入。生产环境建议阅读后面的按需写法与[插件](../plugins/)章节，只打包实际用到的插件。
+
 ## 1. 准备容器
 
 颜色选择器会挂载到指定容器中。容器宽度由内容自适应，建议给容器留出足够空间。

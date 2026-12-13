@@ -5,7 +5,7 @@ description: 在浏览器里直接修改并运行 ew-color-picker 的全部示�
 
 # 在线 Playground
 
-内置 34 个示例，覆盖基础用法、布局与朝向、事件、面板定位、插件、Input / Button / Select / InputNumber / Checkbox / Tooltip 等独立组件、独立 Eyedropper / copyText / checkContainer 工具、预设增强、多语言，以及独立的主题切换 / Tabs / Switch 包。Playground 在独立窗口中运行，选择示例后可直接修改 HTML / CSS / JS，并在右侧查看预览。
+内置 35 个示例，覆盖三行快速上手、基础用法、布局与朝向、事件、面板定位、插件、Input / Button / Select / InputNumber / Checkbox / Tooltip 等独立组件、独立 Eyedropper / copyText / checkContainer 工具、预设增强、多语言，以及独立的主题切换 / Tabs / Switch 包。Playground 在独立窗口中运行，选择示例后可直接修改 HTML / CSS / JS，并在右侧查看预览。
 
 <PlaygroundEntry label="打开在线 Playground" />
 
@@ -20,6 +20,7 @@ description: 在浏览器里直接修改并运行 ew-color-picker 的全部示�
 
 | 编号 | 示例 |
 | --- | --- |
+| 00 | 三行快速上手（all.css 全量引入） |
 | 01 - 05 | 基础用法、尺寸与朝向、预定义颜色、按钮、事件与回调 |
 | 06 - 10 | 面板方位、展开动画、禁用、颜色模式、实例 API |
 | 11 - 15 | InputNumber、多实例、吸管、复制颜色、Select 下拉插件 |

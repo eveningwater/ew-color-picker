@@ -13,7 +13,7 @@
 
 Event-driven, plugin-based modern color picker. The core only keeps color state and an event bus — all UI is assembled from plugins that can be composed, replaced, or extended.
 
-**[Playground — 34 editable examples →](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[Live demo](https://eveningwater.github.io/ew-color-picker/examples/demo)** · **[Documentation](https://eveningwater.github.io/ew-color-picker/)**
+**[Playground — 35 editable examples →](https://eveningwater.github.io/ew-color-picker/playground.html)** · **[Live demo](https://eveningwater.github.io/ew-color-picker/examples/demo)** · **[Documentation](https://eveningwater.github.io/ew-color-picker/)**
 
 ![ew-color-picker demo](./docs/public/demo-preview.gif)
 
@@ -107,22 +107,18 @@ pnpm add @ew-color-picker/ew-color-picker @ew-color-picker/style
 pnpm add ew-color-picker
 ```
 
+### Quick start (3 lines)
+
 ```ts
 import ewColorPicker from '@ew-color-picker/ew-color-picker'
-import '@ew-color-picker/style/dist/index.css'
-import '@ew-color-picker/style/dist/input-number.css'
+import '@ew-color-picker/style/dist/all.css'
 
-const picker = new ewColorPicker({
-  el: '#colorPicker',
-  defaultColor: '#6366f1',
-})
-
-picker.on('change', (color) => console.log('color:', color))
+new ewColorPicker({ el: '#colorPicker' })
 ```
 
-> Both stylesheets are required: `index.css` styles the picker, `input-number.css` styles the RGB/HSL numeric inputs.
+`all.css` bundles every stylesheet (core, inputs, select, gradient…), and the aggregate package registers all plugins, so this is the fastest way to get a working picker. For production, prefer the plugin-based imports below to ship only what you use.
 
-### Per-package imports
+### Per-package imports (recommended)
 
 ```ts
 import ewColorPicker from '@ew-color-picker/core'
@@ -136,6 +132,8 @@ ewColorPicker.use(Box).use(Panel).use(Hue).use(Input).use(Button)
 
 new ewColorPicker({ el: '#colorPicker' })
 ```
+
+> Styles are separate: import `@ew-color-picker/style/dist/all.css` once, or the per-component files (`index.css` + `input-number.css`, plus `select.css` / `tooltip.css` when needed).
 
 ### Vue 3 / React
 
@@ -177,8 +175,7 @@ The wrappers only own the host element and the instance lifecycle; options and e
 ### UMD
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@ew-color-picker/style/dist/index.css" />
-<link rel="stylesheet" href="https://unpkg.com/@ew-color-picker/style/dist/input-number.css" />
+<link rel="stylesheet" href="https://unpkg.com/@ew-color-picker/style/dist/all.css" />
 
 <div id="colorPicker"></div>
 <script src="https://unpkg.com/@ew-color-picker/ew-color-picker/dist/index.min.js"></script>

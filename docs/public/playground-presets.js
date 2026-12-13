@@ -73,7 +73,9 @@ button:hover { border-color: #94a3b8; }
 const defaultHtml = '<div id="app"></div><p class="out" id="out">颜色: 无</p>'
 
 function createPreset(id, label, js, options = {}) {
-  const styles = ['index.css', 'input-number.css', ...(options.styles ?? [])]
+  const styles = options.allStyles
+    ? ['all.css']
+    : ['index.css', 'input-number.css', ...(options.styles ?? [])]
   const imports = styles.map((file) => `@import url('${STYLE}/${file}');`).join('\n')
   const packages = options.packages ?? ['ew-color-picker']
 
@@ -89,6 +91,16 @@ function createPreset(id, label, js, options = {}) {
 }
 
 export const playgroundPresets = [
+  createPreset(
+    'quick-start',
+    '00 三行快速上手（all.css 全量引入）',
+    `// 全量样式 + 全量 UMD 包，无需逐个引入插件
+new ewColorPicker({ el: '#app', defaultColor: '#6366f1' });`,
+    {
+      allStyles: true,
+      html: '<div id="app"></div>',
+    }
+  ),
   createPreset(
     'basic',
     '01 基础用法',
