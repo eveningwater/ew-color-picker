@@ -5,6 +5,26 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.31-beta.2
+
+Pre-release: clicking the swatch again while the panel opening animation is still running now closes the panel, plus regression tests for direct show/hide animations.
+
+### Fixes
+
+- Clicking the swatch again during the opening animation did nothing: `pickerFlag` only flipped to `true` once the animation finished, so the second click was treated as another open. A `panelOpening` state and a panel task token now allow closing mid-animation and ignore superseded open callbacks
+- A direct `show()` interrupting `slideUp()` could still hide the element when the old animation finished: animation teardown now validates a per-element token and stale animations no longer write `display`
+
+### Tests
+
+- Added `e2e/box-toggle.spec.ts`: normal toggle, cancelling an opening animation, closing by clicking outside, rapid repeated clicks and narrow-viewport bounds
+- Added a utils unit test proving the element stays visible when `show` interrupts `slideUp`
+
+### Docs
+
+- Plugin docs rework: corrected construction order, `destroy` behaviour and the Select / Checkbox / Gradient toggles
+- README and docs site gained a three-line quick start using the full bundle, with per-package imports marked as recommended
+- Playground gained a full-bundle example; example dependencies are now real `link` / `script` tags in the HTML pane
+
 ## 2.0.31-beta.1
 
 Pre-release: DOM helpers now live in `@ew-color-picker/utils`, keyboard accessibility is covered end to end, and a class of type definitions that collapsed every option to `any` is fixed.
