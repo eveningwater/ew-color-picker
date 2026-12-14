@@ -1,0 +1,143 @@
+---
+title: Theme 主题切换
+description: 主题能力三件套：--ewcp-* 语义 token、主题管理器（明暗 / 跟随系统 / 自定义主题）与三种 UI 形态的主题切换器。
+---
+
+# Theme 主题切换
+
+`@ew-color-picker/theme` 提供一套完整的主题能力，不是核心插件。它分三层：
+
+1. **token 层**：`--ewcp-*` 语义变量，取色器与其他组件的样式都读取它们；
+2. **管理器**：`createThemeManager` 维护明暗模式、跟随系统、主题包与自定义主题，并负责持久化；
+3. **切换器**：`createThemeSwitcher` 提供 `select` / `tabs` / `panel` 三种 UI 形态。
+
+| 项 | 值 |
+| --- | --- |
+| 包 | `@ew-color-picker/theme` |
+| 主要导出 | `createThemeManager`、`createThemeSwitcher`、`resolveTheme`、`applyTheme`、`deriveTokens`、`systemPrefersDark` |
+| 样式 | `@ew-color-picker/style/dist/theme.css` |
+
+::: tip 样式按形态补充
+只想换肤、不用切换器时，引入 `index.css` 即可；用切换器时至少需要 `theme.css`，`tabs` 形态再补 `tabs.css`，自定义主题里的取色面板还需要 `all.css` 或对应的插件样式。
+:::
+
+## 主题管理器
+
+```ts
+import { createThemeManager } from '@ew-color-picker/theme'
+
+const theme = createThemeManager({
+  mode: 'system',
+  themes: [
+    {
+      id: 'brand',
+      name: '品牌色',
+      swatch: ['#6366f1', '#a855f7'],
+      tokens: { '--ewcp-color-primary': '#6366f1' },
+    },
+  ],
+  storageKey: 'ew-theme',
+  onChange: (state) => console.log('主题变化：', state.mode, state.resolved),
+})
+
+theme.setMode('dark')                     // light / dark / system / custom
+theme.setPalette('brand')                 // 应用主题包
+theme.setCustom({ baseColor: '#0ea5e9' }) // 自定义主题（自动推导其余 token）
+theme.reset()
+
+const { mode, resolved, paletteId } = theme.getState()
+const unsubscribe = theme.subscribe((state) => console.log(state))
+unsubscribe()
+theme.destroy()
+```
+
+管理器会把 `data-theme` 写到 `target`（默认 `document.documentElement`），并把 `--ewcp-*` 变量以行内样式写入同一节点；旧变量会被清理，因此切换主题不会残留上一套颜色。
+
+| 配置 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `mode` | `'light' \| 'dark' \| 'system' \| 'custom'` | 读存储，其次 `'system'` | 初始模式 |
+| `custom` | `CustomTheme` | — | 自定义主题，`baseColor` 必填 |
+| `themes` | `ThemePreset[]` | `[]` | 主题包列表 |
+| `storageKey` | `string` | `'ew-theme'` | 持久化键 |
+| `storageType` | `'local' \| 'session'` | `'local'` | `session` 时关闭标签页即失效 |
+| `target` | `HTMLElement \| string` | `document.documentElement` | 作用域根节点 |
+| `tokens` | `Record<string, string>` | — | 额外 token 覆盖，优先级最高 |
+| `followSystem` | `boolean` | `true` | 是否跟随系统明暗变化 |
+| `onChange` | `(state) => void` | — | 状态变化回调 |
+
+## 主题切换器
+
+```ts
+import { createThemeSwitcher } from '@ew-color-picker/theme'
+import '@ew-color-picker/style/dist/theme.css'
+
+const switcher = createThemeSwitcher({
+  el: '#theme-switcher',
+  variant: 'panel',
+  locale: 'zh-CN',
+  // 自定义主题里的取色器：显式传入、懒加载或读取 UMD 全局
+  loadPicker: () => import('@ew-color-picker/ew-color-picker'),
+})
+```
+
+| 配置 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `el` | `string \| HTMLElement` | — | 挂载点，必填 |
+| `variant` | `'select' \| 'tabs' \| 'panel'` | `'panel'` | UI 形态 |
+| `modes` | `ThemeMode[]` | 明暗 + 跟随系统 | 只展示这些模式；空数组可隐藏模式区 |
+| `showReset` | `boolean` | `true` | 是否展示「恢复默认」 |
+| `locale` | `string` | `'zh-CN'` | 界面语言 |
+| `messages` | `Record<string, string>` | — | 文案覆盖，优先级高于内置字典 |
+| `pickerOptions` | `Record<string, unknown>` | — | 透传给内嵌取色器 |
+| `gradientPresets` | `Array<string \| { value, label }>` | 内置 6 组 | 渐变预设，透传给取色器的预定义色板 |
+| `picker` | 取色器构造函数 | — | 显式指定取色器 |
+| `loadPicker` | `() => Promise<构造器> \| 构造器` | — | 懒加载取色器 |
+
+取色器是可选 peer：**显式 `picker` → `loadPicker` → UMD 全局 `ewColorPicker`**，三者都缺失时自定义主题的取色面板会降级。切换器实例在管理器 API 之外额外暴露 `el`，用于取根节点。
+
+## 自定义主题
+
+`CustomTheme` 只声明语义输入，其余颜色由 `deriveTokens` 推导：
+
+```ts
+theme.setCustom({
+  baseColor: '#6366f1',
+  background: '#ffffff',
+  textColor: '#0f172a',
+  scheme: 'light',
+  gradient: ['#6366f1', '#a855f7'],
+})
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| `baseColor` | 主题色，必填，支持 hex / rgb / hsl / 颜色关键字 |
+| `textColor` | 文字色，缺省按背景亮度推导 |
+| `background` | 背景色，缺省沿用当前明暗基底 |
+| `scheme` | `light` / `dark`，缺省按背景亮度推断 |
+| `gradient` | 强调渐变，字符串或色标数组 |
+| `textGradient` / `backgroundGradient` | 文字 / 背景渐变，token 取首个色标 |
+
+需要自己计算对比度时可直接用底层工具：
+
+```ts
+import { deriveTokens, getContrastRatio, WCAG_AA_CONTRAST } from '@ew-color-picker/theme'
+
+const tokens = deriveTokens({ baseColor: '#6366f1' })
+const ratio = getContrastRatio('#0f172a', '#ffffff')
+const passesAA = ratio >= WCAG_AA_CONTRAST
+```
+
+## 示例
+
+```bash
+pnpm example
+# 打开 http://localhost:3000/examples/30-theme-switcher.html
+# 对比度工具：http://localhost:3000/examples/33-compare-contrast.html
+```
+
+## 相关文档
+
+- [Tabs 标签页](./tabs.md) —— `tabs` 形态的底层组件
+- [Switch 开关](./switch.md) —— 面板形态用 Switch 控制行渐变
+- [样式与类名](../api/styles.md) —— 样式入口与 `--ewcp-*` 变量

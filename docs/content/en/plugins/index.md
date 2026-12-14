@@ -79,6 +79,10 @@ Registration order in `@ew-color-picker/ew-color-picker`:
 `@ew-color-picker/tooltip` is a standalone DOM utility reused by Select and Gradient, **not a core plugin**. There is no `use()` call — instantiate it with `new Tooltip(options)`. See [Tooltip](./tooltip.md).
 :::
 
+::: tip Tabs, Switch and Theme are standalone too
+`@ew-color-picker/tabs`, `@ew-color-picker/switch` and `@ew-color-picker/theme` are standalone components and tools, **not built-in plugins**, so the table above still lists 15. Tabs is a framework-agnostic tab component, Switch is a general-purpose switch, and Theme owns the `--ewcp-*` variables, the theme manager and the switcher. See [Tabs](./tabs.md), [Switch](./switch.md) and [Theme](./theme.md).
+:::
+
 ## Mount points
 
 | Mount point | Access | Contents |
@@ -158,4 +162,5 @@ Register plugins manually — see [Installation](../guide/installation.md#per-pa
 - [Input](./input.md) · [InputNumber](./input-number.md) · [Select](./select.md) · [Checkbox](./checkbox.md) · [Button](./button.md)
 - [Predefine](./predefine.md) · [ColorMode](./color-mode.md) · [Eyedropper](./eyedropper.md)
 - [CopyColor](./copy-color.md) · [Gradient](./gradient.md) · [Tooltip](./tooltip.md)
-- [Console](./console.md) · [Writing a plugin](../guide/plugin-dev.md)
+- [Console](./console.md) · [Tabs](./tabs.md) · [Switch](./switch.md) · [Theme](./theme.md)
+- [Writing a plugin](../guide/plugin-dev.md)
