@@ -5,6 +5,23 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.31-beta.4
+
+Pre-release: the standalone button gains class diffing, managed event listeners, a loading state and the ability to adopt an existing element.
+
+### Features
+
+- Added `setClassName()`: only diffs classes owned by the `className` option; base classes, state classes, `attrs` classes and host-added classes stay untouched
+- Added the `listeners` option: extra listeners are bound to the root and unbound by `destroy()`
+- Added `loading` / `setLoading()` / `isLoading()`: writes `aria-busy`, adds a loading class and blocks clicks without the disabled look
+- Added the `el` option and `attach()`: adopts an existing `<button>` / `<a>`, keeps `text` / `href` / `nativeType` unless explicitly provided, and `destroy()` never removes the element
+- `@ew-color-picker/utils` gained `removeAttr()` for one or more attribute names
+
+### Tests
+
+- Button tests now cover loading, attach, class diffing, disabled state, static rendering and invalid targets
+- Added utils coverage for `removeAttr`
+
 ## 2.0.31-beta.3
 
 Pre-release: undo / redo through the colors committed at the end of each interaction.
@@ -18,7 +35,7 @@ Pre-release: undo / redo through the colors committed at the end of each interac
 ### Docs
 
 - Options and methods now document `history` / `undo` / `redo`, including the controlled-mode and gradient replay boundaries
-- Added `examples/34-history.html` and a new undo / redo preset in the Playground
+- Added `examples/34-history.html`
 
 ## 2.0.31-beta.2
 

@@ -115,13 +115,30 @@ button.setDisabled(true)
 button.destroy()
 ```
 
-Options: `text` (`string | HTMLElement`), `html`, `type` (`default | primary | danger | text | ghost | link`), `size` (`small | default | large`, also accepts `sm | md | lg | medium`), `disabled`, `block`, `nativeType`, `href`, `target`, `rel`, `className` (`string | string[]`), `attrs` (`Record<string, string | number | boolean | null>`), `prefix`, `onClick`.
+Options: `el` (`HTMLElement`, adopt an existing `<button>` / `<a>`), `text` (`string | HTMLElement`), `html`, `type` (`default | primary | danger | text | ghost | link`), `size` (`small | default | large`, also accepts `sm | md | lg | medium`), `disabled`, `loading`, `block`, `nativeType`, `href`, `target`, `rel`, `className` (`string | string[]`), `attrs` (`Record<string, string | number | boolean | null>`), `listeners` (`Record<string, EventListener>`), `prefix`, `onClick`.
 
 When `href` is provided the component renders `<a>` instead of `<button>`. `disabled` then uses `aria-disabled="true"` plus `preventDefault()` on click.
 
-`attrs` is written to the root node. `class` / `className` / `style` / `disabled` inside `attrs` are mapped to component capabilities; `null` or `''` removes an attribute. `setAttrs()` replaces the whole attribute set.
+`loading` writes `aria-busy="true"`, adds a loading class and blocks clicks without setting `disabled`, so variant colors survive.
 
-Methods: `setText()`, `setDisabled()`, `setType()`, `setSize()`, `setBlock()`, `setNativeType()`, `setAttrs()`, `isDisabled()`, `getElement()`, `destroy()`.
+`attrs` is written to the root node. `class` / `className` / `style` / `disabled` inside `attrs` are mapped to component capabilities; `null` or `''` removes an attribute. `setAttrs()` replaces the whole attribute set. `listeners` are bound to the root node and unbound by `destroy()`.
+
+Methods: `setText()`, `setDisabled()`, `setType()`, `setSize()`, `setBlock()`, `setNativeType()`, `setAttrs()`, `setClassName()`, `setLoading()`, `attach()`, `isDisabled()`, `isLoading()`, `getElement()`, `destroy()`.
+
+### Adopting an existing element
+
+Passing `el` or calling `attach(el)` reuses that element: classes, state and events are applied, but the element is never moved or removed. `text` / `href` / `nativeType` keep their original values unless explicitly provided:
+
+```ts
+const el = document.querySelector('#save') as HTMLButtonElement
+const button = new Button({ el, type: 'primary', onClick: save })
+
+button.setClassName('is-dirty')   // only diffs component-managed classes
+button.setLoading(true)
+button.destroy()                  // unbinds events, el stays in the DOM
+```
+
+`destroy()` does not roll back classes or attributes written in attach mode; restore them in the caller if needed.
 
 ::: tip Icons and HTML
 Passing an `HTMLElement` is the recommended way to put an icon inside the button — styles and events stay under your control:
