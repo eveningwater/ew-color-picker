@@ -208,6 +208,9 @@ const e=[{id:"插件是怎么工作的",level:2,text:"插件是怎么工作的"}
 `},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">Tooltip 不在上表内</p>
 <p><code>@ew-color-picker/tooltip</code> 是独立的 DOM 工具包，由 Select、Gradient 内部复用，<strong>不是核心插件</strong>，不需要 <code>use()</code> 注册，直接 <code>new Tooltip(options)</code> 即可，详见 <a href="/ew-color-picker/zh/plugins/tooltip">Tooltip 悬浮提示</a>。</p>
 </div>
+`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">Tabs、Switch、Theme 同样是独立组件</p>
+<p><code>@ew-color-picker/tabs</code>、<code>@ew-color-picker/switch</code>、<code>@ew-color-picker/theme</code> 也是独立组件/工具，<strong>不属于内置插件</strong>，因此上表仍是 15 个插件。它们各自提供自己的能力：Tabs 是框架无关的标签页，Switch 是通用开关，Theme 负责 <code>--ewcp-*</code> 主题变量、主题管理与切换器。详见 <a href="/ew-color-picker/zh/plugins/tabs">Tabs 标签页</a>、<a href="/ew-color-picker/zh/plugins/switch">Switch 开关</a>、<a href="/ew-color-picker/zh/plugins/theme">Theme 主题切换</a>。</p>
+</div>
 `},{type:"html",html:`<h2 id="挂载点">挂载点</h2>
 `},{type:"html",html:`<p>核心在挂载时创建两个容器，插件只能往这两个节点里渲染：</p>
 `},{type:"html",html:`<table>
@@ -329,6 +332,9 @@ const e=[{id:"插件是怎么工作的",level:2,text:"插件是怎么工作的"}
 <li><a href="/ew-color-picker/zh/plugins/gradient">Gradient 渐变</a></li>
 <li><a href="/ew-color-picker/zh/plugins/tooltip">Tooltip 悬浮提示</a></li>
 <li><a href="/ew-color-picker/zh/plugins/console">Console 控制台</a></li>
+<li><a href="/ew-color-picker/zh/plugins/tabs">Tabs 标签页</a></li>
+<li><a href="/ew-color-picker/zh/plugins/switch">Switch 开关</a></li>
+<li><a href="/ew-color-picker/zh/plugins/theme">Theme 主题切换</a></li>
 <li><a href="/ew-color-picker/zh/guide/plugin-dev">编写自定义插件</a></li>
 </ul>
 `}];export{t as blocks,e as toc};

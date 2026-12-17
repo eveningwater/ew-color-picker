@@ -41,6 +41,9 @@
   <url><loc>https://eveningwater.github.io/ew-color-picker/plugins/panel</loc></url>
   <url><loc>https://eveningwater.github.io/ew-color-picker/plugins/predefine</loc></url>
   <url><loc>https://eveningwater.github.io/ew-color-picker/plugins/select</loc></url>
+  <url><loc>https://eveningwater.github.io/ew-color-picker/plugins/switch</loc></url>
+  <url><loc>https://eveningwater.github.io/ew-color-picker/plugins/tabs</loc></url>
+  <url><loc>https://eveningwater.github.io/ew-color-picker/plugins/theme</loc></url>
   <url><loc>https://eveningwater.github.io/ew-color-picker/plugins/tooltip</loc></url>
   <url><loc>https://eveningwater.github.io/ew-color-picker/zh</loc></url>
   <url><loc>https://eveningwater.github.io/ew-color-picker/zh/api/callbacks</loc></url>
@@ -83,5 +86,8 @@
   <url><loc>https://eveningwater.github.io/ew-color-picker/zh/plugins/panel</loc></url>
   <url><loc>https://eveningwater.github.io/ew-color-picker/zh/plugins/predefine</loc></url>
   <url><loc>https://eveningwater.github.io/ew-color-picker/zh/plugins/select</loc></url>
+  <url><loc>https://eveningwater.github.io/ew-color-picker/zh/plugins/switch</loc></url>
+  <url><loc>https://eveningwater.github.io/ew-color-picker/zh/plugins/tabs</loc></url>
+  <url><loc>https://eveningwater.github.io/ew-color-picker/zh/plugins/theme</loc></url>
   <url><loc>https://eveningwater.github.io/ew-color-picker/zh/plugins/tooltip</loc></url>
 </urlset>

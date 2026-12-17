@@ -207,6 +207,9 @@ const e=[{id:"how-a-plugin-works",level:2,text:"How a plugin works"},{id:"execut
 `},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">Tooltip is not listed above</p>
 <p><code>@ew-color-picker/tooltip</code> is a standalone DOM utility reused by Select and Gradient, <strong>not a core plugin</strong>. There is no <code>use()</code> call — instantiate it with <code>new Tooltip(options)</code>. See <a href="/ew-color-picker/plugins/tooltip">Tooltip</a>.</p>
 </div>
+`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">Tabs, Switch and Theme are standalone too</p>
+<p><code>@ew-color-picker/tabs</code>, <code>@ew-color-picker/switch</code> and <code>@ew-color-picker/theme</code> are standalone components and tools, <strong>not built-in plugins</strong>, so the table above still lists 15. Tabs is a framework-agnostic tab component, Switch is a general-purpose switch, and Theme owns the <code>--ewcp-*</code> variables, the theme manager and the switcher. See <a href="/ew-color-picker/plugins/tabs">Tabs</a>, <a href="/ew-color-picker/plugins/switch">Switch</a> and <a href="/ew-color-picker/plugins/theme">Theme</a>.</p>
+</div>
 `},{type:"html",html:`<h2 id="mount-points">Mount points</h2>
 `},{type:"html",html:`<table>
 <thead>
@@ -310,6 +313,7 @@ const e=[{id:"how-a-plugin-works",level:2,text:"How a plugin works"},{id:"execut
 <li><a href="/ew-color-picker/plugins/input">Input</a> · <a href="/ew-color-picker/plugins/input-number">InputNumber</a> · <a href="/ew-color-picker/plugins/select">Select</a> · <a href="/ew-color-picker/plugins/checkbox">Checkbox</a> · <a href="/ew-color-picker/plugins/button">Button</a></li>
 <li><a href="/ew-color-picker/plugins/predefine">Predefine</a> · <a href="/ew-color-picker/plugins/color-mode">ColorMode</a> · <a href="/ew-color-picker/plugins/eyedropper">Eyedropper</a></li>
 <li><a href="/ew-color-picker/plugins/copy-color">CopyColor</a> · <a href="/ew-color-picker/plugins/gradient">Gradient</a> · <a href="/ew-color-picker/plugins/tooltip">Tooltip</a></li>
-<li><a href="/ew-color-picker/plugins/console">Console</a> · <a href="/ew-color-picker/guide/plugin-dev">Writing a plugin</a></li>
+<li><a href="/ew-color-picker/plugins/console">Console</a> · <a href="/ew-color-picker/plugins/tabs">Tabs</a> · <a href="/ew-color-picker/plugins/switch">Switch</a> · <a href="/ew-color-picker/plugins/theme">Theme</a></li>
+<li><a href="/ew-color-picker/guide/plugin-dev">Writing a plugin</a></li>
 </ul>
 `}];export{t as blocks,e as toc};
