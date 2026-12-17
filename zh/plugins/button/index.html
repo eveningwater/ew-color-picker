@@ -310,10 +310,16 @@
 </thead>
 <tbody>
 <tr>
+<td>el</td>
+<td><code>HTMLElement</code></td>
+<td>-</td>
+<td>接管已存在的 <code>&lt;button&gt;</code> / <code>&lt;a&gt;</code>，不负责插入与移除</td>
+</tr>
+<tr>
 <td>text</td>
 <td><code>string | HTMLElement</code></td>
 <td><code>''</code></td>
-<td>按钮文案；传节点可插入图标</td>
+<td>按钮文案；传节点可插入图标；接管模式未传时保留原内容</td>
 </tr>
 <tr>
 <td>html</td>
@@ -340,6 +346,12 @@
 <td>是否禁用</td>
 </tr>
 <tr>
+<td>loading</td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>加载中：写 <code>aria-busy</code>、追加 loading 类并拦截点击，不改 <code>disabled</code></td>
+</tr>
+<tr>
 <td>block</td>
 <td>boolean</td>
 <td><code>false</code></td>
@@ -349,7 +361,7 @@
 <td>nativeType</td>
 <td><code>button | submit | reset</code></td>
 <td><code>button</code></td>
-<td>原生 type</td>
+<td>原生 type；接管模式未传时保留原 type</td>
 </tr>
 <tr>
 <td>href / target / rel</td>
@@ -361,13 +373,19 @@
 <td>className</td>
 <td><code>string | string[]</code></td>
 <td>-</td>
-<td>追加到根节点的类名</td>
+<td>追加到根节点的类名；<code>setClassName()</code> 只 diff 这部分</td>
 </tr>
 <tr>
 <td>attrs</td>
 <td><code>Record&lt;string, string | number | boolean | null&gt;</code></td>
 <td>-</td>
 <td>透传到根节点；<code>null</code> / 空字符串表示移除</td>
+</tr>
+<tr>
+<td>listeners</td>
+<td><code>Record&lt;string, EventListener&gt;</code></td>
+<td>-</td>
+<td>额外事件监听，绑定到根节点并在 <code>destroy()</code> 时解绑</td>
 </tr>
 <tr>
 <td>prefix</td>
@@ -384,8 +402,17 @@
 </tbody>
 </table>
 </div><div data-hk="0000003030301a260" class="ew-doc-block ew-doc-block--html"><p><code>attrs</code> 中的 <code>class</code> / <code>className</code> / <code>style</code> / <code>disabled</code> 会映射到组件能力，其余原样写入根节点。<code>setAttrs()</code> 为全量替换。</p>
-</div><div data-hk="0000003030301a270" class="ew-doc-block ew-doc-block--html"><p>方法：<code>setText()</code>、<code>setDisabled()</code>、<code>setType()</code>、<code>setSize()</code>、<code>setBlock()</code>、<code>setNativeType()</code>、<code>setAttrs()</code>、<code>isDisabled()</code>、<code>getElement()</code>、<code>destroy()</code>。</p>
-</div><div data-hk="0000003030301a280" class="ew-doc-block ew-doc-block--html"><div class="custom-block tip"><p class="custom-block-title">图标与 HTML</p>
+</div><div data-hk="0000003030301a270" class="ew-doc-block ew-doc-block--html"><p>方法：<code>setText()</code>、<code>setDisabled()</code>、<code>setType()</code>、<code>setSize()</code>、<code>setBlock()</code>、<code>setNativeType()</code>、<code>setAttrs()</code>、<code>setClassName()</code>、<code>setLoading()</code>、<code>attach()</code>、<code>isDisabled()</code>、<code>isLoading()</code>、<code>getElement()</code>、<code>destroy()</code>。</p>
+</div><div data-hk="0000003030301a280" class="ew-doc-block ew-doc-block--html"><h3 id="接管已有元素">接管已有元素</h3>
+</div><div data-hk="0000003030301a290" class="ew-doc-block ew-doc-block--html"><p>传入 <code>el</code> 或调用 <code>attach(el)</code> 时，组件会复用该元素并写入类名、状态与事件，但不会移动或删除它。未显式传入的 <code>text</code> / <code>href</code> / <code>nativeType</code> 保留原值：</p>
+</div><div data-hk="0000003030301a300" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> el</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> document.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">querySelector</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#save'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">as</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> HTMLButtonElement</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> button</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> Button</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({ el, type: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'primary'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, onClick: save })</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">button.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setClassName</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'is-dirty'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)   </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 只增删组件管理的类名，宿主类名不受影响</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">button.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setLoading</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">button.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">destroy</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()                  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 解绑事件，但不移除 el</span></span>
+<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a301000" type="button" class="ew-code-copy " aria-live="polite">复制</button><!--/--></div><div data-hk="0000003030301a310" class="ew-doc-block ew-doc-block--html"><p><code>destroy()</code> 在接管模式下不会回滚已写入的类名与属性；如果需要完全还原，请在调用方自行处理。</p>
+</div><div data-hk="0000003030301a320" class="ew-doc-block ew-doc-block--html"><div class="custom-block tip"><p class="custom-block-title">图标与 HTML</p>
 <p>推荐传入 <code>HTMLElement</code>，样式与事件都可控：</p>
 <pre><code class="language-ts">const icon = document.createElement('span')
 icon.className = 'my-icon'
@@ -393,13 +420,13 @@ new Button.Button({ text: icon })
 </code></pre>
 <p><code>html: true</code> 时字符串会走 <code>innerHTML</code>，<strong>只适用于可信内容</strong>；内容来自用户输入或接口时存在 XSS 风险，务必先做转义或过滤。</p>
 </div>
-</div><div data-hk="0000003030301a290" class="ew-doc-block ew-doc-block--html"><p>完整示例见 <a href="https://github.com/eveningwater/ew-color-picker/blob/master/examples/23-button.html">examples/23-button.html</a>。</p>
-</div><div data-hk="0000003030301a300" class="ew-doc-block ew-doc-block--html"><h2 id="相关">相关</h2>
-</div><div data-hk="0000003030301a310" class="ew-doc-block ew-doc-block--html"><ul>
+</div><div data-hk="0000003030301a330" class="ew-doc-block ew-doc-block--html"><p>完整示例见 <a href="https://github.com/eveningwater/ew-color-picker/blob/master/examples/23-button.html">examples/23-button.html</a>。</p>
+</div><div data-hk="0000003030301a340" class="ew-doc-block ew-doc-block--html"><h2 id="相关">相关</h2>
+</div><div data-hk="0000003030301a350" class="ew-doc-block ew-doc-block--html"><ul>
 <li><a href="/ew-color-picker/zh/api/events">事件 · clear / sure</a></li>
 <li><a href="/ew-color-picker/zh/api/options#cleartext">配置项 · clearText / sureText</a></li>
 </ul>
-</div></div><!--/--><!--$--><!--/--><nav class="ew-doc-prevnext"><!--$--><a data-hk="000000303050" class="ew-doc-prevnext__link ew-doc-prevnext__link--prev" href="/ew-color-picker/zh/plugins/gradient"><span class="ew-doc-prevnext__label">上一页</span><span class="ew-doc-prevnext__title">Gradient 渐变插件</span></a><!--/--><!--$--><a data-hk="000000303060" class="ew-doc-prevnext__link ew-doc-prevnext__link--next" href="/ew-color-picker/zh/plugins/predefine"><span class="ew-doc-prevnext__label">下一页</span><span class="ew-doc-prevnext__title">Predefine 预定义颜色插件</span></a><!--/--></nav></article></main><!--$--><aside data-hk="000000400" class="ew-doc-aside"><!--$--><p data-hk="0000004010" class="ew-doc-aside__title">本页目录</p><!--/--><ul class="ew-doc-toc"><li data-hk="0000004020" class=""><a href="#配置项">配置项</a></li><li data-hk="0000004021" class=""><a href="#实例方法">实例方法</a></li><li data-hk="0000004022" class=""><a href="#点击行为">点击行为</a></li><li data-hk="0000004023" class="ew-doc-toc__item--3"><a href="#清空onclearcolor">清空（onClearColor）</a></li><li data-hk="0000004024" class="ew-doc-toc__item--3"><a href="#确定onsurecolor">确定（onSureColor）</a></li><li data-hk="0000004025" class=""><a href="#事件与回调">事件与回调</a></li><li data-hk="0000004026" class=""><a href="#dom-结构">DOM 结构</a></li><li data-hk="0000004027" class=""><a href="#完整示例">完整示例</a></li><li data-hk="0000004028" class=""><a href="#独立使用-button-组件">独立使用 Button 组件</a></li><li data-hk="0000004029" class=""><a href="#相关">相关</a></li></ul></aside><!--/--></div><!--$--><footer data-hk="00000050" class="ew-doc-footer"><div class="ew-doc-footer__inner"><p>基于 MIT 许可发布 · <a href="/ew-color-picker/llms.txt">llms.txt</a> · <a href="https://ew-color-picker.eveningwater.com/zh/" target="_blank" rel="noopener">国内访问</a></p><!--$--><p data-hk="000000510" class="ew-doc-footer__copy">Copyright © 2024-present eveningwater</p><!--/--><!--$--><div data-hk="000000520" class="ew-doc-footer__links"><span class="ew-doc-footer__links-label">友情链接</span><!--$--><a data-hk="0000005210" href="https://www.eveningwater.com/canxiaoman/website/#/" target="_blank" rel="noreferrer">餐小满（小微餐饮点餐系统）</a><a data-hk="0000005211" href="https://aspoem.eveningwater.com" target="_blank" rel="noreferrer">夕水文学网（纯净古诗词站）</a><a data-hk="0000005212" href="https://article.eveningwater.com/public" target="_blank" rel="noreferrer">夕水原创诗词作品</a><a data-hk="0000005213" href="https://www.eveningwater.com/snack-convenient/website/#/" target="_blank" rel="noreferrer">零食批发订货，一个应用就够了</a><a data-hk="0000005214" href="https://eveningwater.github.io/ew-solid-ui/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press（Solid 文档框架）</a><a data-hk="0000005215" href="https://ew-solid-ui.eveningwater.com/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press（国内访问）</a><a data-hk="0000005216" href="https://www.eveningwater.com" target="_blank" rel="noreferrer">夕水的个人主页</a><!--/--></div><!--/--></div></footer><!--/--><!--$--><!--/--><!--$--><!--/--><!--$--><!--/--></div></div>
-    <script type="module" src="/ew-color-picker/assets/app-CypRdWCl.js"></script>
+</div></div><!--/--><!--$--><!--/--><nav class="ew-doc-prevnext"><!--$--><a data-hk="000000303050" class="ew-doc-prevnext__link ew-doc-prevnext__link--prev" href="/ew-color-picker/zh/plugins/gradient"><span class="ew-doc-prevnext__label">上一页</span><span class="ew-doc-prevnext__title">Gradient 渐变插件</span></a><!--/--><!--$--><a data-hk="000000303060" class="ew-doc-prevnext__link ew-doc-prevnext__link--next" href="/ew-color-picker/zh/plugins/predefine"><span class="ew-doc-prevnext__label">下一页</span><span class="ew-doc-prevnext__title">Predefine 预定义颜色插件</span></a><!--/--></nav></article></main><!--$--><aside data-hk="000000400" class="ew-doc-aside"><!--$--><p data-hk="0000004010" class="ew-doc-aside__title">本页目录</p><!--/--><ul class="ew-doc-toc"><li data-hk="0000004020" class=""><a href="#配置项">配置项</a></li><li data-hk="0000004021" class=""><a href="#实例方法">实例方法</a></li><li data-hk="0000004022" class=""><a href="#点击行为">点击行为</a></li><li data-hk="0000004023" class="ew-doc-toc__item--3"><a href="#清空onclearcolor">清空（onClearColor）</a></li><li data-hk="0000004024" class="ew-doc-toc__item--3"><a href="#确定onsurecolor">确定（onSureColor）</a></li><li data-hk="0000004025" class=""><a href="#事件与回调">事件与回调</a></li><li data-hk="0000004026" class=""><a href="#dom-结构">DOM 结构</a></li><li data-hk="0000004027" class=""><a href="#完整示例">完整示例</a></li><li data-hk="0000004028" class=""><a href="#独立使用-button-组件">独立使用 Button 组件</a></li><li data-hk="0000004029" class="ew-doc-toc__item--3"><a href="#接管已有元素">接管已有元素</a></li><li data-hk="000000402a10" class=""><a href="#相关">相关</a></li></ul></aside><!--/--></div><!--$--><footer data-hk="00000050" class="ew-doc-footer"><div class="ew-doc-footer__inner"><p>基于 MIT 许可发布 · <a href="/ew-color-picker/llms.txt">llms.txt</a> · <a href="https://ew-color-picker.eveningwater.com/zh/" target="_blank" rel="noopener">国内访问</a></p><!--$--><p data-hk="000000510" class="ew-doc-footer__copy">Copyright © 2024-present eveningwater</p><!--/--><!--$--><div data-hk="000000520" class="ew-doc-footer__links"><span class="ew-doc-footer__links-label">友情链接</span><!--$--><a data-hk="0000005210" href="https://www.eveningwater.com/canxiaoman/website/#/" target="_blank" rel="noreferrer">餐小满（小微餐饮点餐系统）</a><a data-hk="0000005211" href="https://aspoem.eveningwater.com" target="_blank" rel="noreferrer">夕水文学网（纯净古诗词站）</a><a data-hk="0000005212" href="https://article.eveningwater.com/public" target="_blank" rel="noreferrer">夕水原创诗词作品</a><a data-hk="0000005213" href="https://www.eveningwater.com/snack-convenient/website/#/" target="_blank" rel="noreferrer">零食批发订货，一个应用就够了</a><a data-hk="0000005214" href="https://eveningwater.github.io/ew-solid-ui/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press（Solid 文档框架）</a><a data-hk="0000005215" href="https://ew-solid-ui.eveningwater.com/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press（国内访问）</a><a data-hk="0000005216" href="https://www.eveningwater.com" target="_blank" rel="noreferrer">夕水的个人主页</a><!--/--></div><!--/--></div></footer><!--/--><!--$--><!--/--><!--$--><!--/--><!--$--><!--/--></div></div>
+    <script type="module" src="/ew-color-picker/assets/app-DZ1UQpXO.js"></script>
   </body>
 </html>
