@@ -1,6 +1,6 @@
 {
   "name": "@ew-color-picker/ew-color-picker",
-  "version": "2.0.31-beta.2",
+"version": "2.0.31-beta.3",
   "description": "Plugin-based, framework-agnostic color picker with a built-in gradient editor, eyedropper and theming.",
   "main": "dist/index.min.js",
   "module": "dist/index.esm.mjs",
