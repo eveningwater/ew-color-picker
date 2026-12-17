@@ -54,6 +54,10 @@
 .ew-star-prompt__dialog {
   position: relative;
   width: min(440px, 100%);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 24px;
   border: 1px solid var(--ew-doc-border, rgba(15, 23, 42, 0.1));
   border-radius: 16px;

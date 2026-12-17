@@ -78,6 +78,7 @@
   var lastFocus = null;
   var loadingCount = false;
   var count = null;
+  var autoTimer = null;
 
   function locale() {
     var lang = (document.documentElement.getAttribute('lang') || '').toLowerCase();
@@ -90,34 +91,40 @@
     return COPY[locale()];
   }
 
-  function readStorage(storage, key) {
+  // 在 try 内获取 Storage：部分浏览器策略会让 localStorage 属性读取本身抛错
+  // Resolve Storage inside try: some browser policies throw on the property access itself
+  function getStorage(scope) {
+    return scope === 'session' ? sessionStorage : localStorage;
+  }
+
+  function readStorage(scope, key) {
     try {
-      return storage.getItem(key);
+      return getStorage(scope).getItem(key);
     } catch (error) {
       return null;
     }
   }
 
-  function writeStorage(storage, key, value) {
+  function writeStorage(scope, key, value) {
     try {
-      storage.setItem(key, value);
+      getStorage(scope).setItem(key, value);
     } catch (error) {
       // 隐私模式下写入会抛错，忽略即可 / Ignore write failures in private mode
     }
   }
 
   function shouldAutoOpen() {
-    if (readStorage(sessionStorage, SHOWN_KEY)) return false;
-    var last = Number(readStorage(localStorage, DISMISS_KEY) || 0);
+    if (readStorage('session', SHOWN_KEY)) return false;
+    var last = Number(readStorage('local', DISMISS_KEY) || 0);
     return !last || Date.now() - last > DISMISS_DAYS * 24 * 60 * 60 * 1000;
   }
 
   function rememberDismissal() {
-    writeStorage(localStorage, DISMISS_KEY, String(Date.now()));
+    writeStorage('local', DISMISS_KEY, String(Date.now()));
   }
 
   function readCountCache() {
-    var raw = readStorage(localStorage, COUNT_KEY);
+    var raw = readStorage('local', COUNT_KEY);
     if (!raw) return null;
     try {
       var data = JSON.parse(raw);
@@ -166,7 +173,7 @@
         var value = Number(data && data.stargazers_count);
         if (!isFinite(value) || value < 0) throw new Error('Invalid star count');
         renderCount(value);
-        writeStorage(localStorage, COUNT_KEY, JSON.stringify({ count: value, at: Date.now() }));
+        writeStorage('local', COUNT_KEY, JSON.stringify({ count: value, at: Date.now() }));
       })
       .catch(function () {
         // 拉取失败时隐藏进度，只保留 Star 按钮 / Hide progress and keep the CTA on failure
@@ -224,6 +231,12 @@
 
   function openPrompt() {
     if (isOpen) return;
+    // 手动打开后取消待执行的自动弹窗，避免关闭后又被定时器拉起
+    // Cancel a pending auto prompt so closing it cannot be reopened by the timer
+    if (autoTimer) {
+      window.clearTimeout(autoTimer);
+      autoTimer = null;
+    }
     isOpen = true;
     applyCopy();
     lastFocus = document.activeElement;
@@ -231,7 +244,7 @@
     document.body.classList.add('ew-star-prompt-open');
     document.addEventListener('keydown', onKeydown);
     closeButton.focus();
-    writeStorage(sessionStorage, SHOWN_KEY, '1');
+    writeStorage('session', SHOWN_KEY, '1');
     loadCount();
   }
 
@@ -249,6 +262,7 @@
     trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'ew-star-prompt-trigger';
+    trigger.setAttribute('aria-label', copy().trigger);
     trigger.innerHTML = STAR_ICON;
     trigger.addEventListener('click', openPrompt);
 
@@ -310,7 +324,12 @@
     });
 
     if (shouldAutoOpen()) {
-      window.setTimeout(openPrompt, AUTO_DELAY);
+      autoTimer = window.setTimeout(function () {
+        autoTimer = null;
+        // 定时器执行时重新检查，手动打开或关闭会改变这两个标记
+        // Re-check when the timer fires; manual open or dismissal may have changed the flags
+        if (shouldAutoOpen()) openPrompt();
+      }, AUTO_DELAY);
     }
   }
 
