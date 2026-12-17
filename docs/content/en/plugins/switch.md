@@ -62,13 +62,25 @@ toggle.mount('#host')
 
 ## SSR markup
 
-On the server, call the static method to emit markup, then let an instance take over interactions after hydration:
+On the server, call the static method to emit markup; on the client, mount an instance for interaction:
 
 ```ts
 import { Switch } from '@ew-color-picker/switch'
 
 const html = Switch.renderStatic({ checked: true, label: 'Enable gradient' })
 // <label class="ew-switch ew-switch--default ew-switch--checked">…</label>
+```
+
+`renderStatic` only returns HTML; there is no hydration reuse. `mount()` **appends** a new node instead of taking over the existing static one, so remove or replace the server-rendered node before mounting, otherwise the host ends up with two switches:
+
+```ts
+const host = document.querySelector('#switch-host')!
+const staticSwitch = host.firstElementChild
+
+// use the same options as the server render
+const toggle = new Switch({ checked: true, label: 'Enable gradient' })
+staticSwitch?.remove()
+toggle.mount(host)
 ```
 
 ## Accessibility

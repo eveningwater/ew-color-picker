@@ -18,7 +18,7 @@ description: 主题能力三件套：--ewcp-* 语义 token、主题管理器（�
 | 样式 | `@ew-color-picker/style/dist/theme.css` |
 
 ::: tip 样式按形态补充
-只想换肤、不用切换器时，引入 `index.css` 即可；用切换器时至少需要 `theme.css`，`tabs` 形态再补 `tabs.css`，自定义主题里的取色面板还需要 `all.css` 或对应的插件样式。
+只想换肤、不用切换器时，引入 `index.css` 即可；用切换器时至少需要 `theme.css`，`tabs` 形态再补 `tabs.css`，`select` 形态再补 `select.css`（下拉的显隐规则在该文件中）。自定义主题里的取色面板还需要取色器自身的样式，直接引入 `all.css` 最省事。
 :::
 
 ## 主题管理器
@@ -27,7 +27,7 @@ description: 主题能力三件套：--ewcp-* 语义 token、主题管理器（�
 import { createThemeManager } from '@ew-color-picker/theme'
 
 const theme = createThemeManager({
-  mode: 'system',
+  // 不传 mode：优先恢复 storageKey 中已保存的模式，首次访问默认 system
   themes: [
     {
       id: 'brand',
@@ -42,7 +42,7 @@ const theme = createThemeManager({
 
 theme.setMode('dark')                     // light / dark / system / custom
 theme.setPalette('brand')                 // 应用主题包
-theme.setCustom({ baseColor: '#0ea5e9' }) // 自定义主题（自动推导其余 token）
+theme.setCustom({ baseColor: '#0ea5e9' }) // 默认浅色基底；需要深色背景时加 scheme: 'dark'
 theme.reset()
 
 const { mode, resolved, paletteId } = theme.getState()
@@ -55,7 +55,7 @@ theme.destroy()
 
 | 配置 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `mode` | `'light' \| 'dark' \| 'system' \| 'custom'` | 读存储，其次 `'system'` | 初始模式 |
+| `mode` | `'light' \| 'dark' \| 'system' \| 'custom'` | 读存储，其次 `'system'` | 初始模式；显式传入会覆盖该实例从存储读到的值，需要保留用户选择时不要传 |
 | `custom` | `CustomTheme` | — | 自定义主题，`baseColor` 必填 |
 | `themes` | `ThemePreset[]` | `[]` | 主题包列表 |
 | `storageKey` | `string` | `'ew-theme'` | 持久化键 |
@@ -69,14 +69,18 @@ theme.destroy()
 
 ```ts
 import { createThemeSwitcher } from '@ew-color-picker/theme'
-import '@ew-color-picker/style/dist/theme.css'
+// all.css 已包含主题变量、theme/tabs/select 以及取色器各插件样式；
+// 按需引入时至少需要 index.css + theme.css，select/tabs 形态再补对应样式
+import '@ew-color-picker/style/dist/all.css'
 
 const switcher = createThemeSwitcher({
   el: '#theme-switcher',
   variant: 'panel',
   locale: 'zh-CN',
   // 自定义主题里的取色器：显式传入、懒加载或读取 UMD 全局
-  loadPicker: () => import('@ew-color-picker/ew-color-picker'),
+  // 类型要求返回构造函数；import() 的模块命名空间需取 default
+  loadPicker: () =>
+    import('@ew-color-picker/ew-color-picker').then((mod) => mod.default),
 })
 ```
 
@@ -93,7 +97,7 @@ const switcher = createThemeSwitcher({
 | `picker` | 取色器构造函数 | — | 显式指定取色器 |
 | `loadPicker` | `() => Promise<构造器> \| 构造器` | — | 懒加载取色器 |
 
-取色器是可选 peer：**显式 `picker` → `loadPicker` → UMD 全局 `ewColorPicker`**，三者都缺失时自定义主题的取色面板会降级。切换器实例在管理器 API 之外额外暴露 `el`，用于取根节点。
+取色器是可选 peer，解析顺序为：**显式 `picker` → `loadPicker` → UMD 全局 `ewColorPicker`**。注意这不是逐级回退：一旦设置了 `loadPicker`，它抛错或返回空值时直接得到 `null`，**不会**再尝试 UMD 全局；只有未提供 `loadPicker` 时才会读取全局。三者都不可用时，自定义主题的取色面板会降级。切换器实例在管理器 API 之外额外暴露 `el`，用于取根节点。
 
 ## 自定义主题
 
@@ -113,8 +117,8 @@ theme.setCustom({
 | --- | --- |
 | `baseColor` | 主题色，必填，支持 hex / rgb / hsl / 颜色关键字 |
 | `textColor` | 文字色，缺省按背景亮度推导 |
-| `background` | 背景色，缺省沿用当前明暗基底 |
-| `scheme` | `light` / `dark`，缺省按背景亮度推断 |
+| `background` | 背景色；缺省时使用 `scheme` 对应的基底，`scheme` 也未传时固定为浅色基底，**不会**自动沿用当前深色模式 |
+| `scheme` | `light` / `dark`；传入 `background` 时按其亮度推断，未传 `background` 且未显式指定时为 `light`；需要深色基底请显式传 `'dark'` |
 | `gradient` | 强调渐变，字符串或色标数组 |
 | `textGradient` / `backgroundGradient` | 文字 / 背景渐变，token 取首个色标 |
 

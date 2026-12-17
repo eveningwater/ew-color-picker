@@ -22,6 +22,8 @@ description: 框架无关的标签页组件：零依赖内核 + 原生 DOM 渲�
 
 ```ts
 import { createTabs } from '@ew-color-picker/tabs'
+// tabs.css 只包含组件结构，颜色取自 --ewcp-*；也可以直接引入 all.css
+import '@ew-color-picker/style/dist/index.css'
 import '@ew-color-picker/style/dist/tabs.css'
 
 const tabs = createTabs({
@@ -37,10 +39,11 @@ const tabs = createTabs({
   onChange: (key) => console.log('切换到', key),
 })
 
-// 受控同步：不触发 onChange
+// 外部状态变化时手动同步；silent 表示不触发 onChange
 tabs.setActive('advanced', { silent: true })
-tabs.destroy()
 ```
+
+组件会一直保留在页面上；卸载页面或宿主时再调用 `tabs.destroy()`，移除根节点、事件与订阅。
 
 ## 配置项
 
@@ -49,7 +52,7 @@ tabs.destroy()
 | `el` | `string \| HTMLElement` | — | 挂载点，必填 |
 | `items` | `TabItem[]` | — | 标签项，`{ key, label, disabled?, closable? }` |
 | `defaultValue` | `string` | 第一个可用项 | 初始激活项 |
-| `value` | `string` | — | 受控值，传了由外部驱动 |
+| `value` | `string` | — | 初始选中项；仅创建时读取，后续同步请用 `setActive` |
 | `onChange` | `(key) => void` | — | 激活项变化回调 |
 | `onClose` | `(key) => void` | — | 关闭回调；点击关闭按钮或按 `Delete` 后该项会被移除 |
 | `variant` | `'line' \| 'card' \| 'segmented' \| 'pill'` | `'line'` | 视觉形态 |
@@ -73,20 +76,25 @@ tabs.destroy()
 | `setActive(key, { silent })` | 切换激活项；`silent` 跳过 `onChange` |
 | `destroy()` | 移除节点、事件与订阅 |
 
-## 受控用法
+## 与外部状态同步
 
-外部状态驱动时，用 `value` 回填并在同步时加 `silent`，避免「同步 props → 触发 onChange → 再改外部状态」的循环：
+`value` / `defaultValue` 只决定创建时的初始选中项，之后修改外部变量不会自动更新标签页。外部状态（路由、外部按钮等）变化时，需要显式调用 `setActive`；在 `onChange` 内部通常无需再次同步，因为内核此时已经完成切换：
 
 ```ts
 const tabs = createTabs({
   el: '#tabs',
   items,
-  value: currentKey,
+  value: currentKey, // 仅作为初始值
   onChange: (key) => {
     currentKey = key
-    tabs.setActive(key, { silent: true })
   },
 })
+
+// 例如外部路由或状态变化后同步；silent 避免反向触发 onChange
+function syncFromExternal(nextKey: string) {
+  currentKey = nextKey
+  tabs.setActive(nextKey, { silent: true })
+}
 ```
 
 ## 只用内核
@@ -105,19 +113,21 @@ const core = createTabsCore({
 })
 
 core.subscribe(({ activeKey }) => console.log('当前项：', activeKey))
-core.move(1) // 向后移动，自动跳过禁用项
+core.move(1) // 直接激活下一项，自动跳过禁用项
 
 // role / id / aria-* / roving tabindex 全部由内核生成
 const a11y = core.getA11y()
 // a11y.list、a11y.tab(key)、a11y.panel(key)
 ```
 
+注意：`move()` 始终会激活目标项，即使配置了 `activation: 'manual'` 也一样。manual 模式下「方向键只移动焦点」需要渲染器自行维护焦点状态，并在 `Enter` / `Space` 时调用 `core.setActive(focusKey)`；官方 DOM 渲染器已经实现了这套逻辑。
+
 ## 键盘与无障碍
 
 - `←` / `→`（垂直方向为 `↑` / `↓`）在可用项之间移动，跳过禁用项，`loop: false` 时到边界停止；
 - `Home` / `End` 跳到第一个 / 最后一个可用项；
 - `manual` 模式下方向键只移动焦点，`Enter` / `Space` 才激活；
-- `closable` 的项渲染关闭按钮，`Delete` 触发 `onClose`；
+- `closable` 的项渲染关闭按钮，点击按钮或按 `Delete` 会触发 `onClose` 并移除该项；
 - 输出 `role="tablist"` / `role="tab"` / `role="tabpanel"`、`aria-selected`、`aria-controls`、`aria-labelledby` 与 roving `tabindex`。
 
 ## 示例

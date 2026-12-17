@@ -18,7 +18,7 @@ description: The three theme layers — semantic --ewcp-* tokens, a theme manage
 | Styles | `@ew-color-picker/style/dist/theme.css` |
 
 ::: tip Add styles per variant
-Importing `index.css` is enough when you only re-skin the picker. The switcher needs at least `theme.css`; its `tabs` variant also needs `tabs.css`, and the custom-theme colour panel needs `all.css` or the matching plugin styles.
+Importing `index.css` is enough when you only re-skin the picker. The switcher needs at least `theme.css`; its `tabs` variant also needs `tabs.css`, and its `select` variant needs `select.css` (the dropdown show/hide rules live there). The custom-theme colour panel additionally needs the picker's own styles — importing `all.css` is the simplest option.
 :::
 
 ## Theme manager
@@ -27,7 +27,7 @@ Importing `index.css` is enough when you only re-skin the picker. The switcher n
 import { createThemeManager } from '@ew-color-picker/theme'
 
 const theme = createThemeManager({
-  mode: 'system',
+  // no mode: restore the saved mode from storageKey, defaulting to system on first visit
   themes: [
     {
       id: 'brand',
@@ -42,7 +42,7 @@ const theme = createThemeManager({
 
 theme.setMode('dark')                     // light / dark / system / custom
 theme.setPalette('brand')                 // apply a preset
-theme.setCustom({ baseColor: '#0ea5e9' }) // custom theme (derives the remaining tokens)
+theme.setCustom({ baseColor: '#0ea5e9' }) // light base by default; add scheme: 'dark' for a dark background
 theme.reset()
 
 const { mode, resolved, paletteId } = theme.getState()
@@ -55,7 +55,7 @@ The manager writes `data-theme` and the `--ewcp-*` variables as inline styles on
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `mode` | `'light' \| 'dark' \| 'system' \| 'custom'` | Stored value, then `'system'` | Initial mode |
+| `mode` | `'light' \| 'dark' \| 'system' \| 'custom'` | Stored value, then `'system'` | Initial mode; an explicit value overrides what this instance read from storage — omit it to preserve the user's choice |
 | `custom` | `CustomTheme` | — | Custom theme; `baseColor` is required |
 | `themes` | `ThemePreset[]` | `[]` | Preset list |
 | `storageKey` | `string` | `'ew-theme'` | Persistence key |
@@ -69,14 +69,19 @@ The manager writes `data-theme` and the `--ewcp-*` variables as inline styles on
 
 ```ts
 import { createThemeSwitcher } from '@ew-color-picker/theme'
-import '@ew-color-picker/style/dist/theme.css'
+// all.css already includes the theme variables, theme/tabs/select styles and
+// every picker plugin stylesheet; for on-demand loading use index.css + theme.css
+// at minimum, plus select.css / tabs.css for those variants
+import '@ew-color-picker/style/dist/all.css'
 
 const switcher = createThemeSwitcher({
   el: '#theme-switcher',
   variant: 'panel',
   locale: 'zh-CN',
-  // Picker for the custom theme: explicit, lazy-loaded or the UMD global
-  loadPicker: () => import('@ew-color-picker/ew-color-picker'),
+  // Picker for the custom theme: explicit, lazy-loaded or the UMD global.
+  // The type expects a constructor; unwrap default from the import() namespace.
+  loadPicker: () =>
+    import('@ew-color-picker/ew-color-picker').then((mod) => mod.default),
 })
 ```
 
@@ -93,7 +98,7 @@ const switcher = createThemeSwitcher({
 | `picker` | Picker constructor | — | Explicit picker |
 | `loadPicker` | `() => Promise<constructor> \| constructor` | — | Lazy-load the picker |
 
-The picker is an optional peer: **explicit `picker` → `loadPicker` → UMD global `ewColorPicker`**. When none is available the custom-theme colour panel degrades. On top of the manager API the switcher instance also exposes `el` for the root node.
+The picker is an optional peer, resolved as **explicit `picker` → `loadPicker` → UMD global `ewColorPicker`**. This is not a cascading fallback: once `loadPicker` is set, a throw or an empty result yields `null` immediately and the UMD global is **not** tried; the global is only read when no `loadPicker` is provided. When none is available the custom-theme colour panel degrades. On top of the manager API the switcher instance also exposes `el` for the root node.
 
 ## Custom themes
 
@@ -113,8 +118,8 @@ theme.setCustom({
 | --- | --- |
 | `baseColor` | Theme colour, required; accepts hex / rgb / hsl / colour keywords |
 | `textColor` | Text colour; derived from background luminance when omitted |
-| `background` | Background colour; falls back to the current light/dark base |
-| `scheme` | `light` / `dark`; inferred from background luminance when omitted |
+| `background` | Background colour; defaults to the base for `scheme`, or a fixed light base when `scheme` is also omitted — it does **not** follow the current dark mode |
+| `scheme` | `light` / `dark`; inferred from background luminance when `background` is set, otherwise `light` when omitted; pass `'dark'` explicitly for a dark base |
 | `gradient` | Accent gradient as a string or colour stops |
 | `textGradient` / `backgroundGradient` | Text / background gradient; the token takes the first stop |
 

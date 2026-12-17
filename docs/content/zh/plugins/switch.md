@@ -71,6 +71,18 @@ const html = Switch.renderStatic({ checked: true, label: '启用渐变' })
 // <label class="ew-switch ew-switch--default ew-switch--checked">…</label>
 ```
 
+`renderStatic` 只输出 HTML，不提供 hydration 复用。`mount()` 会**追加**一个新节点，不会接管已有静态节点，因此挂载前要先移除或替换服务端输出的节点，否则同一位置会出现两个开关：
+
+```ts
+const host = document.querySelector('#switch-host')!
+const staticSwitch = host.firstElementChild
+
+// 客户端使用与服务端一致的配置
+const toggle = new Switch({ checked: true, label: '启用渐变' })
+staticSwitch?.remove()
+toggle.mount(host)
+```
+
 ## 无障碍
 
 - 隐藏 input 带 `type="checkbox"`、`role="switch"` 与 `aria-checked`，保留原生 `Space` 切换；
