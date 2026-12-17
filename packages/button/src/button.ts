@@ -381,7 +381,7 @@ export default class Button {
                 clickEvent.preventDefault();
                 return;
               }
-              handler(clickEvent);
+              handler.call(clickEvent.currentTarget, clickEvent);
             }
           : handler;
       on(this.button!, event, bound);

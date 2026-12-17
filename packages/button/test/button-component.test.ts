@@ -420,6 +420,21 @@ describe('Button 组件', () => {
     expect(onExtraClick).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps the button as this for extra click listeners', () => {
+    let seen = '';
+    const listener = function (this: HTMLElement) {
+      seen = this.className;
+    };
+    const button = new Button({
+      text: 'this',
+      listeners: { click: listener },
+    });
+
+    getButtonElement(button).click();
+
+    expect(seen).toContain('ew-button');
+  });
+
   it('removes aria-busy when attrs use an empty string', () => {
     const button = new Button({ text: '空值', attrs: { 'aria-busy': '' } });
     const el = getButtonElement(button);
