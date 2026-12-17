@@ -388,4 +388,73 @@ describe('Button 组件', () => {
     el.click();
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it('extra click listeners respect loading and disabled', () => {
+    const onClick = vi.fn();
+    const onExtraClick = vi.fn();
+    const button = new Button({
+      text: '监听',
+      onClick,
+      listeners: { click: onExtraClick },
+    });
+    const el = getButtonElement(button);
+
+    el.click();
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onExtraClick).toHaveBeenCalledTimes(1);
+
+    button.setLoading(true);
+    el.click();
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onExtraClick).toHaveBeenCalledTimes(1);
+
+    button.setLoading(false);
+    button.setDisabled(true);
+    el.click();
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onExtraClick).toHaveBeenCalledTimes(1);
+
+    button.setDisabled(false);
+    el.click();
+    expect(onClick).toHaveBeenCalledTimes(2);
+    expect(onExtraClick).toHaveBeenCalledTimes(2);
+  });
+
+  it('removes aria-busy when attrs use an empty string', () => {
+    const button = new Button({ text: '空值', attrs: { 'aria-busy': '' } });
+    const el = getButtonElement(button);
+
+    expect(el.hasAttribute('aria-busy')).toBe(false);
+
+    button.setLoading(true);
+    expect(el.getAttribute('aria-busy')).toBe('true');
+
+    button.setLoading(false);
+    expect(el.hasAttribute('aria-busy')).toBe(false);
+  });
+
+  it('splits space-separated class names in setClassName', () => {
+    const button = new Button({
+      text: '类名',
+      className: 'keep extra',
+      attrs: { class: 'keep' },
+    });
+    const el = getButtonElement(button);
+
+    expect(el.classList.contains('keep')).toBe(true);
+    expect(el.classList.contains('extra')).toBe(true);
+
+    button.setClassName('next another');
+    expect(el.classList.contains('extra')).toBe(false);
+    expect(el.classList.contains('keep')).toBe(true);
+    expect(el.classList.contains('next')).toBe(true);
+    expect(el.classList.contains('another')).toBe(true);
+
+    button.setClassName(['gamma delta']);
+    expect(el.classList.contains('next')).toBe(false);
+    expect(el.classList.contains('another')).toBe(false);
+    expect(el.classList.contains('gamma')).toBe(true);
+    expect(el.classList.contains('delta')).toBe(true);
+    expect(el.classList.contains('keep')).toBe(true);
+  });
 });

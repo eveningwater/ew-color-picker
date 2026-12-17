@@ -85,6 +85,13 @@ const resolveButtonClasses = (options: ButtonComponentOptions): string[] => {
   return uniqueClasses(classes);
 };
 
+// 类名可能带空格，数组项也可能内含多个类名；比较前统一拆成单个类名
+// Class names may contain spaces or bundle several names per array item, so split before comparing
+const splitClassNames = (value?: string | string[]): string[] =>
+  normalizeClassName(value).reduce<string[]>((result, name) => {
+    return result.concat(name.split(/\s+/).filter(Boolean));
+  }, []);
+
 // 文本内容：html 为真时原样输出，否则转义
 const resolveButtonContent = (options: ButtonComponentOptions): string => {
   const text = options.text;
@@ -263,7 +270,7 @@ export default class Button {
     if (!this.button) return;
 
     addClass(this.button, resolveButtonClasses(this.options));
-    this.managedClasses = normalizeClassName(this.options.className);
+    this.managedClasses = splitClassNames(this.options.className);
 
     if (this.isLink) {
       // attach 的链接没有显式传 href 时保留原地址
@@ -365,8 +372,20 @@ export default class Button {
     if (!this.button) return;
     Object.entries(this.options.listeners || {}).forEach(([event, handler]) => {
       if (!isFunction(handler)) return;
-      on(this.button!, event, handler);
-      this.appliedListeners.push({ event, handler });
+      // click 额外监听同样要遵守 disabled / loading，preventDefault 拦不住同节点后续监听
+      // Extra click listeners must also respect disabled / loading; preventDefault cannot stop them
+      const bound =
+        event === "click"
+          ? (clickEvent: Event) => {
+              if (this.options.disabled || this.options.loading) {
+                clickEvent.preventDefault();
+                return;
+              }
+              handler(clickEvent);
+            }
+          : handler;
+      on(this.button!, event, bound);
+      this.appliedListeners.push({ event, handler: bound });
     });
   }
 
@@ -445,7 +464,7 @@ export default class Button {
     // attrs 显式写了 aria-busy 时恢复，否则移除
     // Restore an explicit attrs aria-busy value, otherwise remove it
     const attrValue = this.options.attrs?.["aria-busy"];
-    if (isNull(attrValue) || isUndefined(attrValue)) {
+    if (isNull(attrValue) || isUndefined(attrValue) || attrValue === "") {
       removeAttr(this.button, "aria-busy");
     } else {
       setAttr(this.button, { "aria-busy": String(attrValue) });
@@ -508,12 +527,12 @@ export default class Button {
     this.options.className = className;
     if (!this.button) return;
 
-    const next = normalizeClassName(className);
+    const next = splitClassNames(className);
     const protectedClasses = [
       ...resolveButtonBaseClasses(this.options),
       `${this.prefix}button--disabled`,
-      ...readClassName(this.options.attrs?.class),
-      ...readClassName(this.options.attrs?.className),
+      ...splitClassNames(readClassName(this.options.attrs?.class)),
+      ...splitClassNames(readClassName(this.options.attrs?.className)),
     ];
 
     this.managedClasses.forEach((name) => {
