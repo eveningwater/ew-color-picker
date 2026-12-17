@@ -11,6 +11,7 @@ import {
   getStyle,
   setAttr,
   getAttr,
+  removeAttr,
   applyExtraAttrs,
   $,
   $$,
@@ -232,6 +233,18 @@ describe('DOM Utils', () => {
       const element = create('div');
       element.setAttribute('data-test', 'value');
       expect(getAttr(element, 'data-test')).toBe('value');
+    });
+
+    it('should remove one or more attributes', () => {
+      const element = create('div');
+      setAttr(element, { title: 'x', role: 'button', 'data-a': '1' });
+
+      removeAttr(element, 'title');
+      expect(element.hasAttribute('title')).toBe(false);
+
+      removeAttr(element, ['role', '', 'data-a']);
+      expect(element.hasAttribute('role')).toBe(false);
+      expect(element.hasAttribute('data-a')).toBe(false);
     });
   });
 

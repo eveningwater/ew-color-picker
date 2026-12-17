@@ -258,6 +258,16 @@ export const setAttr = <T>(el: HTMLElement, values: Record<string, T>) => {
   }
 };
 export const getAttr = (el: HTMLElement, key: string) => el.getAttribute(key);
+/**
+ * 移除属性 / Remove attributes
+ * 支持单个或多个属性名，空名自动跳过 / Accepts one or more names and skips empty ones
+ */
+export const removeAttr = (el: HTMLElement, keys: string | string[]) => {
+  const list = isArray(keys) ? keys : [keys];
+  list.forEach((key) => {
+    if (key) el.removeAttribute(key);
+  });
+};
 
 /**
  * 下一帧执行 / Run a callback on the next frame
