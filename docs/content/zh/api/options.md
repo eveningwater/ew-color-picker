@@ -99,6 +99,7 @@ new ewColorPicker({
 ```ts
 const picker = new ewColorPicker({
   el: '#app',
+  defaultColor: '#ff0000',
   history: { limit: 20 },
 })
 
@@ -114,6 +115,7 @@ picker.undo() // 回到上一个提交的颜色
 - **受控模式边界**：直接调用 `setColor()` 不入栈，只有随后的 `commitColor()` 才会记录。宿主把外部值回写进选择器后，如需让它成为可撤销的基准，请调用一次 `commitColor()`。
 - 撤销 / 重做回放时会触发一次 `change`（同步所有插件）与一次 `changeComplete`（供宿主保存），并可通过 `canUndo()` / `canRedo()` 控制自己的按钮状态。
 - 历史记录的是纯色：渐变模式下对应「当前选中色标」的颜色。撤销渐变预设只会还原该色标的颜色，不会还原整套渐变（类型、角度、色标位置仍保留预设值）。
+- 渐变插件设置 `syncStopsOnChange: false` 时会忽略回放触发的 `change`，此时撤销只改变选择器的纯色，不会恢复色标颜色。
 
 ### 显示开关
 

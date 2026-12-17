@@ -150,6 +150,7 @@
             history: true,
             autoPanelPosition: true,
             predefine: true,
+            predefineColor: ['#ef4444', '#22c55e', '#3b82f6'],
             changeCompleteColor: (color) => {
                 log(`changeComplete → ${color}`);
                 syncBasicButtons();
@@ -179,6 +180,7 @@
             history: { limit: 3 },
             autoPanelPosition: true,
             predefine: true,
+            predefineColor: ['#ef4444', '#22c55e', '#3b82f6'],
             changeCompleteColor: () => {
                 undoLimitBtn.disabled = !limited.canUndo();
                 redoLimitBtn.disabled = !limited.canRedo();

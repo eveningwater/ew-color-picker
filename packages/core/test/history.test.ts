@@ -147,6 +147,55 @@ describe("撤销 / 重做 history", () => {
     );
   });
 
+  it("limit 为正小数时至少保留一条记录", () => {
+    picker = new ewColorPicker({
+      el: container,
+      defaultColor: "#ff0000",
+      history: { limit: 0.5 },
+    });
+
+    picker.commitColor("#00ff00");
+
+    expect(picker.canUndo()).toBe(true);
+    picker.undo();
+    expect(picker.getColor()).toBe("#ff0000");
+  });
+
+  it("撤销后直接提交同色保留重做分支", () => {
+    picker = new ewColorPicker({
+      el: container,
+      defaultColor: "#ff0000",
+      history: true,
+    });
+
+    picker.commitColor("#00ff00");
+    picker.undo();
+    // 没有改色，只是再次确认当前颜色
+    picker.commitColor();
+
+    expect(picker.getColor()).toBe("#ff0000");
+    expect(picker.canRedo()).toBe(true);
+    picker.redo();
+    expect(picker.getColor()).toBe("#00ff00");
+  });
+
+  it("等价的 hex 与 rgba 不会重复入栈", () => {
+    picker = new ewColorPicker({
+      el: container,
+      defaultColor: "#ff0000",
+      history: true,
+    });
+
+    picker.commitColor("rgba(255, 0, 0, 1)");
+    expect(picker.canUndo()).toBe(false);
+
+    picker.commitColor("#0000ff");
+    picker.commitColor("rgba(0, 0, 255, 1)");
+    picker.undo();
+    expect(picker.getColor()).toBe("#ff0000");
+    expect(picker.canUndo()).toBe(false);
+  });
+
   it("外部 setColor 不入栈，下一次 commit 才记录", () => {
     picker = new ewColorPicker({
       el: container,

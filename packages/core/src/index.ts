@@ -1145,9 +1145,20 @@ export default class ewColorPicker extends EventEmitter {
   private getHistoryLimit(): number {
     const { history } = this.options;
     const limit = isObject(history) ? history.limit : undefined;
-    return isNumber(limit) && limit > 0
-      ? Math.floor(limit)
-      : DEFAULT_HISTORY_LIMIT;
+    if (!isNumber(limit) || limit <= 0) return DEFAULT_HISTORY_LIMIT;
+    // 0.5 这类正小数向下取整会变成 0，回退默认值而不是留下无法撤销的 1 条
+    // Positive fractions such as 0.5 floor to 0; fall back to the default instead of a single entry
+    const normalized = Math.floor(limit);
+    return normalized >= 1 ? normalized : DEFAULT_HISTORY_LIMIT;
+  }
+
+  // 用统一 rgba 表示比较颜色，避免等价的 hex 与 rgba 被当作不同记录
+  // Compare normalized rgba so equivalent hex and rgba strings count as the same color
+  private isSameHistoryColor(a?: string, b?: string): boolean {
+    if (a === b) return true;
+    if (!a || !b) return false;
+    const normalized = colorToRgba(a);
+    return !!normalized && normalized === colorToRgba(b);
   }
 
   // 重置历史栈，把 color 作为唯一基准 / Rebase the stack on a single color
@@ -1161,11 +1172,13 @@ export default class ewColorPicker extends EventEmitter {
   private recordHistory(color: string): void {
     if (!this.isHistoryEnabled() || this.isRestoringHistory) return;
 
+    // 先判断同色再截断：撤销后直接确认不应丢弃仍可重做的分支
+    // Check no-op before truncating so confirming after undo keeps the redo branch
+    if (this.isSameHistoryColor(this.historyStack[this.historyIndex], color)) {
+      return;
+    }
+
     this.historyStack.length = this.historyIndex + 1;
-
-    // 与当前历史状态相同则不重复入栈 / Skip no-op commits
-    if (this.historyStack[this.historyIndex] === color) return;
-
     this.historyStack.push(color);
     this.historyIndex = this.historyStack.length - 1;
 

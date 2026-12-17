@@ -127,6 +127,7 @@ new ewColorPicker({
 ```ts
 const picker = new ewColorPicker({
   el: '#app',
+  defaultColor: '#ff0000',
   history: { limit: 20 },
 })
 
@@ -142,6 +143,7 @@ picker.undo() // back to the previously committed color
 - **Controlled-mode boundary**: a direct `setColor()` is not recorded — only the following `commitColor()` is. After writing an external value into the picker, call `commitColor()` once if it should become an undoable baseline.
 - Replaying emits `change` (to sync all plugins) and `changeComplete` (so hosts can save); drive your own button states with `canUndo()` / `canRedo()`.
 - Snapshots store solid colors — in gradient mode that is the selected stop. Undoing a gradient preset restores only that stop's color; the gradient type, angle and stop positions keep the preset values.
+- With `syncStopsOnChange: false`, the gradient plugin ignores the replay `change`, so undo only changes the picker's solid color and leaves the stops untouched.
 
 ### predefineColor
 

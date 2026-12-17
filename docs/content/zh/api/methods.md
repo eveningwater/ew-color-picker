@@ -208,7 +208,7 @@ picker.commitColor()
 
 ## undo / redo
 
-开启 [`history`](./options#history-撤销--重做) 后，回到上一个 / 下一个提交过的颜色。
+开启 [`history`](./options#history-撤销-重做) 后，回到上一个 / 下一个提交过的颜色。
 
 ```ts
 picker.canUndo(): boolean
