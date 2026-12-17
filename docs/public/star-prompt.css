@@ -1,8 +1,10 @@
 /* 文档站 Star 提示 / Docs star prompt */
 .ew-star-prompt-trigger {
   position: fixed;
-  right: max(20px, env(safe-area-inset-right));
-  bottom: max(20px, env(safe-area-inset-bottom));
+  /* 抬高到「回到顶部」按钮上方：40px 按钮 + 28px 底距 + 12px 间距 */
+  /* Sit above the 40px back-to-top button: 28px bottom offset + 12px gap */
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(80px, calc(env(safe-area-inset-bottom) + 80px));
   z-index: 9998;
   display: inline-flex;
   align-items: center;
