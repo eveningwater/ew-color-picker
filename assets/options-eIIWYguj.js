@@ -1,4 +1,4 @@
-const s=[{id:"总览",level:2,text:"总览"},{id:"核心配置",level:3,text:"核心配置"},{id:"panelmode-面板尺寸",level:3,text:"panelMode 面板尺寸"},{id:"compare-contrastwith-前后对比与对比度",level:3,text:"compare / contrastWith 前后对比与对比度"},{id:"显示开关",level:3,text:"显示开关"},{id:"吸管配置",level:3,text:"吸管配置"},{id:"复制颜色配置",level:3,text:"复制颜色配置"},{id:"插件配置对象",level:3,text:"插件配置对象"},{id:"回调",level:3,text:"回调"},{id:"el",level:2,text:"el"},{id:"disabled",level:2,text:"disabled"},{id:"defaultcolor",level:2,text:"defaultColor"},{id:"size",level:2,text:"size"},{id:"predefinecolor",level:2,text:"predefineColor"},{id:"isclickoutside",level:2,text:"isClickOutside"},{id:"huedirection-alphadirection",level:2,text:"hueDirection / alphaDirection"},{id:"cleartext-suretext",level:2,text:"clearText / sureText"},{id:"locale-messages",level:2,text:"locale / messages"},{id:"togglepickeranimation",level:2,text:"togglePickerAnimation"},{id:"pickeranimationtime",level:2,text:"pickerAnimationTime"},{id:"autopanelposition",level:2,text:"autoPanelPosition"},{id:"appendto",level:2,text:"appendTo"},{id:"boundary",level:2,text:"boundary"},{id:"prefix",level:2,text:"prefix"},{id:"panelplacement",level:2,text:"panelPlacement"},{id:"hasbox-haspanel-hasinput-hasclear-hassure-hue-alpha",level:2,text:"hasBox / hasPanel / hasInput / hasClear / hasSure / hue / alpha"},{id:"showbutton",level:2,text:"showButton"},{id:"showcolormode",level:2,text:"showColorMode"},{id:"showinputnumber",level:2,text:"showInputNumber"},{id:"颜色模式相关",level:2,text:"颜色模式相关"},{id:"defaultmode",level:3,text:"defaultMode"},{id:"changemode",level:3,text:"changeMode"},{id:"ewcolorpickerpanel",level:2,text:"ewColorPickerPanel"},{id:"ewcolorpickercolormode",level:2,text:"ewColorPickerColorMode"},{id:"颜色盒相关",level:2,text:"颜色盒相关"},{id:"完整示例",level:2,text:"完整示例"},{id:"相关链接",level:2,text:"相关链接"}],i=[{type:"html",html:`<h1 id="配置项">配置项</h1>
+const s=[{id:"总览",level:2,text:"总览"},{id:"核心配置",level:3,text:"核心配置"},{id:"panelmode-面板尺寸",level:3,text:"panelMode 面板尺寸"},{id:"compare-contrastwith-前后对比与对比度",level:3,text:"compare / contrastWith 前后对比与对比度"},{id:"history-撤销-重做",level:3,text:"history 撤销 / 重做"},{id:"显示开关",level:3,text:"显示开关"},{id:"吸管配置",level:3,text:"吸管配置"},{id:"复制颜色配置",level:3,text:"复制颜色配置"},{id:"插件配置对象",level:3,text:"插件配置对象"},{id:"回调",level:3,text:"回调"},{id:"el",level:2,text:"el"},{id:"disabled",level:2,text:"disabled"},{id:"defaultcolor",level:2,text:"defaultColor"},{id:"size",level:2,text:"size"},{id:"predefinecolor",level:2,text:"predefineColor"},{id:"isclickoutside",level:2,text:"isClickOutside"},{id:"huedirection-alphadirection",level:2,text:"hueDirection / alphaDirection"},{id:"cleartext-suretext",level:2,text:"clearText / sureText"},{id:"locale-messages",level:2,text:"locale / messages"},{id:"togglepickeranimation",level:2,text:"togglePickerAnimation"},{id:"pickeranimationtime",level:2,text:"pickerAnimationTime"},{id:"autopanelposition",level:2,text:"autoPanelPosition"},{id:"appendto",level:2,text:"appendTo"},{id:"boundary",level:2,text:"boundary"},{id:"prefix",level:2,text:"prefix"},{id:"panelplacement",level:2,text:"panelPlacement"},{id:"hasbox-haspanel-hasinput-hasclear-hassure-hue-alpha",level:2,text:"hasBox / hasPanel / hasInput / hasClear / hasSure / hue / alpha"},{id:"showbutton",level:2,text:"showButton"},{id:"showcolormode",level:2,text:"showColorMode"},{id:"showinputnumber",level:2,text:"showInputNumber"},{id:"颜色模式相关",level:2,text:"颜色模式相关"},{id:"defaultmode",level:3,text:"defaultMode"},{id:"changemode",level:3,text:"changeMode"},{id:"ewcolorpickerpanel",level:2,text:"ewColorPickerPanel"},{id:"ewcolorpickercolormode",level:2,text:"ewColorPickerColorMode"},{id:"颜色盒相关",level:2,text:"颜色盒相关"},{id:"完整示例",level:2,text:"完整示例"},{id:"相关链接",level:2,text:"相关链接"}],i=[{type:"html",html:`<h1 id="配置项">配置项</h1>
 `},{type:"html",html:`<p><code>new ewColorPicker(options)</code> 接受一个配置对象；也可以直接传入选择器字符串或 DOM 元素作为 <code>el</code>。</p>
 `},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#picker'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(document.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">querySelector</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#picker'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
@@ -57,6 +57,12 @@ const s=[{id:"总览",level:2,text:"总览"},{id:"核心配置",level:3,text:"�
 <td><code>string</code></td>
 <td><code>''</code></td>
 <td>面板内的 WCAG 对比度徽标参照背景色（如 <code>'#ffffff'</code>），按当前纯色计算，纯渐变无纯色时回退渐变首色；不传则不显示徽标</td>
+</tr>
+<tr>
+<td><code>history</code></td>
+<td><code>boolean | { limit?: number }</code></td>
+<td><code>false</code></td>
+<td>撤销 / 重做，只在一次交互提交（<code>changeComplete</code>）时入栈；<code>limit</code> 为最多保留的历史记录条数（含当前状态），默认 50</td>
 </tr>
 <tr>
 <td><code>predefineColor</code></td>
@@ -243,6 +249,42 @@ const s=[{id:"总览",level:2,text:"总览"},{id:"核心配置",level:3,text:"�
 <li><code>contrastWith</code>：徽标显示 <code>4.52:1 · AA</code> 这样的比值与等级，<code>AAA</code>（≥ 7:1）/ <code>AA</code>（≥ 4.5:1）显示为通过色，低于 AA 显示为警示色。计算对象是当前纯色：渐变里选中某个色标时用该色标，只有完全没有纯色时才回退渐变首色；任一侧颜色无法解析时徽标自动隐藏。</li>
 <li>半透明颜色会先叠加到参照背景再计算，因此 <code>rgba(0,0,0,0)</code> 配黑底得到 <code>1.00:1</code>，而不是按纯黑算出的 <code>21:1</code>。</li>
 <li>两个选项都受 <code>updateOptions()</code> 热更新支持，关掉后会立即移除这一行。</li>
+</ul>
+`},{type:"html",html:`<h3 id="history-撤销-重做">history 撤销 / 重做</h3>
+`},{type:"html",html:`<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>boolean | { limit?: number }</code></td>
+<td><code>false</code></td>
+<td>开启后可用 <a href="/ew-color-picker/zh/api/methods#undo-redo"><code>undo()</code> / <code>redo()</code></a> 回退到之前的颜色</td>
+</tr>
+</tbody>
+</table>
+`},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> picker</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  el: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#app'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  defaultColor: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#ff0000'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  history: { limit: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">20</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> },</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">picker.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setColor</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#00ff00'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">picker.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">commitColor</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">picker.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">undo</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">() </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 回到上一个提交的颜色</span></span>
+<span class="line"></span></code></pre>`},{type:"html",html:`<ul>
+<li>只在 commit 时机入栈：拖拽结束、输入提交、色板点击、渐变预设、确定按钮，以及你自己调用的 <code>commitColor()</code>；拖拽过程中的每一帧不会入栈。</li>
+<li>连续提交相同颜色不会重复占位；撤销后再改色会丢弃被撤销的重做分支，与编辑器行为一致。</li>
+<li><code>limit</code> 是历史记录条数上限（含当前状态），默认 50；超出后丢弃最早的记录，因此最多可连续撤销 <code>limit - 1</code> 步。</li>
+<li>初始颜色与 <code>updateOptions({ defaultColor })</code> 写入的颜色会被当作新的历史基准，旧记录不再可撤销。</li>
+<li><strong>受控模式边界</strong>：直接调用 <code>setColor()</code> 不入栈，只有随后的 <code>commitColor()</code> 才会记录。宿主把外部值回写进选择器后，如需让它成为可撤销的基准，请调用一次 <code>commitColor()</code>。</li>
+<li>撤销 / 重做回放时会触发一次 <code>change</code>（同步所有插件）与一次 <code>changeComplete</code>（供宿主保存），并可通过 <code>canUndo()</code> / <code>canRedo()</code> 控制自己的按钮状态。</li>
+<li>历史记录的是纯色：渐变模式下对应「当前选中色标」的颜色。撤销渐变预设只会还原该色标的颜色，不会还原整套渐变（类型、角度、色标位置仍保留预设值）。</li>
+<li>渐变插件设置 <code>syncStopsOnChange: false</code> 时会忽略回放触发的 <code>change</code>，此时撤销只改变选择器的纯色，不会恢复色标颜色。</li>
 </ul>
 `},{type:"html",html:`<h3 id="显示开关">显示开关</h3>
 `},{type:"html",html:`<table>

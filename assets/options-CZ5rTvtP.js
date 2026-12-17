@@ -1,4 +1,4 @@
-const t=[{id:"overview",level:2,text:"Overview"},{id:"core-options",level:2,text:"Core options"},{id:"el",level:3,text:"el"},{id:"disabled",level:3,text:"disabled"},{id:"defaultcolor",level:3,text:"defaultColor"},{id:"size",level:3,text:"size"},{id:"panelmode",level:3,text:"panelMode"},{id:"compare-contrastwith",level:3,text:"compare / contrastWith"},{id:"predefinecolor",level:3,text:"predefineColor"},{id:"isclickoutside",level:3,text:"isClickOutside"},{id:"layout-options",level:2,text:"Layout options"},{id:"huedirection-alphadirection",level:3,text:"hueDirection / alphaDirection"},{id:"autopanelposition",level:3,text:"autoPanelPosition"},{id:"appendto",level:3,text:"appendTo"},{id:"boundary",level:3,text:"boundary"},{id:"prefix",level:3,text:"prefix"},{id:"panelplacement",level:3,text:"panelPlacement"},{id:"labels",level:2,text:"Labels"},{id:"i18n",level:2,text:"i18n"},{id:"animation",level:2,text:"Animation"},{id:"togglepickeranimation",level:3,text:"togglePickerAnimation"},{id:"pickeranimationtime",level:3,text:"pickerAnimationTime"},{id:"plugin-switches",level:2,text:"Plugin switches"},{id:"eyedropper",level:2,text:"Eyedropper"},{id:"copycolor",level:2,text:"CopyColor"},{id:"plugin-config-objects",level:2,text:"Plugin config objects"},{id:"box-extras",level:2,text:"Box extras"},{id:"color-mode",level:2,text:"Color mode"},{id:"callbacks",level:2,text:"Callbacks"},{id:"complete-example",level:2,text:"Complete example"},{id:"next-steps",level:2,text:"Next steps"}],e=[{type:"html",html:`<h1 id="options">Options</h1>
+const t=[{id:"overview",level:2,text:"Overview"},{id:"core-options",level:2,text:"Core options"},{id:"el",level:3,text:"el"},{id:"disabled",level:3,text:"disabled"},{id:"defaultcolor",level:3,text:"defaultColor"},{id:"size",level:3,text:"size"},{id:"panelmode",level:3,text:"panelMode"},{id:"compare-contrastwith",level:3,text:"compare / contrastWith"},{id:"history",level:3,text:"history"},{id:"predefinecolor",level:3,text:"predefineColor"},{id:"isclickoutside",level:3,text:"isClickOutside"},{id:"layout-options",level:2,text:"Layout options"},{id:"huedirection-alphadirection",level:3,text:"hueDirection / alphaDirection"},{id:"autopanelposition",level:3,text:"autoPanelPosition"},{id:"appendto",level:3,text:"appendTo"},{id:"boundary",level:3,text:"boundary"},{id:"prefix",level:3,text:"prefix"},{id:"panelplacement",level:3,text:"panelPlacement"},{id:"labels",level:2,text:"Labels"},{id:"i18n",level:2,text:"i18n"},{id:"animation",level:2,text:"Animation"},{id:"togglepickeranimation",level:3,text:"togglePickerAnimation"},{id:"pickeranimationtime",level:3,text:"pickerAnimationTime"},{id:"plugin-switches",level:2,text:"Plugin switches"},{id:"eyedropper",level:2,text:"Eyedropper"},{id:"copycolor",level:2,text:"CopyColor"},{id:"plugin-config-objects",level:2,text:"Plugin config objects"},{id:"box-extras",level:2,text:"Box extras"},{id:"color-mode",level:2,text:"Color mode"},{id:"callbacks",level:2,text:"Callbacks"},{id:"complete-example",level:2,text:"Complete example"},{id:"next-steps",level:2,text:"Next steps"}],e=[{type:"html",html:`<h1 id="options">Options</h1>
 `},{type:"html",html:`<p>Every option below can be passed to the constructor. Defaults come from <code>defaultConfig</code> in the core.</p>
 `},{type:"html",html:`<h2 id="overview">Overview</h2>
 `},{type:"html",html:`<table>
@@ -245,6 +245,42 @@ const t=[{id:"overview",level:2,text:"Overview"},{id:"core-options",level:2,text
 <li><code>contrastWith</code>: the badge shows a ratio and level such as <code>4.52:1 · AA</code>. <code>AAA</code> (≥ 7:1) and <code>AA</code> (≥ 4.5:1) render as passing, anything below AA renders as a warning. The ratio is computed from the current solid color — while editing a gradient that is the selected stop, and only a pure gradient with no solid value falls back to the first stop. The badge hides itself when a color cannot be parsed.</li>
 <li>Translucent colors are composited over the reference background first, so <code>rgba(0,0,0,0)</code> on black reports <code>1.00:1</code> instead of the <code>21:1</code> you get by treating it as opaque black.</li>
 <li>Both options support <code>updateOptions()</code> hot updates; turning them off removes the row immediately.</li>
+</ul>
+`},{type:"html",html:`<h3 id="history">history</h3>
+`},{type:"html",html:`<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>boolean | { limit?: number }</code></td>
+<td><code>false</code></td>
+<td>Enables <a href="/ew-color-picker/api/methods#undo-redo"><code>undo()</code> / <code>redo()</code></a> through previously committed colors</td>
+</tr>
+</tbody>
+</table>
+`},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> picker</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ewColorPicker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  el: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#app'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  defaultColor: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#ff0000'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  history: { limit: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">20</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> },</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">picker.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setColor</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'#00ff00'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">picker.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">commitColor</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">picker.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">undo</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">() </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// back to the previously committed color</span></span>
+<span class="line"></span></code></pre>`},{type:"html",html:`<ul>
+<li>Snapshots are taken on commit only: drag end, input commit, swatch click, gradient preset, the confirm button, and any manual <code>commitColor()</code>. Frames during a drag never push.</li>
+<li>Committing the same color twice does not duplicate the entry; a new commit after undo drops the redo branch, matching editor behavior.</li>
+<li><code>limit</code> is the number of stored snapshots including the current one (default 50). Older entries are dropped, so at most <code>limit - 1</code> consecutive undos are possible.</li>
+<li>The initial color and any color written by <code>updateOptions({ defaultColor })</code> become a new baseline; older entries are no longer reachable.</li>
+<li><strong>Controlled-mode boundary</strong>: a direct <code>setColor()</code> is not recorded — only the following <code>commitColor()</code> is. After writing an external value into the picker, call <code>commitColor()</code> once if it should become an undoable baseline.</li>
+<li>Replaying emits <code>change</code> (to sync all plugins) and <code>changeComplete</code> (so hosts can save); drive your own button states with <code>canUndo()</code> / <code>canRedo()</code>.</li>
+<li>Snapshots store solid colors — in gradient mode that is the selected stop. Undoing a gradient preset restores only that stop's color; the gradient type, angle and stop positions keep the preset values.</li>
+<li>With <code>syncStopsOnChange: false</code>, the gradient plugin ignores the replay <code>change</code>, so undo only changes the picker's solid color and leaves the stops untouched.</li>
 </ul>
 `},{type:"html",html:`<h3 id="predefinecolor">predefineColor</h3>
 `},{type:"html",html:`<table>
