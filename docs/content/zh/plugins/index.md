@@ -81,6 +81,10 @@ export default class MyPlugin {
 `@ew-color-picker/tooltip` 是独立的 DOM 工具包，由 Select、Gradient 内部复用，**不是核心插件**，不需要 `use()` 注册，直接 `new Tooltip(options)` 即可，详见 [Tooltip 悬浮提示](./tooltip.md)。
 :::
 
+::: tip Tabs、Switch、Theme 同样是独立组件
+`@ew-color-picker/tabs`、`@ew-color-picker/switch`、`@ew-color-picker/theme` 也是独立组件/工具，**不属于内置插件**，因此上表仍是 15 个插件。它们各自提供自己的能力：Tabs 是框架无关的标签页，Switch 是通用开关，Theme 负责 `--ewcp-*` 主题变量、主题管理与切换器。详见 [Tabs 标签页](./tabs.md)、[Switch 开关](./switch.md)、[Theme 主题切换](./theme.md)。
+:::
+
 ## 挂载点
 
 核心在挂载时创建两个容器，插件只能往这两个节点里渲染：
@@ -179,4 +183,7 @@ new ewColorPicker({
 - [Gradient 渐变](./gradient.md)
 - [Tooltip 悬浮提示](./tooltip.md)
 - [Console 控制台](./console.md)
+- [Tabs 标签页](./tabs.md)
+- [Switch 开关](./switch.md)
+- [Theme 主题切换](./theme.md)
 - [编写自定义插件](../guide/plugin-dev.md)
