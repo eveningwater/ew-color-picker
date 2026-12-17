@@ -5,6 +5,23 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.31-beta.4
+
+预发布版本：通用按钮组件补齐类名差异同步、事件托管、加载态与接管既有元素的能力。
+
+### 新功能
+
+- 新增 `setClassName()`：只增删 `className` 选项管理的类名，基础类、状态类、`attrs` 类与宿主后加的类不受影响
+- 新增 `listeners` 选项：额外事件统一绑定到根节点，`destroy()` 时自动解绑
+- 新增 `loading` / `setLoading()` / `isLoading()`：写 `aria-busy`、追加 loading 类并拦截点击，不改 `disabled` 外观
+- 新增 `el` 选项与 `attach()`：接管已存在的 `<button>` / `<a>`，不覆盖未显式传入的 `text` / `href` / `nativeType`，`destroy()` 不删除元素
+- `@ew-color-picker/utils` 新增 `removeAttr()`，支持单个或数组属性名
+
+### 测试
+
+- 按钮组件补充 loading、attach、类名差异、禁用态、静态渲染与非法目标等用例
+- utils 补充 `removeAttr` 单测
+
 ## 2.0.31-beta.3
 
 预发布版本：新增撤销 / 重做，按一次完整交互提交的颜色回放。
@@ -18,7 +35,7 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 ### 文档
 
 - 配置项与实例方法补充 `history` / `undo` / `redo` 说明，并标注受控模式与渐变回放的边界
-- 新增 `examples/34-history.html`，Playground 新增「撤销 / 重做」示例
+- 新增 `examples/34-history.html` 示例
 
 ## 2.0.31-beta.2
 

@@ -141,22 +141,40 @@ button.destroy()
 
 | 选项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| text | `string \| HTMLElement` | `''` | 按钮文案；传节点可插入图标 |
+| el | `HTMLElement` | - | 接管已存在的 `<button>` / `<a>`，不负责插入与移除 |
+| text | `string \| HTMLElement` | `''` | 按钮文案；传节点可插入图标；接管模式未传时保留原内容 |
 | html | boolean | `false` | `text` 为字符串时是否按 HTML 解析（XSS 风险，见下） |
 | type | `default \| primary \| danger \| text \| ghost \| link` | `default` | 类型 |
 | size | `small \| default \| large`，兼容 `sm \| md \| lg \| medium` | `default` | 尺寸 |
 | disabled | boolean | `false` | 是否禁用 |
+| loading | boolean | `false` | 加载中：写 `aria-busy`、追加 loading 类并拦截点击，不改 `disabled` |
 | block | boolean | `false` | 是否占满整行 |
-| nativeType | `button \| submit \| reset` | `button` | 原生 type |
+| nativeType | `button \| submit \| reset` | `button` | 原生 type；接管模式未传时保留原 type |
 | href / target / rel | string | - | 传入 `href` 时渲染 `<a>`；禁用态用 `aria-disabled` + 拦截点击 |
-| className | `string \| string[]` | - | 追加到根节点的类名 |
+| className | `string \| string[]` | - | 追加到根节点的类名；`setClassName()` 只 diff 这部分 |
 | attrs | `Record<string, string \| number \| boolean \| null>` | - | 透传到根节点；`null` / 空字符串表示移除 |
+| listeners | `Record<string, EventListener>` | - | 额外事件监听，绑定到根节点并在 `destroy()` 时解绑 |
 | prefix | string | `ew` | 类名前缀 |
 | onClick | `(event) => void` | - | 点击回调 |
 
 `attrs` 中的 `class` / `className` / `style` / `disabled` 会映射到组件能力，其余原样写入根节点。`setAttrs()` 为全量替换。
 
-方法：`setText()`、`setDisabled()`、`setType()`、`setSize()`、`setBlock()`、`setNativeType()`、`setAttrs()`、`isDisabled()`、`getElement()`、`destroy()`。
+方法：`setText()`、`setDisabled()`、`setType()`、`setSize()`、`setBlock()`、`setNativeType()`、`setAttrs()`、`setClassName()`、`setLoading()`、`attach()`、`isDisabled()`、`isLoading()`、`getElement()`、`destroy()`。
+
+### 接管已有元素
+
+传入 `el` 或调用 `attach(el)` 时，组件会复用该元素并写入类名、状态与事件，但不会移动或删除它。未显式传入的 `text` / `href` / `nativeType` 保留原值：
+
+```ts
+const el = document.querySelector('#save') as HTMLButtonElement
+const button = new Button({ el, type: 'primary', onClick: save })
+
+button.setClassName('is-dirty')   // 只增删组件管理的类名，宿主类名不受影响
+button.setLoading(true)
+button.destroy()                  // 解绑事件，但不移除 el
+```
+
+`destroy()` 在接管模式下不会回滚已写入的类名与属性；如果需要完全还原，请在调用方自行处理。
 
 ::: tip 图标与 HTML
 推荐传入 `HTMLElement`，样式与事件都可控：
