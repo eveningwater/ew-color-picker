@@ -127,11 +127,11 @@ theme.setCustom({
 | --- | --- |
 | `baseColor` | Theme colour, required; accepts hex / rgb / hsl / colour keywords |
 | `textColor` | Text colour; derived from background luminance when omitted |
-| `background` | Background colour; the **first stop** of `backgroundGradient` wins (only that stop is inspected — later parseable stops are not searched), falling back to this field when it cannot be parsed; with neither, the `scheme` base is used, and when `scheme` is also omitted it falls back to a fixed light base — it does **not** follow the current dark mode |
-| `scheme` | `light` / `dark`; explicit value wins, otherwise inferred from the background (including the first `backgroundGradient` stop), defaulting to `light` when no parseable background input exists; pass `'dark'` explicitly for a dark base |
+| `background` | Background colour; `backgroundGradient` takes precedence: for arrays only the first non-empty stop is used, while strings yield the first hex / rgb / hsl literal anywhere in the value (named colours such as `black` are skipped, so it may not be the first stop). If that source cannot be parsed, this field is used; with neither, the `scheme` base applies, and when `scheme` is also omitted it falls back to a fixed light base — it does **not** follow the current dark mode |
+| `scheme` | `light` / `dark`; explicit value wins, otherwise inferred from the luminance of that background source (including the colour parsed from the gradient), defaulting to `light` when no parseable background input exists; pass `'dark'` explicitly for a dark base |
 | `gradient` | Accent gradient as a string or colour stops |
-| `textGradient` | Text gradient; its first stop becomes the text token, but if that stop fails WCAG AA contrast against the background the derived text colour is used and the gradient is rebuilt. Contrast is computed from the first stop's RGB with alpha removed, not from the actual compositing, so verify transparent / translucent stops against the final rendered blend yourself |
-| `backgroundGradient` | Background gradient; only its first stop serves as the solid background and the `scheme` inference source; later stops are ignored for these purposes |
+| `textGradient` | Text gradient; its token is the first colour parsed by the same array/string rule. If that colour fails WCAG AA contrast against the background, the derived text colour is used and the gradient is rebuilt instead. Contrast uses its RGB with alpha removed, not actual compositing, so verify transparent / translucent colours against the final rendered blend yourself |
+| `backgroundGradient` | Background gradient; only the colour parsed by the rule above serves as the solid background and the `scheme` inference source; other stops are ignored for these purposes |
 
 To compute contrast yourself, use the low-level helpers:
 
