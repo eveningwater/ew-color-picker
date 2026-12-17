@@ -57,7 +57,7 @@ theme.setCustom({ baseColor: '#0ea5e9', scheme: 'light' }) // 自定义主题
 theme.reset()             // 恢复 system、清除主题包与自定义配置，并写入存储
 ```
 
-注意 `setCustom` 会与已有自定义配置合并：省略的字段（包括之前传入的 `scheme`）会保留。如果希望从 `baseColor` 重新推导明暗基底，需要显式传入 `scheme`（例如固定浅色用 `'light'`、深色用 `'dark'`）。`reset()` 会把 `system` 持久化，初始化时调用会覆盖用户之前保存的选择。
+注意 `setCustom` 会与已有自定义配置合并：省略的字段（包括之前传入的 `scheme`、`background`、`backgroundGradient`）都会保留。`scheme` 不会从 `baseColor` 推导，它只决定使用哪套固定的明暗基底；如果旧配置里已有背景色或背景渐变，即使改了 `scheme`，背景仍会被保留。需要全新的背景时，可以先 `reset()` 再 `setCustom()`，或显式将 `background` 与 `backgroundGradient` 置空。`reset()` 会把 `system` 持久化，初始化时调用会覆盖用户之前保存的选择。
 
 管理器会把 `data-theme` 写到 `target`（默认 `document.documentElement`），并把 `--ewcp-*` 变量以行内样式写入同一节点；旧变量会被清理，因此切换主题不会残留上一套颜色。
 
@@ -126,11 +126,11 @@ theme.setCustom({
 | --- | --- |
 | `baseColor` | 主题色，必填，支持 hex / rgb / hsl / 颜色关键字 |
 | `textColor` | 文字色，缺省按背景亮度推导 |
-| `background` | 背景色；优先取 `backgroundGradient` 的首个可解析色标，其次才是本字段；两者都没有时使用 `scheme` 对应的基底，`scheme` 也未传则固定为浅色基底，**不会**自动沿用当前深色模式 |
-| `scheme` | `light` / `dark`；显式传入时优先，否则按背景（含背景渐变首色）亮度推断，没有任何背景输入时默认 `light`；需要深色基底请显式传 `'dark'` |
+| `background` | 背景色；优先使用 `backgroundGradient` 的**第一个色标**（只检查首色，不会继续寻找后续可解析色标），首色无法解析时回退到本字段；两者都没有时使用 `scheme` 对应的基底，`scheme` 也未传则固定为浅色基底，**不会**自动沿用当前深色模式 |
+| `scheme` | `light` / `dark`；显式传入时优先，否则按背景（含背景渐变首色）亮度推断，没有任何可解析的背景输入时默认 `light`；需要深色基底请显式传 `'dark'` |
 | `gradient` | 强调渐变，字符串或色标数组 |
-| `textGradient` | 文字渐变，token 取首个色标；若首色与背景对比度低于 WCAG AA，会改用自动文字色并重建渐变，而不是直接采用首色 |
-| `backgroundGradient` | 背景渐变，首个可解析色标同时作为背景纯色与 `scheme` 推断依据 |
+| `textGradient` | 文字渐变，token 取首个色标；若首色与背景对比度低于 WCAG AA，会改用自动文字色并重建渐变，而不是直接采用首色。对比度按去掉 alpha 后的 RGB 首色计算，不考虑与背景的实际合成，透明/半透明首色需自行按最终合成效果验证 |
+| `backgroundGradient` | 背景渐变；只有首个色标会被用作背景纯色与 `scheme` 推断依据，后续色标不参与 |
 
 需要自己计算对比度时可直接用底层工具：
 

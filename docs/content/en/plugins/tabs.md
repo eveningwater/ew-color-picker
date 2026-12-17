@@ -99,10 +99,11 @@ function syncFromExternal(nextKey: string) {
 }
 ```
 
-Closing a tab is the exception: when the active tab is closed, the core may select a neighbour without firing `onChange`, and `onClose` runs before the item is removed, so it cannot read the final active key. Subscribe to the core when you need the authoritative state:
+`onClose` runs before the item is removed, so it cannot read the final active key. When the active tab is closed, the core first selects the first enabled tab, then the DOM renderer may activate a neighbouring fallback; if it ends up calling `setActive`, one `onChange` fires (e.g. `c` after closing `b`), while no callback fires when there is no enabled fallback. Do not assume closing always skips `onChange` or fires it exactly once. Also, `setItems` and the following `setActive` notify separately, so one close can synchronously emit intermediate states (first `a`, then `c`). Subscribe to `core` for state; when driving a route, dedupe notifications within the same task or defer until the current task finishes and read the final value:
 
 ```ts
 tabs.core.subscribe(({ activeKey }) => {
+  // A close can emit multiple notifications; activeKey may be an intermediate value
   currentKey = activeKey ?? ''
 })
 ```

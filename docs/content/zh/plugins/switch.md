@@ -80,13 +80,22 @@ const host = document.querySelector('#switch-host')!
 const staticInput = host.querySelector<HTMLInputElement>(
   'input[type="checkbox"][role="switch"]'
 )
-// 保留挂载前用户可能已经做出的切换
-const checked = staticInput?.checked ?? true
+// 保留挂载前用户可能已经做出的切换，并同步到应用状态
+let enabled = staticInput?.checked ?? true
+const checked = enabled
 
-const toggle = new Switch({ checked, label: '启用渐变' })
+const toggle = new Switch({
+  checked,
+  label: '启用渐变',
+  onChange: (next) => {
+    enabled = next
+  },
+})
 staticInput?.closest('label')?.remove()
 toggle.mount(host)
 ```
+
+构造和挂载本身不会触发 `onChange`，所以如果依赖回调维护外部状态（例如表单模型），需要像上面这样先用静态节点的当前 `checked` 同步一次。
 
 ## 无障碍
 

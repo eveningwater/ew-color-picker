@@ -98,10 +98,11 @@ function syncFromExternal(nextKey: string) {
 }
 ```
 
-关闭标签是一个例外：关闭当前激活项时，内核可能自动改选相邻项，但这条路径**不会**触发 `onChange`；`onClose` 又在列表移除前调用，拿不到最终选中项。需要始终跟踪最终状态时，改为订阅 `core`：
+`onClose` 在列表移除前触发，不能直接读取最终选中项。关闭当前激活项时，内核会先改选第一个可用项，随后 DOM 渲染器还可能再选中相邻的回退项；若最终调用了 `setActive`，会触发一次 `onChange`（例如关闭 b 后选中 c），但没有可用回退项时不会触发。因此不要假设「关闭一定不触发」或「一定只触发一次」。此外 `setItems` 与后续 `setActive` 会分别通知订阅者，一次关闭可能同步产生中间状态（例如先 a 后 c）。需要跟踪状态时可订阅 `core`；若要按状态写路由，建议对同一轮通知去重，或延迟到当前任务结束后读取最终值：
 
 ```ts
 tabs.core.subscribe(({ activeKey }) => {
+  // 一次关闭可能收到多次通知，这里的 activeKey 可能是中间值
   currentKey = activeKey ?? ''
 })
 ```

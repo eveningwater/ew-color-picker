@@ -57,7 +57,7 @@ theme.setCustom({ baseColor: '#0ea5e9', scheme: 'light' }) // custom theme
 theme.reset()             // restore system, clear preset/custom and persist
 ```
 
-`setCustom` merges with the existing custom config: omitted fields (including a previously supplied `scheme`) are kept. Pass `scheme` explicitly when the base should be re-derived from `baseColor` (`'light'` or `'dark'`). `reset()` persists `system`, so calling it during initialization overwrites the user's saved choice.
+`setCustom` merges with the existing custom config: omitted fields (including a previously supplied `scheme`, `background` and `backgroundGradient`) are kept. `scheme` is not derived from `baseColor`; it only selects a fixed light or dark base. If the old config contains a background colour or gradient, that background survives a `scheme` change. For a clean background, call `reset()` before `setCustom()`, or explicitly clear both `background` and `backgroundGradient`. `reset()` persists `system`, so calling it during initialization overwrites the user's saved choice.
 
 The manager writes `data-theme` and the `--ewcp-*` variables as inline styles onto `target` (default `document.documentElement`) and removes the previous variables, so switching never leaves colours from the old theme behind.
 
@@ -127,11 +127,11 @@ theme.setCustom({
 | --- | --- |
 | `baseColor` | Theme colour, required; accepts hex / rgb / hsl / colour keywords |
 | `textColor` | Text colour; derived from background luminance when omitted |
-| `background` | Background colour; the first parseable stop of `backgroundGradient` wins, then this field; with neither, the `scheme` base is used, and when `scheme` is also omitted it falls back to a fixed light base — it does **not** follow the current dark mode |
-| `scheme` | `light` / `dark`; explicit value wins, otherwise inferred from the background (including the first `backgroundGradient` stop), defaulting to `light` when no background input exists; pass `'dark'` explicitly for a dark base |
+| `background` | Background colour; the **first stop** of `backgroundGradient` wins (only that stop is inspected — later parseable stops are not searched), falling back to this field when it cannot be parsed; with neither, the `scheme` base is used, and when `scheme` is also omitted it falls back to a fixed light base — it does **not** follow the current dark mode |
+| `scheme` | `light` / `dark`; explicit value wins, otherwise inferred from the background (including the first `backgroundGradient` stop), defaulting to `light` when no parseable background input exists; pass `'dark'` explicitly for a dark base |
 | `gradient` | Accent gradient as a string or colour stops |
-| `textGradient` | Text gradient; its first stop becomes the text token, but if that stop fails WCAG AA contrast against the background the derived text colour is used and the gradient is rebuilt instead |
-| `backgroundGradient` | Background gradient; the first parseable stop also serves as the solid background and the `scheme` inference source |
+| `textGradient` | Text gradient; its first stop becomes the text token, but if that stop fails WCAG AA contrast against the background the derived text colour is used and the gradient is rebuilt. Contrast is computed from the first stop's RGB with alpha removed, not from the actual compositing, so verify transparent / translucent stops against the final rendered blend yourself |
+| `backgroundGradient` | Background gradient; only its first stop serves as the solid background and the `scheme` inference source; later stops are ignored for these purposes |
 
 To compute contrast yourself, use the low-level helpers:
 

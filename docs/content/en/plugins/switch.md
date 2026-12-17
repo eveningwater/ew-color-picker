@@ -80,13 +80,22 @@ const host = document.querySelector('#switch-host')!
 const staticInput = host.querySelector<HTMLInputElement>(
   'input[type="checkbox"][role="switch"]'
 )
-// preserve any toggle the user made before mounting
-const checked = staticInput?.checked ?? true
+// preserve any toggle made before mounting and sync it into app state
+let enabled = staticInput?.checked ?? true
+const checked = enabled
 
-const toggle = new Switch({ checked, label: 'Enable gradient' })
+const toggle = new Switch({
+  checked,
+  label: 'Enable gradient',
+  onChange: (next) => {
+    enabled = next
+  },
+})
 staticInput?.closest('label')?.remove()
 toggle.mount(host)
 ```
+
+Construction and mounting do not fire `onChange`, so if a callback backs external state (such as a form model), initialize that state from the static input's current `checked` value as shown above.
 
 ## Accessibility
 
