@@ -17,6 +17,8 @@ description: 通用开关组件：role="switch" 语义、受控与非受控、�
 
 ```ts
 import { Switch } from '@ew-color-picker/switch'
+// 开关颜色读取 --ewcp-*；也可以改用包含基础变量与全部组件样式的 all.css
+import '@ew-color-picker/style/dist/index.css'
 import '@ew-color-picker/style/dist/switch.css'
 
 const toggle = new Switch({
@@ -75,11 +77,14 @@ const html = Switch.renderStatic({ checked: true, label: '启用渐变' })
 
 ```ts
 const host = document.querySelector('#switch-host')!
-const staticSwitch = host.firstElementChild
+const staticInput = host.querySelector<HTMLInputElement>(
+  'input[type="checkbox"][role="switch"]'
+)
+// 保留挂载前用户可能已经做出的切换
+const checked = staticInput?.checked ?? true
 
-// 客户端使用与服务端一致的配置
-const toggle = new Switch({ checked: true, label: '启用渐变' })
-staticSwitch?.remove()
+const toggle = new Switch({ checked, label: '启用渐变' })
+staticInput?.closest('label')?.remove()
 toggle.mount(host)
 ```
 

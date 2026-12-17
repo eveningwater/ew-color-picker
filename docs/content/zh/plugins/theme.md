@@ -18,7 +18,7 @@ description: 主题能力三件套：--ewcp-* 语义 token、主题管理器（�
 | 样式 | `@ew-color-picker/style/dist/theme.css` |
 
 ::: tip 样式按形态补充
-只想换肤、不用切换器时，引入 `index.css` 即可；用切换器时至少需要 `theme.css`，`tabs` 形态再补 `tabs.css`，`select` 形态再补 `select.css`（下拉的显隐规则在该文件中）。自定义主题里的取色面板还需要取色器自身的样式，直接引入 `all.css` 最省事。
+只想给取色器换肤时，引入 `index.css` 与 `input-number.css` 即可（完整取色器会创建数字输入框，其基础样式不在 `index.css` 中）；使用切换器时至少再补 `theme.css`，`tabs` 形态补 `tabs.css`，`select` 形态补 `select.css`（下拉的显隐规则在该文件中），`panel` 形态的渐变开关还需要 `switch.css`。自定义主题里的取色面板需要取色器自身的全部样式，直接引入 `all.css` 最省事。
 :::
 
 ## 主题管理器
@@ -40,16 +40,24 @@ const theme = createThemeManager({
   onChange: (state) => console.log('主题变化：', state.mode, state.resolved),
 })
 
-theme.setMode('dark')                     // light / dark / system / custom
-theme.setPalette('brand')                 // 应用主题包
-theme.setCustom({ baseColor: '#0ea5e9' }) // 默认浅色基底；需要深色背景时加 scheme: 'dark'
-theme.reset()
-
 const { mode, resolved, paletteId } = theme.getState()
 const unsubscribe = theme.subscribe((state) => console.log(state))
-unsubscribe()
-theme.destroy()
+
+// 页面/组件卸载时再清理：
+// unsubscribe()
+// theme.destroy()
 ```
+
+创建后可按需执行以下操作，**不必在初始化时全部调用**：
+
+```ts
+theme.setMode('dark')     // light / dark / system / custom
+theme.setPalette('brand') // 应用主题包
+theme.setCustom({ baseColor: '#0ea5e9', scheme: 'light' }) // 自定义主题
+theme.reset()             // 恢复 system、清除主题包与自定义配置，并写入存储
+```
+
+注意 `setCustom` 会与已有自定义配置合并：省略的字段（包括之前传入的 `scheme`）会保留。如果希望从 `baseColor` 重新推导明暗基底，需要显式传入 `scheme`（例如固定浅色用 `'light'`、深色用 `'dark'`）。`reset()` 会把 `system` 持久化，初始化时调用会覆盖用户之前保存的选择。
 
 管理器会把 `data-theme` 写到 `target`（默认 `document.documentElement`），并把 `--ewcp-*` 变量以行内样式写入同一节点；旧变量会被清理，因此切换主题不会残留上一套颜色。
 
@@ -69,8 +77,9 @@ theme.destroy()
 
 ```ts
 import { createThemeSwitcher } from '@ew-color-picker/theme'
-// all.css 已包含主题变量、theme/tabs/select 以及取色器各插件样式；
-// 按需引入时至少需要 index.css + theme.css，select/tabs 形态再补对应样式
+// all.css 已包含主题变量、theme/tabs/select/switch 以及取色器各插件样式；
+// 按需引入时至少需要 index.css + input-number.css + theme.css，
+// 再按形态补 select.css / tabs.css / switch.css
 import '@ew-color-picker/style/dist/all.css'
 
 const switcher = createThemeSwitcher({
@@ -88,7 +97,7 @@ const switcher = createThemeSwitcher({
 | --- | --- | --- | --- |
 | `el` | `string \| HTMLElement` | — | 挂载点，必填 |
 | `variant` | `'select' \| 'tabs' \| 'panel'` | `'panel'` | UI 形态 |
-| `modes` | `ThemeMode[]` | 明暗 + 跟随系统 | 只展示这些模式；空数组可隐藏模式区 |
+| `modes` | `ThemeMode[]` | `panel` 默认明暗 + 跟随系统 + 自定义；`select` / `tabs` 默认明暗 + 跟随系统，传入 `custom` 配置时追加自定义 | 只展示这些模式；空数组可隐藏模式区；显式传入时以该数组为准 |
 | `showReset` | `boolean` | `true` | 是否展示「恢复默认」 |
 | `locale` | `string` | `'zh-CN'` | 界面语言 |
 | `messages` | `Record<string, string>` | — | 文案覆盖，优先级高于内置字典 |
@@ -117,10 +126,11 @@ theme.setCustom({
 | --- | --- |
 | `baseColor` | 主题色，必填，支持 hex / rgb / hsl / 颜色关键字 |
 | `textColor` | 文字色，缺省按背景亮度推导 |
-| `background` | 背景色；缺省时使用 `scheme` 对应的基底，`scheme` 也未传时固定为浅色基底，**不会**自动沿用当前深色模式 |
-| `scheme` | `light` / `dark`；传入 `background` 时按其亮度推断，未传 `background` 且未显式指定时为 `light`；需要深色基底请显式传 `'dark'` |
+| `background` | 背景色；优先取 `backgroundGradient` 的首个可解析色标，其次才是本字段；两者都没有时使用 `scheme` 对应的基底，`scheme` 也未传则固定为浅色基底，**不会**自动沿用当前深色模式 |
+| `scheme` | `light` / `dark`；显式传入时优先，否则按背景（含背景渐变首色）亮度推断，没有任何背景输入时默认 `light`；需要深色基底请显式传 `'dark'` |
 | `gradient` | 强调渐变，字符串或色标数组 |
-| `textGradient` / `backgroundGradient` | 文字 / 背景渐变，token 取首个色标 |
+| `textGradient` | 文字渐变，token 取首个色标；若首色与背景对比度低于 WCAG AA，会改用自动文字色并重建渐变，而不是直接采用首色 |
+| `backgroundGradient` | 背景渐变，首个可解析色标同时作为背景纯色与 `scheme` 推断依据 |
 
 需要自己计算对比度时可直接用底层工具：
 

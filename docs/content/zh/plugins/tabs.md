@@ -24,6 +24,7 @@ description: 框架无关的标签页组件：零依赖内核 + 原生 DOM 渲�
 import { createTabs } from '@ew-color-picker/tabs'
 // tabs.css 只包含组件结构，颜色取自 --ewcp-*；也可以直接引入 all.css
 import '@ew-color-picker/style/dist/index.css'
+import '@ew-color-picker/style/dist/input-number.css'
 import '@ew-color-picker/style/dist/tabs.css'
 
 const tabs = createTabs({
@@ -95,6 +96,14 @@ function syncFromExternal(nextKey: string) {
   currentKey = nextKey
   tabs.setActive(nextKey, { silent: true })
 }
+```
+
+关闭标签是一个例外：关闭当前激活项时，内核可能自动改选相邻项，但这条路径**不会**触发 `onChange`；`onClose` 又在列表移除前调用，拿不到最终选中项。需要始终跟踪最终状态时，改为订阅 `core`：
+
+```ts
+tabs.core.subscribe(({ activeKey }) => {
+  currentKey = activeKey ?? ''
+})
 ```
 
 ## 只用内核

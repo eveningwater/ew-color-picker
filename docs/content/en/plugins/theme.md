@@ -18,7 +18,7 @@ description: The three theme layers — semantic --ewcp-* tokens, a theme manage
 | Styles | `@ew-color-picker/style/dist/theme.css` |
 
 ::: tip Add styles per variant
-Importing `index.css` is enough when you only re-skin the picker. The switcher needs at least `theme.css`; its `tabs` variant also needs `tabs.css`, and its `select` variant needs `select.css` (the dropdown show/hide rules live there). The custom-theme colour panel additionally needs the picker's own styles — importing `all.css` is the simplest option.
+To re-skin the picker, import `index.css` and `input-number.css` (the full picker creates numeric inputs whose base styles are not in `index.css`). The switcher additionally needs at least `theme.css`: add `tabs.css` for the `tabs` variant, `select.css` for `select` (the dropdown show/hide rules live there), and `switch.css` for the gradient switches in the `panel` variant. The custom-theme colour panel needs the picker's full styles — importing `all.css` is the simplest option.
 :::
 
 ## Theme manager
@@ -40,16 +40,24 @@ const theme = createThemeManager({
   onChange: (state) => console.log('theme:', state.mode, state.resolved),
 })
 
-theme.setMode('dark')                     // light / dark / system / custom
-theme.setPalette('brand')                 // apply a preset
-theme.setCustom({ baseColor: '#0ea5e9' }) // light base by default; add scheme: 'dark' for a dark background
-theme.reset()
-
 const { mode, resolved, paletteId } = theme.getState()
 const unsubscribe = theme.subscribe((state) => console.log(state))
-unsubscribe()
-theme.destroy()
+
+// clean up when the page/component unmounts:
+// unsubscribe()
+// theme.destroy()
 ```
+
+Call these at runtime as needed — **not all of them during initialization**:
+
+```ts
+theme.setMode('dark')     // light / dark / system / custom
+theme.setPalette('brand') // apply a preset
+theme.setCustom({ baseColor: '#0ea5e9', scheme: 'light' }) // custom theme
+theme.reset()             // restore system, clear preset/custom and persist
+```
+
+`setCustom` merges with the existing custom config: omitted fields (including a previously supplied `scheme`) are kept. Pass `scheme` explicitly when the base should be re-derived from `baseColor` (`'light'` or `'dark'`). `reset()` persists `system`, so calling it during initialization overwrites the user's saved choice.
 
 The manager writes `data-theme` and the `--ewcp-*` variables as inline styles onto `target` (default `document.documentElement`) and removes the previous variables, so switching never leaves colours from the old theme behind.
 
@@ -69,9 +77,10 @@ The manager writes `data-theme` and the `--ewcp-*` variables as inline styles on
 
 ```ts
 import { createThemeSwitcher } from '@ew-color-picker/theme'
-// all.css already includes the theme variables, theme/tabs/select styles and
-// every picker plugin stylesheet; for on-demand loading use index.css + theme.css
-// at minimum, plus select.css / tabs.css for those variants
+// all.css already includes the theme variables, theme/tabs/select/switch styles
+// and every picker plugin stylesheet; for on-demand loading start with
+// index.css + input-number.css + theme.css, then add select.css / tabs.css /
+// switch.css for the variant you use
 import '@ew-color-picker/style/dist/all.css'
 
 const switcher = createThemeSwitcher({
@@ -89,7 +98,7 @@ const switcher = createThemeSwitcher({
 | --- | --- | --- | --- |
 | `el` | `string \| HTMLElement` | — | Mount point, required |
 | `variant` | `'select' \| 'tabs' \| 'panel'` | `'panel'` | UI variant |
-| `modes` | `ThemeMode[]` | Light, dark and follow-system | Only show these modes; an empty array hides the mode section |
+| `modes` | `ThemeMode[]` | `panel`: light/dark/system/custom; `select` / `tabs`: light/dark/system, plus custom when a custom config is supplied | Only show these modes; an empty array hides the mode section; an explicit array takes precedence |
 | `showReset` | `boolean` | `true` | Show the reset action |
 | `locale` | `string` | `'zh-CN'` | UI language |
 | `messages` | `Record<string, string>` | — | Copy overrides, taking priority over the built-in dictionary |
@@ -118,10 +127,11 @@ theme.setCustom({
 | --- | --- |
 | `baseColor` | Theme colour, required; accepts hex / rgb / hsl / colour keywords |
 | `textColor` | Text colour; derived from background luminance when omitted |
-| `background` | Background colour; defaults to the base for `scheme`, or a fixed light base when `scheme` is also omitted — it does **not** follow the current dark mode |
-| `scheme` | `light` / `dark`; inferred from background luminance when `background` is set, otherwise `light` when omitted; pass `'dark'` explicitly for a dark base |
+| `background` | Background colour; the first parseable stop of `backgroundGradient` wins, then this field; with neither, the `scheme` base is used, and when `scheme` is also omitted it falls back to a fixed light base — it does **not** follow the current dark mode |
+| `scheme` | `light` / `dark`; explicit value wins, otherwise inferred from the background (including the first `backgroundGradient` stop), defaulting to `light` when no background input exists; pass `'dark'` explicitly for a dark base |
 | `gradient` | Accent gradient as a string or colour stops |
-| `textGradient` / `backgroundGradient` | Text / background gradient; the token takes the first stop |
+| `textGradient` | Text gradient; its first stop becomes the text token, but if that stop fails WCAG AA contrast against the background the derived text colour is used and the gradient is rebuilt instead |
+| `backgroundGradient` | Background gradient; the first parseable stop also serves as the solid background and the `scheme` inference source |
 
 To compute contrast yourself, use the low-level helpers:
 

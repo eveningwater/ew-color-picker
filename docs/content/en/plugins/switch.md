@@ -17,6 +17,8 @@ description: Standalone switch component with role="switch" semantics, controlle
 
 ```ts
 import { Switch } from '@ew-color-picker/switch'
+// switch colours read --ewcp-*; all.css (base tokens + every component) also works
+import '@ew-color-picker/style/dist/index.css'
 import '@ew-color-picker/style/dist/switch.css'
 
 const toggle = new Switch({
@@ -75,11 +77,14 @@ const html = Switch.renderStatic({ checked: true, label: 'Enable gradient' })
 
 ```ts
 const host = document.querySelector('#switch-host')!
-const staticSwitch = host.firstElementChild
+const staticInput = host.querySelector<HTMLInputElement>(
+  'input[type="checkbox"][role="switch"]'
+)
+// preserve any toggle the user made before mounting
+const checked = staticInput?.checked ?? true
 
-// use the same options as the server render
-const toggle = new Switch({ checked: true, label: 'Enable gradient' })
-staticSwitch?.remove()
+const toggle = new Switch({ checked, label: 'Enable gradient' })
+staticInput?.closest('label')?.remove()
 toggle.mount(host)
 ```
 

@@ -25,6 +25,7 @@ import { createTabs } from '@ew-color-picker/tabs'
 // tabs.css only contains component structure and reads --ewcp-* colours;
 // importing all.css instead is also fine
 import '@ew-color-picker/style/dist/index.css'
+import '@ew-color-picker/style/dist/input-number.css'
 import '@ew-color-picker/style/dist/tabs.css'
 
 const tabs = createTabs({
@@ -96,6 +97,14 @@ function syncFromExternal(nextKey: string) {
   currentKey = nextKey
   tabs.setActive(nextKey, { silent: true })
 }
+```
+
+Closing a tab is the exception: when the active tab is closed, the core may select a neighbour without firing `onChange`, and `onClose` runs before the item is removed, so it cannot read the final active key. Subscribe to the core when you need the authoritative state:
+
+```ts
+tabs.core.subscribe(({ activeKey }) => {
+  currentKey = activeKey ?? ''
+})
 ```
 
 ## Core only
