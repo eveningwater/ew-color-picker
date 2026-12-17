@@ -118,6 +118,33 @@ new ewColorPicker({
 - Translucent colors are composited over the reference background first, so `rgba(0,0,0,0)` on black reports `1.00:1` instead of the `21:1` you get by treating it as opaque black.
 - Both options support `updateOptions()` hot updates; turning them off removes the row immediately.
 
+### history
+
+| Type | Default | Description |
+| --- | --- | --- |
+| `boolean \| { limit?: number }` | `false` | Enables [`undo()` / `redo()`](./methods#undo-redo) through previously committed colors |
+
+```ts
+const picker = new ewColorPicker({
+  el: '#app',
+  defaultColor: '#ff0000',
+  history: { limit: 20 },
+})
+
+picker.setColor('#00ff00')
+picker.commitColor()
+picker.undo() // back to the previously committed color
+```
+
+- Snapshots are taken on commit only: drag end, input commit, swatch click, gradient preset, the confirm button, and any manual `commitColor()`. Frames during a drag never push.
+- Committing the same color twice does not duplicate the entry; a new commit after undo drops the redo branch, matching editor behavior.
+- `limit` is the number of stored snapshots including the current one (default 50). Older entries are dropped, so at most `limit - 1` consecutive undos are possible.
+- The initial color and any color written by `updateOptions({ defaultColor })` become a new baseline; older entries are no longer reachable.
+- **Controlled-mode boundary**: a direct `setColor()` is not recorded — only the following `commitColor()` is. After writing an external value into the picker, call `commitColor()` once if it should become an undoable baseline.
+- Replaying emits `change` (to sync all plugins) and `changeComplete` (so hosts can save); drive your own button states with `canUndo()` / `canRedo()`.
+- Snapshots store solid colors — in gradient mode that is the selected stop. Undoing a gradient preset restores only that stop's color; the gradient type, angle and stop positions keep the preset values.
+- With `syncStopsOnChange: false`, the gradient plugin ignores the replay `change`, so undo only changes the picker's solid color and leaves the stops untouched.
+
 ### predefineColor
 
 | Option | Type | Default | Description |

@@ -28,6 +28,12 @@ export interface PredefineColor {
   disabled?: boolean;
 }
 
+/** 撤销 / 重做配置 / Undo and redo configuration */
+export interface HistoryOptions {
+  /** 最多保留的历史记录条数（含当前状态），默认 50 / Max snapshots kept, including the current one; defaults to 50 */
+  limit?: number;
+}
+
 /** 预定义颜色分组 / Preset swatch group */
 export interface PredefineColorGroup {
   /** 分组标题 / Group title */
@@ -88,6 +94,8 @@ export interface ewColorPickerOptions {
   compare?: boolean;
   /** 对比度徽标的参照背景色，如 '#ffffff'；不传则不显示徽标 / Background color used for the WCAG contrast badge; the badge is hidden when omitted */
   contrastWith?: string;
+  /** 撤销 / 重做：true 使用默认上限，也可传 { limit }；只在 commit 时入栈 / Undo and redo: true uses the default limit, or pass { limit }; only commits are recorded */
+  history?: boolean | HistoryOptions;
   /** 点击确定时触发 / Fires when the confirm button is pressed
    * @param color 当前颜色 / current color
    * @param instance 选择器实例 / picker instance
@@ -131,6 +139,7 @@ export const defaultConfig: ewColorPickerOptions = {
   panelPlacement: "bottom",
   compare: false,
   contrastWith: "",
+  history: false,
   boundary: null,
   prefix: DEFAULT_PREFIX,
   panelMode: DEFAULT_PANEL_MODE,

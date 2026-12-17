@@ -5,6 +5,21 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.31-beta.3
+
+Pre-release: undo / redo through the colors committed at the end of each interaction.
+
+### Features
+
+- Added the `history: boolean | { limit?: number }` option, off by default. Snapshots are taken only on commit (drag end, input commit, swatch click, gradient preset, confirm button, manual `commitColor()`); repeated identical colors are not recorded, and `limit` defaults to 50 including the current state
+- Added `undo()` / `redo()` / `canUndo()` / `canRedo()` instance methods. Replaying calls `setColor()` so every plugin syncs, then emits one `changeComplete`
+- The initial color and `updateOptions({ defaultColor })` rebase the history; a direct `setColor()` is not recorded, so controlled-mode write-backs need a following `commitColor()` to become undoable
+
+### Docs
+
+- Options and methods now document `history` / `undo` / `redo`, including the controlled-mode and gradient replay boundaries
+- Added `examples/34-history.html` and a new undo / redo preset in the Playground
+
 ## 2.0.31-beta.2
 
 Pre-release: clicking the swatch again while the panel opening animation is still running now closes the panel, plus regression tests for direct show/hide animations.
