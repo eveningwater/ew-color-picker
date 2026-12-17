@@ -331,6 +331,9 @@ const config = {
   head: [
     '<meta name="theme-color" content="#6366f1">',
     '<meta name="author" content="eveningwater">',
+    // Star 提示：右下角帮助按钮与首次访问弹窗 / Star prompt: floating help button and first-visit dialog
+    `<link rel="stylesheet" href="${BASE}star-prompt.css">`,
+    `<script defer src="${BASE}star-prompt.js"></script>`,
     `<link rel="icon" href="${BASE}logo.svg" type="image/svg+xml">`,
     `<link rel="apple-touch-icon" href="${BASE}logo.svg">`,
     '<meta name="robots" content="index, follow">',
