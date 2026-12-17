@@ -206,6 +206,41 @@ picker.setColor('rgba(99, 102, 241, 1)')
 picker.commitColor()
 ```
 
+## undo / redo
+
+开启 [`history`](./options#history-撤销--重做) 后，回到上一个 / 下一个提交过的颜色。
+
+```ts
+picker.canUndo(): boolean
+picker.canRedo(): boolean
+picker.undo(): void
+picker.redo(): void
+```
+
+```ts
+const picker = new ewColorPicker({
+  el: '#app',
+  defaultColor: '#ff0000',
+  history: true,
+})
+
+picker.setColor('#00ff00')
+picker.commitColor()
+picker.setColor('#0000ff')
+picker.commitColor()
+
+picker.canUndo() // true
+picker.undo()    // #00ff00
+picker.undo()    // #ff0000（初始颜色）
+picker.canUndo() // false
+picker.redo()    // #00ff00
+```
+
+- 回放会先走 `setColor()` 同步所有插件，再触发一次 `changeComplete`，宿主可以照常用它保存；
+- 回放本身不会入栈，撤销后仍可重做；撤销后重新提交颜色才会丢弃重做分支；
+- 未开启 `history`、已在最早 / 最新记录、实例已销毁时都是空操作；
+- 空颜色（清空）不会入栈，因此撤销不会回到「无颜色」状态。
+
 ## t
 
 按当前 `locale` 与 `messages` 取界面文案，供插件与宿主复用同一份字典。

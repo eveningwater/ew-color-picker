@@ -23,6 +23,7 @@ import {
   colorToRgba,
   checkContainer,
   isObject,
+  isNumber,
   isString,
   isArray,
   isHTMLElement,
@@ -44,6 +45,7 @@ import type {
   WrapperElement,
   PredefineColor,
   PredefineColorGroup,
+  HistoryOptions,
 } from "./mergeOptions";
 
 // 插件构造函数接口
@@ -87,6 +89,7 @@ export type {
   WrapperElement,
   PredefineColor,
   PredefineColorGroup,
+  HistoryOptions,
 };
 
 // 动态获取已注册的插件配置
@@ -143,6 +146,10 @@ const EVENT_TYPES = [
 
 // 默认动画时间
 export const DEFAULT_ANIMATION_TIME = 200;
+
+// 撤销 / 重做默认保留的历史记录条数（含当前状态）
+// Default number of history snapshots kept for undo / redo, including the current one
+export const DEFAULT_HISTORY_LIMIT = 50;
 
 // 插件构造失败属于致命问题，必须始终可见，所以关掉 dev 环境判断
 const alwaysWarn = createConsoleLogger({ dev: false }).warn;
@@ -300,6 +307,14 @@ export default class ewColorPicker extends EventEmitter {
 
   private shouldAutoMount: boolean = false;
 
+  // 撤销 / 重做历史：只记录 commit 时刻的颜色
+  // Undo / redo history: only colors committed by the user are recorded
+  private historyStack: string[] = [];
+  private historyIndex = -1;
+  // 回放历史时禁止再次入栈，否则撤销会污染重做分支
+  // History replay must not push again, otherwise undo would destroy the redo branch
+  private isRestoringHistory = false;
+
   // 插件注册方法
   static use(ctor: ewColorPickerPluginCtor): typeof ewColorPicker {
     const { pluginName } = ctor;
@@ -456,6 +471,10 @@ export default class ewColorPicker extends EventEmitter {
     this.colorMode = ["Hex", "RGB", "HSV"] as const;
     this.currentMode = "Hex";
     this.pickerFlag = false;
+
+    // 初始颜色作为历史栈的第一个基准，撤销才能回到打开选择器时的颜色
+    // The initial color seeds the stack so undo can return to the color the picker started with
+    this.resetHistory(this.currentColor);
   }
 
   private createMountPoints(): void {
@@ -937,6 +956,12 @@ export default class ewColorPicker extends EventEmitter {
       this.applyDefaultColorChange();
     }
 
+    // 开关或上限变化时以当前颜色为新基准，避免沿用旧配置的历史
+    // Toggling history or changing its limit rebases the stack on the current color
+    if (changedKeys.includes("history")) {
+      this.resetHistory(this.currentColor);
+    }
+
     // 仅通知与变更项相关的插件
     this.applyChangedOptions(changedKeys);
 
@@ -951,6 +976,7 @@ export default class ewColorPicker extends EventEmitter {
     if (!defaultColor) {
       this.currentColor = "";
       this.hsvaColor = { h: 0, s: 0, v: 0, a: 0 };
+      this.resetHistory("");
       this.syncAllPlugins("");
       return;
     }
@@ -968,6 +994,9 @@ export default class ewColorPicker extends EventEmitter {
     if (!isNaN(newHsva.h)) {
       this.hsvaColor = newHsva;
     }
+    // 外部写入的默认色是新基准，旧历史不应再被撤销回来
+    // An externally written default color is a new baseline for the history stack
+    this.resetHistory(defaultColor);
     this.syncAllPlugins(defaultColor);
   }
 
@@ -1033,6 +1062,9 @@ export default class ewColorPicker extends EventEmitter {
     // 清理插件引用
     this.plugins = {};
 
+    // 释放历史栈
+    this.resetHistory("");
+
     // 触发销毁事件
     this.trigger("destroy");
   }
@@ -1095,11 +1127,106 @@ export default class ewColorPicker extends EventEmitter {
     // 空颜色（如清空）不作为一次有效改色，避免污染最近使用与撤销栈
     if (!target) return;
 
+    this.recordHistory(target);
+
     this.trigger("changeComplete", target);
 
     if (isFunction(this.options.changeCompleteColor)) {
       this.options.changeCompleteColor(target);
     }
+  }
+
+  // ---------- 撤销 / 重做 / Undo and redo ----------
+
+  private isHistoryEnabled(): boolean {
+    return !!this.options.history;
+  }
+
+  private getHistoryLimit(): number {
+    const { history } = this.options;
+    const limit = isObject(history) ? history.limit : undefined;
+    return isNumber(limit) && limit > 0
+      ? Math.floor(limit)
+      : DEFAULT_HISTORY_LIMIT;
+  }
+
+  // 重置历史栈，把 color 作为唯一基准 / Rebase the stack on a single color
+  private resetHistory(color: string): void {
+    this.historyStack = color ? [color] : [];
+    this.historyIndex = this.historyStack.length - 1;
+  }
+
+  // 只在 commit 时入栈：撤销后再改色会丢弃被撤销的重做分支
+  // Only commits are recorded; a new commit after undo drops the redo branch
+  private recordHistory(color: string): void {
+    if (!this.isHistoryEnabled() || this.isRestoringHistory) return;
+
+    this.historyStack.length = this.historyIndex + 1;
+
+    // 与当前历史状态相同则不重复入栈 / Skip no-op commits
+    if (this.historyStack[this.historyIndex] === color) return;
+
+    this.historyStack.push(color);
+    this.historyIndex = this.historyStack.length - 1;
+
+    // 超出上限时丢弃最早的记录 / Drop the oldest snapshots past the limit
+    const limit = this.getHistoryLimit();
+    while (this.historyStack.length > limit) {
+      this.historyStack.shift();
+      this.historyIndex--;
+    }
+  }
+
+  // 回放历史颜色：走 setColor 同步所有插件，再按 commit 语义通知外部
+  // Replay a history color: setColor syncs every plugin, then commit like a real interaction
+  private applyHistoryColor(color: string): void {
+    this.isRestoringHistory = true;
+    try {
+      this.setColor(color);
+      this.commitColor(color);
+    } finally {
+      this.isRestoringHistory = false;
+    }
+  }
+
+  /**
+   * 是否还能撤销 / Whether another undo is available
+   */
+  public canUndo(): boolean {
+    return this.isHistoryEnabled() && this.historyIndex > 0;
+  }
+
+  /**
+   * 是否还能重做 / Whether another redo is available
+   */
+  public canRedo(): boolean {
+    return (
+      this.isHistoryEnabled() &&
+      this.historyIndex >= 0 &&
+      this.historyIndex < this.historyStack.length - 1
+    );
+  }
+
+  /**
+   * 撤销到上一个提交的颜色，未开启 history 或已在最早记录时为空操作。
+   * Undo to the previous committed color; a no-op when history is off or already at the oldest entry.
+   * 回放会触发一次 change（同步插件）与一次 changeComplete（供宿主保存）。
+   * Replaying emits change (to sync plugins) and changeComplete (so hosts can save).
+   */
+  public undo(): void {
+    if (!this.canUndo()) return;
+    this.historyIndex--;
+    this.applyHistoryColor(this.historyStack[this.historyIndex]);
+  }
+
+  /**
+   * 重做到下一个提交的颜色，未开启 history 或已在最新记录时为空操作。
+   * Redo to the next committed color; a no-op when history is off or already at the newest entry.
+   */
+  public redo(): void {
+    if (!this.canRedo()) return;
+    this.historyIndex++;
+    this.applyHistoryColor(this.historyStack[this.historyIndex]);
   }
 
   public getHsvaColor(): HsvaColor {

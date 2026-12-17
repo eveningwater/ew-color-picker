@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>34. 撤销 / 重做（history）</title>
+    <link rel="stylesheet" href="../packages/style/dist/index.css">
+    <link rel="stylesheet" href="../packages/style/dist/input-number.css">
+    <link rel="stylesheet" href="../packages/style/dist/select.css">
+    <link rel="stylesheet" href="../packages/style/dist/tooltip.css">
+    <link rel="stylesheet" href="../packages/style/dist/checkbox.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            margin: 0;
+        }
+        .demo {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        }
+        h2 { margin-top: 0; color: #1a1a1a; font-size: 24px; }
+        .subtitle { color: #666; margin-bottom: 24px; font-size: 14px; line-height: 1.7; }
+        h3 {
+            margin: 32px 0 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #1890ff;
+            color: #1890ff;
+            font-size: 16px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .item {
+            padding: 20px;
+            border: 1px solid #e8e8e8;
+            border-radius: 10px;
+            background: #fafbfc;
+        }
+        .mode-label { font-size: 15px; font-weight: 600; color: #1890ff; margin-bottom: 4px; }
+        .mode-opt { font-size: 11px; color: #888; margin-bottom: 14px; font-family: monospace; word-break: break-all; }
+        .picker-wrap { display: flex; justify-content: center; padding: 24px 10px 10px; }
+        .result {
+            margin-top: 14px; padding: 6px 10px; background: #fff; border-radius: 4px;
+            font-family: monospace; font-size: 12px; border: 1px solid #eee; color: #555;
+            word-break: break-all; min-height: 16px;
+        }
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+        .actions button {
+            padding: 6px 12px; font-size: 12px; border-radius: 4px; cursor: pointer;
+            border: 1px solid #1890ff; background: #fff; color: #1890ff;
+        }
+        .actions button:disabled { border-color: #d9d9d9; color: #bfbfbf; cursor: not-allowed; background: #fafafa; }
+        .info {
+            margin-top: 30px; padding: 16px 20px; background: #fffbe6;
+            border: 1px solid #ffe58f; border-radius: 6px; font-size: 13px;
+            color: #614700; line-height: 1.9;
+        }
+        .info code { background: #fff; padding: 2px 6px; border-radius: 3px; border: 1px solid #ffd666; font-size: 12px; }
+        .log {
+            margin-top: 12px; padding: 10px 12px; background: #0f172a; color: #cbd5e1;
+            border-radius: 6px; font-family: monospace; font-size: 12px; line-height: 1.7;
+            height: 90px; overflow: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo">
+        <h2>34. 撤销 / 重做（history）</h2>
+        <div class="subtitle">
+            <code>history: true</code> 或 <code>history: { limit: 20 }</code> 开启撤销栈，只在一次交互提交时入栈；
+            通过 <code>undo()</code> / <code>redo()</code> 回放，用 <code>canUndo()</code> / <code>canRedo()</code> 控制按钮状态。
+        </div>
+
+        <h3>① 基础用法（history: true）</h3>
+        <div class="grid">
+            <div class="item" style="grid-column: 1 / -1;">
+                <div class="mode-label">拖动 / 点色板后撤销</div>
+                <div class="mode-opt">history: true</div>
+                <div class="picker-wrap"><div id="p-basic"></div></div>
+                <div class="actions">
+                    <button id="undo" disabled>撤销</button>
+                    <button id="redo" disabled>重做</button>
+                </div>
+                <div class="result" id="r-basic">#ff0000</div>
+                <div class="log" id="log">等待交互…</div>
+            </div>
+        </div>
+
+        <h3>② limit 上限（history: { limit: 3 }）</h3>
+        <div class="grid">
+            <div class="item">
+                <div class="mode-label">最多 3 条记录</div>
+                <div class="mode-opt">history: { limit: 3 }</div>
+                <div class="picker-wrap"><div id="p-limit"></div></div>
+                <div class="actions">
+                    <button id="undo-limit" disabled>撤销</button>
+                    <button id="redo-limit" disabled>重做</button>
+                </div>
+                <div class="result" id="r-limit">#2b8a3e</div>
+            </div>
+            <div class="item">
+                <div class="mode-label">外部 setColor 边界</div>
+                <div class="mode-opt">setColor 不入栈，commitColor 才入栈</div>
+                <div class="picker-wrap"><div id="p-controlled"></div></div>
+                <div class="actions">
+                    <button id="external-color">setColor('#4096ef')</button>
+                    <button id="commit-color">commitColor()</button>
+                    <button id="undo-controlled" disabled>撤销</button>
+                </div>
+                <div class="result" id="r-controlled">#6366f1</div>
+            </div>
+        </div>
+
+        <div class="info">
+            <strong>验证要点：</strong><br>
+            1. 在面板里拖动颜色或点色板，一次交互结束后「撤销」按钮变为可用；点「撤销」回到上一个颜色，再点「重做」回到最新颜色。<br>
+            2. 连续拖动多次后，撤销栈会逐条回退；撤销后再选一个新颜色，「重做」立即失效（分支被丢弃）。<br>
+            3. <code>limit: 3</code> 的实例最多只能回退 2 步，更早的记录会被丢弃。<br>
+            4. 点 <code>setColor</code> 只改颜色、不产生历史；再点 <code>commitColor</code> 才会把该颜色记入历史。<br>
+            5. 撤销 / 重做都会触发一次 <code>changeComplete</code>，日志里可以看到。
+        </div>
+    </div>
+
+    <script type="module">
+        import ewColorPicker from '../packages/ew-color-picker/src/index.ts';
+
+        const logEl = document.getElementById('log');
+        const log = (text) => {
+            const time = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+            logEl.textContent = `${time}  ${text}\n` + logEl.textContent;
+        };
+
+        const bindResult = (id) => (color) => {
+            const el = document.getElementById(`r-${id}`);
+            if (el) el.textContent = color;
+        };
+
+        // ① 基础用法：交互结束后同步按钮状态
+        const basic = new ewColorPicker({
+            el: '#p-basic',
+            defaultColor: '#ff0000',
+            history: true,
+            autoPanelPosition: true,
+            predefine: true,
+            changeCompleteColor: (color) => {
+                log(`changeComplete → ${color}`);
+                syncBasicButtons();
+            },
+        });
+        basic.on('change', bindResult('basic'));
+
+        const undoBtn = document.getElementById('undo');
+        const redoBtn = document.getElementById('redo');
+        const syncBasicButtons = () => {
+            undoBtn.disabled = !basic.canUndo();
+            redoBtn.disabled = !basic.canRedo();
+        };
+        undoBtn.addEventListener('click', () => {
+            basic.undo();
+            log(`undo() → ${basic.getColor()}`);
+        });
+        redoBtn.addEventListener('click', () => {
+            basic.redo();
+            log(`redo() → ${basic.getColor()}`);
+        });
+
+        // ② limit 上限
+        const limited = new ewColorPicker({
+            el: '#p-limit',
+            defaultColor: '#2b8a3e',
+            history: { limit: 3 },
+            autoPanelPosition: true,
+            predefine: true,
+            changeCompleteColor: () => {
+                undoLimitBtn.disabled = !limited.canUndo();
+                redoLimitBtn.disabled = !limited.canRedo();
+            },
+        });
+        limited.on('change', bindResult('limit'));
+
+        const undoLimitBtn = document.getElementById('undo-limit');
+        const redoLimitBtn = document.getElementById('redo-limit');
+        undoLimitBtn.addEventListener('click', () => {
+            limited.undo();
+            undoLimitBtn.disabled = !limited.canUndo();
+            redoLimitBtn.disabled = !limited.canRedo();
+        });
+        redoLimitBtn.addEventListener('click', () => {
+            limited.redo();
+            undoLimitBtn.disabled = !limited.canUndo();
+            redoLimitBtn.disabled = !limited.canRedo();
+        });
+
+        // ③ 外部 setColor 与 commitColor 的边界
+        const controlled = new ewColorPicker({
+            el: '#p-controlled',
+            defaultColor: '#6366f1',
+            history: true,
+            autoPanelPosition: true,
+            changeCompleteColor: () => {
+                undoControlledBtn.disabled = !controlled.canUndo();
+            },
+        });
+        controlled.on('change', bindResult('controlled'));
+
+        const undoControlledBtn = document.getElementById('undo-controlled');
+        document.getElementById('external-color').addEventListener('click', () => {
+            controlled.setColor('#4096ef');
+            log("setColor('#4096ef') —— 不入栈");
+        });
+        document.getElementById('commit-color').addEventListener('click', () => {
+            controlled.commitColor();
+            log('commitColor() —— 记入历史');
+        });
+        undoControlledBtn.addEventListener('click', () => {
+            controlled.undo();
+            log(`undo() → ${controlled.getColor()}`);
+        });
+
+        log('示例已加载');
+    </script>
+</body>
+</html>

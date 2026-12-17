@@ -139,6 +139,41 @@ picker.setColor('rgba(99, 102, 241, 1)')
 picker.commitColor()
 ```
 
+### undo / redo
+
+With [`history`](./options#history) enabled, step back and forth through committed colors.
+
+```ts
+picker.canUndo(): boolean
+picker.canRedo(): boolean
+picker.undo(): void
+picker.redo(): void
+```
+
+```ts
+const picker = new ewColorPicker({
+  el: '#app',
+  defaultColor: '#ff0000',
+  history: true,
+})
+
+picker.setColor('#00ff00')
+picker.commitColor()
+picker.setColor('#0000ff')
+picker.commitColor()
+
+picker.canUndo() // true
+picker.undo()    // #00ff00
+picker.undo()    // #ff0000 (the initial color)
+picker.canUndo() // false
+picker.redo()    // #00ff00
+```
+
+- Replaying calls `setColor()` to sync every plugin, then emits one `changeComplete` so hosts can save as usual.
+- Replaying never pushes onto the stack, so redo stays available; only a new commit after undo drops the redo branch.
+- No-ops when `history` is off, when already at the oldest / newest entry, or after `destroy()`.
+- Empty colors are never recorded, so undo cannot return to the "no color" state.
+
 ### t
 
 ```ts

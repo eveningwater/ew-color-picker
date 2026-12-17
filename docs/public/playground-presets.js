@@ -796,4 +796,29 @@ document.getElementById('app').appendChild(dark.getElement());`,
       html: '<div id="app"></div><p class="out" id="out">开关当前状态</p>',
     }
   ),
+  createPreset(
+    'history-undo-redo',
+    '36 撤销 / 重做：history / undo / redo',
+    `var picker = new ewColorPicker({
+  el: '#app',
+  defaultColor: '#6366f1',
+  history: { limit: 20 },
+  changeCompleteColor: function (color) {
+    document.getElementById('undo').disabled = !picker.canUndo();
+    document.getElementById('redo').disabled = !picker.canRedo();
+    out('提交颜色: ' + color);
+  }
+});
+document.getElementById('undo').onclick = function () {
+  picker.undo();
+  out('撤销: ' + picker.getColor());
+};
+document.getElementById('redo').onclick = function () {
+  picker.redo();
+  out('重做: ' + picker.getColor());
+};`,
+    {
+      html: '<div id="app"></div><p><button id="undo" disabled>撤销</button> <button id="redo" disabled>重做</button></p><p class="out" id="out">拖动颜色或点色板后再撤销</p>',
+    }
+  ),
 ]

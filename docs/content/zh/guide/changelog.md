@@ -5,6 +5,21 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.31-beta.3
+
+预发布版本：新增撤销 / 重做，按一次完整交互提交的颜色回放。
+
+### 新功能
+
+- 新增 `history: boolean | { limit?: number }` 配置，默认关闭；只在 commit 时机（拖拽结束 / 输入提交 / 色板点击 / 渐变预设 / 确定按钮 / 手动 `commitColor()`）入栈，连续相同颜色不重复记录，`limit` 默认 50（含当前状态）
+- 新增 `undo()` / `redo()` / `canUndo()` / `canRedo()` 实例方法；回放走 `setColor()` 同步所有插件，并触发一次 `changeComplete`
+- 初始颜色与 `updateOptions({ defaultColor })` 会重置历史基准；直接 `setColor()` 不入栈，受控模式回写后需再调用一次 `commitColor()` 才可撤销
+
+### 文档
+
+- 配置项与实例方法补充 `history` / `undo` / `redo` 说明，并标注受控模式与渐变回放的边界
+- 新增 `examples/34-history.html`，Playground 新增「撤销 / 重做」示例
+
 ## 2.0.31-beta.2
 
 预发布版本：修复面板打开动画期间再次点击色块无法关闭的问题，并补齐直接显隐动画的回归测试。

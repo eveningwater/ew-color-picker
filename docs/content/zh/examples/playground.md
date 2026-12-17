@@ -5,7 +5,7 @@ description: 在浏览器里直接修改并运行 ew-color-picker 的全部示�
 
 # 在线 Playground
 
-内置 35 个示例，覆盖三行快速上手、基础用法、布局与朝向、事件、面板定位、插件、Input / Button / Select / InputNumber / Checkbox / Tooltip 等独立组件、独立 Eyedropper / copyText / checkContainer 工具、预设增强、多语言，以及独立的主题切换 / Tabs / Switch 包。Playground 在独立窗口中运行，选择示例后可直接修改 HTML / CSS / JS，并在右侧查看预览。
+内置 36 个示例，覆盖三行快速上手、基础用法、布局与朝向、事件、面板定位、插件、Input / Button / Select / InputNumber / Checkbox / Tooltip 等独立组件、独立 Eyedropper / copyText / checkContainer 工具、预设增强、多语言、撤销 / 重做，以及独立的主题切换 / Tabs / Switch 包。Playground 在独立窗口中运行，选择示例后可直接修改 HTML / CSS / JS，并在右侧查看预览。
 
 <PlaygroundEntry label="打开在线 Playground" />
 
@@ -28,7 +28,7 @@ description: 在浏览器里直接修改并运行 ew-color-picker 的全部示�
 | 21 - 24 | Select / Input / Button 独立使用、UMD 全量引入 |
 | 25 | Checkbox 独立使用 |
 | 26 - 29 | InputNumber 全能力、Select 搜索、独立工具与组件挂载、Select 下拉定位 |
-| 31 - 35 | 预设增强（搜索 / 分组 / 最近使用 / 渐变预设）、多语言、主题切换、Tabs、Switch |
+| 31 - 36 | 预设增强（搜索 / 分组 / 最近使用 / 渐变预设）、多语言、主题切换、Tabs、Switch、撤销 / 重做 |
 
 ## 由 ew-iframe-editor 提供编辑能力
 
