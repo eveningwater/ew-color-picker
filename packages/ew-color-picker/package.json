@@ -1,7 +1,7 @@
 {
   "name": "@ew-color-picker/ew-color-picker",
   "version": "2.0.31-beta.2",
-  "description": "EW Color Picker - A modern color picker component with plugin architecture",
+  "description": "Plugin-based, framework-agnostic color picker with a built-in gradient editor, eyedropper and theming.",
   "main": "dist/index.min.js",
   "module": "dist/index.esm.mjs",
   "types": "dist/ew-color-picker/src/index.d.ts",
@@ -40,7 +40,12 @@
     "design-system",
     "framework-agnostic",
     "vanilla-js",
-    "plugin-system"
+    "plugin-system",
+    "gradient",
+    "gradient-color-picker",
+    "eyedropper",
+    "vue",
+    "react"
   ],
   "author": "eveningwater(854806732@qq.com)",
   "license": "MIT",

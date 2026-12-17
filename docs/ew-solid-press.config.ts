@@ -12,7 +12,7 @@ const CN_MIRROR = 'https://ew-color-picker.eveningwater.com/'
 const GITHUB = 'https://github.com/eveningwater/ew-color-picker'
 
 const DEFAULT_DESCRIPTION =
-  'Event-driven, plugin-based modern color picker with Hex / RGB / HSL support and alpha adjustment.'
+  'Plugin-based, framework-agnostic color picker with a built-in gradient editor, eyedropper and theming.'
 
 interface NavItem {
   text: string
