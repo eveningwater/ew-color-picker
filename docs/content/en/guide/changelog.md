@@ -5,6 +5,42 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.31
+
+Stable release: undo / redo and a more capable standalone button, fixes for panel toggle animations, option typing and gradient export, plus expanded DOM helpers and keyboard accessibility.
+
+### Features
+
+- Added `history: boolean | { limit?: number }` with `undo()` / `redo()` / `canUndo()` / `canRedo()`. Snapshots are recorded only on commit; replay syncs every plugin and emits one `changeComplete`
+- The standalone button gained `setClassName()`, `listeners`, `loading` / `setLoading()` / `isLoading()`, plus the `el` option and `attach()` for adopting an existing `<button>` / `<a>`
+- Keyboard accessibility: the predefine popover and gradient stops respond to arrow keys, Home, End, Enter and Space, and keep focus after selecting
+- `tabs.setActive(key, { silent: true })` switches tabs without firing callbacks
+- New utils: `getElement` / `getElements`, `uniqueClasses`, `hasOwn`, `debounce().cancel()`, `removeAttr()`. `setStyle` accepts objects, arrays, a single property or CSS text, and `getStyle` reads CSS variables
+
+### Fixes
+
+- Clicking the swatch again during the panel opening animation did nothing, and a direct `show()` interrupting `slideUp()` could still hide the element
+- Option types collapsed to `any`; callback signatures for `sure` / `clear` / `togglePicker` / `changeColor` / `changeCompleteColor` / `changeMode` are now explicit
+- Gradient export disagreed with the preview after stops crossed: the export is now ordered by resolved position
+- The number input did not sync its dedupe state on silent writes, dropping the next real input
+- `hasClass` / `removeClass` rejected class names containing regular-expression metacharacters
+
+### Behaviour changes
+
+- `setStyle` now appends CSS text instead of ignoring it
+- `$` / `$$` come from utils, and `$$` returns an array
+- Gradient export switches from stop-array order to resolved-position order and includes explicit positions
+
+### Build
+
+- Root and example dev dependencies upgraded to Vite 6.4.6 to fix the dev-server RCE advisory; published artifacts are unaffected
+
+### Docs
+
+- Options and methods document `history` / `undo` / `redo`, including controlled-mode and gradient replay boundaries
+- Added `examples/34-history.html`; plugin docs reworked construction order and `destroy` behaviour
+- README and docs site gained a three-line quick start, and the Playground gained a full-bundle example
+
 ## 2.0.31-beta.4
 
 Pre-release: the standalone button gains class diffing, managed event listeners, a loading state and the ability to adopt an existing element.

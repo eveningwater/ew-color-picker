@@ -5,6 +5,42 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.31
+
+正式版本：新增撤销 / 重做与通用按钮能力，修复面板开合动画与一批类型、渐变导出问题，并补齐 DOM 工具与键盘无障碍。
+
+### 新功能
+
+- 新增 `history: boolean | { limit?: number }` 与 `undo()` / `redo()` / `canUndo()` / `canRedo()`：只在 commit 时机入栈，回放同步所有插件并触发一次 `changeComplete`
+- 独立按钮组件新增 `setClassName()`、`listeners`、`loading` / `setLoading()` / `isLoading()`，以及 `el` 选项与 `attach()`，支持接管已有 `<button>` / `<a>`
+- 键盘无障碍：预定义色浮层与渐变色标支持方向键 / Home / End / Enter / Space，操作后保持焦点
+- `tabs.setActive(key, { silent: true })`：切换标签页但不触发回调
+- utils 新增 `getElement` / `getElements`、`uniqueClasses`、`hasOwn`、`debounce().cancel()`、`removeAttr()`；`setStyle` 支持对象、数组、单属性与 CSS 文本，`getStyle` 支持读取 CSS 变量
+
+### 修复
+
+- 面板打开动画期间再次点击色块无法关闭，以及直接 `show()` 打断 `slideUp()` 后元素仍被隐藏
+- 选项类型坍缩为 `any`，并补齐 `sure` / `clear` / `togglePicker` / `changeColor` / `changeCompleteColor` / `changeMode` 的回调签名
+- 渐变色标交叉后导出顺序与预览不一致：导出改为按解析后的位置排序
+- 数字输入框静默写值后，真实输入被去重丢弃
+- `hasClass` / `removeClass` 不支持含正则元字符的类名
+
+### 行为变化
+
+- `setStyle` 传入 CSS 文本时由「忽略」改为追加到元素样式
+- `$` / `$$` 统一由 utils 提供，`$$` 返回数组
+- 渐变导出从「色标数组顺序」改为「解析后的位置顺序」，并显式带上位置值
+
+### 构建
+
+- 根目录与三个示例的开发依赖升级到 Vite 6.4.6，修复开发服务器 RCE 告警；发布产物不受影响
+
+### 文档
+
+- 配置项与实例方法补充 `history` / `undo` / `redo`，并标注受控模式与渐变回放的边界
+- 新增 `examples/34-history.html`；插件文档重构构造顺序与 `destroy` 行为
+- README 与文档站补充三行快速上手，Playground 增加全量引入示例
+
 ## 2.0.31-beta.4
 
 预发布版本：通用按钮组件补齐类名差异同步、事件托管、加载态与接管既有元素的能力。

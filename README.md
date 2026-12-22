@@ -38,7 +38,7 @@ new ewColorPicker({ el: '#colorPicker' })
 
 > **Production recommendation**: import only the packages you actually use instead of the aggregate bundle — see [Per-package imports](#per-package-imports-recommended).
 
-Latest release: `2.0.30` · [Changelog](https://eveningwater.github.io/ew-color-picker/guide/changelog)
+Latest release: `2.0.31` · [Changelog](https://eveningwater.github.io/ew-color-picker/guide/changelog)
 
 - Documentation: https://eveningwater.github.io/ew-color-picker/
 - China mirror (Alibaba Cloud ESA): https://ew-color-picker.eveningwater.com/

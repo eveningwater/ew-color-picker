@@ -38,7 +38,7 @@ new ewColorPicker({ el: '#colorPicker' })
 
 > **生产环境推荐按需引入**：只安装并注册实际用到的插件，而不是直接使用聚合包，见[按需引入](#按需引入推荐)。
 
-最新版本：`2.0.30` · [更新日志](https://eveningwater.github.io/ew-color-picker/zh/guide/changelog)
+最新版本：`2.0.31` · [更新日志](https://eveningwater.github.io/ew-color-picker/zh/guide/changelog)
 
 - 官网文档：https://eveningwater.github.io/ew-color-picker/zh/
 - 国内访问（阿里云 ESA）：https://ew-color-picker.eveningwater.com/zh/
