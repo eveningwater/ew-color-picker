@@ -7,6 +7,18 @@ description: Release notes, feature deep dives and practical guides for ew-color
 
 Release notes, feature deep dives and practical guides for ew-color-picker. Every example in these posts is a complete HTML page that pulls the published build from a CDN, so you can copy it and run it directly.
 
+## 2026-12-22 · ew-color-picker 2.0.31
+
+Undo / redo, a genuinely reusable button, and a batch of typing and interaction fixes.
+
+- **Undo / redo**: `history: true | { limit }` with `undo()` / `redo()` / `canUndo()` / `canRedo()`, recorded only when an interaction commits
+- **A reusable button**: `setClassName()`, `listeners`, `loading`, plus `el` / `attach()` to adopt an existing `<button>` / `<a>`
+- **Keyboard accessibility**: the predefine popover and gradient stops respond to arrow keys, Home, End, Enter and Space, and keep focus after selecting
+- **Typings fixed**: options no longer collapse to `any`, and callback signatures are explicit
+- **Interaction fixes**: the panel animation race, gradient export order after stops cross, number-input dedupe, and class names containing regex metacharacters
+
+[Read the full article →](/blog/2.0.31)
+
 ## 2026-12-09 · ew-color-picker 2.0.30
 
 A maintenance release: no duplicated UMD bundle, a complete aggregate entry, and a deprecation notice for the legacy name.
