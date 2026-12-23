@@ -1,5 +1,15 @@
-const e=[{id:"2026-12-09-ew-color-picker-2030",level:2,text:"2026-12-09 · ew-color-picker 2.0.30"},{id:"2026-12-08-ew-color-picker-2029",level:2,text:"2026-12-08 · ew-color-picker 2.0.29"},{id:"2026-12-08-ew-color-picker-2028",level:2,text:"2026-12-08 · ew-color-picker 2.0.28"},{id:"2026-12-07-ew-color-picker-2027",level:2,text:"2026-12-07 · ew-color-picker 2.0.27"}],t=[{type:"html",html:`<h1 id="blog">Blog</h1>
+const e=[{id:"2026-12-22-ew-color-picker-2031",level:2,text:"2026-12-22 · ew-color-picker 2.0.31"},{id:"2026-12-09-ew-color-picker-2030",level:2,text:"2026-12-09 · ew-color-picker 2.0.30"},{id:"2026-12-08-ew-color-picker-2029",level:2,text:"2026-12-08 · ew-color-picker 2.0.29"},{id:"2026-12-08-ew-color-picker-2028",level:2,text:"2026-12-08 · ew-color-picker 2.0.28"},{id:"2026-12-07-ew-color-picker-2027",level:2,text:"2026-12-07 · ew-color-picker 2.0.27"}],t=[{type:"html",html:`<h1 id="blog">Blog</h1>
 `},{type:"html",html:`<p>Release notes, feature deep dives and practical guides for ew-color-picker. Every example in these posts is a complete HTML page that pulls the published build from a CDN, so you can copy it and run it directly.</p>
+`},{type:"html",html:`<h2 id="2026-12-22-ew-color-picker-2031">2026-12-22 · ew-color-picker 2.0.31</h2>
+`},{type:"html",html:`<p>Undo / redo, a genuinely reusable button, and a batch of typing and interaction fixes.</p>
+`},{type:"html",html:`<ul>
+<li><strong>Undo / redo</strong>: <code>history: true | { limit }</code> with <code>undo()</code> / <code>redo()</code> / <code>canUndo()</code> / <code>canRedo()</code>, recorded only when an interaction commits</li>
+<li><strong>A reusable button</strong>: <code>setClassName()</code>, <code>listeners</code>, <code>loading</code>, plus <code>el</code> / <code>attach()</code> to adopt an existing <code>&lt;button&gt;</code> / <code>&lt;a&gt;</code></li>
+<li><strong>Keyboard accessibility</strong>: the predefine popover and gradient stops respond to arrow keys, Home, End, Enter and Space, and keep focus after selecting</li>
+<li><strong>Typings fixed</strong>: options no longer collapse to <code>any</code>, and callback signatures are explicit</li>
+<li><strong>Interaction fixes</strong>: the panel animation race, gradient export order after stops cross, number-input dedupe, and class names containing regex metacharacters</li>
+</ul>
+`},{type:"html",html:`<p><a href="/ew-color-picker/blog/2.0.31">Read the full article →</a></p>
 `},{type:"html",html:`<h2 id="2026-12-09-ew-color-picker-2030">2026-12-09 · ew-color-picker 2.0.30</h2>
 `},{type:"html",html:`<p>A maintenance release: no duplicated UMD bundle, a complete aggregate entry, and a deprecation notice for the legacy name.</p>
 `},{type:"html",html:`<ul>

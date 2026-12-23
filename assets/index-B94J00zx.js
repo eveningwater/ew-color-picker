@@ -1,5 +1,15 @@
-const e=[{id:"2026-12-09-ew-color-picker-2030",level:2,text:"2026-12-09 · ew-color-picker 2.0.30"},{id:"2026-12-08-ew-color-picker-2029",level:2,text:"2026-12-08 · ew-color-picker 2.0.29"},{id:"2026-12-08-ew-color-picker-2028",level:2,text:"2026-12-08 · ew-color-picker 2.0.28"},{id:"2026-12-07-ew-color-picker-2027",level:2,text:"2026-12-07 · ew-color-picker 2.0.27"}],o=[{type:"html",html:`<h1 id="博客">博客</h1>
+const e=[{id:"2026-12-22-ew-color-picker-2031",level:2,text:"2026-12-22 · ew-color-picker 2.0.31"},{id:"2026-12-09-ew-color-picker-2030",level:2,text:"2026-12-09 · ew-color-picker 2.0.30"},{id:"2026-12-08-ew-color-picker-2029",level:2,text:"2026-12-08 · ew-color-picker 2.0.29"},{id:"2026-12-08-ew-color-picker-2028",level:2,text:"2026-12-08 · ew-color-picker 2.0.28"},{id:"2026-12-07-ew-color-picker-2027",level:2,text:"2026-12-07 · ew-color-picker 2.0.27"}],o=[{type:"html",html:`<h1 id="博客">博客</h1>
 `},{type:"html",html:`<p>记录 ew-color-picker 的版本更新、功能设计与实践用法。文章里的示例都可以直接复制成 HTML 运行，通过 CDN 引入已发布的产物。</p>
+`},{type:"html",html:`<h2 id="2026-12-22-ew-color-picker-2031">2026-12-22 · ew-color-picker 2.0.31</h2>
+`},{type:"html",html:`<p>撤销 / 重做、真正通用的按钮组件，以及一批类型与交互细节修复。</p>
+`},{type:"html",html:`<ul>
+<li><strong>撤销 / 重做</strong>：<code>history: true | { limit }</code> 与 <code>undo()</code> / <code>redo()</code> / <code>canUndo()</code> / <code>canRedo()</code>，只在一次交互提交时入栈</li>
+<li><strong>按钮通用化</strong>：<code>setClassName()</code>、<code>listeners</code>、<code>loading</code>，以及 <code>el</code> / <code>attach()</code> 接管既有 <code>&lt;button&gt;</code> / <code>&lt;a&gt;</code></li>
+<li><strong>键盘无障碍</strong>：预定义色浮层与渐变色标支持方向键 / Home / End / Enter / Space，操作后保持焦点</li>
+<li><strong>类型修复</strong>：选项不再坍缩为 <code>any</code>，回调签名显式声明</li>
+<li><strong>交互修复</strong>：面板开合动画竞态、渐变色标交叉后的导出顺序、数字输入去重、含正则元字符的类名</li>
+</ul>
+`},{type:"html",html:`<p><a href="/ew-color-picker/zh/blog/2.0.31">阅读全文 →</a></p>
 `},{type:"html",html:`<h2 id="2026-12-09-ew-color-picker-2030">2026-12-09 · ew-color-picker 2.0.30</h2>
 `},{type:"html",html:`<p>一次维护性发布：不再重复打包 UMD、聚合入口补齐能力，旧包名开始提示弃用。</p>
 `},{type:"html",html:`<ul>
