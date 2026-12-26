@@ -1,6 +1,6 @@
 import { isNumber, isShallowObject, colorToRgba, parseRgbaString, DEFAULT_PREFIX } from "@ew-color-picker/utils";
 import { arrowIcon, closeIcon, isString } from "@ew-color-picker/utils";
-import { PartialBoxProps, BoxSize } from "./type";
+import type { PartialBoxProps, BoxSize } from "./types";
 
 // 预设尺寸映射常量
 export const SIZE_MAP: Record<string, string> = {

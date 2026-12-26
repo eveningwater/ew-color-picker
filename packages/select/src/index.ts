@@ -1,21 +1,11 @@
 import { ApplyOrder, extend, getPrefix, isArray, isFunction, insertNode, $ } from "@ew-color-picker/utils";
 import Select from "./select";
-import type { SelectOptions, SelectOption } from "./select";
+import type {
+  SelectOptions,
+  SelectOption,
+  SelectPluginOptions,
+} from "./types";
 import ewColorPicker from "@ew-color-picker/core";
-
-export interface SelectPluginOptions {
-  /** 默认 true，仅在提供了 selectItems 时才渲染 / Defaults to true; renders only when selectItems is provided */
-  showSelect?: boolean;
-  selectItems?: SelectOption[];
-  selectValue?: string | number;
-  selectPlaceholder?: string;
-  /** 默认 true，选中值后显示清空图标 / Defaults to true; shows a clear icon once a value is selected */
-  selectClearable?: boolean;
-  /** 默认 true，文字被截断时悬浮展示完整内容 / Defaults to true; shows the full text in a tooltip when truncated */
-  selectTooltip?: boolean;
-  onSelectChange?: (value: string | number, option: SelectOption) => void;
-  onSelectClear?: () => void;
-}
 
 export class ewColorPickerSelectPlugin {
   static pluginName = "ewColorPickerSelect";
@@ -152,5 +142,5 @@ export class ewColorPickerSelectPlugin {
 }
 
 export { Select };
-export type { SelectOptions, SelectOption };
+export type { SelectOptions, SelectOption, SelectPluginOptions } from "./types";
 export default ewColorPickerSelectPlugin;

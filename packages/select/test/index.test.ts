@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { ApplyOrder } from "@ew-color-picker/utils";
-import Select, {
-  type SelectOption,
-  type SelectOptions,
-} from "../src/select";
+import Select from "../src/select";
+import type { SelectOption, SelectOptions } from "../src/types";
 import SelectPlugin, { ewColorPickerSelectPlugin } from "../src/index";
 import { createMockCore } from "../../../test/mockCore";
 

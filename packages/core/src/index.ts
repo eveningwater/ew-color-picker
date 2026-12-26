@@ -48,40 +48,25 @@ import type {
   HistoryOptions,
 } from "./mergeOptions";
 
-// 插件构造函数接口
-export interface ewColorPickerPluginCtor {
-  pluginName: string;
-  applyOrder?: ApplyOrder;
-  new (instance: ewColorPicker): ewColorPickerPlugin;
-}
-
-// 插件接口
-export interface ewColorPickerPlugin {
-  destroy?: () => void;
-  [key: string]: any;
-}
-
-// 插件注册项接口
-export interface ewColorPickerPluginItem {
-  ctor: ewColorPickerPluginCtor;
-  name: string;
-  applyOrder?: ApplyOrder.Post | ApplyOrder.Pre;
-}
-
-// 插件实例集合
-export interface ewColorPickerPluginInstances {
-  [name: string]: ewColorPickerPlugin;
-}
-
-// 颜色类型定义
-export interface HsvaColor {
-  h: number;
-  s: number;
-  v: number;
-  a: number;
-}
+import type {
+  ewColorPickerPluginCtor,
+  ewColorPickerPlugin,
+  ewColorPickerPluginItem,
+  ewColorPickerPluginInstances,
+  HsvaColor,
+  ewColorPickerUpdateOptions,
+} from "./types";
 
 // 重新导出类型
+export type {
+  ewColorPickerPluginCtor,
+  ewColorPickerPlugin,
+  ewColorPickerPluginItem,
+  ewColorPickerPluginInstances,
+  HsvaColor,
+  ewColorPickerUpdateOptions,
+} from "./types";
+
 export type {
   ewColorPickerOptions,
   ewColorPickerConstructorOptions,
@@ -153,11 +138,6 @@ export const DEFAULT_HISTORY_LIMIT = 50;
 
 // 插件构造失败属于致命问题，必须始终可见，所以关掉 dev 环境判断
 const alwaysWarn = createConsoleLogger({ dev: false }).warn;
-
-// 热更新配置类型：所有顶层选项均可选，插件自定义选项通过索引签名宽松放行
-// Hot-update options: every top-level option is optional, plugin options pass through the index signature
-export type ewColorPickerUpdateOptions = Partial<ewColorPickerOptions> &
-  Record<string, any>;
 
 // 插件与配置项的映射：仅当变更键命中时才通知对应插件，
 // 避免无关配置触发全量重建导致焦点、面板展开状态与滚动位置丢失。
