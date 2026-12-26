@@ -11,7 +11,6 @@ import {
   insertNode,
   removeElement,
   isFunction,
-  isString,
   extend,
   warn,
   $,
@@ -21,6 +20,7 @@ import {
   getContrastColor,
   copyText,
   translateWith,
+  toPlainText,
 } from "@ew-color-picker/utils";
 
 export interface CopyColorOptions {
@@ -39,9 +39,8 @@ const getDefaultCopyText = (core: ewColorPicker) =>
 const getDefaultCopiedText = (core: ewColorPicker) =>
   translateWith(core, "copyColor.copied");
 
-// title / aria-label 只接受纯文本，节点取其 textContent
-const toText = (value: string | HTMLElement): string =>
-  isString(value) ? value : value.textContent || "";
+// title / aria-label 只接受纯文本，toPlainText 会把节点降级为 textContent
+// title and aria-label only accept plain text; toPlainText degrades nodes to textContent
 
 export default class ewColorPickerCopyColorPlugin {
   static pluginName = "ewColorPickerCopyColor";
@@ -201,7 +200,7 @@ export default class ewColorPickerCopyColorPlugin {
 
     const copiedText =
       this.options.copiedText || getDefaultCopiedText(this.ewColorPicker);
-    const copiedTextStr = toText(copiedText);
+    const copiedTextStr = toPlainText(copiedText);
     setAttr(this.button, { title: copiedTextStr, "aria-label": copiedTextStr });
     addClass(this.button, `${this.prefix}color-picker-copy-btn-copied`);
 

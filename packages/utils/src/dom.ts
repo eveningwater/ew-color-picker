@@ -361,6 +361,17 @@ export const readClassName = (value: unknown): string[] =>
     : [];
 
 /**
+ * 拆分 className 选项 / Split the className option
+ * 在归一化基础上按空白再拆一次，兼容 `className: "a b"` 这类写法
+ * Additionally splits each entry on whitespace so `className: "a b"` yields two classes
+ */
+export const splitClassNames = (value?: string | string[]): string[] =>
+  normalizeClassName(value).reduce<string[]>(
+    (result, name) => result.concat(name.split(/\s+/).filter(Boolean)),
+    []
+  );
+
+/**
  * 类名去重 / Deduplicate class names
  * 保持首次出现顺序，供组件拼装类名列表时复用
  * Keeps the first occurrence of each name; shared by component class resolvers

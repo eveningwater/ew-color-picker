@@ -12,7 +12,6 @@ import {
   isFunction,
   canUseDOM,
   isString,
-  isNumber,
   isNull,
   isUndefined,
   isHTMLElement,
@@ -30,6 +29,8 @@ import {
   readClassName,
   escapeHTML,
   serializeAttrs,
+  toPlainText,
+  stripHTML,
   createTranslator,
   computePlacementCoords,
   getViewportBounds,
@@ -63,14 +64,7 @@ const renderOptionContent = (
 };
 
 // 输入框只能承载纯文本，富内容标签退化成 textContent / 去标签字符串
-const toPlainLabel = (
-  label: SelectOption["label"] | string | number | undefined
-): string => {
-  if (isUndefined(label) || isNull(label)) return "";
-  if (isString(label)) return label.replace(/<[^>]*>/g, "");
-  if (isNumber(label)) return String(label);
-  return label.textContent || "";
-};
+// Input only holds plain text, so rich labels degrade to textContent or a tag-free string
 
 export default class Select {
   private options: SelectOptions;
@@ -1317,7 +1311,7 @@ export default class Select {
       triggerAttrs.placeholder = opts.placeholder || "";
       triggerAttrs.value = isEmpty
         ? ""
-        : toPlainLabel(matched ? matched.label : currentValue);
+        : stripHTML(toPlainText(matched ? matched.label : currentValue));
     } else {
       triggerAttrs.type = "button";
     }
