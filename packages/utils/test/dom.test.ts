@@ -4,6 +4,7 @@ import {
   addClass,
   removeClass,
   uniqueClasses,
+  splitClassNames,
   hasClass,
   setStyle,
   baseSetStyle,
@@ -95,6 +96,13 @@ describe('DOM Utils', () => {
       // Shared by component class resolvers: dedupe but keep first occurrence order
       expect(uniqueClasses(['a', 'b', 'a', 'c', 'b'])).toEqual(['a', 'b', 'c']);
       expect(uniqueClasses([])).toEqual([]);
+    });
+
+    it('should split class names containing whitespace', () => {
+      expect(splitClassNames('a b  c')).toEqual(['a', 'b', 'c']);
+      expect(splitClassNames(['a b', 'c'])).toEqual(['a', 'b', 'c']);
+      expect(splitClassNames('')).toEqual([]);
+      expect(splitClassNames(undefined)).toEqual([]);
     });
   });
 

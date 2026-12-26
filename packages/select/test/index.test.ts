@@ -361,6 +361,20 @@ describe("Select search", () => {
     ).toBe(1);
   });
 
+  it("keeps literal angle brackets when the matched label is a node", () => {
+    // 节点标签的 textContent 里的尖括号是字面内容，不能按 HTML 标签去掉
+    // Angle brackets in a node label are literal text and must survive tag stripping
+    const label = document.createElement("span");
+    label.textContent = "颜色 <red>";
+    select = createSelect({
+      items: [{ label, value: "red-node" }],
+      value: "red-node",
+      filterable: true,
+    });
+
+    expect(getSearchInput().value).toBe("颜色 <red>");
+  });
+
   it("restores the selected label in the trigger input after closing", () => {
     select = createSelect({ filterable: true, value: "radial" });
     const input = getSearchInput();

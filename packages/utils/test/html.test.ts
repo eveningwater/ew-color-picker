@@ -4,6 +4,8 @@ import {
   escapeAttribute,
   handleTemplate,
   toCssUrl,
+  toPlainText,
+  stripHTML,
 } from "../src/html";
 
 describe("html helpers", () => {
@@ -39,5 +41,21 @@ describe("html helpers", () => {
     expect(handleTemplate(true, "<i></i>")).toBe("<i></i>");
     expect(handleTemplate(false, "<i></i>")).toBe("");
     expect(handleTemplate(true, "")).toBe("");
+  });
+
+  it("resolves plain text from strings, numbers and nodes", () => {
+    const el = document.createElement("span");
+    el.innerHTML = "<b>加粗</b>文本";
+    expect(toPlainText("文本")).toBe("文本");
+    expect(toPlainText(12)).toBe("12");
+    expect(toPlainText(el)).toBe("加粗文本");
+    expect(toPlainText(null)).toBe("");
+    expect(toPlainText(undefined)).toBe("");
+  });
+
+  it("strips html tags for plain-text-only targets", () => {
+    expect(stripHTML("<b>加粗</b>文本")).toBe("加粗文本");
+    expect(stripHTML("a < b")).toBe("a < b");
+    expect(stripHTML("纯文本")).toBe("纯文本");
   });
 });

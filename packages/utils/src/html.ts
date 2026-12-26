@@ -8,7 +8,7 @@
  */
 import { escapeHTML } from "./base";
 import { canUseDOM } from "./env";
-import { isBoolean, isString } from "./type";
+import { isBoolean, isNull, isNumber, isString, isUndefined } from "./type";
 
 /**
  * 把 HTML 字符串转成首个元素节点（自动跳过空白文本节点）
@@ -57,4 +57,27 @@ export function handleTemplate(
   return isBoolean(condition) && condition && isString(template) && template
     ? template
     : "";
+}
+
+/**
+ * 取纯文本：字符串 / 数字原样转文本，节点取 textContent
+ * Resolve plain text: strings and numbers pass through, nodes use textContent
+ * @param value 字符串、数字或节点 / a string, number or DOM node
+ */
+export function toPlainText(
+  value?: string | number | HTMLElement | null
+): string {
+  if (isUndefined(value) || isNull(value)) return "";
+  if (isString(value)) return value;
+  if (isNumber(value)) return String(value);
+  return value.textContent || "";
+}
+
+/**
+ * 去掉字符串中的 HTML 标签，用于只能承载纯文本的目标（input value、title、aria-label）
+ * Strip HTML tags for plain-text-only targets such as input values, titles and aria-labels
+ * @param value 原始文本 / raw text
+ */
+export function stripHTML(value: string): string {
+  return value.replace(/<[^>]*>/g, "");
 }

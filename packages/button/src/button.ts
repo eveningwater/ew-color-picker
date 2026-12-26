@@ -22,6 +22,7 @@ import {
   DEFAULT_PREFIX,
   applyExtraAttrs,
   normalizeClassName,
+  splitClassNames,
   uniqueClasses,
   readClassName,
   escapeHTML,
@@ -84,13 +85,6 @@ const resolveButtonClasses = (options: ButtonComponentOptions): string[] => {
   // 不同来源可能产生重复类名，去重后统一输出
   return uniqueClasses(classes);
 };
-
-// 类名可能带空格，数组项也可能内含多个类名；比较前统一拆成单个类名
-// Class names may contain spaces or bundle several names per array item, so split before comparing
-const splitClassNames = (value?: string | string[]): string[] =>
-  normalizeClassName(value).reduce<string[]>((result, name) => {
-    return result.concat(name.split(/\s+/).filter(Boolean));
-  }, []);
 
 // 文本内容：html 为真时原样输出，否则转义
 const resolveButtonContent = (options: ButtonComponentOptions): string => {

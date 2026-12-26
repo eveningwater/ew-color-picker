@@ -12,7 +12,6 @@ import {
   isFunction,
   canUseDOM,
   isString,
-  isNumber,
   isNull,
   isUndefined,
   isHTMLElement,
@@ -30,6 +29,8 @@ import {
   readClassName,
   escapeHTML,
   serializeAttrs,
+  toPlainText,
+  stripHTML,
   createTranslator,
   computePlacementCoords,
   getViewportBounds,
@@ -62,15 +63,12 @@ const renderOptionContent = (
   return escapeHTML(label);
 };
 
-// 输入框只能承载纯文本，富内容标签退化成 textContent / 去标签字符串
-const toPlainLabel = (
+// 输入框只能承载纯文本：字符串去标签，节点取 textContent（节点文本中的尖括号是字面内容）
+// Input only holds plain text: strings are stripped of tags, nodes keep their textContent
+// (angle brackets inside node text are literal content and must be preserved)
+const toTriggerValue = (
   label: SelectOption["label"] | string | number | undefined
-): string => {
-  if (isUndefined(label) || isNull(label)) return "";
-  if (isString(label)) return label.replace(/<[^>]*>/g, "");
-  if (isNumber(label)) return String(label);
-  return label.textContent || "";
-};
+): string => (isString(label) ? stripHTML(label) : toPlainText(label));
 
 export default class Select {
   private options: SelectOptions;
@@ -1317,7 +1315,7 @@ export default class Select {
       triggerAttrs.placeholder = opts.placeholder || "";
       triggerAttrs.value = isEmpty
         ? ""
-        : toPlainLabel(matched ? matched.label : currentValue);
+        : toTriggerValue(matched ? matched.label : currentValue);
     } else {
       triggerAttrs.type = "button";
     }
