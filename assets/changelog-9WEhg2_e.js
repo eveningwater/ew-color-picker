@@ -1,4 +1,17 @@
-const e=[{id:"2031",level:2,text:"2.0.31"},{id:"新功能",level:3,text:"新功能"},{id:"修复",level:3,text:"修复"},{id:"行为变化",level:3,text:"行为变化"},{id:"构建",level:3,text:"构建"},{id:"文档",level:3,text:"文档"},{id:"2031-beta4",level:2,text:"2.0.31-beta.4"},{id:"新功能-1",level:3,text:"新功能"},{id:"测试",level:3,text:"测试"},{id:"2031-beta3",level:2,text:"2.0.31-beta.3"},{id:"新功能-2",level:3,text:"新功能"},{id:"文档-1",level:3,text:"文档"},{id:"2031-beta2",level:2,text:"2.0.31-beta.2"},{id:"修复-1",level:3,text:"修复"},{id:"测试-1",level:3,text:"测试"},{id:"文档-2",level:3,text:"文档"},{id:"2031-beta1",level:2,text:"2.0.31-beta.1"},{id:"修复-2",level:3,text:"修复"},{id:"新功能-3",level:3,text:"新功能"},{id:"行为变化-1",level:3,text:"行为变化"},{id:"测试-2",level:3,text:"测试"},{id:"2030",level:2,text:"2.0.30"},{id:"重构-构建",level:3,text:"重构 / 构建"},{id:"即将弃用",level:3,text:"即将弃用"},{id:"测试-3",level:3,text:"测试"},{id:"文档-3",level:3,text:"文档"},{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:"修复（2.0.28 暴露）"},{id:"新增",level:3,text:"新增"},{id:"重构",level:3,text:"重构"},{id:"文档-4",level:3,text:"文档"},{id:"发布",level:3,text:"发布"},{id:"2028",level:2,text:"2.0.28"},{id:"新增-1",level:3,text:"新增"},{id:"修复-3",level:3,text:"修复"},{id:"示例",level:3,text:"示例"},{id:"文档-5",level:3,text:"文档"},{id:"2027",level:2,text:"2.0.27"},{id:"新增-2",level:3,text:"新增"},{id:"修复-4",level:3,text:"修复"},{id:"示例-1",level:3,text:"示例"},{id:"2026",level:2,text:"2.0.26"},{id:"修复-5",level:3,text:"修复"},{id:"重构-1",level:3,text:"重构"},{id:"测试-4",level:3,text:"测试"},{id:"2025",level:2,text:"2.0.25"},{id:"新增-3",level:3,text:"新增"},{id:"修复-6",level:3,text:"修复"},{id:"重构-2",level:3,text:"重构"},{id:"示例-2",level:3,text:"示例"},{id:"2024",level:2,text:"2.0.24"},{id:"新增-4",level:3,text:"新增"},{id:"修复-7",level:3,text:"修复"},{id:"测试-5",level:3,text:"测试"},{id:"2023",level:2,text:"2.0.23"},{id:"修复-8",level:3,text:"修复"},{id:"示例-3",level:3,text:"示例"},{id:"测试-6",level:3,text:"测试"},{id:"2022",level:2,text:"2.0.22"},{id:"修复-9",level:3,text:"修复"},{id:"调整",level:3,text:"调整"},{id:"测试-7",level:3,text:"测试"},{id:"2021",level:2,text:"2.0.21"},{id:"新增-5",level:3,text:"新增"},{id:"修复-10",level:3,text:"修复"},{id:"2020",level:2,text:"2.0.20"},{id:"新增-6",level:3,text:"新增"},{id:"修复-11",level:3,text:"修复"},{id:"测试-8",level:3,text:"测试"},{id:"2019",level:2,text:"2.0.19"},{id:"修复-12",level:3,text:"修复"},{id:"重构-3",level:3,text:"重构"},{id:"测试-9",level:3,text:"测试"},{id:"2018",level:2,text:"2.0.18"},{id:"新增-7",level:3,text:"新增"},{id:"修复-13",level:3,text:"修复"},{id:"2017",level:2,text:"2.0.17"},{id:"修复-14",level:3,text:"修复"},{id:"构建-1",level:3,text:"构建"},{id:"2016",level:2,text:"2.0.16"},{id:"新增-8",level:3,text:"新增"},{id:"修复-15",level:3,text:"修复"},{id:"测试-10",level:3,text:"测试"},{id:"2015",level:2,text:"2.0.15"},{id:"新增-9",level:3,text:"新增"},{id:"主题",level:3,text:"主题"},{id:"重构-4",level:3,text:"重构"},{id:"文档-6",level:3,text:"文档"},{id:"2014",level:2,text:"2.0.14"},{id:"新增-10",level:3,text:"新增"},{id:"修复-16",level:3,text:"修复"},{id:"文档-7",level:3,text:"文档"},{id:"2013",level:2,text:"2.0.13"},{id:"修复-17",level:3,text:"修复"},{id:"新增-11",level:3,text:"新增"},{id:"文档-8",level:3,text:"文档"},{id:"2012",level:2,text:"2.0.12"},{id:"新增-12",level:3,text:"新增"},{id:"重构-5",level:3,text:"重构"},{id:"测试-11",level:3,text:"测试"},{id:"文档-9",level:3,text:"文档"},{id:"2011",level:2,text:"2.0.11"},{id:"新增-13",level:3,text:"新增"},{id:"重构-6",level:3,text:"重构"},{id:"修复-18",level:3,text:"修复"},{id:"测试-12",level:3,text:"测试"},{id:"文档-10",level:3,text:"文档"},{id:"2010",level:2,text:"2.0.10"},{id:"新增-14",level:3,text:"新增"},{id:"修复-19",level:3,text:"修复"},{id:"测试-13",level:3,text:"测试"},{id:"文档-11",level:3,text:"文档"},{id:"209",level:2,text:"2.0.9"},{id:"修复-20",level:3,text:"修复"},{id:"测试-14",level:3,text:"测试"},{id:"208",level:2,text:"2.0.8"},{id:"修复-21",level:3,text:"修复"},{id:"文档-12",level:3,text:"文档"},{id:"207",level:2,text:"2.0.7"},{id:"修复-22",level:3,text:"修复"},{id:"测试-15",level:3,text:"测试"},{id:"206",level:2,text:"2.0.6"},{id:"修复-23",level:3,text:"修复"},{id:"测试-16",level:3,text:"测试"},{id:"发布-1",level:3,text:"发布"},{id:"205",level:2,text:"2.0.5"},{id:"修复-24",level:3,text:"修复"},{id:"优化",level:3,text:"优化"},{id:"文档-13",level:3,text:"文档"},{id:"发布-2",level:3,text:"发布"},{id:"204",level:2,text:"2.0.4"},{id:"新增-15",level:3,text:"新增"},{id:"修复-25",level:3,text:"修复"},{id:"203",level:2,text:"2.0.3"},{id:"新增-16",level:3,text:"新增"},{id:"修复-26",level:3,text:"修复"},{id:"202",level:2,text:"2.0.2"},{id:"修复-27",level:3,text:"修复"},{id:"201",level:2,text:"2.0.1"},{id:"修复-28",level:3,text:"修复"},{id:"新增-17",level:3,text:"新增"},{id:"文档-14",level:3,text:"文档"},{id:"200",level:2,text:"2.0.0"}],o=[{type:"html",html:`<h1 id="更新日志">更新日志</h1>
+const e=[{id:"2032-beta1",level:2,text:"2.0.32-beta.1"},{id:"重构",level:3,text:"重构"},{id:"发布说明",level:3,text:"发布说明"},{id:"2031",level:2,text:"2.0.31"},{id:"新功能",level:3,text:"新功能"},{id:"修复",level:3,text:"修复"},{id:"行为变化",level:3,text:"行为变化"},{id:"构建",level:3,text:"构建"},{id:"文档",level:3,text:"文档"},{id:"2031-beta4",level:2,text:"2.0.31-beta.4"},{id:"新功能-1",level:3,text:"新功能"},{id:"测试",level:3,text:"测试"},{id:"2031-beta3",level:2,text:"2.0.31-beta.3"},{id:"新功能-2",level:3,text:"新功能"},{id:"文档-1",level:3,text:"文档"},{id:"2031-beta2",level:2,text:"2.0.31-beta.2"},{id:"修复-1",level:3,text:"修复"},{id:"测试-1",level:3,text:"测试"},{id:"文档-2",level:3,text:"文档"},{id:"2031-beta1",level:2,text:"2.0.31-beta.1"},{id:"修复-2",level:3,text:"修复"},{id:"新功能-3",level:3,text:"新功能"},{id:"行为变化-1",level:3,text:"行为变化"},{id:"测试-2",level:3,text:"测试"},{id:"2030",level:2,text:"2.0.30"},{id:"重构-构建",level:3,text:"重构 / 构建"},{id:"即将弃用",level:3,text:"即将弃用"},{id:"测试-3",level:3,text:"测试"},{id:"文档-3",level:3,text:"文档"},{id:"2029",level:2,text:"2.0.29"},{id:"修复2028-暴露",level:3,text:"修复（2.0.28 暴露）"},{id:"新增",level:3,text:"新增"},{id:"重构-1",level:3,text:"重构"},{id:"文档-4",level:3,text:"文档"},{id:"发布",level:3,text:"发布"},{id:"2028",level:2,text:"2.0.28"},{id:"新增-1",level:3,text:"新增"},{id:"修复-3",level:3,text:"修复"},{id:"示例",level:3,text:"示例"},{id:"文档-5",level:3,text:"文档"},{id:"2027",level:2,text:"2.0.27"},{id:"新增-2",level:3,text:"新增"},{id:"修复-4",level:3,text:"修复"},{id:"示例-1",level:3,text:"示例"},{id:"2026",level:2,text:"2.0.26"},{id:"修复-5",level:3,text:"修复"},{id:"重构-2",level:3,text:"重构"},{id:"测试-4",level:3,text:"测试"},{id:"2025",level:2,text:"2.0.25"},{id:"新增-3",level:3,text:"新增"},{id:"修复-6",level:3,text:"修复"},{id:"重构-3",level:3,text:"重构"},{id:"示例-2",level:3,text:"示例"},{id:"2024",level:2,text:"2.0.24"},{id:"新增-4",level:3,text:"新增"},{id:"修复-7",level:3,text:"修复"},{id:"测试-5",level:3,text:"测试"},{id:"2023",level:2,text:"2.0.23"},{id:"修复-8",level:3,text:"修复"},{id:"示例-3",level:3,text:"示例"},{id:"测试-6",level:3,text:"测试"},{id:"2022",level:2,text:"2.0.22"},{id:"修复-9",level:3,text:"修复"},{id:"调整",level:3,text:"调整"},{id:"测试-7",level:3,text:"测试"},{id:"2021",level:2,text:"2.0.21"},{id:"新增-5",level:3,text:"新增"},{id:"修复-10",level:3,text:"修复"},{id:"2020",level:2,text:"2.0.20"},{id:"新增-6",level:3,text:"新增"},{id:"修复-11",level:3,text:"修复"},{id:"测试-8",level:3,text:"测试"},{id:"2019",level:2,text:"2.0.19"},{id:"修复-12",level:3,text:"修复"},{id:"重构-4",level:3,text:"重构"},{id:"测试-9",level:3,text:"测试"},{id:"2018",level:2,text:"2.0.18"},{id:"新增-7",level:3,text:"新增"},{id:"修复-13",level:3,text:"修复"},{id:"2017",level:2,text:"2.0.17"},{id:"修复-14",level:3,text:"修复"},{id:"构建-1",level:3,text:"构建"},{id:"2016",level:2,text:"2.0.16"},{id:"新增-8",level:3,text:"新增"},{id:"修复-15",level:3,text:"修复"},{id:"测试-10",level:3,text:"测试"},{id:"2015",level:2,text:"2.0.15"},{id:"新增-9",level:3,text:"新增"},{id:"主题",level:3,text:"主题"},{id:"重构-5",level:3,text:"重构"},{id:"文档-6",level:3,text:"文档"},{id:"2014",level:2,text:"2.0.14"},{id:"新增-10",level:3,text:"新增"},{id:"修复-16",level:3,text:"修复"},{id:"文档-7",level:3,text:"文档"},{id:"2013",level:2,text:"2.0.13"},{id:"修复-17",level:3,text:"修复"},{id:"新增-11",level:3,text:"新增"},{id:"文档-8",level:3,text:"文档"},{id:"2012",level:2,text:"2.0.12"},{id:"新增-12",level:3,text:"新增"},{id:"重构-6",level:3,text:"重构"},{id:"测试-11",level:3,text:"测试"},{id:"文档-9",level:3,text:"文档"},{id:"2011",level:2,text:"2.0.11"},{id:"新增-13",level:3,text:"新增"},{id:"重构-7",level:3,text:"重构"},{id:"修复-18",level:3,text:"修复"},{id:"测试-12",level:3,text:"测试"},{id:"文档-10",level:3,text:"文档"},{id:"2010",level:2,text:"2.0.10"},{id:"新增-14",level:3,text:"新增"},{id:"修复-19",level:3,text:"修复"},{id:"测试-13",level:3,text:"测试"},{id:"文档-11",level:3,text:"文档"},{id:"209",level:2,text:"2.0.9"},{id:"修复-20",level:3,text:"修复"},{id:"测试-14",level:3,text:"测试"},{id:"208",level:2,text:"2.0.8"},{id:"修复-21",level:3,text:"修复"},{id:"文档-12",level:3,text:"文档"},{id:"207",level:2,text:"2.0.7"},{id:"修复-22",level:3,text:"修复"},{id:"测试-15",level:3,text:"测试"},{id:"206",level:2,text:"2.0.6"},{id:"修复-23",level:3,text:"修复"},{id:"测试-16",level:3,text:"测试"},{id:"发布-1",level:3,text:"发布"},{id:"205",level:2,text:"2.0.5"},{id:"修复-24",level:3,text:"修复"},{id:"优化",level:3,text:"优化"},{id:"文档-13",level:3,text:"文档"},{id:"发布-2",level:3,text:"发布"},{id:"204",level:2,text:"2.0.4"},{id:"新增-15",level:3,text:"新增"},{id:"修复-25",level:3,text:"修复"},{id:"203",level:2,text:"2.0.3"},{id:"新增-16",level:3,text:"新增"},{id:"修复-26",level:3,text:"修复"},{id:"202",level:2,text:"2.0.2"},{id:"修复-27",level:3,text:"修复"},{id:"201",level:2,text:"2.0.1"},{id:"修复-28",level:3,text:"修复"},{id:"新增-17",level:3,text:"新增"},{id:"文档-14",level:3,text:"文档"},{id:"200",level:2,text:"2.0.0"}],o=[{type:"html",html:`<h1 id="更新日志">更新日志</h1>
+`},{type:"html",html:`<h2 id="2032-beta1">2.0.32-beta.1</h2>
+`},{type:"html",html:`<p>预发布版本：验证重构后的 beta 发布链路，运行时接口与输出与 <code>2.0.31</code> 保持一致。</p>
+`},{type:"html",html:`<h3 id="重构">重构</h3>
+`},{type:"html",html:`<ul>
+<li>各包公共类型抽离到独立的 <code>types.ts</code>，包内不再重复声明同名类型（#109）</li>
+<li>数字、字符串与类名相关工具下沉到 <code>@ew-color-picker/utils</code>：<code>decimalPlaces</code> / <code>roundTo</code> / <code>expandExponential</code> / <code>addDecimal</code> / <code>trimDecimal</code> / <code>padDecimal</code> / <code>isDecimalString</code>、<code>toPlainText</code> / <code>stripHTML</code>、<code>splitClassNames</code>（#110）</li>
+<li>渐变的 <code>hslToRgb</code> / <code>rgbToHsl</code> 与颜色通道类型收敛到 <code>@ew-color-picker/utils</code>，删除约 90 行重复实现；<code>utils</code> 新增导出 <code>hslToRgb</code>，<code>rgbToHsl</code> 的色相不再二次舍入（#111）</li>
+</ul>
+`},{type:"html",html:`<h3 id="发布说明">发布说明</h3>
+`},{type:"html",html:`<ul>
+<li>本版本发布到 npm 的 <code>next</code> 频道，<code>latest</code> 仍指向 <code>2.0.31</code>；不部署文档站</li>
+<li>27 个包全部同版本发布，内部依赖统一指向 <code>^2.0.32-beta.1</code></li>
+</ul>
 `},{type:"html",html:`<h2 id="2031">2.0.31</h2>
 `},{type:"html",html:`<p>正式版本：新增撤销 / 重做与通用按钮能力，修复面板开合动画与一批类型、渐变导出问题，并补齐 DOM 工具与键盘无障碍。</p>
 `},{type:"html",html:`<h3 id="新功能">新功能</h3>
@@ -143,7 +156,7 @@ const e=[{id:"2031",level:2,text:"2.0.31"},{id:"新功能",level:3,text:"新功�
 `},{type:"html",html:`<ul>
 <li>主题新增 <code>storageType: 'local' | 'session'</code>（默认 <code>local</code>）：同一 <code>storageKey</code> 在两个存储区域互不影响；持久化、跨标签页同步与隐私模式降级统一交给 <code>createStorage</code>（<code>ew-responsive-store</code>）</li>
 </ul>
-`},{type:"html",html:`<h3 id="重构">重构</h3>
+`},{type:"html",html:`<h3 id="重构-1">重构</h3>
 `},{type:"html",html:`<ul>
 <li><code>theme</code> / <code>tabs</code> / <code>switch</code> / <code>theme-vue</code> / <code>theme-react</code> 统一使用 utils 工具：<code>$</code>、<code>insertNode</code>、<code>on</code> / <code>off</code>、<code>setAttr</code>、<code>setContent</code>、<code>setStyle</code> / <code>removeStyle</code>、<code>createStorage</code></li>
 <li>业务类型判断统一为 <code>isString</code> / <code>isFunction</code> / <code>isObject</code>，替换裸 <code>typeof</code>；存量包 <code>box</code> / <code>panel</code> / <code>vue</code> / <code>react</code> / <code>color-mode</code> 一并收敛</li>
@@ -221,7 +234,7 @@ const e=[{id:"2031",level:2,text:"2.0.31"},{id:"新功能",level:3,text:"新功�
 <li>面板内容异步增高（渐变控件等）后自动重新定位，避免首帧尺寸偏小造成的错位</li>
 <li>视口过矮时限高不再越出可视区；出现纵向滚动条时同步修正宽度，避免横向错位</li>
 </ul>
-`},{type:"html",html:`<h3 id="重构-1">重构</h3>
+`},{type:"html",html:`<h3 id="重构-2">重构</h3>
 `},{type:"html",html:`<ul>
 <li>面板的包含块坐标换算上收为 <code>@ew-color-picker/utils</code> 的 <code>toContainingBlockCoords</code>，面板与单测共用同一实现</li>
 </ul>
@@ -250,7 +263,7 @@ const e=[{id:"2031",level:2,text:"2.0.31"},{id:"新功能",level:3,text:"新功�
 <li>移除 console 插件里无用的 <code>install()</code> 方法</li>
 <li>控制台横幅只保留版本号与 GitHub 地址，去掉 QQ / 微信联系方式</li>
 </ul>
-`},{type:"html",html:`<h3 id="重构-2">重构</h3>
+`},{type:"html",html:`<h3 id="重构-3">重构</h3>
 `},{type:"html",html:`<ul>
 <li>全仓运行时类型判断统一到 <code>@ew-color-picker/utils</code>（<code>isString</code>、<code>isNumber</code>、<code>isFunction</code>、<code>isArray</code>、<code>isShallowObject</code>、<code>isHTMLElement</code>、<code>canUseDOM</code>）</li>
 <li>移除过时兼容分支（<code>Object.assign</code>、<code>Array.from</code>、passive 监听探测、rAF 兜底）与 <code>.babelrc</code>；运行时基线为 ES2015+，构建只降语法</li>
@@ -347,7 +360,7 @@ const e=[{id:"2031",level:2,text:"2.0.31"},{id:"新功能",level:3,text:"新功�
 `},{type:"html",html:`<ul>
 <li>Select 在启用 <code>appendTo</code> 后，点击 teleport 出去的浮层里的选项会被误判为“点击外部”而关闭面板；现在 <code>container</code> 与 <code>dropdown</code> 内部的点击都不会触发关闭</li>
 </ul>
-`},{type:"html",html:`<h3 id="重构-3">重构</h3>
+`},{type:"html",html:`<h3 id="重构-4">重构</h3>
 `},{type:"html",html:`<ul>
 <li><code>@ew-color-picker/utils</code> 的 <code>open()</code> / <code>close()</code> 合并为同一套“表达式 → 动画名”的映射分发，去掉两份重复的 <code>switch</code>，函数签名与行为保持不变，为后续改成 CSS 类名动画留出实现空间</li>
 </ul>
@@ -414,7 +427,7 @@ const e=[{id:"2031",level:2,text:"2.0.31"},{id:"新功能",level:3,text:"新功�
 <li>新增 <code>--ewcp-*</code> 语义变量（品牌色、文字、边框、背景、圆角、浮层阴影与层级），组件样式统一消费变量</li>
 <li>新增暗色主题 <code>[data-theme=&quot;dark&quot;]</code> / <code>.ewcp-scope--dark</code>，并支持 <code>prefers-reduced-motion</code> 关闭过渡动画</li>
 </ul>
-`},{type:"html",html:`<h3 id="重构-4">重构</h3>
+`},{type:"html",html:`<h3 id="重构-5">重构</h3>
 `},{type:"html",html:`<ul>
 <li>独立组件新增 <code>mount(el?)</code>；SSR 环境构造不再访问 <code>document</code>；<code>destroy()</code> 幂等，销毁后 <code>getElement()</code> 返回 <code>null</code>，setter 为空操作</li>
 </ul>
@@ -465,7 +478,7 @@ const e=[{id:"2031",level:2,text:"2.0.31"},{id:"新功能",level:3,text:"新功�
 <li>新增样式入口 <code>@ew-color-picker/style/dist/input.css</code>、<code>@ew-color-picker/style/dist/button.css</code></li>
 <li>新增示例 <code>examples/21-select.html</code>（Select 独立使用）、<code>examples/22-input.html</code>、<code>examples/23-button.html</code>，并加入示例导航</li>
 </ul>
-`},{type:"html",html:`<h3 id="重构-5">重构</h3>
+`},{type:"html",html:`<h3 id="重构-6">重构</h3>
 `},{type:"html",html:`<ul>
 <li><code>@ew-color-picker/input</code>、<code>@ew-color-picker/button</code> 保留原插件默认导出，同时以具名导出暴露独立组件，UMD 产物 <code>exports</code> 调整为 <code>named</code></li>
 <li>示例 22 由「颜色输入框插件」改为独立 Input 组件演示</li>
@@ -485,7 +498,7 @@ const e=[{id:"2031",level:2,text:"2.0.31"},{id:"新功能",level:3,text:"新功�
 <li>新增示例 <code>examples/20-tooltip.html</code>：覆盖主题、12 方位、四种触发方式、延迟与自动关闭、受控可见、虚拟锚点与禁用状态</li>
 <li><code>@ew-color-picker/utils</code> 新增 <code>clamp</code> 与 <code>placement</code> 模块（<code>Placement</code>、<code>PlacementSide</code>、<code>PlacementAlign</code>、<code>PLACEMENTS</code>、<code>isPlacement</code>、<code>parsePlacement</code>）</li>
 </ul>
-`},{type:"html",html:`<h3 id="重构-6">重构</h3>
+`},{type:"html",html:`<h3 id="重构-7">重构</h3>
 `},{type:"html",html:`<ul>
 <li>tooltip 中通用的方位解析与数值工具下沉到 <code>@ew-color-picker/utils</code>；tooltip 继续重新导出 <code>isTextTruncated</code>，保持既有用法兼容</li>
 <li>tooltip 内部改用 utils 的 <code>$</code>、<code>getRect</code>、<code>getElementSize</code>、<code>getAttr</code> / <code>setAttr</code>、<code>isString</code>、<code>isFunction</code>、<code>isBoolean</code>、<code>isArray</code> 等工具函数</li>
