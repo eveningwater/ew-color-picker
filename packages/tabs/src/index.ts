@@ -17,14 +17,8 @@ import {
   type TabsCoreState,
   type TabsCoreOptions,
   type TabsOrientation,
-  type TabsSetActiveOptions,
 } from "./core";
-import type {
-  TabsVariant,
-  TabsSize,
-  CreateTabsOptions,
-  TabsInstance,
-} from "./types";
+import type { CreateTabsOptions, TabsInstance } from "./types";
 
 export * from "./core";
 

@@ -35,7 +35,6 @@ import {
   shiftIntoBounds as shiftPopperIntoBounds,
   POPPER_PADDING,
   type AttrRecord,
-  type Placement,
   onClickOutside,
 } from "@ew-color-picker/utils";
 
@@ -46,7 +45,6 @@ import type {
   TooltipTrigger,
   TooltipTriggerType,
   TooltipContent,
-  TooltipVirtualElement,
   TooltipPopperOptions,
 } from "./types";
 

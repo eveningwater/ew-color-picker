@@ -43,20 +43,11 @@ import ewColorPicker from "@ew-color-picker/core";
 
 import type {
   InputNumberOptions,
-  InputNumberSize,
   InputNumberStatus,
   InputNumberVariant,
-  InputNumberChangeType,
   InputNumberChangeInfo,
-  InputNumberStepInfo,
   InputNumberStepEmitter,
-  InputNumberControlsConfig,
   InputNumberAllowClearConfig,
-  InputNumberClassNames,
-  InputNumberStyles,
-  InputNumberSemanticDOM,
-  InputNumberSemanticStyles,
-  InputNumberFormatterInfo,
 } from "./types";
 
 const DEFAULT_OPTIONS: Required<

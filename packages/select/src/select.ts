@@ -31,8 +31,6 @@ import {
   escapeHTML,
   serializeAttrs,
   createTranslator,
-  type Locale,
-  type MessageOverrides,
   computePlacementCoords,
   getViewportBounds,
   resolvePlacement,
