@@ -1,4 +1,4 @@
-import ewColorPickerBoxPlugin from ".";
+import type ewColorPickerBoxPlugin from ".";
 
 /** 色块渲染参数 / Swatch rendering props */
 export interface BoxProps {
@@ -18,6 +18,8 @@ export interface BoxProps {
 }
 
 export type PartialBoxProps = Partial<BoxProps>;
+
+export type ewColorPickerBoxPluginOptions = PartialBoxProps;
 
 /** 盒子尺寸：预设字符串 / 像素数值 / 宽高对象 / Box size: a preset string, a pixel number or a width/height object */
 export type BoxSize =

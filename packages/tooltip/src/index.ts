@@ -9,7 +9,9 @@ export type {
   TooltipTrigger,
   TooltipTriggerType,
   TooltipContent,
-  TooltipEvent,
   TooltipVirtualElement,
   TooltipPopperOptions,
-} from "./tooltip";
+} from "./types";
+// TooltipEvent 由运行时常量派生，保留在 tooltip 模块中
+// TooltipEvent derives from a runtime constant, so it stays in the tooltip module
+export type { TooltipEvent } from "./tooltip";

@@ -1,6 +1,6 @@
 import { ApplyOrder, isUndefined, getPrefix, insertNode, $ } from "@ew-color-picker/utils";
 import InputNumber from "./input-number";
-import type { InputNumberOptions } from "./input-number";
+import type { InputNumberOptions } from "./types";
 import ewColorPicker from "@ew-color-picker/core";
 
 
@@ -97,5 +97,5 @@ export type {
   InputNumberSemanticDOM,
   InputNumberSemanticStyles,
   InputNumberFormatterInfo,
-} from "./input-number";
+} from "./types";
 export default ewColorPickerInputNumberPlugin;

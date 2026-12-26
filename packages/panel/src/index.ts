@@ -53,6 +53,9 @@ import {
 } from "@ew-color-picker/utils";
 
 import { ewColorPickerOptions } from "@ew-color-picker/core";
+import type { PanelOptions } from "./types";
+
+export type { PanelOptions } from "./types";
 
 // 面板与色块之间的间距
 const PANEL_GAP = 5;
@@ -66,20 +69,6 @@ const FALLBACK_TRANSLATOR = createTranslator("en-US");
 // WCAG AA / AAA body-text thresholds, matching the theme package
 const CONTRAST_AA = 4.5;
 const CONTRAST_AAA = 7;
-
-export interface PanelOptions {
-  hue?: boolean;
-  alpha?: boolean;
-  hasPanel?: boolean;
-  hueDirection?: "horizontal" | "vertical";
-  alphaDirection?: "horizontal" | "vertical";
-  /** 面板尺寸档位，决定面板整体宽高及子元素缩放 / Panel size preset that scales the panel and its children */
-  panelMode?: PanelMode;
-  /** 是否显示修改前后对比 / Whether to show the before/after comparison */
-  compare?: boolean;
-  /** 对比度徽标的参照背景色 / Background color used for the contrast badge */
-  contrastWith?: string;
-}
 
 export default class ewColorPickerPanelPlugin {
   static pluginName = "ewColorPickerPanel";

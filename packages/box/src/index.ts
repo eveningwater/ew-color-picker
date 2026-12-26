@@ -18,7 +18,9 @@ import {
   isFunction,
 } from "@ew-color-picker/utils";
 import { ewColorPickerOptions } from "@ew-color-picker/core";
-import { PartialBoxProps } from "./type";
+import type { ewColorPickerBoxPluginOptions } from "./types";
+
+export type { ewColorPickerBoxPluginOptions } from "./types";
 import { getBoxChildren, processSizeConfig, getBoxIconColor } from "./method";
 
 export default class ewColorPickerBoxPlugin {
@@ -302,8 +304,6 @@ export default class ewColorPickerBoxPlugin {
     this._handlers = [];
   }
 }
-
-export type ewColorPickerBoxPluginOptions = PartialBoxProps;
 
 declare module "@ew-color-picker/core" {
   interface CustomOptions {
