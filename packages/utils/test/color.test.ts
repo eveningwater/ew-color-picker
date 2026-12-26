@@ -4,6 +4,8 @@ import {
   colorHsvaToRgba,
   colorRgbaToHsla,
   colorHslaToRgba,
+  hslToRgb,
+  rgbToHsl,
   colorToRgba,
   isValidColor,
   isAlphaColor,
@@ -120,6 +122,35 @@ describe('Color Utils', () => {
       const rgba = colorHslaToRgba(hsla);
       
       expect(rgba).toBe('rgba(128, 0, 0, 1)');
+    });
+  });
+
+  describe('hslToRgb', () => {
+    it('should convert HSL to rounded RGB channels', () => {
+      expect(hslToRgb(0, 100, 50)).toEqual({ r: 255, g: 0, b: 0 });
+      expect(hslToRgb(120, 100, 50)).toEqual({ r: 0, g: 255, b: 0 });
+      expect(hslToRgb(240, 100, 50)).toEqual({ r: 0, g: 0, b: 255 });
+    });
+
+    it('should return gray when saturation is zero', () => {
+      expect(hslToRgb(0, 0, 50)).toEqual({ r: 128, g: 128, b: 128 });
+    });
+
+    it('should normalize hues outside 0-360', () => {
+      expect(hslToRgb(360, 100, 50)).toEqual(hslToRgb(0, 100, 50));
+      expect(hslToRgb(-120, 100, 50)).toEqual(hslToRgb(240, 100, 50));
+    });
+  });
+
+  describe('rgbToHsl', () => {
+    it('should convert RGB to HSL', () => {
+      expect(rgbToHsl(255, 0, 0)).toEqual({ h: 0, s: 100, l: 50 });
+      expect(rgbToHsl(0, 255, 0)).toEqual({ h: 120, s: 100, l: 50 });
+      expect(rgbToHsl(255, 255, 255)).toEqual({ h: 0, s: 0, l: 100 });
+    });
+
+    it('should keep the hue free of extra rounding', () => {
+      expect(rgbToHsl(0, 1, 3).h).toBe(220);
     });
   });
 

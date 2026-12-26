@@ -1,12 +1,16 @@
-import { clamp, colorToRgba, isString, parseRgbaString } from "@ew-color-picker/utils";
+import {
+  clamp,
+  colorToRgba,
+  hslToRgb,
+  isString,
+  parseRgbaString,
+  rgbToHsl,
+  type RgbaColor,
+} from "@ew-color-picker/utils";
 import type { GradientStop } from "./types";
 
-export interface Rgba {
-  r: number;
-  g: number;
-  b: number;
-  a: number;
-}
+/** 渐变内部统一的颜色通道对象，与 utils 的 RgbaColor 同构 / Same shape as utils' RgbaColor */
+export type Rgba = RgbaColor;
 
 type HueDirection = "shorter" | "longer" | "increasing" | "decreasing";
 
@@ -106,8 +110,8 @@ function parseHslColor(input: string): Rgba | null {
       : clamp(Number.parseFloat(token), 0, 100);
   const saturation = toPercent(channels[1]);
   const lightness = toPercent(channels[2]);
-  const rgba = hslToRgb(hue, saturation, lightness);
-  return { ...rgba, a: parseAlpha(alpha ?? channels[3]) };
+  const rgb = hslToRgb(hue, saturation, lightness);
+  return { ...rgb, a: parseAlpha(alpha ?? channels[3]) };
 }
 
 /**
@@ -150,73 +154,6 @@ export function parseColorToRgba(color: string): Rgba | null {
     }
   }
   return null;
-}
-
-function hslToRgb(h: number, s: number, l: number): Rgba {
-  const saturation = s / 100;
-  const lightness = l / 100;
-  const normalizedHue = (((h % 360) + 360) % 360) / 360;
-
-  if (saturation === 0) {
-    const value = Math.round(lightness * 255);
-    return { r: value, g: value, b: value, a: 1 };
-  }
-
-  const helper = (p: number, q: number, t: number) => {
-    let value = t;
-    if (value < 0) value += 1;
-    if (value > 1) value -= 1;
-    if (value < 1 / 6) return p + (q - p) * 6 * value;
-    if (value < 1 / 2) return q;
-    if (value < 2 / 3) return p + (q - p) * 6 * (2 / 3 - value);
-    return p;
-  };
-
-  const q =
-    lightness >= 0.5
-      ? lightness + saturation - lightness * saturation
-      : lightness * (1 + saturation);
-  const p = 2 * lightness - q;
-
-  const r = helper(p, q, normalizedHue + 1 / 3);
-  const g = helper(p, q, normalizedHue);
-  const b = helper(p, q, normalizedHue - 1 / 3);
-
-  return {
-    r: Math.round(r * 255),
-    g: Math.round(g * 255),
-    b: Math.round(b * 255),
-    a: 1,
-  };
-}
-
-function rgbToHsl(rgba: Rgba): { h: number; s: number; l: number } {
-  const r = rgba.r / 255;
-  const g = rgba.g / 255;
-  const b = rgba.b / 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-
-  if (max === min) return { h: 0, s: 0, l: l * 100 };
-
-  const diff = max - min;
-  const s = l > 0.5 ? diff / (2 - max - min) : diff / (max + min);
-
-  let h = 0;
-  switch (max) {
-    case r:
-      h = (g - b) / diff + (g < b ? 6 : 0);
-      break;
-    case g:
-      h = (b - r) / diff + 2;
-      break;
-    default:
-      h = (r - g) / diff + 4;
-      break;
-  }
-
-  return { h: h * 60, s: s * 100, l: l * 100 };
 }
 
 function srgbToLinear(channel: number): number {
@@ -497,8 +434,8 @@ function mixColor(
 ): Rgba {
   switch (spec.space) {
     case "hsl": {
-      const start = rgbToHsl(from);
-      const end = rgbToHsl(to);
+      const start = rgbToHsl(from.r, from.g, from.b);
+      const end = rgbToHsl(to.r, to.g, to.b);
       const hue = interpolateHue(start.h, end.h, ratio, spec.hue);
       return {
         ...hslToRgb(
