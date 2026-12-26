@@ -12,13 +12,15 @@ export function isDecimalString(input: string): boolean {
 /** 统计小数位数，兼容 1e-7 这类科学计数法 / Count fraction digits, handling exponential strings like 1e-7 */
 export function decimalPlaces(num: number): number {
   const str = String(num);
-  if (str.includes("e-")) {
-    const [base, exp] = str.split("e-");
-    const basePlaces = base.includes(".") ? base.split(".")[1].length : 0;
-    return basePlaces + Number(exp);
+  const expIndex = str.search(/e/i);
+  if (expIndex === -1) {
+    const idx = str.indexOf(".");
+    return idx === -1 ? 0 : str.length - idx - 1;
   }
-  const idx = str.indexOf(".");
-  return idx === -1 ? 0 : str.length - idx - 1;
+  const mantissa = str.slice(0, expIndex);
+  const exponent = Number(str.slice(expIndex + 1));
+  const fracLength = mantissa.includes(".") ? mantissa.split(".")[1].length : 0;
+  return Math.max(0, fracLength - exponent);
 }
 
 /** 按指定精度四舍五入 / Round to the given precision */
@@ -88,7 +90,7 @@ export function trimDecimal(text: string): string {
 export function padDecimal(text: string, precision: number): string {
   const [int, frac = ""] = text.split(".");
   if (frac.length === precision) return text;
-  if (frac.length > precision)
-    return trimDecimal(`${int}.${frac.slice(0, precision)}`);
+  if (precision === 0) return int;
+  if (frac.length > precision) return `${int}.${frac.slice(0, precision)}`;
   return `${int}.${frac.padEnd(precision, "0")}`;
 }

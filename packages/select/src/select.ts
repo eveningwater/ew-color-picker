@@ -63,8 +63,12 @@ const renderOptionContent = (
   return escapeHTML(label);
 };
 
-// 输入框只能承载纯文本，富内容标签退化成 textContent / 去标签字符串
-// Input only holds plain text, so rich labels degrade to textContent or a tag-free string
+// 输入框只能承载纯文本：字符串去标签，节点取 textContent（节点文本中的尖括号是字面内容）
+// Input only holds plain text: strings are stripped of tags, nodes keep their textContent
+// (angle brackets inside node text are literal content and must be preserved)
+const toTriggerValue = (
+  label: SelectOption["label"] | string | number | undefined
+): string => (isString(label) ? stripHTML(label) : toPlainText(label));
 
 export default class Select {
   private options: SelectOptions;
@@ -1311,7 +1315,7 @@ export default class Select {
       triggerAttrs.placeholder = opts.placeholder || "";
       triggerAttrs.value = isEmpty
         ? ""
-        : stripHTML(toPlainText(matched ? matched.label : currentValue));
+        : toTriggerValue(matched ? matched.label : currentValue);
     } else {
       triggerAttrs.type = "button";
     }

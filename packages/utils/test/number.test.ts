@@ -39,6 +39,11 @@ describe('Number Utils', () => {
       expect(decimalPlaces(1e-7)).toBe(7);
       expect(decimalPlaces(1.5e-7)).toBe(8);
     });
+
+    it('returns 0 for positive exponents that are already integers', () => {
+      expect(decimalPlaces(1e21)).toBe(0);
+      expect(decimalPlaces(1.5e21)).toBe(0);
+    });
   });
 
   describe('roundTo', () => {
@@ -87,6 +92,12 @@ describe('Number Utils', () => {
       expect(padDecimal('1.5', 3)).toBe('1.500');
       expect(padDecimal('1.5678', 2)).toBe('1.56');
       expect(padDecimal('1.50', 2)).toBe('1.50');
+    });
+
+    it('keeps the precision when truncating', () => {
+      expect(padDecimal('1.509', 2)).toBe('1.50');
+      expect(padDecimal('1.009', 2)).toBe('1.00');
+      expect(padDecimal('1.5', 0)).toBe('1');
     });
   });
 });
