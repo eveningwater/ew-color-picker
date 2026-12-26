@@ -123,6 +123,18 @@ describe('Color Utils', () => {
       
       expect(rgba).toBe('rgba(128, 0, 0, 1)');
     });
+
+    it('should keep the rounding of a fractional in-range hue', () => {
+      // 归一化时对范围内色相再加 360 会丢精度，使绿色通道从 2.5 变成 2.4999…
+      expect(colorHslaToRgba({ h: 0.5882352941176471, s: 100, l: 50, a: 1 })).toBe(
+        'rgba(255, 3, 0, 1)'
+      );
+    });
+
+    it('should normalize hues outside 0-360', () => {
+      expect(colorHslaToRgba({ h: -120, s: 100, l: 50, a: 1 })).toBe('rgba(0, 0, 255, 1)');
+      expect(colorHslaToRgba({ h: 720, s: 100, l: 50, a: 1 })).toBe('rgba(255, 0, 0, 1)');
+    });
   });
 
   describe('hslToRgb', () => {

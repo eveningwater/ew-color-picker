@@ -180,7 +180,12 @@ export function hslToRgb(
 ): { r: number; g: number; b: number } {
   const saturation = s / 100;
   const lightness = l / 100;
-  const normalizedHue = (((h % 360) + 360) % 360) / 360;
+  // 仅在色相为负时补一圈：对范围内的色相执行 `h + 360` 会丢精度，
+  // 足以让取整前的 .5 临界值翻到另一侧
+  // Only wrap negative hues: adding 360 to an in-range hue loses precision,
+  // enough to flip a rounding tie
+  const remainder = h % 360;
+  const normalizedHue = (remainder < 0 ? remainder + 360 : remainder) / 360;
 
   if (saturation === 0) {
     const value = Math.round(lightness * 255);
