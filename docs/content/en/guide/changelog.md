@@ -5,6 +5,21 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.32-beta.1
+
+Prerelease: validates the beta publishing pipeline after the refactors. Runtime APIs and output are identical to `2.0.31`.
+
+### Refactor
+
+- Shared types moved into per-package `types.ts` files, removing duplicate declarations (#109)
+- Number, string and class-name helpers moved down into `@ew-color-picker/utils`: `decimalPlaces` / `roundTo` / `expandExponential` / `addDecimal` / `trimDecimal` / `padDecimal` / `isDecimalString`, `toPlainText` / `stripHTML`, and `splitClassNames` (#110)
+- The gradient package now reuses `hslToRgb` / `rgbToHsl` and the RGBA type from `@ew-color-picker/utils`, dropping roughly 90 duplicated lines; `utils` exports a new `hslToRgb` and `rgbToHsl` no longer rounds the hue twice (#111)
+
+### Release notes
+
+- Published to the npm `next` channel; `latest` still points at `2.0.31`, and the docs site is not deployed
+- All 27 packages ship the same version, with internal dependencies pinned to `^2.0.32-beta.1`
+
 ## 2.0.31
 
 Stable release: undo / redo and a more capable standalone button, fixes for panel toggle animations, option typing and gradient export, plus expanded DOM helpers and keyboard accessibility.

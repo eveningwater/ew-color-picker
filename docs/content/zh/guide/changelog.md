@@ -5,6 +5,21 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.32-beta.1
+
+预发布版本：验证重构后的 beta 发布链路，运行时接口与输出与 `2.0.31` 保持一致。
+
+### 重构
+
+- 各包公共类型抽离到独立的 `types.ts`，包内不再重复声明同名类型（#109）
+- 数字、字符串与类名相关工具下沉到 `@ew-color-picker/utils`：`decimalPlaces` / `roundTo` / `expandExponential` / `addDecimal` / `trimDecimal` / `padDecimal` / `isDecimalString`、`toPlainText` / `stripHTML`、`splitClassNames`（#110）
+- 渐变的 `hslToRgb` / `rgbToHsl` 与颜色通道类型收敛到 `@ew-color-picker/utils`，删除约 90 行重复实现；`utils` 新增导出 `hslToRgb`，`rgbToHsl` 的色相不再二次舍入（#111）
+
+### 发布说明
+
+- 本版本发布到 npm 的 `next` 频道，`latest` 仍指向 `2.0.31`；不部署文档站
+- 27 个包全部同版本发布，内部依赖统一指向 `^2.0.32-beta.1`
+
 ## 2.0.31
 
 正式版本：新增撤销 / 重做与通用按钮能力，修复面板开合动画与一批类型、渐变导出问题，并补齐 DOM 工具与键盘无障碍。
