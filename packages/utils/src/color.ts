@@ -164,37 +164,66 @@ export function colorHsvaToRgba(hsva: HsvaColor, alpha?: number): string {
   return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${a})`;
 }
 /**
- * hsla 转 rgba / Convert hsla to rgba
+ * HSL 转 RGB / Convert HSL to RGB
  * 换算公式 / formula: https://zh.wikipedia.org/wiki/HSL%E5%92%8CHSV%E8%89%B2%E5%BD%A9%E7%A9%BA%E9%97%B4#%E4%BB%8EHSL%E5%88%B0RGB%E7%9A%84%E8%BD%AC%E6%8D%A2
+ * 色相会先归一到 0-360，因此负数或超过一圈的色相同样有效
+ * The hue is normalized to 0-360 first, so negative or multi-turn hues work too
+ * @param h 色相 0-360 / hue in degrees
+ * @param s 饱和度 0-100 / saturation percentage
+ * @param l 亮度 0-100 / lightness percentage
+ * @returns RGB 通道，已取整到 0-255 / rounded RGB channels in 0-255
+ */
+export function hslToRgb(
+  h: number,
+  s: number,
+  l: number
+): { r: number; g: number; b: number } {
+  const saturation = s / 100;
+  const lightness = l / 100;
+  // 仅在色相为负时补一圈：对范围内的色相执行 `h + 360` 会丢精度，
+  // 足以让取整前的 .5 临界值翻到另一侧
+  // Only wrap negative hues: adding 360 to an in-range hue loses precision,
+  // enough to flip a rounding tie
+  const remainder = h % 360;
+  const normalizedHue = (remainder < 0 ? remainder + 360 : remainder) / 360;
+
+  if (saturation === 0) {
+    const value = Math.round(lightness * 255);
+    return { r: value, g: value, b: value };
+  }
+
+  const helper = (p: number, q: number, t: number) => {
+    let value = t;
+    if (value < 0) value += 1;
+    if (value > 1) value -= 1;
+    if (value < 1 / 6) return p + (q - p) * 6 * value;
+    if (value < 1 / 2) return q;
+    if (value < 2 / 3) return p + (q - p) * 6 * (2 / 3 - value);
+    return p;
+  };
+
+  const q =
+    lightness >= 0.5
+      ? lightness + saturation - lightness * saturation
+      : lightness * (1 + saturation);
+  const p = 2 * lightness - q;
+
+  return {
+    r: Math.round(helper(p, q, normalizedHue + 1 / 3) * 255),
+    g: Math.round(helper(p, q, normalizedHue) * 255),
+    b: Math.round(helper(p, q, normalizedHue - 1 / 3) * 255),
+  };
+}
+
+/**
+ * hsla 转 rgba / Convert hsla to rgba
  * @param hsla hsla 颜色对象 / hsla color object
  */
 export function colorHslaToRgba(hsla: HslaColor): string {
-  let h = hsla.h,
-    s = hsla.s / 100,
-    l = hsla.l / 100,
-    a = hsla.a;
-  let r, g, b;
-  if (s === 0) {
-    r = g = b = l;
-  } else {
-    let compareRGB = (p: number, q: number, t: number) => {
-      if (t > 1) t = t - 1;
-      if (t < 0) t = t + 1;
-      if (t < 1 / 6) return p + (q - p) * 6 * t;
-      if (t < 1 / 2) return q;
-      if (t < 2 / 3) return p + (q - p) * 6 * (2 / 3 - t);
-      return p;
-    };
-    let q = l >= 0.5 ? l + s - l * s : l * (1 + s),
-      p = 2 * l - q,
-      k = h / 360;
-    r = compareRGB(p, q, k + 1 / 3);
-    g = compareRGB(p, q, k);
-    b = compareRGB(p, q, k - 1 / 3);
-  }
+  const { r, g, b } = hslToRgb(hsla.h, hsla.s, hsla.l);
   // 将透明度限制为1位小数
-  a = Math.round(a * 10) / 10;
-  return `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${a})`;
+  const a = Math.round(hsla.a * 10) / 10;
+  return `rgba(${r}, ${g}, ${b}, ${a})`;
 }
 /**
  * rgba 转 hsla / Convert rgba to hsla
@@ -563,6 +592,9 @@ export function rgbaToHex(rgba: RgbaColor): string {
 
 /**
  * RGB 转 HSL / Convert RGB to HSL
+ * 色相以 0-6 的扇区值计算后直接乘 60，避免 `h / 6 * 360` 的二次舍入
+ * The hue is kept as a 0-6 sector value and multiplied by 60 once, avoiding the
+ * extra rounding of `h / 6 * 360`
  * @param r 红色值 / red, 0-255
  * @param g 绿色值 / green, 0-255
  * @param b 蓝色值 / blue, 0-255
@@ -586,11 +618,10 @@ export function rgbToHsl(r: number, g: number, b: number): { h: number; s: numbe
       case g: h = (b - r) / d + 2; break;
       case b: h = (r - g) / d + 4; break;
     }
-    h /= 6;
   }
 
   return {
-    h: h * 360,
+    h: h * 60,
     s: s * 100,
     l: l * 100
   };
