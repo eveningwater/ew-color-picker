@@ -30,6 +30,12 @@ import {
   escapeHTML,
   serializeAttrs,
   clamp,
+  addDecimal,
+  decimalPlaces,
+  expandExponential,
+  isDecimalString,
+  padDecimal,
+  roundTo,
   type AttrRecord,
 } from "@ew-color-picker/utils";
 import {
@@ -88,89 +94,6 @@ const DEFAULT_OPTIONS: Required<
   changeOnWheel: false,
   decimalSeparator: ".",
 };
-
-// 统计小数位数，用于 precision 自动推断
-function decimalPlaces(num: number): number {
-  const str = String(num);
-  if (str.includes("e-")) {
-    const [base, exp] = str.split("e-");
-    const basePlaces = base.includes(".") ? base.split(".")[1].length : 0;
-    return basePlaces + Number(exp);
-  }
-  const idx = str.indexOf(".");
-  return idx === -1 ? 0 : str.length - idx - 1;
-}
-
-function roundTo(value: number, precision: number): number {
-  const factor = Math.pow(10, precision);
-  return Math.round(value * factor) / factor;
-}
-
-const DECIMAL_RE = /^-?\d+(\.\d+)?$/;
-
-// 把 1e-18 这类科学计数法展开成普通小数串
-function expandExponential(input: string): string {
-  const match = /^(-?)(\d+)(?:\.(\d+))?e([+-]?\d+)$/i.exec(input);
-  if (!match) return input;
-  const sign = match[1];
-  const int = match[2];
-  const frac = match[3] || "";
-  const exp = Number(match[4]);
-  let digits = int + frac;
-  let pointIndex = int.length + exp;
-  if (pointIndex <= 0) {
-    digits = "0".repeat(-pointIndex + 1) + digits;
-    pointIndex = 1;
-  }
-  if (pointIndex >= digits.length) {
-    digits = digits + "0".repeat(pointIndex - digits.length);
-    pointIndex = digits.length;
-  }
-  const intPart = digits.slice(0, pointIndex).replace(/^0+(?=\d)/, "") || "0";
-  const fracPart = digits.slice(pointIndex).replace(/0+$/, "");
-  return `${sign}${intPart}${fracPart ? `.${fracPart}` : ""}`;
-}
-
-// 字符串高精度加法，避免 Number 往返丢精度
-function decimalAdd(base: string, delta: string): string {
-  const parse = (text: string) => {
-    const expanded = expandExponential(text);
-    const negative = expanded.startsWith("-");
-    const body = negative ? expanded.slice(1) : expanded;
-    const [int, frac = ""] = body.split(".");
-    return { negative, int, frac };
-  };
-
-  const a = parse(base);
-  const b = parse(delta);
-  const scale = Math.max(a.frac.length, b.frac.length);
-
-  const toBig = (part: { negative: boolean; int: string; frac: string }) => {
-    const digits = `${part.int}${part.frac.padEnd(scale, "0")}`;
-    const value = BigInt(digits || "0");
-    return part.negative ? -value : value;
-  };
-
-  const sum = toBig(a) + toBig(b);
-  const negative = sum < BigInt(0);
-  const abs = (negative ? -sum : sum).toString().padStart(scale + 1, "0");
-  const intPart = abs.slice(0, abs.length - scale) || "0";
-  const fracPart = abs.slice(abs.length - scale).replace(/0+$/, "");
-  return `${negative ? "-" : ""}${intPart}${fracPart ? `.${fracPart}` : ""}`;
-}
-
-function trimDecimal(text: string): string {
-  if (!text.includes(".")) return text;
-  return text.replace(/0+$/, "").replace(/\.$/, "");
-}
-
-// 按 precision 补齐或截断小数位
-function padDecimal(text: string, precision: number): string {
-  const [int, frac = ""] = text.split(".");
-  if (frac.length === precision) return text;
-  if (frac.length > precision) return trimDecimal(`${int}.${frac.slice(0, precision)}`);
-  return `${int}.${frac.padEnd(precision, "0")}`;
-}
 
 // 默认清除图标复用 utils，保证各组件图标来源统一
 // The default clear icon comes from utils so every component shares one icon source
@@ -921,8 +844,8 @@ export default class InputNumber {
     // stringMode 用字符串加法，避免高精度值被 Number 折叠
     if (this.options.stringMode) {
       const base = this.currentText ?? String(this.fallbackValue());
-      const delta = decimalAdd("0", String(Math.abs(this.stepValue)));
-      const nextText = decimalAdd(base, offset > 0 ? delta : `-${delta}`);
+      const delta = addDecimal("0", String(Math.abs(this.stepValue)));
+      const nextText = addDecimal(base, offset > 0 ? delta : `-${delta}`);
       this.syncValue(nextText, true, { type });
       if (this.currentText !== null) {
         this.options.onStep?.(this.currentText, { type, offset, emitter });
@@ -1001,7 +924,7 @@ export default class InputNumber {
     if (!raw) return null;
 
     const normalized = separator === "." ? raw : raw.split(separator).join(".");
-    if (!DECIMAL_RE.test(normalized)) {
+    if (!isDecimalString(normalized)) {
       return this.currentText ?? null;
     }
 
@@ -1070,7 +993,7 @@ export default class InputNumber {
     }
 
     if (this.options.stringMode) {
-      return DECIMAL_RE.test(normalized) ? expandExponential(normalized) : null;
+      return isDecimalString(normalized) ? expandExponential(normalized) : null;
     }
 
     const num = Number(normalized);
