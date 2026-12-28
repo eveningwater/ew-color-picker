@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>35. Select 浮层滚动跟随与限高（appendTo）</title>
+    <link rel="stylesheet" href="../packages/style/dist/index.css">
+    <link rel="stylesheet" href="../packages/style/dist/select.css">
+    <link rel="stylesheet" href="../packages/style/dist/tooltip.css">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; background: #f5f5f5; }
+        .demo { max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; }
+        .item { margin-bottom: 24px; padding: 15px; border: 1px solid #e8e8e8; border-radius: 6px; }
+        .title { font-weight: 600; margin-bottom: 10px; }
+        .select-box { width: 260px; }
+        .result { margin-top: 10px; padding: 8px; background: #f8f9fa; border-radius: 4px; font-family: monospace; font-size: 13px; }
+        .hint { color: #999; font-size: 12px; margin-top: 8px; line-height: 1.6; }
+        /* 容器内滚动：验证浮层跟随容器滚动 */
+        .scroll-box { height: 170px; overflow: auto; padding: 10px; border: 1px dashed #cbd5e1; border-radius: 6px; }
+        .scroll-filler { height: 420px; padding-top: 12px; color: #bbb; font-size: 12px; }
+        /* 页面滚动：撑高文档，让 window 可以滚动 */
+        .spacer { height: 700px; border-top: 1px dashed #e8e8e8; padding-top: 12px; color: #bbb; font-size: 12px; }
+        /* 矮视口演示：iframe 自带 220px 视口，限高效果不依赖拖动浏览器窗口 */
+        .frame { width: 100%; height: 220px; border: 1px dashed #6366f1; border-radius: 6px; background: #fff; }
+    </style>
+</head>
+<body>
+    <div class="demo">
+        <h2>35. Select 浮层滚动跟随与限高</h2>
+        <p style="color:#666;font-size:13px;">验证 <code>appendTo</code> 浮层的三件事：页面 / 容器滚动后重新定位、下方不足时翻转、上下都不足时按可用空间收缩高度。</p>
+
+        <div class="item">
+            <div class="title">1. 页面滚动时浮层跟随触发器</div>
+            <div class="select-box" id="select-page"></div>
+            <div class="result" id="result-page">当前值: 未选择</div>
+            <div class="hint">展开后滚动页面：浮层会跟着触发器一起上移，仍紧贴触发器下方；触发器整个滚出视口时浮层暂时隐藏，滚回来会重新出现（避免浮层被视口裁掉）。</div>
+        </div>
+
+        <div class="item">
+            <div class="title">2. 容器内滚动时浮层跟随触发器</div>
+            <div class="scroll-box">
+                <div class="select-box" id="select-scroll"></div>
+                <div class="scroll-filler">↓ 滚动这个虚线框</div>
+            </div>
+            <div class="hint">浮层挂在 <code>document.body</code> 上，滚动任意滚动容器同样会触发重定位。</div>
+        </div>
+
+        <div class="item">
+            <div class="title">3. 上下空间都不足时收缩高度</div>
+            <div class="hint">下面这个 220px 高的 iframe 就是一个很矮的视口（不用拖动浏览器窗口）：展开下拉，它会选空间更大的一侧，把高度收缩到可用空间内并完整留在框里（正常上限是 200px）。</div>
+            <iframe class="frame" src="./35-select-append-to-frame.html" title="矮视口下的 Select 限高演示"></iframe>
+        </div>
+
+        <div class="spacer">↓ 第 1 个示例的滚动区：继续向下滚</div>
+    </div>
+
+    <script type="module">
+        import { Select } from '../packages/select/src/index.ts';
+
+        const items = Array.from({ length: 12 }, (_, index) => ({
+            label: '选项 ' + (index + 1),
+            value: 'v' + (index + 1)
+        }));
+
+        const mount = (id, options) => {
+            const select = new Select({ items, appendTo: document.body, ...options });
+            document.getElementById(id).appendChild(select.getElement());
+            return select;
+        };
+
+        const page = mount('select-page', {
+            placeholder: '滚动页面试试',
+            onChange(value) {
+                document.getElementById('result-page').textContent = '当前值: ' + value;
+            }
+        });
+
+        const scroll = mount('select-scroll', {
+            placeholder: '滚动虚线框试试'
+        });
+
+        // 便于在控制台调试
+        window.selectPage = page;
+        window.selectScroll = scroll;
+    </script>
+</body>
+</html>

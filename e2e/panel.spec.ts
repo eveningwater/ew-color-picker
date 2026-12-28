@@ -215,6 +215,147 @@ test('下拉贴近右边缘时水平夹取，不越出视口', async ({ page }) 
   expect(menu.x).toBeLessThan(trigger.x)
 })
 
+test('页面滚动后 appendTo 浮层跟随触发器', async ({ page }) => {
+  await gotoFixture(page, 1024, 600)
+  // 触发器改成随文档流滚动，并撑高页面让 window 可以滚动
+  await page.evaluate(() => {
+    const host = document.getElementById('select-host') as HTMLElement
+    host.style.position = 'absolute'
+    host.style.bottom = 'auto'
+    host.style.top = '140px'
+    const spacer = document.createElement('div')
+    spacer.style.height = '2000px'
+    document.body.appendChild(spacer)
+  })
+  await page.locator('#select-host .ew-select__trigger').click()
+
+  const dropdown = page.locator('.ew-select__dropdown--open')
+  await expect(dropdown).toBeVisible()
+  const before = await rect(page, '.ew-select__dropdown--open')
+
+  await page.evaluate(() => window.scrollTo(0, 80))
+  await page.waitForTimeout(150)
+
+  const trigger = await rect(page, '#select-host .ew-select__trigger')
+  const after = await rect(page, '.ew-select__dropdown--open')
+  // 触发器随页面滚上去 80px，浮层需要跟着上移
+  expect(before.y - after.y).toBeGreaterThan(70)
+  // 仍然紧贴触发器下方
+  expect(Math.abs(after.y - (trigger.y + trigger.height))).toBeLessThanOrEqual(2)
+})
+
+test('触发器滚出视口后 appendTo 浮层隐藏，滚回后恢复', async ({ page }) => {
+  await gotoFixture(page, 1024, 600)
+  await page.evaluate(() => {
+    const host = document.getElementById('select-host') as HTMLElement
+    host.style.position = 'absolute'
+    host.style.bottom = 'auto'
+    host.style.top = '140px'
+    const spacer = document.createElement('div')
+    spacer.style.height = '2000px'
+    document.body.appendChild(spacer)
+  })
+  await page.locator('#select-host .ew-select__trigger').click()
+
+  const dropdown = page.locator('.ew-select__dropdown--open')
+  await expect(dropdown).toBeVisible()
+
+  // 滚到触发器离开视口：浮层不能跟着跑出屏幕被裁切
+  await page.evaluate(() => window.scrollTo(0, 400))
+  await page.waitForTimeout(150)
+  await expect(dropdown).toBeHidden()
+
+  // 滚回来恢复
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.waitForTimeout(150)
+  await expect(dropdown).toBeVisible()
+  const trigger = await rect(page, '#select-host .ew-select__trigger')
+  const menu = await rect(page, '.ew-select__dropdown--open')
+  expect(Math.abs(menu.y - (trigger.y + trigger.height))).toBeLessThanOrEqual(2)
+})
+
+test('滚动容器内滚动时 appendTo 浮层跟随触发器', async ({ page }) => {
+  await gotoFixture(page, 1024, 600)
+  // 把触发器放进一个可滚动容器，验证 scroll 捕获对容器滚动同样生效
+  await page.evaluate(() => {
+    const box = document.createElement('div')
+    box.id = 'scroll-host'
+    box.style.cssText =
+      'position:fixed;left:200px;top:60px;width:200px;height:180px;overflow:auto;'
+    const inner = document.createElement('div')
+    inner.style.cssText = 'height:600px;padding-top:10px;'
+    const host = document.getElementById('select-host') as HTMLElement
+    host.style.position = 'static'
+    host.style.left = 'auto'
+    host.style.bottom = 'auto'
+    inner.appendChild(host)
+    box.appendChild(inner)
+    document.body.appendChild(box)
+  })
+  await page.locator('#select-host .ew-select__trigger').click()
+
+  const dropdown = page.locator('.ew-select__dropdown--open')
+  await expect(dropdown).toBeVisible()
+  const before = await rect(page, '.ew-select__dropdown--open')
+
+  await page.evaluate(() => {
+    ;(document.getElementById('scroll-host') as HTMLElement).scrollTop = 60
+  })
+  await page.waitForTimeout(150)
+
+  const trigger = await rect(page, '#select-host .ew-select__trigger')
+  const after = await rect(page, '.ew-select__dropdown--open')
+  expect(before.y - after.y).toBeGreaterThan(50)
+  expect(Math.abs(after.y - (trigger.y + trigger.height))).toBeLessThanOrEqual(2)
+})
+
+test('视口变窄后 appendTo 浮层重新夹进视口', async ({ page }) => {
+  await gotoFixture(page, 1024, 800)
+  await page.evaluate(() => {
+    const host = document.getElementById('select-host') as HTMLElement
+    host.style.left = 'auto'
+    host.style.right = '-60px'
+    host.style.top = '140px'
+    host.style.bottom = 'auto'
+    host.style.width = '180px'
+  })
+  await page.locator('#select-host .ew-select__trigger').click()
+  await expect(page.locator('.ew-select__dropdown--open')).toBeVisible()
+  const wide = await rect(page, '.ew-select__dropdown--open')
+  expect(wide.x + wide.width).toBeLessThanOrEqual(1024 - 5 + 1)
+
+  await page.setViewportSize({ width: 420, height: 800 })
+  await page.waitForTimeout(150)
+
+  const narrow = await rect(page, '.ew-select__dropdown--open')
+  expect(narrow.x + narrow.width).toBeLessThanOrEqual(420 - 5 + 1)
+  expect(narrow.x).toBeLessThan(wide.x)
+})
+
+test('上下空间都不足时浮层收缩高度且完整留在视口内', async ({ page }) => {
+  // 视口高 320，触发器在中间：上下都放不下 200px 的下拉层
+  await gotoFixture(page, 1024, 320)
+  await page.evaluate(() => {
+    const host = document.getElementById('select-host') as HTMLElement
+    host.style.position = 'absolute'
+    host.style.bottom = 'auto'
+    host.style.top = '150px'
+  })
+  await page.locator('#select-host .ew-select__trigger').click()
+
+  const dropdown = page.locator('.ew-select__dropdown--open')
+  await expect(dropdown).toBeVisible()
+  const trigger = await rect(page, '#select-host .ew-select__trigger')
+  const menu = await rect(page, '.ew-select__dropdown--open')
+
+  // 高度被收缩到可用空间内（正常上限 200px）
+  expect(menu.height).toBeLessThan(200)
+  expect(menu.y).toBeGreaterThanOrEqual(5 - 1)
+  expect(menu.y + menu.height).toBeLessThanOrEqual(320 - 5 + 1)
+  // 选空间更大的上方，且不压住触发器
+  expect(menu.y + menu.height).toBeLessThanOrEqual(trigger.y + 1)
+})
+
 test('小视口限高后渐变与底部操作区仍可通过滚动到达', async ({ page }) => {
   // 640x480 下面板只有约 215px 可用，必须滚动才能操作下半部分
   await gotoFixture(page, 640, 480)

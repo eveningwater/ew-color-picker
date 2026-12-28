@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>矮视口下的 Select（iframe 内）</title>
+    <link rel="stylesheet" href="../packages/style/dist/index.css">
+    <link rel="stylesheet" href="../packages/style/dist/select.css">
+    <link rel="stylesheet" href="../packages/style/dist/tooltip.css">
+    <style>
+        html, body { height: 100%; }
+        body { margin: 0; padding: 10px; box-sizing: border-box; background: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .tip { color: #999; font-size: 12px; line-height: 1.6; margin-bottom: 8px; }
+        .result { margin-top: 8px; padding: 6px 8px; background: #f8f9fa; border-radius: 4px; font-family: monospace; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="tip">这个 iframe 只有 220px 高，相当于一个很矮的视口：展开下拉，浮层会选空间更大的一侧，并把高度收缩到可用空间内。</div>
+    <div id="select-frame"></div>
+    <div class="result" id="result">当前值: 未选择</div>
+    <script type="module">
+        import { Select } from '../packages/select/src/index.ts';
+
+        const items = Array.from({ length: 12 }, (_, index) => ({
+            label: '选项 ' + (index + 1),
+            value: 'v' + (index + 1)
+        }));
+
+        const select = new Select({
+            items,
+            appendTo: document.body,
+            placeholder: '点我展开',
+            onChange(value) {
+                document.getElementById('result').textContent = '当前值: ' + value;
+            }
+        });
+        document.getElementById('select-frame').appendChild(select.getElement());
+
+        // 便于在控制台调试
+        window.frameSelect = select;
+    </script>
+</body>
+</html>

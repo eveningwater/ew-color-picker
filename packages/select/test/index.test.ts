@@ -727,8 +727,8 @@ describe("Select dropdown positioning (appendTo)", () => {
   });
 
   // 模拟触发器在视口中的位置
-  function mockTriggerRect(target: Select, rect: Partial<DOMRect>): void {
-    vi.spyOn(getTrigger(target), "getBoundingClientRect").mockReturnValue({
+  const rectOf = (rect: Partial<DOMRect> = {}): DOMRect =>
+    ({
       x: 100,
       y: 100,
       left: 100,
@@ -740,7 +740,15 @@ describe("Select dropdown positioning (appendTo)", () => {
       toJSON: () => ({}),
       ...rect,
     } as DOMRect);
+
+  function mockTriggerRect(target: Select, rect: Partial<DOMRect> = {}): void {
+    vi.spyOn(getTrigger(target), "getBoundingClientRect").mockReturnValue(
+      rectOf(rect)
+    );
   }
+
+  const nextFrame = () =>
+    new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
   // 固定浮层高度（jsdom 中 offsetHeight 恒为 0）
   function mockDropdownHeight(target: Select, height: number): HTMLElement {
@@ -785,5 +793,129 @@ describe("Select dropdown positioning (appendTo)", () => {
     select.open();
 
     expect(dropdown.style.left).toBe("899px");
+  });
+
+  it("shrinks into the larger side when neither side fits", () => {
+    select = createSelect({ appendTo: document.body });
+    const dropdown = mockDropdownHeight(select, 700);
+    // jsdom 视口高 768：上方 295、下方 431 都放不下 700，选更大的下方并限高
+    mockTriggerRect(select, { top: 300, bottom: 332 });
+
+    select.open();
+
+    expect(dropdown.style.maxHeight).toBe("431px");
+    expect(dropdown.style.top).toBe("332px");
+  });
+
+  it("shrinks above the trigger when the space above is larger", () => {
+    select = createSelect({ appendTo: document.body });
+    const dropdown = mockDropdownHeight(select, 700);
+    // 上方 595、下方 131，翻转上去并限高到 595
+    mockTriggerRect(select, { top: 600, bottom: 632 });
+
+    select.open();
+
+    expect(dropdown.style.maxHeight).toBe("595px");
+    expect(dropdown.style.top).toBe("5px");
+  });
+
+  it("repositions on scroll and stops listening once closed", async () => {
+    select = createSelect({ appendTo: document.body });
+    const dropdown = mockDropdownHeight(select, 100);
+    const spy = vi.spyOn(getTrigger(select), "getBoundingClientRect");
+
+    spy.mockReturnValue(rectOf({ top: 100, bottom: 132 }));
+    select.open();
+    expect(dropdown.style.top).toBe("132px");
+
+    // 模拟页面滚动：触发器整体上移 50px
+    spy.mockReturnValue(rectOf({ top: 50, bottom: 82 }));
+    window.dispatchEvent(new Event("scroll"));
+    await nextFrame();
+    expect(dropdown.style.top).toBe("82px");
+
+    // 关闭后不再跟随
+    select.close();
+    spy.mockReturnValue(rectOf({ top: 8, bottom: 40 }));
+    window.dispatchEvent(new Event("scroll"));
+    await nextFrame();
+    expect(dropdown.style.top).toBe("82px");
+  });
+
+  it("hides the dropdown while the trigger is outside the viewport", async () => {
+    select = createSelect({ appendTo: document.body });
+    const dropdown = mockDropdownHeight(select, 200);
+    const spy = vi.spyOn(getTrigger(select), "getBoundingClientRect");
+
+    // jsdom 视口高 768：触发器已经滚到视口下方
+    spy.mockReturnValue(rectOf({ top: 900, bottom: 932 }));
+    select.open();
+    expect(dropdown.style.visibility).toBe("hidden");
+
+    // 滚回视口后恢复显示并重新定位
+    spy.mockReturnValue(rectOf({ top: 200, bottom: 232 }));
+    window.dispatchEvent(new Event("scroll"));
+    await nextFrame();
+    expect(dropdown.style.visibility).toBe("visible");
+    expect(dropdown.style.top).toBe("232px");
+  });
+
+  it("ignores scrolls coming from inside the dropdown", async () => {
+    select = createSelect({ appendTo: document.body });
+    const dropdown = mockDropdownHeight(select, 100);
+    const spy = vi.spyOn(getTrigger(select), "getBoundingClientRect");
+
+    spy.mockReturnValue(rectOf({ top: 100, bottom: 132 }));
+    select.open();
+    expect(dropdown.style.top).toBe("132px");
+
+    // 浮层内部列表滚动不应该触发重定位
+    spy.mockReturnValue(rectOf({ top: 50, bottom: 82 }));
+    dropdown.dispatchEvent(new Event("scroll"));
+    await nextFrame();
+    expect(dropdown.style.top).toBe("132px");
+
+    // 页面滚动才重定位
+    window.dispatchEvent(new Event("scroll"));
+    await nextFrame();
+    expect(dropdown.style.top).toBe("82px");
+  });
+
+  it("stops repositioning after destroy", async () => {
+    select = createSelect({ appendTo: document.body });
+    const dropdown = mockDropdownHeight(select, 100);
+    const spy = vi.spyOn(getTrigger(select), "getBoundingClientRect");
+
+    spy.mockReturnValue(rectOf({ top: 100, bottom: 132 }));
+    select.open();
+    expect(dropdown.style.top).toBe("132px");
+
+    select.destroy();
+    spy.mockReturnValue(rectOf({ top: 50, bottom: 82 }));
+    window.dispatchEvent(new Event("scroll"));
+    await nextFrame();
+    expect(dropdown.style.top).toBe("132px");
+  });
+
+  it("keeps the last height limit cleared before measuring", () => {
+    select = createSelect({ appendTo: document.body });
+    const dropdown = mockDropdownHeight(select, 700);
+    const spy = vi.spyOn(getTrigger(select), "getBoundingClientRect");
+
+    spy.mockReturnValue(rectOf({ top: 600, bottom: 632 }));
+    select.open();
+    expect(dropdown.style.maxHeight).toBe("595px");
+
+    // 内容变矮后重新定位，上一轮写入的限高不能继续生效
+    Object.defineProperty(dropdown, "offsetHeight", {
+      configurable: true,
+      value: 200,
+    });
+    spy.mockReturnValue(rectOf({ top: 200, bottom: 232 }));
+    select.close();
+    select.open();
+
+    expect(dropdown.style.maxHeight).toBe("");
+    expect(dropdown.style.top).toBe("232px");
   });
 });
