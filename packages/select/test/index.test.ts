@@ -752,9 +752,10 @@ describe("Select dropdown positioning (appendTo)", () => {
 
   // 固定浮层高度（jsdom 中 offsetHeight 恒为 0）
   function mockDropdownHeight(target: Select, height: number): HTMLElement {
-    const dropdown = getContainer(target).querySelector(
+    // 已 teleport 的浮层不在容器里，按文档再找一次
+    const dropdown = (getContainer(target).querySelector(
       ".ew-select__dropdown"
-    ) as HTMLElement;
+    ) || document.querySelector(".ew-select__dropdown")) as HTMLElement;
     Object.defineProperty(dropdown, "offsetHeight", {
       configurable: true,
       value: height,
@@ -835,11 +836,33 @@ describe("Select dropdown positioning (appendTo)", () => {
     expect(dropdown.style.top).toBe("82px");
 
     // 关闭后不再跟随
+    const removeSpy = vi.spyOn(window, "removeEventListener");
     select.close();
+    expect(removeSpy).toHaveBeenCalledWith("scroll", expect.any(Function), {
+      capture: true,
+    });
+
     spy.mockReturnValue(rectOf({ top: 8, bottom: 40 }));
     window.dispatchEvent(new Event("scroll"));
     await nextFrame();
     expect(dropdown.style.top).toBe("82px");
+    removeSpy.mockRestore();
+  });
+
+  it("repositions an initially open dropdown after mount", () => {
+    select = createSelect({ appendTo: document.body, open: true });
+    const dropdown = mockDropdownHeight(select, 100);
+
+    // 构造时触发器还没有布局，不能被判成离屏而永久隐藏
+    expect(dropdown.style.visibility).not.toBe("hidden");
+
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    mockTriggerRect(select, { top: 100, bottom: 132 });
+    select.mount(host);
+
+    expect(dropdown.style.visibility).toBe("visible");
+    expect(dropdown.style.top).toBe("132px");
   });
 
   it("hides the dropdown while the trigger is outside the viewport", async () => {

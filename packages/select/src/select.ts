@@ -197,6 +197,10 @@ export default class Select {
     if (target && this.container && this.container.parentElement !== target) {
       insertNode(target, this.container);
     }
+    // 初始 open 时触发器还没有布局，挂载后补一次定位
+    if (this.isOpen) {
+      this.positionDropdown();
+    }
     return this;
   }
 
@@ -1054,18 +1058,26 @@ export default class Select {
 
     const rect = getRect(this.trigger);
     const bounds = getViewportBounds();
+    // 触发器还没布局（未挂载）时不判定离屏，避免初始 open 被永久隐藏，
+    // 挂载后由 mount() 重新定位
+    const laidOut = rect.width > 0 && rect.height > 0;
     // 触发器完全滚出视口时先隐藏浮层（与 popper.js 的 hide 行为一致），
     // 否则浮层会跟着跑到视口外被裁掉
     const triggerVisible =
-      rect.bottom > bounds.top &&
-      rect.top < bounds.bottom &&
-      rect.right > bounds.left &&
-      rect.left < bounds.right;
+      !laidOut ||
+      (rect.bottom > bounds.top &&
+        rect.top < bounds.bottom &&
+        rect.right > bounds.left &&
+        rect.left < bounds.right);
     if (!triggerVisible) {
       setStyle(this.dropdown, { visibility: "hidden" });
       return;
     }
+    if (!laidOut) return;
 
+    // 清掉上一轮的高度上限量自然高度时，浏览器会把 scrollTop 夹到更小的上限，
+    // 还原限高后列表会向上跳，这里先存后恢复
+    const scrollTop = this.dropdown.scrollTop;
     // 先清掉上一轮写入的高度上限，量出内容自然高度（CSS 已限制 200px）
     removeStyle(this.dropdown, ["max-height"]);
     const naturalHeight = this.dropdown.offsetHeight || 0;
@@ -1102,6 +1114,7 @@ export default class Select {
       zIndex: "3000",
       visibility: "visible",
     });
+    this.dropdown.scrollTop = scrollTop;
   }
 
   // teleport 后的浮层用 fixed 坐标，页面滚动或视口变化后需要重新定位；

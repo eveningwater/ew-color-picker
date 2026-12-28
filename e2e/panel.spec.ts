@@ -17,6 +17,17 @@ const rect = async (page: Page, selector: string): Promise<Box> => {
   return box as Box
 }
 
+// 浮层的四边界必须完整落在视口内（窄视口下也成立）
+const expectInsideViewport = async (page: Page, selector: string) => {
+  const box = await rect(page, selector)
+  const viewport = page.viewportSize()
+  expect(viewport).not.toBeNull()
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.y).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual((viewport as Box).width + 0.5)
+  expect(box.y + box.height).toBeLessThanOrEqual((viewport as Box).height + 0.5)
+}
+
 const overlapArea = (a: Box, b: Box): number => {
   const width = Math.max(
     0,
@@ -272,6 +283,7 @@ test('触发器滚出视口后 appendTo 浮层隐藏，滚回后恢复', async (
   const trigger = await rect(page, '#select-host .ew-select__trigger')
   const menu = await rect(page, '.ew-select__dropdown--open')
   expect(Math.abs(menu.y - (trigger.y + trigger.height))).toBeLessThanOrEqual(2)
+  await expectInsideViewport(page, '.ew-select__dropdown--open')
 })
 
 test('滚动容器内滚动时 appendTo 浮层跟随触发器', async ({ page }) => {
@@ -307,6 +319,7 @@ test('滚动容器内滚动时 appendTo 浮层跟随触发器', async ({ page })
   const after = await rect(page, '.ew-select__dropdown--open')
   expect(before.y - after.y).toBeGreaterThan(50)
   expect(Math.abs(after.y - (trigger.y + trigger.height))).toBeLessThanOrEqual(2)
+  await expectInsideViewport(page, '.ew-select__dropdown--open')
 })
 
 test('视口变窄后 appendTo 浮层重新夹进视口', async ({ page }) => {
@@ -323,12 +336,14 @@ test('视口变窄后 appendTo 浮层重新夹进视口', async ({ page }) => {
   await expect(page.locator('.ew-select__dropdown--open')).toBeVisible()
   const wide = await rect(page, '.ew-select__dropdown--open')
   expect(wide.x + wide.width).toBeLessThanOrEqual(1024 - 5 + 1)
+  await expectInsideViewport(page, '.ew-select__dropdown--open')
 
   await page.setViewportSize({ width: 420, height: 800 })
   await page.waitForTimeout(150)
 
   const narrow = await rect(page, '.ew-select__dropdown--open')
   expect(narrow.x + narrow.width).toBeLessThanOrEqual(420 - 5 + 1)
+  await expectInsideViewport(page, '.ew-select__dropdown--open')
   expect(narrow.x).toBeLessThan(wide.x)
 })
 
@@ -354,6 +369,39 @@ test('上下空间都不足时浮层收缩高度且完整留在视口内', async
   expect(menu.y + menu.height).toBeLessThanOrEqual(320 - 5 + 1)
   // 选空间更大的上方，且不压住触发器
   expect(menu.y + menu.height).toBeLessThanOrEqual(trigger.y + 1)
+  await expectInsideViewport(page, '.ew-select__dropdown--open')
+})
+
+test('重定位时不丢失浮层内部的滚动位置', async ({ page }) => {
+  // 视口 260 高、触发器居中：上下都放不下 200px，浮层被限高并可内部滚动
+  await gotoFixture(page, 400, 260)
+  await page.evaluate(() => {
+    const host = document.getElementById('select-host') as HTMLElement
+    host.style.position = 'absolute'
+    host.style.bottom = 'auto'
+    host.style.top = '110px'
+  })
+  await page.locator('#select-host .ew-select__trigger').click()
+  await expect(page.locator('.ew-select__dropdown--open')).toBeVisible()
+
+  const before = await page.evaluate(() => {
+    const dd = document.querySelector('.ew-select__dropdown--open') as HTMLElement
+    dd.scrollTop = dd.scrollHeight
+    return { scrollTop: dd.scrollTop, maxHeight: dd.style.maxHeight }
+  })
+  expect(before.maxHeight).not.toBe('')
+  expect(before.scrollTop).toBeGreaterThan(0)
+
+  // 只改宽度触发 resize 重定位
+  await page.setViewportSize({ width: 380, height: 260 })
+  await page.waitForTimeout(150)
+
+  const after = await page.evaluate(() => {
+    const dd = document.querySelector('.ew-select__dropdown--open') as HTMLElement
+    return { scrollTop: dd.scrollTop, maxHeight: dd.style.maxHeight }
+  })
+  expect(after.maxHeight).toBe(before.maxHeight)
+  expect(after.scrollTop).toBe(before.scrollTop)
 })
 
 test('小视口限高后渐变与底部操作区仍可通过滚动到达', async ({ page }) => {
