@@ -36,6 +36,9 @@ import {
   getViewportBounds,
   resolvePlacement,
   shiftIntoBounds,
+  fitsBounds,
+  removeStyle,
+  POPPER_PADDING,
   type AttrRecord,
   onClickOutside,
 } from "@ew-color-picker/utils";
@@ -115,6 +118,9 @@ export default class Select {
   private tooltip: Tooltip | null = null;
   // 记录上一次由 attrs 写入的属性，便于 setAttrs 时做差异清理
   private appliedAttrs: AttrRecord = {};
+  // appendTo 场景下滚动 / 视口变化后的重定位
+  private viewportChangeHandler: ((event: Event) => void) | null = null;
+  private repositionFrame = 0;
 
   private get prefix(): string {
     return this.options.prefix || DEFAULT_PREFIX;
@@ -190,6 +196,10 @@ export default class Select {
     const target = resolveElement(el);
     if (target && this.container && this.container.parentElement !== target) {
       insertNode(target, this.container);
+    }
+    // 初始 open 时触发器还没有布局，挂载后补一次定位
+    if (this.isOpen) {
+      this.positionDropdown();
     }
     return this;
   }
@@ -987,6 +997,7 @@ export default class Select {
     this.activeIndex = selectedIndex >= 0 ? selectedIndex : 0;
     this.updateOptionStates();
     this.positionDropdown();
+    this.bindViewportChange();
 
     // 可搜索时展开即聚焦搜索框；触发器内已有输入框时优先聚焦它（all 模式两处都在）
     (this.input || this.searchInput)?.focus();
@@ -1013,6 +1024,7 @@ export default class Select {
     this.resetQuery();
     this.updateOptionStates();
     this.unbindClickOutside();
+    this.unbindViewportChange();
     if (isFunction(this.options.onClose)) this.options.onClose();
     if (isFunction(this.options.onOpenChange)) {
       this.options.onOpenChange(false);
@@ -1045,24 +1057,52 @@ export default class Select {
     addClass(this.dropdown, `${this.prefix}select__dropdown--teleported`);
 
     const rect = getRect(this.trigger);
-    const dropHeight = this.dropdown.offsetHeight || 0;
-    const size = { width: rect.width, height: dropHeight };
     const bounds = getViewportBounds();
+    // 触发器还没布局（未挂载）时不判定离屏，避免初始 open 被永久隐藏，
+    // 挂载后由 mount() 重新定位
+    const laidOut = rect.width > 0 && rect.height > 0;
+    // 触发器完全滚出视口时先隐藏浮层（与 popper.js 的 hide 行为一致），
+    // 否则浮层会跟着跑到视口外被裁掉
+    const triggerVisible =
+      !laidOut ||
+      (rect.bottom > bounds.top &&
+        rect.top < bounds.bottom &&
+        rect.right > bounds.left &&
+        rect.left < bounds.right);
+    if (!triggerVisible) {
+      setStyle(this.dropdown, { visibility: "hidden" });
+      return;
+    }
+    if (!laidOut) return;
+
+    // 清掉上一轮的高度上限量自然高度时，浏览器会把 scrollTop 夹到更小的上限，
+    // 还原限高后列表会向上跳，这里先存后恢复
+    const scrollTop = this.dropdown.scrollTop;
+    // 先清掉上一轮写入的高度上限，量出内容自然高度（CSS 已限制 200px）
+    removeStyle(this.dropdown, ["max-height"]);
+    const naturalHeight = this.dropdown.offsetHeight || 0;
+    const size = { width: rect.width, height: naturalHeight };
+    const spaceAbove = rect.top - bounds.top - POPPER_PADDING;
+    const spaceBelow = bounds.bottom - POPPER_PADDING - rect.bottom;
 
     // 与触发器左对齐、优先向下展开；下方空间不足时翻转到上方，
+    // 上下都放不下时选空间更大的一侧，并把高度收缩进可用空间
+    let placement = resolvePlacement("bottom-start", rect, size, bounds, [], 0);
+    if (!fitsBounds(placement, rect, size, bounds, 0)) {
+      placement = spaceAbove > spaceBelow ? "top-start" : "bottom-start";
+    }
+    const available = placement === "top-start" ? spaceAbove : spaceBelow;
+    const height = Math.max(0, Math.min(naturalHeight, available));
+    if (height < naturalHeight) {
+      setStyle(this.dropdown, { maxHeight: `${height}px` });
+    }
+
     // 再按视口边界做交叉轴夹取（避免贴右边缘时溢出）
-    const placement = resolvePlacement(
-      "bottom-start",
-      rect,
-      size,
-      bounds,
-      [],
-      0
-    );
+    const finalSize = { width: rect.width, height };
     const { left, top } = shiftIntoBounds(
       placement,
-      computePlacementCoords(placement, rect, size, 0),
-      size,
+      computePlacementCoords(placement, rect, finalSize, 0),
+      finalSize,
       bounds
     );
 
@@ -1072,6 +1112,46 @@ export default class Select {
       width: `${rect.width}px`,
       top: `${top}px`,
       zIndex: "3000",
+      visibility: "visible",
+    });
+    this.dropdown.scrollTop = scrollTop;
+  }
+
+  // teleport 后的浮层用 fixed 坐标，页面滚动或视口变化后需要重新定位；
+  // 用 rAF 合并同一帧内的多次触发
+  private bindViewportChange() {
+    if (this.viewportChangeHandler || !this.options.appendTo) return;
+    this.viewportChangeHandler = (event: Event) => {
+      const target = event.target;
+      // 浮层内部的选项滚动不影响定位
+      if (this.dropdown && isHTMLElement(target) && this.dropdown.contains(target)) {
+        return;
+      }
+      this.schedulePosition();
+    };
+    on(window, "scroll", this.viewportChangeHandler, {
+      capture: true,
+      passive: true,
+    });
+    on(window, "resize", this.viewportChangeHandler, { passive: true });
+  }
+
+  private unbindViewportChange() {
+    if (!this.viewportChangeHandler) return;
+    off(window, "scroll", this.viewportChangeHandler, { capture: true });
+    off(window, "resize", this.viewportChangeHandler);
+    this.viewportChangeHandler = null;
+    if (this.repositionFrame) {
+      cancelAnimationFrame(this.repositionFrame);
+      this.repositionFrame = 0;
+    }
+  }
+
+  private schedulePosition() {
+    if (!canUseDOM || this.repositionFrame) return;
+    this.repositionFrame = requestAnimationFrame(() => {
+      this.repositionFrame = 0;
+      if (this.isOpen) this.positionDropdown();
     });
   }
 
@@ -1505,6 +1585,7 @@ export default class Select {
       off(this.dropdown, "mouseover", this.handleDropdownMouseOver);
       off(this.dropdown, "mouseout", this.handleDropdownMouseOut);
     }
+    this.unbindViewportChange();
     if (this.tooltip) {
       this.tooltip.destroy();
       this.tooltip = null;
