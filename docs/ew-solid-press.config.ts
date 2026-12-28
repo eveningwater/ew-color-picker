@@ -81,7 +81,6 @@ const enNav: NavItem[] = [
     ],
   },
   { text: 'Blog', link: '/blog/' },
-  { text: 'GitHub', link: GITHUB, target: '_blank', rel: 'noopener' },
   {
     text: 'More',
     items: [
@@ -126,7 +125,6 @@ const zhNav: NavItem[] = [
     ],
   },
   { text: '博客', link: '/zh/blog/' },
-  { text: 'GitHub', link: GITHUB, target: '_blank', rel: 'noopener' },
   {
     text: '更多',
     items: [
@@ -367,6 +365,8 @@ const config = {
   },
   themeConfig: {
     logo: '/logo.svg',
+    // 仓库入口用导航右侧的 GitHub 图标，不再在导航里重复放文字链接
+    socialLinks: [{ icon: 'github', link: GITHUB }],
     search: {},
     outline: { level: [2, 3], label: 'On this page' },
     footer: enFooter,
