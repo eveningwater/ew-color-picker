@@ -8,8 +8,9 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "scripts": {
-    "dev": "DOCS_BASE=/ ew-solid-press dev --port 5277",
-    "build": "ew-solid-press build",
+    "gen:llms": "node scripts/generate-llms.mjs",
+    "dev": "npm run gen:llms && DOCS_BASE=/ ew-solid-press dev --port 5277",
+    "build": "npm run gen:llms && ew-solid-press build",
     "preview": "ew-solid-press preview --port 4278"
   },
   "devDependencies": {
