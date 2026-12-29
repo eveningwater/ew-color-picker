@@ -19,6 +19,7 @@ export default defineConfig({
   // 配置路径别名，将 workspace 包映射到源码目录
   resolve: {
     alias: {
+      '@ew-color-picker/ew-color-picker': path.resolve(__dirname, 'packages/ew-color-picker/src/index.ts'),
       '@ew-color-picker/core': path.resolve(__dirname, 'packages/core/src/index.ts'),
       '@ew-color-picker/utils': path.resolve(__dirname, 'packages/utils/src/index.ts'),
       '@ew-color-picker/box': path.resolve(__dirname, 'packages/box/src/index.ts'),
@@ -36,6 +37,10 @@ export default defineConfig({
       '@ew-color-picker/tabs/core': path.resolve(__dirname, 'packages/tabs/src/core/index.ts'),
       '@ew-color-picker/tabs': path.resolve(__dirname, 'packages/tabs/src/index.ts'),
       '@ew-color-picker/theme': path.resolve(__dirname, 'packages/theme/src/index.ts'),
+      '@ew-color-picker/tooltip': path.resolve(__dirname, 'packages/tooltip/src/index.ts'),
+      '@ew-color-picker/gradient': path.resolve(__dirname, 'packages/gradient/src/index.ts'),
+      '@ew-color-picker/copy-color': path.resolve(__dirname, 'packages/copy-color/src/index.ts'),
+      '@ew-color-picker/eyedropper': path.resolve(__dirname, 'packages/eyedropper/src/index.ts'),
     }
   },
   // 优化开发体验
