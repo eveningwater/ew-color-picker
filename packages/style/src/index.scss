@@ -564,7 +564,7 @@ $prefix: "ew-" !default;
   box-sizing: border-box;
 }
 .#{$prefix}color-picker-input:focus {
-  border-color: var(--ewcp-color-primary, #4096ef);
+  border-color: var(--ewcp-color-primary);
 }
 
 
@@ -588,7 +588,7 @@ $prefix: "ew-" !default;
 
 // 清空按钮
 .#{$prefix}color-picker-clear-btn {
-  color: var(--ewcp-color-primary, #4096ef);
+  color: var(--ewcp-color-primary);
   border-color: transparent;
   background-color: transparent;
   padding-left: 0;
@@ -605,8 +605,8 @@ $prefix: "ew-" !default;
 // 确定按钮悬停
 .#{$prefix}color-picker-sure-btn:active,
 .#{$prefix}color-picker-sure-btn:hover {
-  border-color: var(--ewcp-color-primary, #4096ef);
-  color: var(--ewcp-color-primary, #4096ef);
+  border-color: var(--ewcp-color-primary);
+  color: var(--ewcp-color-primary);
 }
 
 // 预定义颜色容器：常驻单行 + 弹出层，不随色板数量撑高面板
@@ -679,8 +679,8 @@ $prefix: "ew-" !default;
 }
 
 .#{$prefix}color-picker-predefine-trigger:hover {
-  border-color: var(--ewcp-color-primary, #4096ef);
-  color: var(--ewcp-color-primary, #4096ef);
+  border-color: var(--ewcp-color-primary);
+  color: var(--ewcp-color-primary);
 }
 
 // 弹出层：absolute 覆盖在面板之上，不参与布局高度
@@ -727,7 +727,7 @@ $prefix: "ew-" !default;
 }
 
 .#{$prefix}color-picker-predefine-search-input:focus {
-  border-color: var(--ewcp-color-primary, #4096ef);
+  border-color: var(--ewcp-color-primary);
 }
 
 // 弹出层内容区
@@ -770,7 +770,7 @@ $prefix: "ew-" !default;
   padding: 0 2px;
   border: none;
   background: none;
-  color: var(--ewcp-color-primary, #4096ef);
+  color: var(--ewcp-color-primary);
   font-size: 11px;
   line-height: 16px;
   white-space: nowrap;
@@ -860,7 +860,7 @@ $prefix: "ew-" !default;
   color: #666666;
 }
 .#{$prefix}color-picker-box:hover {
-  border-color: var(--ewcp-color-primary, #4096ef);
+  border-color: var(--ewcp-color-primary);
   box-shadow: 0 0 0 2px rgba(64,150,239,0.12);
 }
 .#{$prefix}color-picker-box.is-disabled {
@@ -871,12 +871,12 @@ $prefix: "ew-" !default;
 
 // 色块盒子悬停效果
 .#{$prefix}color-picker-box:hover {
-  border-color: var(--ewcp-color-primary, #4096ef);
+  border-color: var(--ewcp-color-primary);
 }
 
 // 色块盒子激活效果
 .#{$prefix}color-picker-box:active {
-  border-color: var(--ewcp-color-primary, #4096ef);
+  border-color: var(--ewcp-color-primary);
   box-shadow: 0 0 0 2px rgba(64, 150, 239, 0.2);
 }
 
@@ -997,62 +997,21 @@ $prefix: "ew-" !default;
   pointer-events: none;
 }
 
-// 动画效果
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fadeOut {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes slideDown {
-  from {
-    transform: translateY(-10px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@keyframes slideUp {
-  from {
-    transform: translateY(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateY(-10px);
-    opacity: 0;
-  }
-}
-
-// 动画类
+// 动画类：关键帧统一由 animation.scss 提供（ewcp 前缀，避免污染宿主全局命名）
 .#{$prefix}fade-in {
-  animation: fadeIn 0.2s ease-in-out;
+  animation: ewcpFadeIn 0.2s ease-in-out;
 }
 
 .#{$prefix}fade-out {
-  animation: fadeOut 0.2s ease-in-out;
+  animation: ewcpFadeOut 0.2s ease-in-out;
 }
 
 .#{$prefix}slide-down {
-  animation: slideDown 0.2s ease-in-out;
+  animation: ewcpSlideDown 0.2s ease-in-out;
 }
 
 .#{$prefix}slide-up {
-  animation: slideUp 0.2s ease-in-out;
+  animation: ewcpSlideUp 0.2s ease-in-out;
 }
 
 // 让面板内容不超出容器
@@ -1278,9 +1237,9 @@ $prefix: "ew-" !default;
   box-sizing: border-box;
   font-size: var(--default-input-font-size);
   line-height: 1;
-  color: var(--ewcp-color-text-secondary, #606266);
-  background: var(--ewcp-color-bg, #fff);
-  border: 1px solid var(--ewcp-color-border, #dcdfe6);
+  color: var(--ewcp-color-text-secondary);
+  background: var(--ewcp-color-bg);
+  border: 1px solid var(--ewcp-color-border);
   border-radius: 3px;
   white-space: nowrap;
 }
@@ -1290,11 +1249,11 @@ button.#{$prefix}color-picker-compare-item {
   transition: color 0.1s, border-color 0.1s;
 }
 button.#{$prefix}color-picker-compare-item:hover {
-  color: var(--ewcp-color-primary, #4096ef);
-  border-color: var(--ewcp-color-border-hover, #c0c4cc);
+  color: var(--ewcp-color-primary);
+  border-color: var(--ewcp-color-border-hover);
 }
 button.#{$prefix}color-picker-compare-item:focus-visible {
-  border-color: var(--ewcp-color-primary, #4096ef);
+  border-color: var(--ewcp-color-primary);
 }
 // 色块尺寸跟随字号，档位切换时自动缩放
 // The swatch scales with the font size, so panel modes need no extra variables
@@ -1319,16 +1278,16 @@ button.#{$prefix}color-picker-compare-item:focus-visible {
   // 一个「对比度」功能自己的文字不达标说不过去；语义交给边框
   // Use the body text token: the semantic colors only reach 2.3~2.9:1 on white,
   // which would be ironic for a contrast feature; the border keeps the semantics
-  color: var(--ewcp-color-text, #303133);
+  color: var(--ewcp-color-text);
   border: 1px solid transparent;
   border-radius: 10px;
   white-space: nowrap;
 }
 .#{$prefix}color-picker-contrast-badge.is-pass {
-  border-color: var(--ewcp-color-success, #52c41a);
+  border-color: var(--ewcp-color-success);
 }
 .#{$prefix}color-picker-contrast-badge.is-fail {
-  border-color: var(--ewcp-color-danger, #f56c6c);
+  border-color: var(--ewcp-color-danger);
 }
 // mini 档位只留色块，避免两行文字挤爆 180px 面板
 // In mini only the swatches remain, so the labels cannot overflow the 180px panel
@@ -1362,11 +1321,11 @@ button.#{$prefix}color-picker-compare-item:focus-visible {
   white-space: nowrap;
 }
 .#{$prefix}color-picker-eyedropper-btn:hover {
-  color: var(--ewcp-color-primary, #4096ef);
+  color: var(--ewcp-color-primary);
   border-color: #dcdfe6;
 }
 .#{$prefix}color-picker-eyedropper-btn:focus-visible {
-  border-color: var(--ewcp-color-primary, #4096ef);
+  border-color: var(--ewcp-color-primary);
 }
 .#{$prefix}color-picker-eyedropper-btn .#{$prefix}color-picker-icon {
   display: block;
@@ -1400,7 +1359,7 @@ button.#{$prefix}color-picker-compare-item:focus-visible {
 }
 .#{$prefix}color-picker-copy-btn:hover,
 .#{$prefix}color-picker-copy-btn:focus-visible {
-  border-color: var(--ewcp-color-primary, #4096ef);
+  border-color: var(--ewcp-color-primary);
   box-shadow: 0 0 0 2px rgba(64, 150, 239, 0.18);
 }
 .#{$prefix}color-picker-copy-btn:active {
@@ -1521,7 +1480,7 @@ button.#{$prefix}color-picker-compare-item:focus-visible {
   outline: none;
 }
 .#{$prefix}gradient-text:focus {
-  border-color: var(--ewcp-color-primary, #4096ef);
+  border-color: var(--ewcp-color-primary);
   box-shadow: 0 0 0 2px rgba(64, 150, 239, 0.18);
 }
 .#{$prefix}gradient-btn {
@@ -1538,8 +1497,8 @@ button.#{$prefix}color-picker-compare-item:focus-visible {
   transition: border-color 0.2s, color 0.2s, transform 0.2s;
 }
 .#{$prefix}gradient-btn:hover {
-  border-color: var(--ewcp-color-primary, #4096ef);
-  color: var(--ewcp-color-primary, #4096ef);
+  border-color: var(--ewcp-color-primary);
+  color: var(--ewcp-color-primary);
 }
 .#{$prefix}gradient-btn:active {
   transform: scale(0.94);
@@ -2114,6 +2073,8 @@ button.#{$prefix}color-picker-compare-item:focus-visible {
 
 // ============================================================
 // 减少动态效果：尊重系统偏好，关闭过渡与位移动画
+// 组件级样式（input / button / checkbox / select）的同类规则放在各自 partial 末尾，
+// 避免聚合引入时本文件位置靠前、被后引入的同权重规则覆盖
 // ============================================================
 @media (prefers-reduced-motion: reduce) {
   .#{$prefix}color-picker-panel-container,
@@ -2121,12 +2082,8 @@ button.#{$prefix}color-picker-compare-item:focus-visible {
   .#{$prefix}fade-out,
   .#{$prefix}slide-down,
   .#{$prefix}slide-up,
-  .#{$prefix}color-picker-copy-tip,
-  .#{$prefix}input,
-  .#{$prefix}select__dropdown,
-  .#{$prefix}checkbox__box,
-  .#{$prefix}button {
-    transition: none !important;
-    animation: none !important;
+  .#{$prefix}color-picker-copy-tip {
+    transition: none;
+    animation: none;
   }
 }

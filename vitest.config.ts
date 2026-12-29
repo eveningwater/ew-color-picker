@@ -58,7 +58,6 @@ export default defineConfig({
       '@ew-color-picker/tabs/core': resolve(__dirname, './packages/tabs/src/core'),
       '@ew-color-picker/tabs': resolve(__dirname, './packages/tabs/src'),
       '@ew-color-picker/theme': resolve(__dirname, './packages/theme/src'),
-      '@ew-color-picker/style': resolve(__dirname, './packages/style/src'),
     }
   }
 }); 

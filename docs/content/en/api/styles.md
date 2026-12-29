@@ -42,6 +42,8 @@ All class names start with `ew-` by default (e.g. `.ew-color-picker-box`, `.ew-i
 
 The prebuilt `dist/*.css` files always use the `ew-` prefix; keep the default `prefix` option when using them.
 
+Besides the core `index.css`, styles are split per component: `input-number.css`, `select.css`, `checkbox.css`, `switch.css`, `tooltip.css`, `input.css`, `button.css`, `eyedropper.css`, `theme.css`, `tabs.css`, plus an `all.css` bundle that includes everything (each also has a `.min.css`). Import only the component styles you use, or import `all.css` when you don't want to track dependencies.
+
 ## CSS variables
 
 | Variable | Set on | Default | Description |

@@ -9,6 +9,9 @@ import { dirname } from 'path';
 
 // JS 包构建配置与各包 `rollup -c` 共享同一份定义，避免两处维护漂移
 import { createPackageConfigs, getBanner } from './rollup.shared.mjs';
+// 样式入口与压缩实现与 @ew-color-picker/style 包内构建共享
+import { entries as styleEntries } from '../packages/style/entries.mjs';
+import { minifyCssDir } from '../packages/style/scripts/minify-css.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -30,42 +33,40 @@ async function buildStylePackage(pkg) {
   const pkgDir = path.join(packagesDir, pkg);
   const scssDir = path.join(pkgDir, 'src');
   if (!fs.existsSync(scssDir)) return;
-  const scssFiles = fs.readdirSync(scssDir).filter(f => f.endsWith('.scss'));
-  if (scssFiles.length === 0) return;
 
-  const buildType = [
-    { ext: '.css', minify: false },
-    { ext: '.min.css', minify: true }
-  ];
+  // 入口与 packages/style/rollup.config.mjs 共用一份，避免两处入口漂移
+  const entryList = styleEntries.filter(entry =>
+    fs.existsSync(path.join(scssDir, `${entry}.scss`))
+  );
 
-  for (const file of scssFiles) {
-    for (const type of buildType) {
-      const isMin = type.minify;
-      const input = path.join(scssDir, file);
-      const outName = file.replace(/\.scss$/, type.ext);
-      const bundle = await rollup({
-        input,
-        plugins: [
-          scss({
-            failOnError: true,
-            outputStyle: isMin ? 'compressed' : 'expanded',
-            sourceMap: false,
-            fileName: outName,
-            additionalData: `@import './variable.scss';`,
-          }),
-        ],
-        onwarn(warning, warn) {
-          if (warning.code === 'EMPTY_BUNDLE') return;
-          warn(warning);
-        },
-      });
-      await bundle.write({
-        file: path.join(pkgDir, 'dist', outName),
-        banner: getBanner(pkg + (file !== 'index.scss' ? ' ' + file.replace('.scss', '') : '')),
-      });
-      await bundle.close();
-    }
+  for (const entry of entryList) {
+    const input = path.join(scssDir, `${entry}.scss`);
+    const outName = `${entry}.css`;
+    const bundle = await rollup({
+      input,
+      plugins: [
+        scss({
+          failOnError: true,
+          outputStyle: 'expanded',
+          sourceMap: false,
+          fileName: outName,
+          additionalData: `@import './variable.scss';`,
+        }),
+      ],
+      onwarn(warning, warn) {
+        if (warning.code === 'EMPTY_BUNDLE') return;
+        warn(warning);
+      },
+    });
+    await bundle.write({
+      file: path.join(pkgDir, 'dist', outName),
+      banner: getBanner(pkg + (entry !== 'index' ? ' ' + entry : '')),
+    });
+    await bundle.close();
   }
+
+  // 压缩交给 lightningcss，与包内 `pnpm build` 保持一致
+  minifyCssDir(path.join(pkgDir, 'dist'));
 }
 
 async function buildAll() {
