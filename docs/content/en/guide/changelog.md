@@ -5,6 +5,30 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.32-beta.2
+
+Prerelease: makes the `appendTo` Select dropdown follow scrolling and clamp to the viewport, and trims the style package output.
+
+### Features
+
+- The `appendTo` Select dropdown now repositions on scroll / resize (any scroll container included), hides itself when the trigger leaves the viewport, and clamps its height to the roomier side when neither side fits (#113)
+
+### Refactor
+
+- Slimmed the style output: removed the never-imported `extend.scss`, dropped duplicate `@keyframes` and redundant variable fallbacks in `index.scss`, and moved the `prefers-reduced-motion` overrides into each component partial without `!important` (#114)
+- Style entry points now live in `packages/style/entries.mjs` and are shared by rollup and the root build script, so partials no longer emit stray `.css` files; minification moved to lightningcss, taking `all.min.css` from 73,270 B to 71,167 B raw (gzip 11,624 → 11,371 B) (#114)
+- Removed the unpublished `packages/style/src/index.ts` runtime style injector and its tests; `throwError` now accepts a custom prefix and `isDeepObject` reuses `isDeepArray` (#114)
+
+### Docs
+
+- `llms.txt` / `llms-full.txt` are now generated at build time from `docs/content` and are no longer tracked (#114)
+- Corrected the style artifact list to the real entry points in both languages; the docs nav now uses the built-in GitHub icon (#112)
+
+### Release notes
+
+- Published to the npm `next` channel; `latest` still points at `2.0.31`, and the docs site is not deployed
+- The root manifest and all 27 packages are bumped to `2.0.32-beta.2`, with internal dependencies pinned to `^2.0.32-beta.2`
+
 ## 2.0.32-beta.1
 
 Prerelease: validates the beta publishing pipeline after the refactors. Runtime APIs and output are identical to `2.0.31`.

@@ -5,6 +5,30 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.32-beta.2
+
+预发布版本：补齐 `appendTo` 场景下 Select 浮层的跟随与限高，并精简样式包产物。
+
+### 新功能
+
+- Select 的 `appendTo` 浮层支持滚动 / resize 重定位（任意滚动容器均生效）、触发器滚出视口时自动隐藏、上下空间都不足时按较大一侧限高（#113）
+
+### 重构
+
+- 样式包产物精简：删除从未被引用的 `extend.scss`，去掉 `index.scss` 中重复的 `@keyframes` 与冗余变量回退值，`prefers-reduced-motion` 覆盖下移到各组件 partial 且不再使用 `!important`（#114）
+- 样式产物入口统一到 `packages/style/entries.mjs`，rollup 与根构建脚本共用一份，partial 不再误产出 `.css`；压缩改由 lightningcss 完成，`all.min.css` 由 73,270 B 降到 71,167 B（gzip 11,624 → 11,371 B）（#114）
+- 删除未随包发布的 `packages/style/src/index.ts` 样式注入入口及其测试；`utils` 的 `throwError` 支持自定义前缀，`isDeepObject` 改为复用 `isDeepArray`（#114）
+
+### 文档
+
+- `llms.txt` / `llms-full.txt` 改为构建时从 `docs/content` 生成，并移出版本库（#114）
+- 样式产物清单修正为真实入口，中英文同步；文档站导航改用内置 GitHub 图标（#112）
+
+### 发布说明
+
+- 本版本发布到 npm 的 `next` 频道，`latest` 仍指向 `2.0.31`；不部署文档站
+- 根清单与 27 个包统一为 `2.0.32-beta.2`，内部依赖统一指向 `^2.0.32-beta.2`
+
 ## 2.0.32-beta.1
 
 预发布版本：验证重构后的 beta 发布链路，运行时接口与输出与 `2.0.31` 保持一致。
