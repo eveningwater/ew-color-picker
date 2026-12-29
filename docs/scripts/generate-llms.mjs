@@ -35,7 +35,9 @@ function walkMarkdown(dir, baseDir = dir) {
       continue;
     }
     if (!entry.name.endsWith(".md")) continue;
-    result.push(relative(baseDir, fullPath));
+    // 统一成 POSIX 分隔符：Windows 下 relative() 返回反斜杠，
+    // 会让分组、路由与 START_HERE 的 "guide/xxx" 比较全部失配
+    result.push(relative(baseDir, fullPath).split(sep).join("/"));
   }
   return result;
 }
@@ -74,7 +76,7 @@ function parseHero(block) {
 }
 
 function toRoute(file, prefix) {
-  const segments = file.replace(/\.md$/, "").split(sep);
+  const segments = file.replace(/\.md$/, "").split("/");
   const isIndex = segments[segments.length - 1] === "index";
   if (isIndex) segments.pop();
   const suffix = segments.join("/");
@@ -90,12 +92,12 @@ function groupRank(group) {
 function collectPages(locale) {
   const localeDir = join(CONTENT_DIR, locale.dir);
   return walkMarkdown(localeDir)
-    .filter((file) => !EXCLUDED_DIRS.includes(file.split(sep)[0]))
+    .filter((file) => !EXCLUDED_DIRS.includes(file.split("/")[0]))
     .map((file) => {
       const { meta, block, body } = parseFrontmatter(readFileSync(join(localeDir, file), "utf8"));
       const hero = parseHero(block);
       const route = toRoute(file, locale.prefix);
-      const segments = file.split(sep);
+      const segments = file.split("/");
       // 首页标题在 hero 块里；其它页面没写 frontmatter title 时回退到正文第一个一级标题
       const heading = /^#\s+(.+)$/m.exec(body);
       const heroTitle = [hero.name, hero.text].filter(Boolean).join(" — ");
