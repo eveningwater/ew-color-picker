@@ -35,11 +35,15 @@ export const isRegExp = (v: any): v is RegExp =>
 export const isDeepArray = (value: any): value is any[] => Array.isArray(value);
 
 export const isDeepObject = (value: any): value is object => 
-  value !== null && typeof value === 'object' && !Array.isArray(value);
+  value !== null && typeof value === 'object' && !isDeepArray(value);
 
 // 错误处理函数
-export const throwError = (message: string): never => {
-  throw new Error(`[ewColorPicker error]: ${message}`);
+// prefix 可覆盖默认前缀，方便其他库复用这个工具时打出自己的标识
+export const throwError = (
+  message: string,
+  prefix = "ewColorPicker"
+): never => {
+  throw new Error(`[${prefix} error]: ${message}`);
 };
 
 export const tryErrorHandler = (fn: () => void, onError?: (error: any) => void) => {
