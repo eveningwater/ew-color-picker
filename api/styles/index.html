@@ -80,8 +80,9 @@
 @use "@ew-color-picker/style/src/input-number.scss" with ($prefix: "my-");
 @use "@ew-color-picker/style/src/tooltip.scss" with ($prefix: "my-");
 </code></pre></div><!--$--><button data-hk="000000303030171000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="000000303030180" class="ew-doc-block ew-doc-block--html"><p>The prebuilt <code>dist/*.css</code> files always use the <code>ew-</code> prefix; keep the default <code>prefix</code> option when using them.</p>
-</div><div data-hk="000000303030190" class="ew-doc-block ew-doc-block--html"><h2 id="css-variables">CSS variables</h2>
-</div><div data-hk="0000003030301a100" class="ew-doc-block ew-doc-block--html"><table>
+</div><div data-hk="000000303030190" class="ew-doc-block ew-doc-block--html"><p>Besides the core <code>index.css</code>, styles are split per component: <code>input-number.css</code>, <code>select.css</code>, <code>checkbox.css</code>, <code>switch.css</code>, <code>tooltip.css</code>, <code>input.css</code>, <code>button.css</code>, <code>eyedropper.css</code>, <code>theme.css</code>, <code>tabs.css</code>, plus an <code>all.css</code> bundle that includes everything (each also has a <code>.min.css</code>). Import only the component styles you use, or import <code>all.css</code> when you don't want to track dependencies.</p>
+</div><div data-hk="0000003030301a100" class="ew-doc-block ew-doc-block--html"><h2 id="css-variables">CSS variables</h2>
+</div><div data-hk="0000003030301a110" class="ew-doc-block ew-doc-block--html"><table>
 <thead>
 <tr>
 <th>Variable</th>
@@ -105,14 +106,14 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a110" class="ew-doc-block ew-doc-block--html"><p>Override them after importing the styles:</p>
-</div><div data-hk="0000003030301a120" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">.ew-color-picker</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> .ew-color-picker-panel</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+</div><div data-hk="0000003030301a120" class="ew-doc-block ew-doc-block--html"><p>Override them after importing the styles:</p>
+</div><div data-hk="0000003030301a130" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">.ew-color-picker</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> .ew-color-picker-panel</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
 <span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">  --panel-width</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">320</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">px</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">  --panel-height</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">200</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">px</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span>
-<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a121000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a130" class="ew-doc-block ew-doc-block--html"><h3 id="semantic-variables---ewcp-">Semantic variables (<code>--ewcp-*</code>)</h3>
-</div><div data-hk="0000003030301a140" class="ew-doc-block ew-doc-block--html"><p>Prefer overriding semantic variables when theming. They live on <code>:root</code> and can be scoped to any wrapper such as <code>.my-theme</code>.</p>
-</div><div data-hk="0000003030301a150" class="ew-doc-block ew-doc-block--html"><table>
+<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a131000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a140" class="ew-doc-block ew-doc-block--html"><h3 id="semantic-variables---ewcp-">Semantic variables (<code>--ewcp-*</code>)</h3>
+</div><div data-hk="0000003030301a150" class="ew-doc-block ew-doc-block--html"><p>Prefer overriding semantic variables when theming. They live on <code>:root</code> and can be scoped to any wrapper such as <code>.my-theme</code>.</p>
+</div><div data-hk="0000003030301a160" class="ew-doc-block ew-doc-block--html"><table>
 <thead>
 <tr>
 <th>Variable</th>
@@ -248,25 +249,25 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a160" class="ew-doc-block ew-doc-block--html"><h3 id="minimal-theming-example">Minimal theming example</h3>
-</div><div data-hk="0000003030301a170" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">.my-theme</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+</div><div data-hk="0000003030301a170" class="ew-doc-block ew-doc-block--html"><h3 id="minimal-theming-example">Minimal theming example</h3>
+</div><div data-hk="0000003030301a180" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">.my-theme</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
 <span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">  --ewcp-color-primary</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">#1677ff</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">  --ewcp-color-border</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">#d6e4ff</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">  --ewcp-color-text</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">#1f1f1f</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">  --ewcp-color-bg</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">#ffffff</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">  --ewcp-radius-md</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">8</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">px</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span>
-<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a171000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a180" class="ew-doc-block ew-doc-block--html"><h3 id="dark-theme">Dark theme</h3>
-</div><div data-hk="0000003030301a190" class="ew-doc-block ew-doc-block--html"><p>Dark semantic values are built in, covering background, border, text, disabled and popper shadow without changing component structure. Both switches can be used together:</p>
-</div><div data-hk="0000003030301a200" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">&#x3C;!-- Global --></span></span>
+<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a181000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a190" class="ew-doc-block ew-doc-block--html"><h3 id="dark-theme">Dark theme</h3>
+</div><div data-hk="0000003030301a200" class="ew-doc-block ew-doc-block--html"><p>Dark semantic values are built in, covering background, border, text, disabled and popper shadow without changing component structure. Both switches can be used together:</p>
+</div><div data-hk="0000003030301a210" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">&#x3C;!-- Global --></span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">html</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> data-theme</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"dark"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">&#x3C;!-- Scoped --></span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> class</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"ewcp-scope--dark"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  &#x3C;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> id</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"picker"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">>&#x3C;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span>
-<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a201000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a210" class="ew-doc-block ew-doc-block--html"><p>Follow the system preference:</p>
-</div><div data-hk="0000003030301a220" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">@media</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (prefers-color-scheme: dark) {</span></span>
+<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a211000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a220" class="ew-doc-block ew-doc-block--html"><p>Follow the system preference:</p>
+</div><div data-hk="0000003030301a230" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">@media</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (prefers-color-scheme: dark) {</span></span>
 <span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">  :root</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
 <span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">    --ewcp-color-text</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">#e5e6eb</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">    --ewcp-color-bg</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">#1f1f23</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
@@ -275,15 +276,15 @@
 <span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">    --ewcp-color-bg-hover</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">#2f3640</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  }</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span>
-<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a221000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a230" class="ew-doc-block ew-doc-block--html"><p>Under <code>prefers-reduced-motion: reduce</code>, panel, popper, button and tooltip transitions are disabled automatically.</p>
-</div><div data-hk="0000003030301a240" class="ew-doc-block ew-doc-block--html"><h3 id="compatibility">Compatibility</h3>
-</div><div data-hk="0000003030301a250" class="ew-doc-block ew-doc-block--html"><ul>
+<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a231000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a240" class="ew-doc-block ew-doc-block--html"><p>Under <code>prefers-reduced-motion: reduce</code>, panel, popper, button and tooltip transitions are disabled automatically.</p>
+</div><div data-hk="0000003030301a250" class="ew-doc-block ew-doc-block--html"><h3 id="compatibility">Compatibility</h3>
+</div><div data-hk="0000003030301a260" class="ew-doc-block ew-doc-block--html"><ul>
 <li>Legacy size variables (<code>--select-height</code>, <code>--input-number-height</code>, <code>--checkbox-box-size</code>, etc.) keep working; no rename is required when upgrading 2.x.</li>
 <li>New variables always use the <code>--ewcp-*</code> prefix. If size variables are migrated later, the old names stay for at least one major version with a documented deprecation.</li>
 </ul>
-</div><div data-hk="0000003030301a260" class="ew-doc-block ew-doc-block--html"><h2 id="class-reference">Class reference</h2>
-</div><div data-hk="0000003030301a270" class="ew-doc-block ew-doc-block--html"><h3 id="container">Container</h3>
-</div><div data-hk="0000003030301a280" class="ew-doc-block ew-doc-block--html"><table>
+</div><div data-hk="0000003030301a270" class="ew-doc-block ew-doc-block--html"><h2 id="class-reference">Class reference</h2>
+</div><div data-hk="0000003030301a280" class="ew-doc-block ew-doc-block--html"><h3 id="container">Container</h3>
+</div><div data-hk="0000003030301a290" class="ew-doc-block ew-doc-block--html"><table>
 <thead>
 <tr>
 <th>Class</th>
@@ -313,8 +314,8 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a290" class="ew-doc-block ew-doc-block--html"><h3 id="box">Box</h3>
-</div><div data-hk="0000003030301a300" class="ew-doc-block ew-doc-block--html"><table>
+</div><div data-hk="0000003030301a300" class="ew-doc-block ew-doc-block--html"><h3 id="box">Box</h3>
+</div><div data-hk="0000003030301a310" class="ew-doc-block ew-doc-block--html"><table>
 <thead>
 <tr>
 <th>Class</th>
@@ -340,8 +341,8 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a310" class="ew-doc-block ew-doc-block--html"><h3 id="panel">Panel</h3>
-</div><div data-hk="0000003030301a320" class="ew-doc-block ew-doc-block--html"><table>
+</div><div data-hk="0000003030301a320" class="ew-doc-block ew-doc-block--html"><h3 id="panel">Panel</h3>
+</div><div data-hk="0000003030301a330" class="ew-doc-block ew-doc-block--html"><table>
 <thead>
 <tr>
 <th>Class</th>
@@ -367,8 +368,8 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a330" class="ew-doc-block ew-doc-block--html"><h3 id="sliders">Sliders</h3>
-</div><div data-hk="0000003030301a340" class="ew-doc-block ew-doc-block--html"><table>
+</div><div data-hk="0000003030301a340" class="ew-doc-block ew-doc-block--html"><h3 id="sliders">Sliders</h3>
+</div><div data-hk="0000003030301a350" class="ew-doc-block ew-doc-block--html"><table>
 <thead>
 <tr>
 <th>Class</th>
@@ -410,8 +411,8 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a350" class="ew-doc-block ew-doc-block--html"><h3 id="input-buttons">Input &amp; buttons</h3>
-</div><div data-hk="0000003030301a360" class="ew-doc-block ew-doc-block--html"><table>
+</div><div data-hk="0000003030301a360" class="ew-doc-block ew-doc-block--html"><h3 id="input-buttons">Input &amp; buttons</h3>
+</div><div data-hk="0000003030301a370" class="ew-doc-block ew-doc-block--html"><table>
 <thead>
 <tr>
 <th>Class</th>
@@ -465,8 +466,8 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a370" class="ew-doc-block ew-doc-block--html"><h3 id="color-mode">Color mode</h3>
-</div><div data-hk="0000003030301a380" class="ew-doc-block ew-doc-block--html"><table>
+</div><div data-hk="0000003030301a380" class="ew-doc-block ew-doc-block--html"><h3 id="color-mode">Color mode</h3>
+</div><div data-hk="0000003030301a390" class="ew-doc-block ew-doc-block--html"><table>
 <thead>
 <tr>
 <th>Class</th>
@@ -500,8 +501,8 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a390" class="ew-doc-block ew-doc-block--html"><h3 id="predefine">Predefine</h3>
-</div><div data-hk="0000003030301a400" class="ew-doc-block ew-doc-block--html"><table>
+</div><div data-hk="0000003030301a400" class="ew-doc-block ew-doc-block--html"><h3 id="predefine">Predefine</h3>
+</div><div data-hk="0000003030301a410" class="ew-doc-block ew-doc-block--html"><table>
 <thead>
 <tr>
 <th>Class</th>
@@ -531,8 +532,8 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a410" class="ew-doc-block ew-doc-block--html"><h3 id="inputnumber">InputNumber</h3>
-</div><div data-hk="0000003030301a420" class="ew-doc-block ew-doc-block--html"><table>
+</div><div data-hk="0000003030301a420" class="ew-doc-block ew-doc-block--html"><h3 id="inputnumber">InputNumber</h3>
+</div><div data-hk="0000003030301a430" class="ew-doc-block ew-doc-block--html"><table>
 <thead>
 <tr>
 <th>Class</th>
@@ -566,8 +567,8 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a430" class="ew-doc-block ew-doc-block--html"><h3 id="select">Select</h3>
-</div><div data-hk="0000003030301a440" class="ew-doc-block ew-doc-block--html"><table>
+</div><div data-hk="0000003030301a440" class="ew-doc-block ew-doc-block--html"><h3 id="select">Select</h3>
+</div><div data-hk="0000003030301a450" class="ew-doc-block ew-doc-block--html"><table>
 <thead>
 <tr>
 <th>Class</th>
@@ -617,8 +618,8 @@
 </tr>
 </tbody>
 </table>
-</div><div data-hk="0000003030301a450" class="ew-doc-block ew-doc-block--html"><h2 id="theming-example">Theming example</h2>
-</div><div data-hk="0000003030301a460" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">/* Brand buttons */</span></span>
+</div><div data-hk="0000003030301a460" class="ew-doc-block ew-doc-block--html"><h2 id="theming-example">Theming example</h2>
+</div><div data-hk="0000003030301a470" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">/* Brand buttons */</span></span>
 <span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">.ew-color-picker-sure-btn</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
 <span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  background</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">linear-gradient</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">135</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">deg</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">#6366f1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">#8b5cf6</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">);</span></span>
 <span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  border</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">none</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
@@ -635,21 +636,21 @@
 <span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">  --panel-width</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">340</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">px</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">  --panel-height</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">200</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">px</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span>
-<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a461000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a470" class="ew-doc-block ew-doc-block--html"><h2 id="multi-instance-isolation">Multi-instance isolation</h2>
-</div><div data-hk="0000003030301a480" class="ew-doc-block ew-doc-block--html"><p>Class names are global. If you need per-instance styling, pass a <code>className</code> (Box) or scope styles to a wrapper:</p>
-</div><div data-hk="0000003030301a490" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> class</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"theme-dark"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span>
+<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a471000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a480" class="ew-doc-block ew-doc-block--html"><h2 id="multi-instance-isolation">Multi-instance isolation</h2>
+</div><div data-hk="0000003030301a490" class="ew-doc-block ew-doc-block--html"><p>Class names are global. If you need per-instance styling, pass a <code>className</code> (Box) or scope styles to a wrapper:</p>
+</div><div data-hk="0000003030301a500" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> class</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"theme-dark"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  &#x3C;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> id</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"picker"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">>&#x3C;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span>
-<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a491000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a500" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">.theme-dark</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> .ew-color-picker-panel</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a501000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a510" class="ew-doc-block ew-doc-code"><div><pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">.theme-dark</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> .ew-color-picker-panel</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
 <span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  background</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">#111827</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span>
-<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a501000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a510" class="ew-doc-block ew-doc-block--html"><h2 id="next-steps">Next steps</h2>
-</div><div data-hk="0000003030301a520" class="ew-doc-block ew-doc-block--html"><ul>
+<span class="line"></span></code></pre></div><!--$--><button data-hk="0000003030301a511000" type="button" class="ew-code-copy " aria-live="polite">Copy</button><!--/--></div><div data-hk="0000003030301a520" class="ew-doc-block ew-doc-block--html"><h2 id="next-steps">Next steps</h2>
+</div><div data-hk="0000003030301a530" class="ew-doc-block ew-doc-block--html"><ul>
 <li><a href="/ew-color-picker/api/options">Options</a></li>
 <li><a href="/ew-color-picker/plugins/box">Box plugin</a></li>
 <li><a href="/ew-color-picker/plugins/input-number">InputNumber plugin</a></li>
 </ul>
 </div></div><!--/--><!--$--><!--/--><nav class="ew-doc-prevnext"><!--$--><a data-hk="000000303050" class="ew-doc-prevnext__link ew-doc-prevnext__link--prev" href="/ew-color-picker/api/callbacks"><span class="ew-doc-prevnext__label">Previous</span><span class="ew-doc-prevnext__title">Callbacks</span></a><!--/--><!--$--><!--/--></nav></article></main><!--$--><aside data-hk="000000400" class="ew-doc-aside"><!--$--><p data-hk="0000004010" class="ew-doc-aside__title">On this page</p><!--/--><ul class="ew-doc-toc"><li data-hk="0000004020" class=""><a href="#stylesheet-entries">Stylesheet entries</a></li><li data-hk="0000004021" class=""><a href="#class-prefix">Class prefix</a></li><li data-hk="0000004022" class=""><a href="#css-variables">CSS variables</a></li><li data-hk="0000004023" class="ew-doc-toc__item--3"><a href="#semantic-variables---ewcp-">Semantic variables (--ewcp-)</a></li><li data-hk="0000004024" class="ew-doc-toc__item--3"><a href="#minimal-theming-example">Minimal theming example</a></li><li data-hk="0000004025" class="ew-doc-toc__item--3"><a href="#dark-theme">Dark theme</a></li><li data-hk="0000004026" class="ew-doc-toc__item--3"><a href="#compatibility">Compatibility</a></li><li data-hk="0000004027" class=""><a href="#class-reference">Class reference</a></li><li data-hk="0000004028" class="ew-doc-toc__item--3"><a href="#container">Container</a></li><li data-hk="0000004029" class="ew-doc-toc__item--3"><a href="#box">Box</a></li><li data-hk="000000402a10" class="ew-doc-toc__item--3"><a href="#panel">Panel</a></li><li data-hk="000000402a11" class="ew-doc-toc__item--3"><a href="#sliders">Sliders</a></li><li data-hk="000000402a12" class="ew-doc-toc__item--3"><a href="#input-buttons">Input &amp; buttons</a></li><li data-hk="000000402a13" class="ew-doc-toc__item--3"><a href="#color-mode">Color mode</a></li><li data-hk="000000402a14" class="ew-doc-toc__item--3"><a href="#predefine">Predefine</a></li><li data-hk="000000402a15" class="ew-doc-toc__item--3"><a href="#inputnumber">InputNumber</a></li><li data-hk="000000402a16" class="ew-doc-toc__item--3"><a href="#select">Select</a></li><li data-hk="000000402a17" class=""><a href="#theming-example">Theming example</a></li><li data-hk="000000402a18" class=""><a href="#multi-instance-isolation">Multi-instance isolation</a></li><li data-hk="000000402a19" class=""><a href="#next-steps">Next steps</a></li></ul></aside><!--/--></div><!--$--><footer data-hk="00000050" class="ew-doc-footer"><div class="ew-doc-footer__inner"><p>Released under the MIT License · <a href="/ew-color-picker/llms.txt">llms.txt</a> · <a href="https://ew-color-picker.eveningwater.com/" target="_blank" rel="noopener">China site</a></p><!--$--><p data-hk="000000510" class="ew-doc-footer__copy">Copyright © 2024-present eveningwater</p><!--/--><!--$--><div data-hk="000000520" class="ew-doc-footer__links"><span class="ew-doc-footer__links-label">Links</span><!--$--><a data-hk="0000005210" href="https://www.eveningwater.com/canxiaoman/website/#/" target="_blank" rel="noreferrer">Canxiaoman (ordering system for small restaurants)</a><a data-hk="0000005211" href="https://aspoem.eveningwater.com" target="_blank" rel="noreferrer">Xishui Literature (clean classical poetry site)</a><a data-hk="0000005212" href="https://article.eveningwater.com/public" target="_blank" rel="noreferrer">Original poems by Xishui</a><a data-hk="0000005213" href="https://www.eveningwater.com/snack-convenient/website/#/" target="_blank" rel="noreferrer">Wholesale snack ordering, one app is enough</a><a data-hk="0000005214" href="https://eveningwater.github.io/ew-solid-ui/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press (static docs framework for Solid)</a><a data-hk="0000005215" href="https://ew-solid-ui.eveningwater.com/ew-solid-press/" target="_blank" rel="noreferrer">ew-solid-press (China site)</a><a data-hk="0000005216" href="https://www.eveningwater.com" target="_blank" rel="noreferrer">Eveningwater's personal site</a><!--/--></div><!--/--></div></footer><!--/--><!--$--><!--/--><!--$--><!--/--><!--$--><!--/--></div></div>
-    <script type="module" src="/ew-color-picker/assets/app-uE6ubtJs.js"></script>
+    <script type="module" src="/ew-color-picker/assets/app-DfRtNXp3.js"></script>
   </body>
 </html>

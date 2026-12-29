@@ -44,7 +44,7 @@ const t=[{id:"样式入口",level:2,text:"样式入口"},{id:"类名前缀",leve
 `},{type:"code",html:`<pre class="shiki"><code>@use "@ew-color-picker/style/src/index.scss" with ($prefix: "my-");
 @use "@ew-color-picker/style/src/input-number.scss" with ($prefix: "my-");
 </code></pre>`},{type:"html",html:`<p>预构建的 <code>dist/*.css</code> 固定为 <code>ew-</code> 前缀；使用预构建产物时请保持默认的 <code>prefix</code> 选项。</p>
-`},{type:"html",html:`<p>其它可用产物：<code>index.min.css</code>、<code>color.css</code>、<code>extend.css</code>、<code>variable.css</code>（以及对应 <code>.min.css</code>）。</p>
+`},{type:"html",html:`<p>除核心的 <code>index.css</code> 外，还按组件拆分为 <code>input-number.css</code>、<code>select.css</code>、<code>checkbox.css</code>、<code>switch.css</code>、<code>tooltip.css</code>、<code>input.css</code>、<code>button.css</code>、<code>eyedropper.css</code>、<code>theme.css</code>、<code>tabs.css</code>，并额外提供聚合全部样式的 <code>all.css</code>（以上均有对应的 <code>.min.css</code>）。按需加载时只需引入用到的组件样式；不想逐个确认依赖时直接引入 <code>all.css</code>。</p>
 `},{type:"html",html:`<h2 id="css-变量">CSS 变量</h2>
 `},{type:"html",html:`<table>
 <thead>

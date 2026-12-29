@@ -50,6 +50,7 @@ const t=[{id:"stylesheet-entries",level:2,text:"Stylesheet entries"},{id:"class-
 @use "@ew-color-picker/style/src/input-number.scss" with ($prefix: "my-");
 @use "@ew-color-picker/style/src/tooltip.scss" with ($prefix: "my-");
 </code></pre>`},{type:"html",html:`<p>The prebuilt <code>dist/*.css</code> files always use the <code>ew-</code> prefix; keep the default <code>prefix</code> option when using them.</p>
+`},{type:"html",html:`<p>Besides the core <code>index.css</code>, styles are split per component: <code>input-number.css</code>, <code>select.css</code>, <code>checkbox.css</code>, <code>switch.css</code>, <code>tooltip.css</code>, <code>input.css</code>, <code>button.css</code>, <code>eyedropper.css</code>, <code>theme.css</code>, <code>tabs.css</code>, plus an <code>all.css</code> bundle that includes everything (each also has a <code>.min.css</code>). Import only the component styles you use, or import <code>all.css</code> when you don't want to track dependencies.</p>
 `},{type:"html",html:`<h2 id="css-variables">CSS variables</h2>
 `},{type:"html",html:`<table>
 <thead>
