@@ -8,7 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   server: {
     port: 3000,
-    open: '/examples/color.html',
+    open: '/examples/',
     cors: true
   },
   // 定义全局变量

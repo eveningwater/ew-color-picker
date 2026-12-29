@@ -162,7 +162,7 @@ async function startDevServer() {
     root: path.resolve(__dirname, '..'),
     server: {
       port: 3000,
-      open: '/examples/color.html'
+      open: '/examples/'
     },
     plugins: [
       {
@@ -179,7 +179,7 @@ async function startDevServer() {
   await server.listen();
   
   console.log(chalk.green('✓ Vite 开发服务器已启动'));
-  console.log(chalk.cyan(`\n  ➜  本地访问: http://localhost:3000/examples/color.html\n`));
+  console.log(chalk.cyan(`\n  ➜  本地访问: http://localhost:3000/examples/\n`));
   
   // 监听 packages 目录的文件变化
   const watchPath = path.resolve(__dirname, '../packages/*/src/**/*');
