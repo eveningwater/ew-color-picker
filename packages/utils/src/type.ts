@@ -37,8 +37,15 @@ export const isDeepArray = (value: any): value is any[] => Array.isArray(value);
 export const isDeepObject = (value: any): value is object => 
   value !== null && typeof value === 'object' && !isDeepArray(value);
 
-// 错误处理函数
-// prefix 可覆盖默认前缀，方便其他库复用这个工具时打出自己的标识
+/**
+ * 抛出带统一前缀的错误
+ * @param message 错误信息
+ * @param prefix 错误前缀，默认 `ewColorPicker`；其他库复用时可以换成自己的标识
+ * @throws 始终抛出 `Error`，信息格式为 `[${prefix} error]: ${message}`
+ * @example
+ * throwError('color is invalid');                  // [ewColorPicker error]: color is invalid
+ * throwError('color is invalid', 'myLib');         // [myLib error]: color is invalid
+ */
 export const throwError = (
   message: string,
   prefix = "ewColorPicker"
