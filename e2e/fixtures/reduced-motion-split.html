@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>ew-color-picker reduced-motion fixture（按组件样式）</title>
+    <!-- 直接使用工作区构建产物：e2e 前需先执行 pnpm build:all -->
+    <link rel="stylesheet" href="/packages/style/dist/button.css" />
+    <link rel="stylesheet" href="/packages/style/dist/input.css" />
+    <link rel="stylesheet" href="/packages/style/dist/checkbox.css" />
+  </head>
+  <body>
+    <!-- 与 reduced-motion.html 同结构，用来验证单独引组件样式时也带减少动态效果规则 -->
+    <button class="ew-button" type="button">确定</button>
+    <input class="ew-input" type="text" value="hello" aria-label="示例输入" />
+    <span class="ew-checkbox__box"></span>
+  </body>
+</html>

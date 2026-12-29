@@ -43,7 +43,7 @@ import '@ew-color-picker/style/dist/all.css'
 
 预构建的 `dist/*.css` 固定为 `ew-` 前缀；使用预构建产物时请保持默认的 `prefix` 选项。
 
-其它可用产物：`index.min.css`、`color.css`、`extend.css`、`variable.css`（以及对应 `.min.css`）。
+除核心的 `index.css` 外，还按组件拆分为 `input-number.css`、`select.css`、`checkbox.css`、`switch.css`、`tooltip.css`、`input.css`、`button.css`、`eyedropper.css`、`theme.css`、`tabs.css`，并额外提供聚合全部样式的 `all.css`（以上均有对应的 `.min.css`）。按需加载时只需引入用到的组件样式；不想逐个确认依赖时直接引入 `all.css`。
 
 ## CSS 变量
 

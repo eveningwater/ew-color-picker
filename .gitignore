@@ -16,3 +16,6 @@ test-results
 .DS_Store
 # 文档站本地构建输出
 .tmp-docs-build/
+# 文档站构建时由 docs/scripts/generate-llms.mjs 生成的 AI 索引
+docs/public/llms.txt
+docs/public/llms-full.txt

@@ -71,8 +71,12 @@
 }
 
 // 尊重系统「减少动态效果」偏好，JS 侧也会跳过动画
+// animation-name 声明在 .ewcp-animation-* 的双类选择器上（权重 0,2,0），
+// 这里用同样权重的复合选择器且位置更靠后，无需 !important 也能覆盖
 @media (prefers-reduced-motion: reduce) {
-  .ewcp-animation {
-    animation: none !important;
+  .ewcp-animation,
+  .ewcp-animation.ewcp-animation-in,
+  .ewcp-animation.ewcp-animation-out {
+    animation: none;
   }
 }

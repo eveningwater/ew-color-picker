@@ -35,11 +35,22 @@ export const isRegExp = (v: any): v is RegExp =>
 export const isDeepArray = (value: any): value is any[] => Array.isArray(value);
 
 export const isDeepObject = (value: any): value is object => 
-  value !== null && typeof value === 'object' && !Array.isArray(value);
+  value !== null && typeof value === 'object' && !isDeepArray(value);
 
-// 错误处理函数
-export const throwError = (message: string): never => {
-  throw new Error(`[ewColorPicker error]: ${message}`);
+/**
+ * 抛出带统一前缀的错误
+ * @param message 错误信息
+ * @param prefix 错误前缀，默认 `ewColorPicker`；其他库复用时可以换成自己的标识
+ * @throws 始终抛出 `Error`，信息格式为 `[${prefix} error]: ${message}`
+ * @example
+ * throwError('color is invalid');                  // [ewColorPicker error]: color is invalid
+ * throwError('color is invalid', 'myLib');         // [myLib error]: color is invalid
+ */
+export const throwError = (
+  message: string,
+  prefix = "ewColorPicker"
+): never => {
+  throw new Error(`[${prefix} error]: ${message}`);
 };
 
 export const tryErrorHandler = (fn: () => void, onError?: (error: any) => void) => {

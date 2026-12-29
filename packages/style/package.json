@@ -15,7 +15,7 @@
     "src/*.scss"
   ],
   "scripts": {
-    "build": "rollup -c rollup.config.mjs",
+    "build": "rollup -c rollup.config.mjs && node scripts/minify-css.mjs",
     "dev": "sass src/index.scss dist/index.css --watch",
     "clean": "rimraf dist",
     "prepublishOnly": "npm run build"

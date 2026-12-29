@@ -19,7 +19,8 @@ import {
   isNumber,
   isBoolean,
   isObject,
-  isArray
+  isArray,
+  throwError
 } from '../src/type';
 
 describe('Base Utils', () => {
@@ -243,6 +244,16 @@ describe('Base Utils', () => {
     it('should keep array as is', () => {
       const list = ['a', 'b'];
       expect(wrapperArrayValue(list)).toBe(list);
+    });
+  });
+
+  describe('throwError', () => {
+    it('should use the ewColorPicker prefix by default', () => {
+      expect(() => throwError('boom')).toThrow('[ewColorPicker error]: boom');
+    });
+
+    it('should allow other libraries to override the prefix', () => {
+      expect(() => throwError('boom', 'myLib')).toThrow('[myLib error]: boom');
     });
   });
 }); 

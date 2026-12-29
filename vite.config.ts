@@ -36,7 +36,6 @@ export default defineConfig({
       '@ew-color-picker/tabs/core': path.resolve(__dirname, 'packages/tabs/src/core/index.ts'),
       '@ew-color-picker/tabs': path.resolve(__dirname, 'packages/tabs/src/index.ts'),
       '@ew-color-picker/theme': path.resolve(__dirname, 'packages/theme/src/index.ts'),
-      '@ew-color-picker/style': path.resolve(__dirname, 'packages/style/src/index.ts'),
     }
   },
   // 优化开发体验

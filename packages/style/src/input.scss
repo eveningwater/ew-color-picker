@@ -97,3 +97,10 @@ $prefix: "ew-" !default;
   width: 10px;
   height: 10px;
 }
+
+// 减少动态效果：同权重规则放在本文件末尾，覆盖上面的 transition 声明
+@media (prefers-reduced-motion: reduce) {
+  .#{$prefix}input {
+    transition: none;
+  }
+}
