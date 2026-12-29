@@ -38,7 +38,8 @@ export function minifyCssDir(distDir) {
 }
 
 // 直接执行时作为 CLI 使用：node scripts/minify-css.mjs
-const DIST_DIR = fileURLToPath(new URL("../dist", import.meta.url));
+// 入口处的 URL 计算放在守卫内部，避免被 import 时产生副作用
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  console.log(`[style] lightningcss 完成：${minifyCssDir(DIST_DIR)} 个 .min.css`);
+  const distDir = fileURLToPath(new URL("../dist", import.meta.url));
+  console.log(`[style] lightningcss 完成：${minifyCssDir(distDir)} 个 .min.css`);
 }
