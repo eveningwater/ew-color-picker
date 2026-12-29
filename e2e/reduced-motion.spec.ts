@@ -10,6 +10,10 @@ const PAGES = [
 
 type Durations = { button: string; input: string; checkbox: string }
 
+// 组件都声明了多个过渡属性，计算值是逗号分隔的列表，需要逐项判断
+const hasMotion = (durations: string) =>
+  durations.split(',').some((part) => parseFloat(part) > 0)
+
 const readDurations = (page: Page): Promise<Durations> =>
   page.evaluate(() => {
     const pick = (selector: string) => {
@@ -42,7 +46,7 @@ for (const { name, url } of PAGES) {
 
       const durations = await readDurations(page)
       for (const [component, value] of Object.entries(durations)) {
-        expect(value, `${component} 在默认偏好下应保留过渡`).not.toBe('0s')
+        expect(hasMotion(value), `${component} 在默认偏好下应保留过渡（实际 ${value}）`).toBe(true)
       }
     })
   })
