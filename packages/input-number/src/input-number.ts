@@ -1046,9 +1046,7 @@ export default class InputNumber {
     const plain: AttrRecord = {};
     Object.entries(this.options.attrs || {}).forEach(([key, value]) => {
       if (key === "class" || key === "className") {
-        normalizeClassName(value as string | string[]).forEach((className) => {
-          addClass(this.container!, className);
-        });
+        addClass(this.container!, normalizeClassName(value as string | string[]));
         return;
       }
       if (key === "disabled") {
