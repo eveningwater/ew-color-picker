@@ -471,6 +471,29 @@ Source: https://eveningwater.github.io/ew-color-picker/guide/changelog
 
 # Changelog
 
+## 2.0.32-beta.3
+
+Prerelease: adds a visual angle dial to the gradient editor and a shared back-link on every example page.
+
+### Features
+
+- The gradient editor now has a visual angle dial: click or drag the circle to rotate it, and it stays in sync with the angle field next to it. The keyboard supports arrows for 1° steps, `Shift` for 10°, and `Home` / `End` to snap, with `role="slider"` and `aria-value*` semantics (#121)
+- In the mini panel mode the dial shrinks to 20px and the field to 56px, so the panel keeps its 220px width (#121)
+
+### Docs
+
+- The gradient plugin docs (both languages) now describe clicking, dragging and keyboard control of the dial (#121)
+- Added `examples/back-to-index.js` so all 36 example pages show a shared "back to examples" link and hide it inside iframes; the example index now also lists `19-panel-mode` and `35-select-append-to-frame` (#121)
+
+### Fixes
+
+- `24-umd.html` now loads the full UMD bundle from `@ew-color-picker/ew-color-picker` instead of the deprecated `ew-color-picker-compat`, with the prose and code snippet updated (#121)
+
+### Release notes
+
+- Published to the npm `next` channel; `latest` still points at `2.0.31` and the docs site is not deployed
+- The root manifest and all 27 packages are bumped to `2.0.32-beta.3`, with internal deps pointing at `^2.0.32-beta.3`
+
 ## 2.0.32-beta.2
 
 Prerelease: makes the `appendTo` Select dropdown follow scrolling and clamp to the viewport, and trims the style package output.
@@ -7360,6 +7383,29 @@ const options: ewColorPickerConstructorOptions = { el: '#app', defaultColor: '#6
 Source: https://eveningwater.github.io/ew-color-picker/zh/guide/changelog
 
 # 更新日志
+
+## 2.0.32-beta.3
+
+预发布版本：渐变编辑器新增可视化角度盘，示例页补上统一的返回导航。
+
+### 新功能
+
+- 渐变编辑器新增可视化角度盘：点击或拖拽圆盘即可旋转，与右侧数字输入双向同步；键盘支持方向键 ±1°、`Shift` ±10°、`Home` / `End` 归位，并带 `role="slider"` 与 `aria-value*` 语义（#121）
+- 角度盘在 mini 档自动缩到 20px、数字输入收到 56px，面板宽度保持 220px 不变（#121）
+
+### 文档
+
+- 中英文渐变插件文档补充角度盘的点击、拖拽与键盘说明（#121）
+- 示例页新增公共脚本 `examples/back-to-index.js`，36 个示例页统一显示「返回示例首页」，iframe 内自动隐藏；示例导航补上遗漏的 `19-panel-mode` 与 `35-select-append-to-frame`（#121）
+
+### 修复
+
+- `24-umd.html` 的全量导入从即将废弃的 `ew-color-picker-compat` 换成 `@ew-color-picker/ew-color-picker`，说明文字与代码片段同步（#121）
+
+### 发布说明
+
+- 本版本发布到 npm 的 `next` 频道，`latest` 仍指向 `2.0.31`；不部署文档站
+- 根清单与 27 个包统一为 `2.0.32-beta.3`，内部依赖统一指向 `^2.0.32-beta.3`
 
 ## 2.0.32-beta.2
 
