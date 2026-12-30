@@ -5,6 +5,30 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.32-beta.4
+
+Prerelease: unifies the colour and angle helpers and tightens handling of invalid input.
+
+### Refactor
+
+- Added the `parseAngle` / `angleToDegrees` / `parseAngleToDegrees` helpers to `@ew-color-picker/utils`, replacing three duplicated angle parsers in the gradient package (#122)
+- The gradient colour parser moved into the utils `parseColor`; the gradient interpolation module lost 135 lines, and `eyedropper` now reuses `resolveElement` instead of its own target resolver (#122)
+
+### Fixes
+
+- `parseColor` now accepts 4/8-digit hex, percentage channels and the `rgb(0 0 0 / 50%)` space syntax, and parses `hsl()` without touching the DOM; invalid input such as `rgb(foo, 0, 0)` or `hsl(abc, 50%, 50%)` no longer yields objects containing `NaN` (#122)
+- `parseAngleToDegrees` only falls back to degrees for whole-token bare numbers, so `"120px"` and `"12garbage"` are no longer treated as angles (#122)
+- Removed `peerDependenciesMeta` entries in `@ew-color-picker/utils` that had no matching peer declaration (#122)
+
+### Security
+
+- `pnpm.overrides` bumps `minimatch@11` to `11.0.31`, fixing the GHSA-p9q2-3w37-w9wr superlinear CPU DoS (development-only coverage toolchain) (#122)
+
+### Release notes
+
+- Published to the npm `next` channel; `latest` still points at `2.0.31` and the docs site is not deployed
+- The root manifest and all 27 packages are bumped to `2.0.32-beta.4`, with internal deps pointing at `^2.0.32-beta.4`
+
 ## 2.0.32-beta.3
 
 Prerelease: adds a visual angle dial to the gradient editor and a shared back-link on every example page.

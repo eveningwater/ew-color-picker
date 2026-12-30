@@ -5,6 +5,30 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.32-beta.4
+
+预发布版本：统一颜色与角度解析工具，收紧非法输入的处理。
+
+### 重构
+
+- 新增 `@ew-color-picker/utils` 角度工具 `parseAngle` / `angleToDegrees` / `parseAngleToDegrees`，替换渐变包里三份重复的角度解析（#122）
+- 渐变的颜色解析并入 utils 的 `parseColor`，`gradient` 插值模块瘦身 135 行；`eyedropper` 的 `resolveTarget` 改为复用 `resolveElement`（#122）
+
+### 修复
+
+- `parseColor` 支持 4/8 位 hex、百分比通道与 `rgb(0 0 0 / 50%)` 空格语法，`hsl()` 解析不再依赖 DOM；`rgb(foo, 0, 0)`、`hsl(abc, 50%, 50%)` 等非法输入不再返回含 `NaN` 的对象（#122）
+- `parseAngleToDegrees` 只对整串为无单位数字的 token 做度数兜底，`"120px"` / `"12garbage"` 不再被当作角度（#122）
+- 清理 `@ew-color-picker/utils` 中无对应声明的 `peerDependenciesMeta` 条目（#122）
+
+### 安全
+
+- `pnpm.overrides` 将 `minimatch@11` 提升到 `11.0.31`，修复 GHSA-p9q2-3w37-w9wr 超线性 CPU DoS（仅影响开发期覆盖率工具链）（#122）
+
+### 发布说明
+
+- 本版本发布到 npm 的 `next` 频道，`latest` 仍指向 `2.0.31`；不部署文档站
+- 根清单与 27 个包统一为 `2.0.32-beta.4`，内部依赖统一指向 `^2.0.32-beta.4`
+
 ## 2.0.32-beta.3
 
 预发布版本：渐变编辑器新增可视化角度盘，示例页补上统一的返回导航。
