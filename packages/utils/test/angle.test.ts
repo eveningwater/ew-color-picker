@@ -44,4 +44,10 @@ describe("parseAngleToDegrees", () => {
     expect(parseAngleToDegrees("")).toBe(0);
     expect(parseAngleToDegrees("abc")).toBe(0);
   });
+
+  it("rejects numbers carrying an unsupported suffix", () => {
+    expect(parseAngleToDegrees("120px")).toBe(0);
+    expect(parseAngleToDegrees("12garbage")).toBe(0);
+    expect(parseAngleToDegrees("45%")).toBe(0);
+  });
 });

@@ -14,6 +14,9 @@ export interface Angle {
 }
 
 const ANGLE_TOKEN = /^([+-]?(?:\d+\.?\d*|\.\d+))(deg|rad|grad|turn)$/i;
+// 无单位纯数字，整串匹配才算数，避免 parseFloat 忽略 "120px" 这类非法后缀
+// Bare numbers must match the whole token; parseFloat would silently drop suffixes such as "120px"
+const NUMBER_TOKEN = /^[+-]?(?:\d+\.?\d*|\.\d+)$/;
 
 /**
  * 解析 CSS 角度 token / Parse a CSS angle token
@@ -46,9 +49,12 @@ export const angleToDegrees = (angle: Angle): number => {
 
 /**
  * 解析角度 token 并直接换算成度 / Parse an angle token and convert it to degrees
- * 不带单位的纯数字按度处理，无法解析时返回 0 / Bare numbers are treated as degrees; unparsable input yields 0
+ * 整串为无单位数字时按度处理，无法解析时返回 0
+ * Whole-token bare numbers are treated as degrees; unparsable input yields 0
  */
 export const parseAngleToDegrees = (token: string): number => {
   const angle = parseAngle(token);
-  return angle ? angleToDegrees(angle) : Number.parseFloat(token) || 0;
+  if (angle) return angleToDegrees(angle);
+  const trimmed = (token || "").trim();
+  return NUMBER_TOKEN.test(trimmed) ? Number.parseFloat(trimmed) : 0;
 };

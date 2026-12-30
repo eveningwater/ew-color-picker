@@ -61,6 +61,14 @@ describe('parseColor', () => {
     expect(parseColor('not-a-color')).toBeNull();
     expect(parseColor('')).toBeNull();
   });
+
+  it('returns null instead of NaN channels', () => {
+    expect(parseColor('rgb(foo, 0, 0)')).toBeNull();
+    expect(parseColor('rgb(0, 0, 0, bar)')).toBeNull();
+    expect(parseColor('rgba(0 0 0 / baz)')).toBeNull();
+    expect(parseColor('hsl(abc, 50%, 50%)')).toBeNull();
+    expect(parseColor('hsl(120, foo, 50%)')).toBeNull();
+  });
 });
 
 describe('Color Utils', () => {
