@@ -78,6 +78,7 @@ The editor needs the panel: with `hasPanel: false` (or `ewColorPickerPanel: fals
 - Drag a handle to move the stop; the panel color follows the selected stop.
 - Every handle is a `button`: `Tab` to focus it, then `←` / `→` (or `↑` / `↓`) to move it by 1%, hold `Shift` for 10%, or press `Home` / `End` to snap to 0% / 100%. Focus stays on the stop after moving. Keyboard support requires 2.0.31+ (install `@next` for the pre-release).
 - Click an empty spot on the preview bar to insert a stop with the interpolated color.
+- A visual dial sits left of the angle field: click or drag the circle to rotate it (`0deg` points up and grows clockwise), and the number field follows while dragging. Focus the dial and press `←` / `→` for 1° steps, hold `Shift` for 10°, or `Home` / `End` to snap to 0° / 360°. For conic gradients it edits the start angle.
 - Changing the panel color with `syncStopsOnChange: true` updates the selected stop.
 - The preview bar is always drawn left-to-right so handle percentages map directly to positions; the exported CSS still uses the configured type and angle.
 
