@@ -15,16 +15,17 @@
         .hint { color: #999; font-size: 12px; margin-top: 8px; }
         pre { background: #f6f8fa; padding: 12px; border-radius: 6px; overflow: auto; font-size: 12px; }
     </style>
+    <script src="./back-to-index.js" defer></script>
 </head>
 <body>
     <div class="demo">
         <h2>24. UMD 全量引入（ew-color-picker）</h2>
-        <p style="color:#666;font-size:13px;">通过普通 script 标签加载 <code>ew-color-picker/dist/index.min.js</code>，全部插件已内置，无需构建工具。</p>
+        <p style="color:#666;font-size:13px;">通过普通 script 标签加载 <code>@ew-color-picker/ew-color-picker/dist/index.min.js</code>，全部插件已内置，无需构建工具。</p>
 
         <div class="item">
             <div class="title">script 标签用法</div>
             <pre>&lt;link rel="stylesheet" href="https://unpkg.com/@ew-color-picker/style/dist/index.css"&gt;
-&lt;script src="https://unpkg.com/ew-color-picker/dist/index.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://unpkg.com/@ew-color-picker/ew-color-picker/dist/index.min.js"&gt;&lt;/script&gt;
 &lt;script&gt;
   const picker = new ewColorPicker('#picker')
 &lt;/script&gt;</pre>
@@ -34,7 +35,7 @@
         </div>
     </div>
 
-    <script src="../packages/ew-color-picker-compat/dist/index.min.js"></script>
+    <script src="../packages/ew-color-picker/dist/index.min.js"></script>
     <script>
         (function () {
             if (typeof ewColorPicker !== 'function') {
