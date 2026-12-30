@@ -23,6 +23,7 @@ import {
   isNumber,
   colorToRgba,
   clamp,
+  angleToDegrees,
   ApplyOrder,
   translateWith,
 } from "@ew-color-picker/utils";
@@ -80,19 +81,6 @@ const DEFAULT_OPTIONS = {
 
 function roundPercent(value: number): number {
   return Math.round(clamp(value, 0, 100) * 10) / 10;
-}
-
-function angleToDegrees(angle: { value: number; unit: string }): number {
-  switch (angle.unit) {
-    case "rad":
-      return (angle.value * 180) / Math.PI;
-    case "grad":
-      return angle.value * 0.9;
-    case "turn":
-      return angle.value * 360;
-    default:
-      return angle.value;
-  }
 }
 
 export default class ewColorPickerGradientPlugin {

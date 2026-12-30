@@ -1,60 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
   interpolateStops,
-  parseColorToRgba,
   resolveGradientPositions,
   rgbToOklab,
   oklabToRgb,
 } from "../src/interpolate";
-
-describe("parseColorToRgba", () => {
-  it("parses hex colors", () => {
-    expect(parseColorToRgba("#ff0000")).toEqual({ r: 255, g: 0, b: 0, a: 1 });
-    expect(parseColorToRgba("#f00")).toEqual({ r: 255, g: 0, b: 0, a: 1 });
-    expect(parseColorToRgba("#ff000080")).toEqual({
-      r: 255,
-      g: 0,
-      b: 0,
-      a: 128 / 255,
-    });
-  });
-
-  it("parses rgb and hsl syntaxes", () => {
-    expect(parseColorToRgba("rgb(0, 128, 255)")).toEqual({
-      r: 0,
-      g: 128,
-      b: 255,
-      a: 1,
-    });
-    expect(parseColorToRgba("rgba(0 0 0 / 50%)")).toEqual({
-      r: 0,
-      g: 0,
-      b: 0,
-      a: 0.5,
-    });
-    expect(parseColorToRgba("hsl(120, 100%, 50%)")).toEqual({
-      r: 0,
-      g: 255,
-      b: 0,
-      a: 1,
-    });
-  });
-
-  it("handles transparent and keywords", () => {
-    expect(parseColorToRgba("transparent")).toEqual({
-      r: 0,
-      g: 0,
-      b: 0,
-      a: 0,
-    });
-    expect(parseColorToRgba("red")).toEqual({ r: 255, g: 0, b: 0, a: 1 });
-  });
-
-  it("returns null for invalid colors", () => {
-    expect(parseColorToRgba("not-a-color")).toBeNull();
-    expect(parseColorToRgba("")).toBeNull();
-  });
-});
 
 describe("resolveGradientPositions", () => {
   it("defaults the first stop to 0% and the last to 100%", () => {

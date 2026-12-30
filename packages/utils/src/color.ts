@@ -1,5 +1,6 @@
-import { isString, removeAllSpace } from "./base";
+import { clamp, isString, removeAllSpace } from "./base";
 import { create, getStyle, setStyle } from "./dom";
+import { angleToDegrees, parseAngle } from "./angle";
 
 
 // HEX color
@@ -652,15 +653,160 @@ export function parseRgbaString(rgbaString: string): RgbaColor | null {
 }
 
 /**
+ * 按斜杠切分颜色函数参数 / Split color function arguments
+ * 兼容 `rgb(0, 0, 0)` 与 `rgb(0 0 0 / 50%)` 两种写法
+ * Handles both the comma form and the space form with a slash-separated alpha
+ */
+const splitColorArgs = (
+  body: string
+): { channels: string[]; alpha?: string } => {
+  const [main, alpha] = body.trim().split("/");
+  const channelPart = main.trim();
+  const channels = channelPart.includes(",")
+    ? channelPart.split(",").map((item) => item.trim())
+    : channelPart.split(/\s+/).filter(Boolean);
+  return { channels, alpha: alpha?.trim() };
+};
+
+// 通道 token 必须是数字或百分比，整串匹配；否则 parseFloat 会把 "foo" 变成 NaN
+// Channel tokens must be numbers or percentages matching the whole token;
+// otherwise parseFloat would silently turn "foo" into NaN
+const CHANNEL_TOKEN = /^[+-]?(?:\d+\.?\d*|\.\d+)%?$/;
+
+const isChannelToken = (token: string | undefined): boolean =>
+  token !== undefined && CHANNEL_TOKEN.test(token);
+
+/** alpha 允许缺省，出现时必须合法 / Alpha may be omitted, but must be valid when present */
+const isOptionalChannel = (token: string | undefined): boolean =>
+  token === undefined || token === "" || isChannelToken(token);
+
+/** 通道全部是有限数字才算解析成功 / Every channel must be finite for the parse to count */
+const isValidRgba = (rgba: RgbaColor): boolean =>
+  [rgba.r, rgba.g, rgba.b, rgba.a].every((value) => Number.isFinite(value));
+
+/** RGB 通道：百分比按 255 折算 / RGB channel; percentages scale to 255 */
+const toRgbChannel = (token: string): number =>
+  token.endsWith("%")
+    ? clamp((Number.parseFloat(token) * 255) / 100, 0, 255)
+    : clamp(Number.parseFloat(token), 0, 255);
+
+/** alpha 通道：百分比按 1 折算 / Alpha channel; percentages scale to 1 */
+const toAlpha = (token: string | undefined, fallback = 1): number => {
+  if (token === undefined || token === "") return fallback;
+  return token.endsWith("%")
+    ? clamp(Number.parseFloat(token) / 100, 0, 1)
+    : clamp(Number.parseFloat(token), 0, 1);
+};
+
+/** hex（3/4/6/8 位）转 RGBA / Convert hex in 3, 4, 6 or 8 digits to RGBA */
+const hexToRgba = (input: string): RgbaColor | null => {
+  const match = /^#([0-9a-f]{3,8})$/i.exec(input);
+  if (!match) return null;
+  const hex = match[1];
+  const channel = (value: string) => parseInt(value, 16);
+  if (hex.length === 3 || hex.length === 4) {
+    return {
+      r: channel(hex[0] + hex[0]),
+      g: channel(hex[1] + hex[1]),
+      b: channel(hex[2] + hex[2]),
+      a: hex.length === 4 ? channel(hex[3] + hex[3]) / 255 : 1,
+    };
+  }
+  if (hex.length === 6 || hex.length === 8) {
+    return {
+      r: channel(hex.slice(0, 2)),
+      g: channel(hex.slice(2, 4)),
+      b: channel(hex.slice(4, 6)),
+      a: hex.length === 8 ? channel(hex.slice(6, 8)) / 255 : 1,
+    };
+  }
+  return null;
+};
+
+/** hsl()/hsla() 转 RGBA / Convert hsl()/hsla() to RGBA */
+const hslToRgba = (input: string): RgbaColor | null => {
+  const match = /^hsla?\(([^)]*)\)$/i.exec(input);
+  if (!match) return null;
+  const { channels, alpha } = splitColorArgs(match[1]);
+  if (channels.length < 3) return null;
+  const hue = channels[0];
+  if (!isChannelToken(channels[1]) || !isChannelToken(channels[2])) return null;
+  if (!isOptionalChannel(alpha ?? channels[3])) return null;
+  // 色相可以带角度单位，其余写法必须是纯数字；都解析不出时直接判非法
+  // The hue may carry an angle unit and must otherwise be numeric; unparsable input is invalid
+  const hueAngle = parseAngle(hue);
+  if (!hueAngle && !isChannelToken(hue)) return null;
+  const degrees = hueAngle ? angleToDegrees(hueAngle) : Number.parseFloat(hue);
+  if (!Number.isFinite(degrees)) return null;
+  const rgb = hslToRgb(
+    degrees,
+    clamp(Number.parseFloat(channels[1]), 0, 100),
+    clamp(Number.parseFloat(channels[2]), 0, 100)
+  );
+  const rgba = { ...rgb, a: toAlpha(alpha ?? channels[3]) };
+  return isValidRgba(rgba) ? rgba : null;
+};
+
+/**
  * 解析任意颜色为 RGBA 对象 / Parse any color into an RGBA object
- * 支持 hex、rgb、rgba、hsl、hsla 与常见颜色关键字 / Accepts hex, rgb, rgba, hsl, hsla and common keywords
+ * 支持 3/4/6/8 位 hex、rgb/rgba、hsl/hsla（含百分比与空格语法）、transparent 与常见关键字
+ * Accepts 3/4/6/8-digit hex, rgb/rgba, hsl/hsla (including percentages and the space syntax),
+ * transparent and common keywords
  * @param color 颜色字符串 / color string
  * @returns RGBA 对象，无法解析时为 null / RGBA object, null when unparsable
  */
+/**
+ * 解析颜色并丢弃含非法通道的结果 / Parse a color, discarding results with invalid channels
+ * 各分支只负责识别语法，这里统一做一次有限性校验，NaN 不会流到调用方
+ * Branch parsers only recognise syntax; the finiteness check lives here so NaN never escapes
+ */
+const parseColorValue = (input: string): RgbaColor | null => {
+  if (input === "transparent") return { r: 0, g: 0, b: 0, a: 0 };
+
+  const hex = hexToRgba(input);
+  if (hex) return hex;
+
+  const rgbMatch = /^rgba?\(([^)]*)\)$/i.exec(input);
+  if (rgbMatch) {
+    const { channels, alpha } = splitColorArgs(rgbMatch[1]);
+    if (channels.length < 3) return null;
+    if (
+      !isChannelToken(channels[0]) ||
+      !isChannelToken(channels[1]) ||
+      !isChannelToken(channels[2]) ||
+      !isOptionalChannel(alpha ?? channels[3])
+    ) {
+      return null;
+    }
+    return {
+      r: toRgbChannel(channels[0]),
+      g: toRgbChannel(channels[1]),
+      b: toRgbChannel(channels[2]),
+      a: toAlpha(alpha ?? channels[3]),
+    };
+  }
+
+  const hsl = hslToRgba(input);
+  if (hsl) return hsl;
+
+  // 命名颜色等其余写法交给浏览器解析 / Named colors and other syntaxes go through the browser
+  const converted = colorToRgba(input);
+  const parsed = converted ? parseRgbaString(converted) : null;
+  if (!parsed) return null;
+  return {
+    r: parsed.r,
+    g: parsed.g,
+    b: parsed.b,
+    a: clamp(parsed.a, 0, 1),
+  };
+};
+
 export function parseColor(color?: string): RgbaColor | null {
-  if (!color) return null;
-  const rgba = colorToRgba(color);
-  return rgba ? parseRgbaString(rgba) : null;
+  if (!color || !isString(color)) return null;
+  const input = color.trim().toLowerCase();
+  if (!input) return null;
+  const rgba = parseColorValue(input);
+  return rgba && isValidRgba(rgba) ? rgba : null;
 }
 
 /**

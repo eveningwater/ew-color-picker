@@ -8,7 +8,7 @@ import {
   setContent,
   insertNode,
   removeElement,
-  $,
+  resolveElement,
   isFunction,
   isString,
   isBrowser,
@@ -113,21 +113,12 @@ export default class Eyedropper {
     this.button = button;
     this.setDisabled(Boolean(this.options.disabled));
 
-    const target = this.resolveTarget();
+    const target = resolveElement(this.options.target);
     if (target) {
       insertNode(target, button);
     }
 
     on(button, "click", this.handleClick);
-  }
-
-  private resolveTarget(): HTMLElement | null {
-    const { target } = this.options;
-    if (!target) return null;
-    if (isString(target)) {
-      return $<HTMLElement>(target);
-    }
-    return target;
   }
 
   private handleClick = () => {
