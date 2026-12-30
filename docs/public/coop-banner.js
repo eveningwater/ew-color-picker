@@ -8,7 +8,8 @@
 const CONTACT = {
     email: "eveningwater@qq.com",
     wechat: "eveningwater",
-    github: "https://github.com/eveningwater"
+    github: "https://github.com/eveningwater",
+    site: "https://www.eveningwater.com/#coop"
 };
 const COPY = {
     zh: {
@@ -44,7 +45,8 @@ const COPY = {
         wechatSep: "：",
         wechatTip: "（加好友请备注「合作」）",
         compactLead: "前端 / 全栈外包与长期技术合作，先聊需求再报价",
-        compactCta: "发邮件"
+        compactCta: "发邮件",
+        compactMore: "了解合作详情 →"
     },
     en: {
         aria: "Work with me",
@@ -79,7 +81,8 @@ const COPY = {
         wechatSep: " ",
         wechatTip: "(please mention “cooperation” when adding me)",
         compactLead: "Freelance frontend / full-stack work and long-term partnerships — scope first, quote after",
-        compactCta: "Email me"
+        compactCta: "Email me",
+        compactMore: "See more →"
     }
 };
 
@@ -285,6 +288,21 @@ const STYLES = `
   padding: 0 14px;
   font-size: 13px;
 }
+.ew-coop--compact .ew-coop__wechat {
+  flex-basis: auto;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+/* 同样带 .ew-coop 前缀，避免宿主给 a 的颜色盖掉品牌色 */
+.ew-coop .ew-coop__link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ew-coop-brand, #1677ff);
+  white-space: nowrap;
+}
+.ew-coop .ew-coop__link:hover {
+  text-decoration: underline;
+}
 
 @media (max-width: 640px) {
   .ew-coop__title {
@@ -369,8 +387,10 @@ function mergeOptions(options = {}) {
         email: options.email || CONTACT.email,
         wechat: options.wechat || CONTACT.wechat,
         github: options.github || CONTACT.github,
+        site: options.site || CONTACT.site,
         title: options.title || copy.title,
         sub: options.sub || copy.sub,
+        showWechat: options.showWechat !== false,
         services: normalizeServices(options.services, copy.services)
     };
 }
@@ -385,17 +405,20 @@ function signatureOf(ctx) {
         email: ctx.email,
         wechat: ctx.wechat,
         github: ctx.github,
+        site: ctx.site,
         title: ctx.title,
         sub: ctx.sub,
+        showWechat: ctx.showWechat,
         services: ctx.services
     });
 }
 function actionsHTML(ctx, compact) {
     const c = ctx.copy;
     const primary = `<a class="ew-coop__btn ew-coop__btn--primary" href="mailto:${esc(ctx.email)}">${esc(compact ? c.compactCta : c.ctaBtn)}</a>`;
-    // 紧凑条只留邮件入口；整块形态额外给一个 GitHub 链接
+    // 整块形态的微信单独占一行，行动区只放邮件与 GitHub；紧凑条把微信与详情链接收进同一行
     const secondary = compact
-        ? ""
+        ? `<span class="ew-coop__wechat">${esc(c.wechatLabel)}${esc(c.wechatSep)}<b>${esc(ctx.wechat)}</b></span>
+      <a class="ew-coop__link" href="${esc(ctx.site)}" target="_blank" rel="noopener">${esc(c.compactMore)}</a>`
         : `<a class="ew-coop__btn" href="${esc(ctx.github)}" target="_blank" rel="me noopener">GitHub</a>`;
     return `<div class="ew-coop__actions">
       ${primary}
@@ -425,7 +448,9 @@ function fullHTML(ctx) {
         <span>${esc(c.ctaDesc)}</span>
       </div>
       ${actionsHTML(ctx, false)}
-      <p class="ew-coop__wechat">${esc(c.wechatLabel)}${esc(c.wechatSep)}<b>${esc(ctx.wechat)}</b><span class="ew-coop__wechat-tip">${esc(c.wechatTip)}</span></p>
+      ${ctx.showWechat
+        ? `<p class="ew-coop__wechat">${esc(c.wechatLabel)}${esc(c.wechatSep)}<b>${esc(ctx.wechat)}</b><span class="ew-coop__wechat-tip">${esc(c.wechatTip)}</span></p>`
+        : ""}
     </div>
   </div>`;
 }
@@ -455,7 +480,7 @@ function injectStyles(doc = typeof document !== "undefined" ? document : null) {
 }
 const HTMLElementBase = typeof HTMLElement !== "undefined" ? HTMLElement : class {
 };
-const ATTRS = ["variant", "lang", "email", "wechat", "github", "title", "sub"];
+const ATTRS = ["variant", "lang", "email", "wechat", "github", "site", "title", "sub", "show-wechat"];
 let docLangObserver = null;
 /** 未显式声明 lang 时，跟随 <html lang> 的变化重新渲染（站点切换语言无需额外接入） */
 function watchDocumentLang() {
@@ -522,8 +547,11 @@ class EwCoopBannerElement extends HTMLElementBase {
             email: attr("email"),
             wechat: attr("wechat"),
             github: attr("github"),
+            site: attr("site"),
             title: attr("title"),
             sub: attr("sub"),
+            // 属性只认 "false" 才关闭微信，其余情况按默认展示处理
+            showWechat: this.getAttribute("show-wechat") === "false" ? false : undefined,
             services: this._services
         };
     }
