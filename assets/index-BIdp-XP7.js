@@ -60,4 +60,8 @@ const s=[],i=[{type:"html",html:`<div class="doc-section">
 <span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">生产环境推荐按需引入</p>
 <p>上面的示例使用聚合包与全量样式，开箱即用。生产环境建议只安装并注册实际用到的插件，见<a href="/ew-color-picker/zh/guide/installation">安装</a>与<a href="/ew-color-picker/zh/plugins">插件</a>。</p>
 </div>
+`},{type:"html",html:`<div class="doc-section">
+  <h2>接单合作</h2>
+  <p class="subtitle">如果你需要现成的官网、中后台或组件库基建，可以直接找我。</p>
+</div>`},{type:"html",html:`<p><ew-coop-banner variant="compact"></ew-coop-banner></p>
 `}];export{i as blocks,s as toc};

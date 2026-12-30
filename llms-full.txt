@@ -86,6 +86,13 @@ Source: https://eveningwater.github.io/ew-color-picker/
 The example above uses the aggregate package and the full stylesheet, so it works out of the box. For production, install and register only the plugins you use — see [Installation](./guide/installation) and [Plugins](./plugins/).
 :::
 
+<div class="doc-section">
+  <h2>Work With Me</h2>
+  <p class="subtitle">Need a marketing site, an admin console or a component library? I take on freelance work.</p>
+</div>
+
+<ew-coop-banner variant="compact"></ew-coop-banner>
+
 ## Introduction
 
 Source: https://eveningwater.github.io/ew-color-picker/guide/
@@ -6993,6 +7000,13 @@ Source: https://eveningwater.github.io/ew-color-picker/zh/
 ::: tip 生产环境推荐按需引入
 上面的示例使用聚合包与全量样式，开箱即用。生产环境建议只安装并注册实际用到的插件，见[安装](./guide/installation)与[插件](./plugins/)。
 :::
+
+<div class="doc-section">
+  <h2>接单合作</h2>
+  <p class="subtitle">如果你需要现成的官网、中后台或组件库基建，可以直接找我。</p>
+</div>
+
+<ew-coop-banner variant="compact"></ew-coop-banner>
 
 ## 项目介绍
 

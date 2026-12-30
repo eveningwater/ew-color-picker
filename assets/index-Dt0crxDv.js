@@ -60,4 +60,8 @@ const s=[],i=[{type:"html",html:`<div class="doc-section">
 <span class="line"></span></code></pre>`},{type:"html",html:`<div class="custom-block tip"><p class="custom-block-title">Production: import on demand</p>
 <p>The example above uses the aggregate package and the full stylesheet, so it works out of the box. For production, install and register only the plugins you use — see <a href="/ew-color-picker/guide/installation">Installation</a> and <a href="/ew-color-picker/plugins">Plugins</a>.</p>
 </div>
+`},{type:"html",html:`<div class="doc-section">
+  <h2>Work With Me</h2>
+  <p class="subtitle">Need a marketing site, an admin console or a component library? I take on freelance work.</p>
+</div>`},{type:"html",html:`<p><ew-coop-banner variant="compact"></ew-coop-banner></p>
 `}];export{i as blocks,s as toc};
