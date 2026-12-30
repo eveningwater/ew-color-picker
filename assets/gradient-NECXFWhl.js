@@ -196,6 +196,7 @@ const i=[{id:"plugin-options",level:2,text:"Plugin options"},{id:"plugin-methods
 <li>Drag a handle to move the stop; the panel color follows the selected stop.</li>
 <li>Every handle is a <code>button</code>: <code>Tab</code> to focus it, then <code>←</code> / <code>→</code> (or <code>↑</code> / <code>↓</code>) to move it by 1%, hold <code>Shift</code> for 10%, or press <code>Home</code> / <code>End</code> to snap to 0% / 100%. Focus stays on the stop after moving. Keyboard support requires 2.0.31+ (install <code>@next</code> for the pre-release).</li>
 <li>Click an empty spot on the preview bar to insert a stop with the interpolated color.</li>
+<li>A visual dial sits left of the angle field: click or drag the circle to rotate it (<code>0deg</code> points up and grows clockwise), and the number field follows while dragging. Focus the dial and press <code>←</code> / <code>→</code> for 1° steps, hold <code>Shift</code> for 10°, or <code>Home</code> / <code>End</code> to snap to 0° / 360°. For conic gradients it edits the start angle.</li>
 <li>Changing the panel color with <code>syncStopsOnChange: true</code> updates the selected stop.</li>
 <li>The preview bar is always drawn left-to-right so handle percentages map directly to positions; the exported CSS still uses the configured type and angle.</li>
 </ul>

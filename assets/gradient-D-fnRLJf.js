@@ -1,4 +1,4 @@
-const s=[{id:"配置项",level:2,text:"配置项"},{id:"渐变预设",level:3,text:"渐变预设"},{id:"实例方法",level:2,text:"实例方法"},{id:"交互说明",level:2,text:"交互说明"},{id:"工具函数",level:2,text:"工具函数"},{id:"样式",level:2,text:"样式"},{id:"dom",level:2,text:"DOM"},{id:"相关链接",level:2,text:"相关链接"}],i=[{type:"html",html:`<h1 id="gradient-渐变">Gradient 渐变</h1>
+const i=[{id:"配置项",level:2,text:"配置项"},{id:"渐变预设",level:3,text:"渐变预设"},{id:"实例方法",level:2,text:"实例方法"},{id:"交互说明",level:2,text:"交互说明"},{id:"工具函数",level:2,text:"工具函数"},{id:"样式",level:2,text:"样式"},{id:"dom",level:2,text:"DOM"},{id:"相关链接",level:2,text:"相关链接"}],s=[{type:"html",html:`<h1 id="gradient-渐变">Gradient 渐变</h1>
 `},{type:"html",html:`<p><code>@ew-color-picker/gradient</code> 在面板底部增加一个渐变编辑器：可拖拽的色标预览条、类型/角度控制、径向与锥形参数、插值色彩空间，以及可与解析器稳定回环的 CSS 字符串。</p>
 `},{type:"html",html:`<div class="custom-block warning"><p class="custom-block-title">定位：颜色选择器的扩展，而不是独立的渐变选择器</p>
 <p>这个插件只负责渐变结构（色标、位置、类型、角度、重复与插值），不包含自己的取色 UI。选中色标后，颜色由颜色选择器的面板（Panel / Hue / Alpha / InputNumber 等）修改，再通过 <code>syncStopsOnChange</code> 写回该色标。因此它必须依赖 <code>panelContainer</code>，不能脱离颜色选择器单独使用；如果只想编辑渐变数据或需要独立的渐变组件，应直接使用包内导出的 <code>parseGradient</code>、<code>serializeGradient</code>、<code>interpolateStops</code> 等纯函数自行封装。</p>
@@ -204,6 +204,7 @@ const s=[{id:"配置项",level:2,text:"配置项"},{id:"渐变预设",level:3,te
 <li>拖拽手柄可移动色标位置，面板颜色会同步为当前选中的色标。</li>
 <li>色标是 <code>button</code>，可 <code>Tab</code> 聚焦；聚焦后用 <code>←</code> / <code>→</code>（或 <code>↑</code> / <code>↓</code>）按 1% 调整位置，按住 <code>Shift</code> 步进 10%，<code>Home</code> / <code>End</code> 直接归到 0% / 100%，移动后焦点仍停留在原色标上。键盘操作需要 2.0.31 及以上版本（预发布可安装 <code>@next</code>）。</li>
 <li>点击预览条空白处会按插值颜色新增一个色标。</li>
+<li>角度行左侧是可视化角度盘：点击或拖拽圆盘即可旋转（<code>0deg</code> 指向正上方，顺时针递增），拖拽过程中右侧数字输入框会同步。聚焦圆盘后 <code>←</code> / <code>→</code> 按 1° 旋转，按住 <code>Shift</code> 步进 10°，<code>Home</code> / <code>End</code> 归到 0° / 360°；锥形渐变时它编辑的是起始角度。</li>
 <li><code>syncStopsOnChange: true</code> 时，面板改色会写回当前选中的色标。</li>
 <li>预览条始终按从左到右绘制，便于手柄百分比与位置一一对应；导出的 CSS 仍按所选类型与角度序列化。</li>
 </ul>
@@ -242,4 +243,4 @@ const s=[{id:"配置项",level:2,text:"配置项"},{id:"渐变预设",level:3,te
 `},{type:"html",html:`<ul>
 <li><a href="/ew-color-picker/zh/plugins/select">Select 下拉选择</a> · <a href="/ew-color-picker/zh/plugins/input-number">InputNumber 数字输入框</a> · <a href="/ew-color-picker/zh/plugins">插件总览</a> · <a href="/ew-color-picker/zh/api/styles">样式与类名</a></li>
 </ul>
-`}];export{i as blocks,s as toc};
+`}];export{s as blocks,i as toc};
