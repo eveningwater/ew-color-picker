@@ -27,6 +27,7 @@ export * from "./i18n";
 export * from "./enum";
 export * from "./event";
 export * from "./color";
+export * from "./angle";
 export * from "./gradient";
 export * from "./animation";
 export * from "./icon";

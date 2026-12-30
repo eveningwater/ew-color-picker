@@ -1,9 +1,7 @@
 import {
   clamp,
-  colorToRgba,
   hslToRgb,
-  isString,
-  parseRgbaString,
+  parseColor,
   rgbToHsl,
   type RgbaColor,
 } from "@ew-color-picker/utils";
@@ -25,135 +23,6 @@ interface InterpolationSpec {
     | "lch"
     | "hwb";
   hue: HueDirection;
-}
-
-function parseAngleToken(token: string): number {
-  const match = /^([+-]?(?:\d+\.?\d*|\.\d+))(deg|rad|grad|turn)$/i.exec(
-    token.trim()
-  );
-  if (!match) return Number.parseFloat(token) || 0;
-  const value = Number.parseFloat(match[1]);
-  switch (match[2].toLowerCase()) {
-    case "rad":
-      return (value * 180) / Math.PI;
-    case "grad":
-      return value * 0.9;
-    case "turn":
-      return value * 360;
-    default:
-      return value;
-  }
-}
-
-function parseAlpha(token: string | undefined, fallback = 1): number {
-  if (token === undefined || token === "") return fallback;
-  if (token.endsWith("%")) {
-    return clamp(Number.parseFloat(token) / 100, 0, 1);
-  }
-  return clamp(Number.parseFloat(token), 0, 1);
-}
-
-function parseRgbChannel(token: string): number {
-  if (token.endsWith("%")) {
-    return clamp((Number.parseFloat(token) * 255) / 100, 0, 255);
-  }
-  return clamp(Number.parseFloat(token), 0, 255);
-}
-
-function splitFunctionArgs(body: string): {
-  channels: string[];
-  alpha?: string;
-} {
-  const trimmed = body.trim();
-  const [main, alpha] = trimmed.split("/");
-  const channelPart = main.trim();
-  const channels = channelPart.includes(",")
-    ? channelPart.split(",").map((item) => item.trim())
-    : channelPart.split(/\s+/).filter(Boolean);
-  return { channels, alpha: alpha?.trim() };
-}
-
-function parseHexColor(input: string): Rgba | null {
-  const match = /^#([0-9a-f]{3,8})$/i.exec(input);
-  if (!match) return null;
-  const hex = match[1];
-  const toChannel = (value: string) => parseInt(value, 16);
-  if (hex.length === 3 || hex.length === 4) {
-    return {
-      r: toChannel(hex[0] + hex[0]),
-      g: toChannel(hex[1] + hex[1]),
-      b: toChannel(hex[2] + hex[2]),
-      a: hex.length === 4 ? toChannel(hex[3] + hex[3]) / 255 : 1,
-    };
-  }
-  if (hex.length === 6 || hex.length === 8) {
-    return {
-      r: toChannel(hex.slice(0, 2)),
-      g: toChannel(hex.slice(2, 4)),
-      b: toChannel(hex.slice(4, 6)),
-      a: hex.length === 8 ? toChannel(hex.slice(6, 8)) / 255 : 1,
-    };
-  }
-  return null;
-}
-
-function parseHslColor(input: string): Rgba | null {
-  const match = /^hsla?\(([^)]*)\)$/i.exec(input);
-  if (!match) return null;
-  const { channels, alpha } = splitFunctionArgs(match[1]);
-  if (channels.length < 3) return null;
-
-  const hue = parseAngleToken(channels[0]);
-  const toPercent = (token: string) =>
-    token.endsWith("%")
-      ? clamp(Number.parseFloat(token), 0, 100)
-      : clamp(Number.parseFloat(token), 0, 100);
-  const saturation = toPercent(channels[1]);
-  const lightness = toPercent(channels[2]);
-  const rgb = hslToRgb(hue, saturation, lightness);
-  return { ...rgb, a: parseAlpha(alpha ?? channels[3]) };
-}
-
-/**
- * 解析颜色为 RGBA 对象，支持 hex（3/4/6/8 位）、rgb/rgba、hsl/hsla、
- * transparent 以及常见颜色关键字。
- */
-export function parseColorToRgba(color: string): Rgba | null {
-  if (!color || !isString(color)) return null;
-  const input = color.trim().toLowerCase();
-  if (input === "transparent") return { r: 0, g: 0, b: 0, a: 0 };
-
-  const hex = parseHexColor(input);
-  if (hex) return hex;
-
-  const rgbMatch = /^rgba?\(([^)]*)\)$/i.exec(input);
-  if (rgbMatch) {
-    const { channels, alpha } = splitFunctionArgs(rgbMatch[1]);
-    if (channels.length < 3) return null;
-    return {
-      r: parseRgbChannel(channels[0]),
-      g: parseRgbChannel(channels[1]),
-      b: parseRgbChannel(channels[2]),
-      a: parseAlpha(alpha ?? channels[3]),
-    };
-  }
-
-  const hsl = parseHslColor(input);
-  if (hsl) return hsl;
-
-  const converted = colorToRgba(input);
-  if (converted) {
-    const parsed = parseRgbaString(converted);
-    if (parsed) {
-      return {
-        r: parsed.r,
-        g: parsed.g,
-        b: parsed.b,
-        a: clamp(parsed.a, 0, 1),
-      };
-    }
-  }
-  return null;
 }
 
 function srgbToLinear(channel: number): number {
@@ -367,7 +236,7 @@ function resolveStopPositions(stops: GradientStop[]): PositionedStop[] {
 
   const result: PositionedStop[] = [];
   stops.forEach((stop, stopIndex) => {
-    const color = parseColorToRgba(stop.color);
+    const color = parseColor(stop.color);
     if (!color) return;
     result.push({
       color,

@@ -9,8 +9,59 @@ import {
   colorToRgba,
   isValidColor,
   isAlphaColor,
+  parseColor,
   parseRgbaString
 } from '../src/color';
+
+describe('parseColor', () => {
+  it('parses hex colors in all supported lengths', () => {
+    expect(parseColor('#ff0000')).toEqual({ r: 255, g: 0, b: 0, a: 1 });
+    expect(parseColor('#f00')).toEqual({ r: 255, g: 0, b: 0, a: 1 });
+    expect(parseColor('#ff000080')).toEqual({
+      r: 255,
+      g: 0,
+      b: 0,
+      a: 128 / 255,
+    });
+  });
+
+  it('parses rgb and hsl syntaxes, including the space form', () => {
+    expect(parseColor('rgb(0, 128, 255)')).toEqual({
+      r: 0,
+      g: 128,
+      b: 255,
+      a: 1,
+    });
+    expect(parseColor('rgba(0 0 0 / 50%)')).toEqual({
+      r: 0,
+      g: 0,
+      b: 0,
+      a: 0.5,
+    });
+    expect(parseColor('hsl(120, 100%, 50%)')).toEqual({
+      r: 0,
+      g: 255,
+      b: 0,
+      a: 1,
+    });
+    expect(parseColor('rgb(100%, 0%, 0%)')).toEqual({
+      r: 255,
+      g: 0,
+      b: 0,
+      a: 1,
+    });
+  });
+
+  it('handles transparent and keywords', () => {
+    expect(parseColor('transparent')).toEqual({ r: 0, g: 0, b: 0, a: 0 });
+    expect(parseColor('red')).toEqual({ r: 255, g: 0, b: 0, a: 1 });
+  });
+
+  it('returns null for invalid colors', () => {
+    expect(parseColor('not-a-color')).toBeNull();
+    expect(parseColor('')).toBeNull();
+  });
+});
 
 describe('Color Utils', () => {
   describe('colorRgbaToHsva', () => {

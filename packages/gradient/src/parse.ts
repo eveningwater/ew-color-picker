@@ -1,20 +1,16 @@
-import { clamp, isString, warn } from "@ew-color-picker/utils";
+import { clamp, isString, parseAngle, parseColor, warn } from "@ew-color-picker/utils";
 import {
   cloneGradientValue,
   createGradientValue,
-  type AngleUnit,
   type GradientAngle,
   type GradientPosition,
   type GradientStop,
   type GradientType,
   type GradientValue,
 } from "./types";
-import { parseColorToRgba } from "./interpolate";
 
 const GRADIENT_PREFIX =
   /^(repeating-)?(linear|radial|conic)-gradient\s*\(([\s\S]*)\)\s*$/i;
-const ANGLE_TOKEN =
-  /^([+-]?(?:\d+\.?\d*|\.\d+))(deg|rad|grad|turn)$/i;
 const PERCENT_TOKEN = /^([+-]?(?:\d+\.?\d*|\.\d+))%$/;
 const LENGTH_TOKEN =
   /^[+-]?(?:\d+\.?\d*|\.\d+)(px|em|rem|vw|vh|vmin|vmax|cm|mm|in|pt|pc|ch|ex|q)$/i;
@@ -64,20 +60,6 @@ export function splitTopLevel(input: string, delimiter = ","): string[] {
   }
   result.push(current);
   return result.map((item) => item.trim());
-}
-
-function parseAngle(token: string): GradientAngle | null {
-  const trimmed = token.trim();
-  // CSS 允许零角度省略单位
-  if (/^[+-]?0(\.0+)?$/.test(trimmed)) {
-    return { value: 0, unit: "deg" };
-  }
-  const match = ANGLE_TOKEN.exec(trimmed);
-  if (!match) return null;
-  return {
-    value: Number.parseFloat(match[1]),
-    unit: match[2].toLowerCase() as AngleUnit,
-  };
 }
 
 function parsePercent(token: string): number | null {
@@ -139,7 +121,7 @@ function parsePosition(tokens: string[]): GradientPosition | null {
 }
 
 function isSupportedStopColor(color: string): boolean {
-  return parseColorToRgba(color) !== null;
+  return parseColor(color) !== null;
 }
 
 function clampPercent(value: number): number {
