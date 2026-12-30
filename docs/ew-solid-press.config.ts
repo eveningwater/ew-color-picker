@@ -334,9 +334,9 @@ const config = {
     // Star 提示：右下角帮助按钮与首次访问弹窗 / Star prompt: floating help button and first-visit dialog
     `<link rel="stylesheet" href="${BASE}star-prompt.css">`,
     `<script defer src="${BASE}star-prompt.js"></script>`,
-    // 接单合作广告位：零依赖自定义元素 <ew-coop-banner>，IIFE 产物直接放在 public 下随站点发布
-    `<script defer src="${BASE}coop-banner.js"></script>`,
-    // 把广告位挂到每页页脚顶部
+    // 接单合作广告位：直接引线上脚本（packages/ew-coop-banner 的产物统一发布到官网静态目录）
+    `<script defer src="https://www.eveningwater.com/static/plugin/ew-coop-banner.js?v=0.0.1"></script>`,
+    // 把广告位挂到每页页脚
     `<script defer src="${BASE}coop-footer-slot.js"></script>`,
     `<link rel="icon" href="${BASE}logo.svg" type="image/svg+xml">`,
     `<link rel="apple-touch-icon" href="${BASE}logo.svg">`,
