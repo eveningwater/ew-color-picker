@@ -343,14 +343,24 @@ function esc(value) {
 }
 /** 语言解析：显式 lang 属性 > 最近的 html[lang] > 中文 */
 function resolveLang(explicit) {
-    if (explicit === "zh" || explicit === "en")
-        return explicit;
+    const explicitLang = toBaseLang(explicit);
+    if (explicitLang)
+        return explicitLang;
     if (typeof document !== "undefined") {
-        const docLang = (document.documentElement.getAttribute("lang") || "").toLowerCase();
-        if (docLang.startsWith("en"))
-            return "en";
+        const docLang = toBaseLang(document.documentElement.getAttribute("lang"));
+        if (docLang)
+            return docLang;
     }
     return "zh";
+}
+/** 把 zh-CN / en_US 这类区域代码归一成基础语言，无法识别时返回 null */
+function toBaseLang(value) {
+    if (!value)
+        return null;
+    const base = value.trim().toLowerCase().split(/[-_]/)[0];
+    if (base === "zh" || base === "en")
+        return base;
+    return null;
 }
 function normalizeServices(services, fallback) {
     const list = services && services.length ? services : fallback;
@@ -381,6 +391,23 @@ function mergeOptions(options = {}) {
         services: normalizeServices(options.services, copy.services)
     };
 }
+/**
+ * 渲染内容签名：语言 + 全部可配置项。
+ * 写进渲染结果的 data-ew-coop-config 上，用来判断已有的 DOM 能否复用。
+ */
+function signatureOf(ctx) {
+    return JSON.stringify({
+        lang: ctx.lang,
+        variant: ctx.variant,
+        email: ctx.email,
+        wechat: ctx.wechat,
+        github: ctx.github,
+        site: ctx.site,
+        title: ctx.title,
+        sub: ctx.sub,
+        services: ctx.services
+    });
+}
 function actionsHTML(ctx, compact) {
     const c = ctx.copy;
     const primary = `<a class="ew-coop__btn ew-coop__btn--primary" href="mailto:${esc(ctx.email)}">${esc(compact ? c.compactCta : c.ctaBtn)}</a>`;
@@ -403,7 +430,7 @@ function fullHTML(ctx) {
         ${service.tags.length ? `<p class="ew-coop__tags">${esc(service.tags.join(" · "))}</p>` : ""}
       </article>`)
         .join("\n      ");
-    return `<div class="ew-coop ew-coop--full" data-ew-coop-lang="${ctx.lang}">
+    return `<div class="ew-coop ew-coop--full" data-ew-coop-lang="${ctx.lang}" data-ew-coop-config="${esc(signatureOf(ctx))}">
     <div class="ew-coop__head">
       <h2 class="ew-coop__title">${esc(ctx.title)}</h2>
       <p class="ew-coop__sub">${esc(ctx.sub)}</p>
@@ -423,7 +450,7 @@ function fullHTML(ctx) {
 }
 function compactHTML(ctx) {
     const c = ctx.copy;
-    return `<aside class="ew-coop ew-coop--compact" data-ew-coop-lang="${ctx.lang}" aria-label="${esc(c.aria)}">
+    return `<aside class="ew-coop ew-coop--compact" data-ew-coop-lang="${ctx.lang}" data-ew-coop-config="${esc(signatureOf(ctx))}" aria-label="${esc(c.aria)}">
     <p class="ew-coop__lead">
       <strong class="ew-coop__lead-title">${esc(ctx.title)}</strong>
       <span class="ew-coop__lead-text">${esc(c.compactLead)}</span>
@@ -463,22 +490,27 @@ function watchDocumentLang() {
     docLangObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 }
 class EwCoopBannerElement extends HTMLElementBase {
+    constructor() {
+        super(...arguments);
+        /** 组件最近一次写入的默认无障碍名称，用来区分使用者自己设置的值 */
+        this._generatedAriaLabel = null;
+    }
     static get observedAttributes() {
         return ATTRS;
     }
     connectedCallback() {
         injectStyles();
-        const lang = resolveLang(this.getAttribute("lang"));
-        if (!this.hasAttribute("aria-label"))
-            this.setAttribute("aria-label", COPY[lang].aria);
         if (!this.hasAttribute("role"))
             this.setAttribute("role", "region");
-        // 构建期已预渲染且语言一致时不再重绘，避免静态站点首屏闪烁；语言不一致则按当前语言重绘
+        this.syncAriaLabel();
+        // 已有内容与当前配置完全一致时才复用，避免静态站点首屏闪烁；
+        // 分离期间改过属性或 services 的签名对不上，会重新渲染
         const rendered = this.querySelector("[data-ew-coop-lang]");
-        if (!rendered || rendered.getAttribute("data-ew-coop-lang") !== lang)
-            this.render();
-        else
+        const reusable = rendered?.getAttribute("data-ew-coop-config") === signatureOf(mergeOptions(this.options()));
+        if (reusable)
             this.setAttribute("data-prerendered", "true");
+        else
+            this.render();
         if (!this.hasAttribute("lang"))
             watchDocumentLang();
     }
@@ -486,8 +518,10 @@ class EwCoopBannerElement extends HTMLElementBase {
         if (oldValue === newValue || !this.isConnected)
             return;
         if (name === "lang") {
-            this.setAttribute("aria-label", COPY[resolveLang(newValue)].aria);
             this.removeAttribute("data-prerendered");
+            // 移除显式 lang 后组件恢复跟随文档语言，需要补装监听
+            if (newValue === null)
+                watchDocumentLang();
         }
         this.render();
     }
@@ -513,8 +547,21 @@ class EwCoopBannerElement extends HTMLElementBase {
             services: this._services
         };
     }
+    /** 同步默认无障碍名称：只覆盖组件自己写过或未设置的值，使用者自定义的名称保持不变 */
+    syncAriaLabel(lang = resolveLang(this.getAttribute("lang"))) {
+        const current = this.getAttribute("aria-label");
+        if (current !== null && current !== this._generatedAriaLabel)
+            return;
+        const next = COPY[lang].aria;
+        this._generatedAriaLabel = next;
+        if (current !== next)
+            this.setAttribute("aria-label", next);
+    }
     render() {
-        this.innerHTML = renderHTML(this.options());
+        const options = this.options();
+        // 文档语言变化时，默认无障碍名称一并跟随
+        this.syncAriaLabel(resolveLang(options.lang));
+        this.innerHTML = renderHTML(options);
         this.setAttribute("data-prerendered", "true");
     }
 }
