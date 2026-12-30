@@ -11,15 +11,12 @@
   var TAG = 'ew-coop-banner';
   var SLOT_ID = 'ew-coop-footer-slot';
   var FOOTER_SELECTOR = 'footer.ew-doc-footer';
-
-  // 站内只保留邮件与合作详情，微信在页脚这种位置展示意义不大，按使用场景在这里隐藏
-  function injectStyle() {
-    if (document.getElementById(SLOT_ID + '-style')) return;
-    var style = document.createElement('style');
-    style.id = SLOT_ID + '-style';
-    style.textContent = '#' + SLOT_ID + ' .ew-coop__wechat{display:none;}';
-    document.head.appendChild(style);
-  }
+  // 组件不再内置默认联系方式，缺哪个就不渲染哪个入口；
+  // 页脚这条只传邮件与合作详情地址，微信自然不出现
+  var CONTACT = {
+    email: 'eveningwater@qq.com',
+    site: 'https://www.eveningwater.com/#coop'
+  };
 
   function mount() {
     var footer = document.querySelector(FOOTER_SELECTOR);
@@ -32,6 +29,8 @@
 
     var banner = document.createElement(TAG);
     banner.setAttribute('variant', 'compact');
+    banner.setAttribute('email', CONTACT.email);
+    banner.setAttribute('site', CONTACT.site);
     slot.appendChild(banner);
 
     // 追加为页脚的最后一个子节点：Solid 的水合按文档顺序取节点，
@@ -49,7 +48,6 @@
   }
 
   function start() {
-    injectStyle();
     mount();
     watch(document.querySelector(FOOTER_SELECTOR));
   }
