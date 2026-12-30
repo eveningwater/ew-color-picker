@@ -471,6 +471,30 @@ Source: https://eveningwater.github.io/ew-color-picker/guide/changelog
 
 # Changelog
 
+## 2.0.32-beta.4
+
+Prerelease: unifies the colour and angle helpers and tightens handling of invalid input.
+
+### Refactor
+
+- Added the `parseAngle` / `angleToDegrees` / `parseAngleToDegrees` helpers to `@ew-color-picker/utils`, replacing three duplicated angle parsers in the gradient package (#122)
+- The gradient colour parser moved into the utils `parseColor`; the gradient interpolation module lost 135 lines, and `eyedropper` now reuses `resolveElement` instead of its own target resolver (#122)
+
+### Fixes
+
+- `parseColor` now accepts 4/8-digit hex, percentage channels and the `rgb(0 0 0 / 50%)` space syntax, and parses `hsl()` without touching the DOM; invalid input such as `rgb(foo, 0, 0)` or `hsl(abc, 50%, 50%)` no longer yields objects containing `NaN` (#122)
+- `parseAngleToDegrees` only falls back to degrees for whole-token bare numbers, so `"120px"` and `"12garbage"` are no longer treated as angles (#122)
+- Removed `peerDependenciesMeta` entries in `@ew-color-picker/utils` that had no matching peer declaration (#122)
+
+### Security
+
+- `pnpm.overrides` bumps `minimatch@11` to `11.0.31`, fixing the GHSA-p9q2-3w37-w9wr superlinear CPU DoS (development-only coverage toolchain) (#122)
+
+### Release notes
+
+- Published to the npm `next` channel; `latest` still points at `2.0.31` and the docs site is not deployed
+- The root manifest and all 27 packages are bumped to `2.0.32-beta.4`, with internal deps pointing at `^2.0.32-beta.4`
+
 ## 2.0.32-beta.3
 
 Prerelease: adds a visual angle dial to the gradient editor and a shared back-link on every example page.
@@ -7383,6 +7407,30 @@ const options: ewColorPickerConstructorOptions = { el: '#app', defaultColor: '#6
 Source: https://eveningwater.github.io/ew-color-picker/zh/guide/changelog
 
 # 更新日志
+
+## 2.0.32-beta.4
+
+预发布版本：统一颜色与角度解析工具，收紧非法输入的处理。
+
+### 重构
+
+- 新增 `@ew-color-picker/utils` 角度工具 `parseAngle` / `angleToDegrees` / `parseAngleToDegrees`，替换渐变包里三份重复的角度解析（#122）
+- 渐变的颜色解析并入 utils 的 `parseColor`，`gradient` 插值模块瘦身 135 行；`eyedropper` 的 `resolveTarget` 改为复用 `resolveElement`（#122）
+
+### 修复
+
+- `parseColor` 支持 4/8 位 hex、百分比通道与 `rgb(0 0 0 / 50%)` 空格语法，`hsl()` 解析不再依赖 DOM；`rgb(foo, 0, 0)`、`hsl(abc, 50%, 50%)` 等非法输入不再返回含 `NaN` 的对象（#122）
+- `parseAngleToDegrees` 只对整串为无单位数字的 token 做度数兜底，`"120px"` / `"12garbage"` 不再被当作角度（#122）
+- 清理 `@ew-color-picker/utils` 中无对应声明的 `peerDependenciesMeta` 条目（#122）
+
+### 安全
+
+- `pnpm.overrides` 将 `minimatch@11` 提升到 `11.0.31`，修复 GHSA-p9q2-3w37-w9wr 超线性 CPU DoS（仅影响开发期覆盖率工具链）（#122）
+
+### 发布说明
+
+- 本版本发布到 npm 的 `next` 频道，`latest` 仍指向 `2.0.31`；不部署文档站
+- 根清单与 27 个包统一为 `2.0.32-beta.4`，内部依赖统一指向 `^2.0.32-beta.4`
 
 ## 2.0.32-beta.3
 
