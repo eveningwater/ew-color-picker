@@ -12,6 +12,15 @@
   var SLOT_ID = 'ew-coop-footer-slot';
   var FOOTER_SELECTOR = 'footer.ew-doc-footer';
 
+  // 站内只保留邮件与合作详情，微信在页脚这种位置展示意义不大，按使用场景在这里隐藏
+  function injectStyle() {
+    if (document.getElementById(SLOT_ID + '-style')) return;
+    var style = document.createElement('style');
+    style.id = SLOT_ID + '-style';
+    style.textContent = '#' + SLOT_ID + ' .ew-coop__wechat{display:none;}';
+    document.head.appendChild(style);
+  }
+
   function mount() {
     var footer = document.querySelector(FOOTER_SELECTOR);
     if (!footer || footer.querySelector('#' + SLOT_ID)) return;
@@ -40,6 +49,7 @@
   }
 
   function start() {
+    injectStyle();
     mount();
     watch(document.querySelector(FOOTER_SELECTOR));
   }
