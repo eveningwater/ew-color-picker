@@ -5,6 +5,29 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.32-beta.3
+
+Prerelease: adds a visual angle dial to the gradient editor and a shared back-link on every example page.
+
+### Features
+
+- The gradient editor now has a visual angle dial: click or drag the circle to rotate it, and it stays in sync with the angle field next to it. The keyboard supports arrows for 1° steps, `Shift` for 10°, and `Home` / `End` to snap, with `role="slider"` and `aria-value*` semantics (#121)
+- In the mini panel mode the dial shrinks to 20px and the field to 56px, so the panel keeps its 220px width (#121)
+
+### Docs
+
+- The gradient plugin docs (both languages) now describe clicking, dragging and keyboard control of the dial (#121)
+- Added `examples/back-to-index.js` so all 36 example pages show a shared "back to examples" link and hide it inside iframes; the example index now also lists `19-panel-mode` and `35-select-append-to-frame` (#121)
+
+### Fixes
+
+- `24-umd.html` now loads the full UMD bundle from `@ew-color-picker/ew-color-picker` instead of the deprecated `ew-color-picker-compat`, with the prose and code snippet updated (#121)
+
+### Release notes
+
+- Published to the npm `next` channel; `latest` still points at `2.0.31` and the docs site is not deployed
+- The root manifest and all 27 packages are bumped to `2.0.32-beta.3`, with internal deps pointing at `^2.0.32-beta.3`
+
 ## 2.0.32-beta.2
 
 Prerelease: makes the `appendTo` Select dropdown follow scrolling and clamp to the viewport, and trims the style package output.
