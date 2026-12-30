@@ -335,7 +335,7 @@ const config = {
     `<link rel="stylesheet" href="${BASE}star-prompt.css">`,
     `<script defer src="${BASE}star-prompt.js"></script>`,
     // 接单合作广告位：直接引线上脚本（packages/ew-coop-banner 的产物统一发布到官网静态目录）
-    `<script defer src="https://www.eveningwater.com/static/plugin/ew-coop-banner.js?v=0.0.1"></script>`,
+    `<script defer src="https://www.eveningwater.com/static/plugin/ew-coop-banner.js"></script>`,
     // 把广告位挂到每页页脚
     `<script defer src="${BASE}coop-footer-slot.js"></script>`,
     `<link rel="icon" href="${BASE}logo.svg" type="image/svg+xml">`,
