@@ -461,4 +461,151 @@ describe("Gradient plugin", () => {
     expect(getContainer(container)).toBeNull();
     warnSpy.mockRestore();
   });
+
+  // jsdom 里布局盒为 0，角度盘圆心即 (0, 0)：
+  // 上方 (0, -10) 为 0deg，右侧 (10, 0) 为 90deg，下方 (0, 10) 为 180deg，左侧 (-10, 0) 为 270deg
+  const getDial = (): HTMLElement =>
+    container.querySelector(".ew-gradient-angle-dial") as HTMLElement;
+
+  const pointerDown = (dial: HTMLElement, clientX: number, clientY: number) => {
+    dial.dispatchEvent(
+      new MouseEvent("mousedown", {
+        bubbles: true,
+        cancelable: true,
+        clientX,
+        clientY,
+      })
+    );
+  };
+
+  it("renders the angle dial with slider semantics", () => {
+    mockCore.options.gradientStops = STOPS;
+    plugin = new GradientPlugin(mockCore);
+
+    const dial = getDial();
+    expect(dial).not.toBeNull();
+    expect(dial.getAttribute("role")).toBe("slider");
+    expect(dial.getAttribute("tabindex")).toBe("0");
+    expect(dial.getAttribute("aria-valuemin")).toBe("0");
+    expect(dial.getAttribute("aria-valuemax")).toBe("360");
+    // 线性渐变默认 180deg
+    expect(dial.getAttribute("aria-valuenow")).toBe("180");
+    expect(dial.getAttribute("aria-valuetext")).toBe("180deg");
+  });
+
+  it("does not render the dial for radial gradients", () => {
+    mockCore.options.gradientStops = STOPS;
+    mockCore.options.gradientType = "radial";
+    plugin = new GradientPlugin(mockCore);
+
+    expect(container.querySelector(".ew-gradient-angle-dial")).toBeNull();
+  });
+
+  it("sets the angle by clicking the dial", () => {
+    mockCore.options.gradientStops = STOPS;
+    plugin = new GradientPlugin(mockCore);
+
+    pointerDown(getDial(), 10, 0);
+
+    expect(getDial().getAttribute("aria-valuenow")).toBe("90");
+    expect(plugin.getGradientValue().angle).toEqual({ value: 90, unit: "deg" });
+    expect(plugin.getGradient()).toContain("90deg");
+    // 数字输入框同步成同一个角度
+    const numberInput = container.querySelector(
+      ".ew-gradient-angle-group .ew-input-number__input"
+    ) as HTMLInputElement;
+    expect(numberInput.value).toBe("90");
+
+    document.dispatchEvent(new MouseEvent("mouseup"));
+  });
+
+  it("rotates while dragging the dial", () => {
+    mockCore.options.gradientStops = STOPS;
+    plugin = new GradientPlugin(mockCore);
+
+    pointerDown(getDial(), 0, -10);
+    expect(getDial().getAttribute("aria-valuenow")).toBe("0");
+
+    document.dispatchEvent(
+      new MouseEvent("mousemove", { clientX: -10, clientY: 0 })
+    );
+    expect(getDial().getAttribute("aria-valuenow")).toBe("270");
+    expect(plugin.getGradientValue().angle).toEqual({
+      value: 270,
+      unit: "deg",
+    });
+
+    // 松手后不再跟随鼠标
+    document.dispatchEvent(new MouseEvent("mouseup"));
+    document.dispatchEvent(
+      new MouseEvent("mousemove", { clientX: 10, clientY: 0 })
+    );
+    expect(getDial().getAttribute("aria-valuenow")).toBe("270");
+  });
+
+  it("rotates the dial with the keyboard", () => {
+    mockCore.options.gradientStops = STOPS;
+    plugin = new GradientPlugin(mockCore);
+    const dial = getDial();
+
+    const press = (key: string, shiftKey = false) => {
+      dial.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key,
+          shiftKey,
+          bubbles: true,
+          cancelable: true,
+        })
+      );
+    };
+
+    press("ArrowRight");
+    expect(dial.getAttribute("aria-valuenow")).toBe("181");
+    press("ArrowUp", true);
+    expect(dial.getAttribute("aria-valuenow")).toBe("191");
+    press("End");
+    expect(dial.getAttribute("aria-valuenow")).toBe("360");
+    press("Home");
+    expect(dial.getAttribute("aria-valuenow")).toBe("0");
+
+    // 无关按键不改变角度
+    press("a");
+    expect(dial.getAttribute("aria-valuenow")).toBe("0");
+    expect(plugin.getGradientValue().angle).toEqual({ value: 0, unit: "deg" });
+  });
+
+  it("writes the conic start angle from the dial", () => {
+    mockCore.options.gradientStops = STOPS;
+    mockCore.options.gradient =
+      "conic-gradient(from 90deg, red 0%, blue 100%)";
+    plugin = new GradientPlugin(mockCore);
+
+    expect(getDial().getAttribute("aria-valuenow")).toBe("90");
+
+    pointerDown(getDial(), 0, 10);
+    expect(plugin.getGradientValue().conicFrom).toEqual({
+      value: 180,
+      unit: "deg",
+    });
+    expect(plugin.getGradient()).toContain("from 180deg");
+    expect(getDial().getAttribute("aria-valuenow")).toBe("180");
+
+    document.dispatchEvent(new MouseEvent("mouseup"));
+  });
+
+  it("syncs the dial when the angle field is committed", () => {
+    mockCore.options.gradientStops = STOPS;
+    plugin = new GradientPlugin(mockCore);
+    const numberInput = container.querySelector(
+      ".ew-gradient-angle-group .ew-input-number__input"
+    ) as HTMLInputElement;
+
+    // 数字输入框在失焦时提交，与真实交互一致
+    numberInput.value = "45";
+    numberInput.dispatchEvent(new Event("input", { bubbles: true }));
+    numberInput.dispatchEvent(new Event("blur"));
+
+    expect(getDial().getAttribute("aria-valuenow")).toBe("45");
+    expect(plugin.getGradientValue().angle).toEqual({ value: 45, unit: "deg" });
+  });
 });

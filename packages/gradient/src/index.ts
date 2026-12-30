@@ -14,6 +14,7 @@ import {
   getPrefix,
   getRect,
   bindMouseDrag,
+  bindTouchDrag,
   DEFAULT_PANEL_WIDTH,
   isString,
   isArray,
@@ -121,6 +122,11 @@ export default class ewColorPickerGradientPlugin {
   private atYInput: InputNumber | null = null;
   private posInput: InputNumber | null = null;
   private pos2Input: InputNumber | null = null;
+
+  // 可视化角度盘：与角度数字输入共用一份值
+  private angleDial: HTMLDivElement | null = null;
+  private angleNeedle: HTMLDivElement | null = null;
+  private angleDragUnbind: (() => void) | null = null;
 
   private draggingIndex: number = -1;
   private dragUnbind: (() => void) | null = null;
@@ -659,14 +665,17 @@ export default class ewColorPickerGradientPlugin {
 
     if (this.value.type !== "radial") {
       const isConic = this.value.type === "conic";
-      insertNode(
-        row,
-        this.createLabel(
-          this.translate(
-            isConic ? "gradient.startAngle" : "gradient.angle"
-          )
-        )
+      const angleLabel = this.translate(
+        isConic ? "gradient.startAngle" : "gradient.angle"
       );
+      insertNode(row, this.createLabel(angleLabel));
+
+      // 角度盘与数字输入包成一组，换行时两者不会被拆开
+      // Dial and number field stay together when the row wraps
+      const angleGroup = create<HTMLDivElement>("div");
+      addClass(angleGroup, `${p}gradient-angle-group`);
+      insertNode(angleGroup, this.buildAngleDial(angleLabel));
+
       this.angleInput = this.createNumber({
         value: angleToDegrees(
           isConic ? this.value.conicFrom : this.value.angle
@@ -676,20 +685,170 @@ export default class ewColorPickerGradientPlugin {
         step: 1,
         precision: 0,
         onChange: (rawValue) => {
-          const value = Number(rawValue ?? 0);
-          if (isConic) {
-            this.value.conicFrom = { value, unit: "deg" };
-          } else {
-            this.value.angle = { value, unit: "deg" };
-          }
-          this.emitChange();
+          // 输入框内容由用户自己维护，只同步数据与角度盘
+          // The field keeps the caret, so only value and dial are synced back
+          this.setAngleDegrees(Number(rawValue ?? 0), false);
         },
       });
-      insertNode(row, this.angleInput.getElement());
+      insertNode(angleGroup, this.angleInput.getElement());
+      insertNode(row, angleGroup);
     }
 
     insertNode(container, row);
   }
+
+  // 当前旋转角度（度）/ Current rotation in degrees
+  private getAngleDegrees(): number {
+    const angle =
+      this.value.type === "conic" ? this.value.conicFrom : this.value.angle;
+    return Math.round(angleToDegrees(angle));
+  }
+
+  /**
+   * 写入旋转角度并同步角度盘 / Write the rotation and sync the dial
+   * syncInput 为 false 时只同步数据与角度盘，避免打断数字输入框里正在进行的键入
+   * With syncInput false only the value and dial update, so an in-progress edit in
+   * the number field is not overwritten
+   */
+  private setAngleDegrees(degrees: number, syncInput = true) {
+    const next = clamp(Math.round(degrees), 0, 360);
+    if (this.value.type === "conic") {
+      this.value.conicFrom = { value: next, unit: "deg" };
+    } else {
+      this.value.angle = { value: next, unit: "deg" };
+    }
+    if (syncInput) this.angleInput?.setValue(next, false);
+    this.updateAngleDial();
+    this.emitChange();
+  }
+
+  // 指针位置换算成 CSS 角度：0deg 指向正上方，顺时针递增
+  // Pointer position to a CSS angle: 0deg points up and grows clockwise
+  private getAngleByPointer(clientX: number, clientY: number): number {
+    const dial = this.angleDial;
+    if (!dial) return this.getAngleDegrees();
+    const rect = getRect(dial);
+    const dx = clientX - (rect.left + rect.width / 2);
+    const dy = clientY - (rect.top + rect.height / 2);
+    // 圆心处无法确定方向，保持当前角度 / The centre has no direction, keep the current angle
+    if (dx === 0 && dy === 0) return this.getAngleDegrees();
+    const degrees = (Math.atan2(dx, -dy) * 180) / Math.PI;
+    return Math.round((degrees + 360) % 360);
+  }
+
+  private updateAngleDial() {
+    const degrees = this.getAngleDegrees();
+    if (this.angleNeedle) {
+      setStyle(this.angleNeedle, { transform: `rotate(${degrees}deg)` });
+    }
+    if (this.angleDial) {
+      setAttr(this.angleDial, {
+        "aria-valuenow": String(degrees),
+        "aria-valuetext": `${degrees}deg`,
+      });
+    }
+  }
+
+  private buildAngleDial(label: string): HTMLDivElement {
+    const p = this.prefix;
+    const dial = create<HTMLDivElement>("div");
+    addClass(dial, `${p}gradient-angle-dial`);
+    setAttr(dial, {
+      // 读屏按滑杆处理，方向键即旋转方向
+      // Screen readers treat it as a slider, arrow keys rotate it
+      role: "slider",
+      tabindex: "0",
+      "aria-label": label,
+      "aria-valuemin": "0",
+      "aria-valuemax": "360",
+      "aria-valuenow": String(this.getAngleDegrees()),
+    });
+
+    const needle = create<HTMLDivElement>("div");
+    addClass(needle, `${p}gradient-angle-needle`);
+    const thumb = create<HTMLDivElement>("div");
+    addClass(thumb, `${p}gradient-angle-thumb`);
+    insertNode(needle, thumb);
+    insertNode(dial, needle);
+
+    this.angleDial = dial;
+    this.angleNeedle = needle;
+    this.updateAngleDial();
+
+    on(dial, "mousedown", this.handleAngleDialMousedown as EventListener);
+    on(dial, "touchstart", this.handleAngleDialTouchstart as EventListener);
+    on(dial, "keydown", this.handleAngleDialKeydown as EventListener);
+    return dial;
+  }
+
+  private handleAngleDialMousedown = (event: MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    // preventDefault 会阻止默认聚焦，手动补上，点完可以直接用方向键
+    // preventDefault blocks the default focus, so focus manually for arrow keys
+    this.angleDial?.focus();
+    this.angleDragUnbind?.();
+    this.setAngleDegrees(this.getAngleByPointer(event.clientX, event.clientY));
+    this.angleDragUnbind = bindMouseDrag(
+      this.handleAngleDialMove,
+      this.handleAngleDialUp
+    );
+  };
+
+  private handleAngleDialTouchstart = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    if (!touch) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.angleDragUnbind?.();
+    this.setAngleDegrees(
+      this.getAngleByPointer(touch.clientX, touch.clientY)
+    );
+    this.angleDragUnbind = bindTouchDrag(
+      this.handleAngleDialTouchMove,
+      this.handleAngleDialUp
+    );
+  };
+
+  private handleAngleDialMove = (event: MouseEvent) => {
+    this.setAngleDegrees(this.getAngleByPointer(event.clientX, event.clientY));
+  };
+
+  private handleAngleDialTouchMove = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    if (!touch) return;
+    event.preventDefault();
+    this.setAngleDegrees(
+      this.getAngleByPointer(touch.clientX, touch.clientY)
+    );
+  };
+
+  private handleAngleDialUp = () => {
+    this.angleDragUnbind = null;
+  };
+
+  // 角度盘键盘操作：方向键 ±1°，Shift ±10°，Home / End 归位
+  // Dial keyboard support: arrows step 1deg (10 with Shift), Home / End snap
+  private handleAngleDialKeydown = (event: KeyboardEvent) => {
+    const step = event.shiftKey ? 10 : 1;
+    const current = this.getAngleDegrees();
+    let next: number | null = null;
+
+    if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+      next = current + step;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+      next = current - step;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = 360;
+    }
+    if (next === null) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    this.setAngleDegrees(next);
+  };
 
   private buildRadialRow(container: HTMLElement) {
     const p = this.prefix;
@@ -977,6 +1136,10 @@ export default class ewColorPickerGradientPlugin {
   }
 
   private removeContainer() {
+    // 角度盘拖拽绑在 document 上，重建 DOM 前先解绑
+    // The dial drag lives on document, so unbind before the DOM is dropped
+    this.angleDragUnbind?.();
+    this.angleDragUnbind = null;
     this.destroyComponents();
     if (this.container) {
       removeElement(this.container);
@@ -984,6 +1147,8 @@ export default class ewColorPickerGradientPlugin {
     this.container = null;
     this.bar = null;
     this.sizeInput = null;
+    this.angleDial = null;
+    this.angleNeedle = null;
     this.draggingIndex = -1;
   }
 

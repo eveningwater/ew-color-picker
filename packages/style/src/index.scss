@@ -180,6 +180,9 @@ $prefix: "ew-" !default;
   --gradient-btn-height: 24px;
   --gradient-btn-font-size: 12px;
   --gradient-label-margin-top: 8px;
+  // 可视化角度盘直径与端点直径
+  --gradient-angle-dial-size: 32px;
+  --gradient-angle-thumb-size: 6px;
   // 停靠点行两个数字输入框的首选宽度
   --gradient-stop-number-width: 60px;
 
@@ -1512,6 +1515,54 @@ button.#{$prefix}color-picker-compare-item:focus-visible {
   min-width: 24px;
 }
 
+// 角度盘与数字输入并排，换行时保持在同一组
+.#{$prefix}gradient-angle-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.#{$prefix}gradient-angle-dial {
+  position: relative;
+  flex: none;
+  width: var(--gradient-angle-dial-size);
+  height: var(--gradient-angle-dial-size);
+  border: 1px solid #d9d9d9;
+  border-radius: 50%;
+  background: #fff;
+  box-sizing: border-box;
+  outline: none;
+  cursor: pointer;
+  // 拖拽旋转时不要让页面跟着滚动
+  touch-action: none;
+}
+.#{$prefix}gradient-angle-dial:focus-visible {
+  border-color: var(--ewcp-color-primary, #4096ef);
+  box-shadow: 0 0 0 2px rgba(64, 150, 239, 0.18);
+}
+// 指针从圆心指向圆周，rotate 的角度即渐变角度
+.#{$prefix}gradient-angle-needle {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 2px;
+  height: 50%;
+  margin-left: -1px;
+  background: var(--ewcp-color-primary, #4096ef);
+  transform-origin: bottom center;
+  pointer-events: none;
+}
+.#{$prefix}gradient-angle-thumb {
+  position: absolute;
+  top: calc(var(--gradient-angle-thumb-size) / -2);
+  left: 50%;
+  width: var(--gradient-angle-thumb-size);
+  height: var(--gradient-angle-thumb-size);
+  margin-left: calc(var(--gradient-angle-thumb-size) / -2);
+  border-radius: 50%;
+  background: var(--ewcp-color-primary, #4096ef);
+  pointer-events: none;
+}
+
 // ========== Panel Mode 档位覆盖 ========== //
 // 选择器同时匹配 panel-container 和 panel 本体上的 mode 类，
 // CSS 变量声明在两者上都生效，子元素通过继承拿到对应值。
@@ -1611,6 +1662,9 @@ button.#{$prefix}color-picker-compare-item:focus-visible {
   --gradient-label-margin-top: 5px;
   // 停靠点行两个数字输入框的首选宽度
   --gradient-stop-number-width: 44px;
+  // mini 档角度盘缩小，配合更窄的数字输入，避免把 220px 面板再撑宽
+  --gradient-angle-dial-size: 20px;
+  --gradient-angle-thumb-size: 4px;
 
   // 输入组
   --inputs-group-gap: 3px;
@@ -1978,12 +2032,23 @@ button.#{$prefix}color-picker-compare-item:focus-visible {
   grid-column: 2;
   grid-row: 2;
 }
-// 第二行：angle input-number（col 3, row 2）
+// 第二行：角度盘 + angle input-number（col 3, row 2）
 .#{$prefix}color-picker-panel-mini .#{$prefix}gradient-row-type > *:nth-child(5),
 .#{$prefix}color-picker-panel-small .#{$prefix}gradient-row-type > *:nth-child(5),
 .#{$prefix}color-picker-panel-medium .#{$prefix}gradient-row-type > *:nth-child(5) {
   grid-column: 3;
   grid-row: 2;
+}
+
+// mini 档：角度盘 + 数字输入压进原来 84px 的宽度内，面板宽度保持不变
+// In mini the dial and the field share the former 84px slot so the panel keeps its width
+.#{$prefix}color-picker-panel-mini .#{$prefix}gradient-angle-group {
+  gap: 4px;
+}
+.#{$prefix}color-picker-panel-mini
+  .#{$prefix}gradient-angle-group
+  .#{$prefix}input-number {
+  width: 56px;
 }
 
 // --- 停靠点行：强制单行展示 ---
