@@ -113,10 +113,3 @@ features:
 ::: tip Production: import on demand
 The example above uses the aggregate package and the full stylesheet, so it works out of the box. For production, install and register only the plugins you use — see [Installation](./guide/installation) and [Plugins](./plugins/).
 :::
-
-<div class="doc-section">
-  <h2>Work With Me</h2>
-  <p class="subtitle">Need a marketing site, an admin console or a component library? I take on freelance work.</p>
-</div>
-
-<ew-coop-banner variant="compact"></ew-coop-banner>
