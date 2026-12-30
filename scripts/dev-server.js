@@ -161,6 +161,9 @@ async function startDevServer() {
   const server = await createServer({
     root: path.resolve(__dirname, '..'),
     server: {
+      // 只绑回环地址，避免开发服务器被局域网/公网访问
+      // Loopback only, so the dev server is never reachable from the network
+      host: '127.0.0.1',
       port: 3000,
       open: '/examples/'
     },
