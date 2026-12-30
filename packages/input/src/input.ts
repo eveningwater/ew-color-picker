@@ -180,9 +180,10 @@ export default class Input {
       insertNode(this.container, this.clearButton);
     }
 
-    normalizeClassName(this.options.className).forEach((className) => {
-      addClass(this.container || this.input!, className);
-    });
+    addClass(
+      this.container || this.input!,
+      normalizeClassName(this.options.className)
+    );
 
     this.applyAttrs();
     this.syncClearVisibility();
@@ -198,9 +199,10 @@ export default class Input {
     const plain: AttrRecord = {};
     Object.entries(this.options.attrs || {}).forEach(([key, value]) => {
       if (key === "class" || key === "className") {
-        normalizeClassName(value as string | string[]).forEach((className) => {
-          addClass(this.container || this.input!, className);
-        });
+        addClass(
+          this.container || this.input!,
+          normalizeClassName(value as string | string[])
+        );
         return;
       }
       if (key === "disabled") {

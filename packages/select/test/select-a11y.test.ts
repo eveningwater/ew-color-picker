@@ -82,3 +82,40 @@ describe("Select 无障碍与键盘", () => {
     expect(results).toHaveNoViolations();
   });
 });
+
+describe("Select 透传属性镜像", () => {
+  let select: Select | null = null;
+
+  afterEach(() => {
+    select?.destroy();
+    select = null;
+  });
+
+  it("aria-* 镜像到根节点，setAttrs 覆盖后同步清理", () => {
+    select = new Select({
+      items: [{ label: "Red", value: "red" }],
+      value: "red",
+      attrs: { "aria-label": "Color", "data-mode": "solid" },
+    });
+    const el = select.getElement()!;
+    document.body.appendChild(el);
+    const trigger = el.querySelector(".ew-select__trigger") as HTMLElement;
+
+    // 普通属性只落在触发器，aria-* 额外镜像到根节点
+    expect(trigger.getAttribute("data-mode")).toBe("solid");
+    expect(trigger.getAttribute("aria-label")).toBe("Color");
+    expect(el.getAttribute("aria-label")).toBe("Color");
+    expect(el.hasAttribute("data-mode")).toBe(false);
+
+    // 换成另一个 aria-* 后，触发器与根节点都不应残留旧值
+    select.setAttrs({ "aria-label": "Palette" });
+    expect(trigger.getAttribute("aria-label")).toBe("Palette");
+    expect(el.getAttribute("aria-label")).toBe("Palette");
+    expect(trigger.hasAttribute("data-mode")).toBe(false);
+
+    // 全量清空后根节点也不留镜像属性
+    select.setAttrs({});
+    expect(trigger.hasAttribute("aria-label")).toBe(false);
+    expect(el.hasAttribute("aria-label")).toBe(false);
+  });
+});

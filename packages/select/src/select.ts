@@ -18,6 +18,7 @@ import {
   DEFAULT_PREFIX,
   resolveElement,
   getAttr,
+  removeAttr,
   getRect,
   setStyle,
   closeIcon,
@@ -118,6 +119,8 @@ export default class Select {
   private tooltip: Tooltip | null = null;
   // 记录上一次由 attrs 写入的属性，便于 setAttrs 时做差异清理
   private appliedAttrs: AttrRecord = {};
+  // 根节点上镜像过的 aria-*，同样用差异清理，宿主撤掉属性时不残留
+  private appliedAriaAttrs: AttrRecord = {};
   // appendTo 场景下滚动 / 视口变化后的重定位
   private viewportChangeHandler: ((event: Event) => void) | null = null;
   private repositionFrame = 0;
@@ -211,9 +214,8 @@ export default class Select {
     this.container = create<HTMLDivElement>("div");
     addClass(this.container, `${p}select`);
     addClass(this.container, `${p}select--${this.options.size}`);
-    normalizeClassName(this.options.className).forEach((className) => {
-      addClass(this.container!, className);
-    });
+    // addClass 本身接受 string[]，直接透传归一化结果
+    addClass(this.container, normalizeClassName(this.options.className));
 
     // 搜索框在触发器内时，触发器由 div + input 组成：
     // button 不能嵌套 input（非法交互嵌套，点击与键盘语义都会乱）
@@ -334,9 +336,7 @@ export default class Select {
     const plain: AttrRecord = {};
     Object.entries(this.options.attrs || {}).forEach(([key, value]) => {
       if (key === "class" || key === "className") {
-        normalizeClassName(value as string | string[]).forEach((className) => {
-          addClass(this.container!, className);
-        });
+        addClass(this.container!, normalizeClassName(value as string | string[]));
         return;
       }
       if (key === "disabled") {
@@ -351,12 +351,17 @@ export default class Select {
       plain,
       this.appliedAttrs
     );
-    // aria-* 同时镜像到根节点，便于宿主按根节点选择器取值
-    Object.keys(this.appliedAttrs).forEach((key) => {
-      if (key.startsWith("aria-")) {
-        this.container!.setAttribute(key, String(this.appliedAttrs[key]));
-      }
+    // aria-* 同时镜像到根节点，便于宿主按根节点选择器取值；
+    // 走 applyExtraAttrs 复用差异清理，撤掉的 aria-* 会从根节点一并移除
+    const ariaAttrs: AttrRecord = {};
+    Object.entries(this.appliedAttrs).forEach(([key, value]) => {
+      if (key.startsWith("aria-")) ariaAttrs[key] = value;
     });
+    this.appliedAriaAttrs = applyExtraAttrs(
+      this.container,
+      ariaAttrs,
+      this.appliedAriaAttrs
+    );
   }
 
   // 下拉内部的搜索框；包一层 div 便于样式定位
@@ -485,7 +490,7 @@ export default class Select {
           "aria-activedescendant": `${this.listboxId}-option-${this.activeIndex}`,
         });
       } else {
-        this.trigger.removeAttribute("aria-activedescendant");
+        removeAttr(this.trigger, "aria-activedescendant");
       }
     }
   }
@@ -516,7 +521,7 @@ export default class Select {
         if (text) {
           setAttr(this.input, { value: text });
         } else {
-          this.input.removeAttribute("value");
+          removeAttr(this.input, "value");
         }
       }
       this.updateClearVisibility(isEmpty);
@@ -1226,7 +1231,7 @@ export default class Select {
         setAttr(node, { "aria-disabled": "true" });
       } else {
         removeClass(node, `${p}select__option--disabled`);
-        node.removeAttribute("aria-disabled");
+        removeAttr(node, "aria-disabled");
       }
       this.updateOptionStates();
     }
@@ -1266,14 +1271,14 @@ export default class Select {
       if (placeholder) {
         setAttr(this.input, { placeholder });
       } else {
-        this.input.removeAttribute("placeholder");
+        removeAttr(this.input, "placeholder");
       }
     }
     if (this.searchInput) {
       if (placeholder) {
         setAttr(this.searchInput, { placeholder });
       } else {
-        this.searchInput.removeAttribute("placeholder");
+        removeAttr(this.searchInput, "placeholder");
       }
     }
     this.updateDisplayValue();
@@ -1302,7 +1307,7 @@ export default class Select {
     } else {
       removeClass(this.container, `${this.prefix}select--disabled`);
       // disabled 是布尔属性，写 "false" 依然是禁用态，必须移除
-      this.trigger.removeAttribute("disabled");
+      removeAttr(this.trigger, "disabled");
     }
     this.updateDisplayValue();
   }
@@ -1612,6 +1617,7 @@ export default class Select {
     this.dropdown = null;
     this.optionNodes = [];
     this.appliedAttrs = {};
+    this.appliedAriaAttrs = {};
     this.searchInput = null;
     this.stateNode = null;
     this.query = "";
