@@ -100,7 +100,7 @@ importers:
         specifier: ~5.7.2
         version: 5.7.3
       vite:
-        specifier: ^6.3.1
+        specifier: ^6.4.6
         version: 6.4.6(@types/node@20.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.108.0)
 
   examples/react:
