@@ -96,21 +96,6 @@
   "peerDependenciesMeta": {
     "@ew-color-picker/core": {
       "optional": true
-    },
-    "solid-js": {
-      "optional": true
-    },
-    "react": {
-      "optional": true
-    },
-    "vue": {
-      "optional": true
-    },
-    "preact": {
-      "optional": true
-    },
-    "@angular/core": {
-      "optional": true
     }
   },
   "dependencies": {
