@@ -8,8 +8,7 @@
 const CONTACT = {
     email: "eveningwater@qq.com",
     wechat: "eveningwater",
-    github: "https://github.com/eveningwater",
-    site: "https://www.eveningwater.com/#coop"
+    github: "https://github.com/eveningwater"
 };
 const COPY = {
     zh: {
@@ -45,8 +44,7 @@ const COPY = {
         wechatSep: "：",
         wechatTip: "（加好友请备注「合作」）",
         compactLead: "前端 / 全栈外包与长期技术合作，先聊需求再报价",
-        compactCta: "发邮件",
-        compactMore: "了解合作详情 →"
+        compactCta: "发邮件"
     },
     en: {
         aria: "Work with me",
@@ -81,8 +79,7 @@ const COPY = {
         wechatSep: " ",
         wechatTip: "(please mention “cooperation” when adding me)",
         compactLead: "Freelance frontend / full-stack work and long-term partnerships — scope first, quote after",
-        compactCta: "Email me",
-        compactMore: "See more →"
+        compactCta: "Email me"
     }
 };
 
@@ -204,7 +201,8 @@ const STYLES = `
   align-items: center;
   gap: 10px;
 }
-.ew-coop__btn {
+/* 按钮一律带 .ew-coop 前缀：宿主站点常给 a 写更高权重的颜色，单靠类名会被覆盖 */
+.ew-coop .ew-coop__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -220,18 +218,18 @@ const STYLES = `
   white-space: nowrap;
   transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
-.ew-coop__btn:hover {
+.ew-coop .ew-coop__btn:hover {
   border-color: var(--ew-coop-brand, #1677ff);
   color: var(--ew-coop-brand, #1677ff);
   transform: translateY(-1px);
 }
-.ew-coop__btn--primary {
+.ew-coop .ew-coop__btn--primary,
+.ew-coop .ew-coop__btn--primary:hover {
   border-color: var(--ew-coop-brand, #1677ff);
   background: var(--ew-coop-brand, #1677ff);
   color: var(--ew-coop-brand-text, #fff);
 }
-.ew-coop__btn--primary:hover {
-  color: var(--ew-coop-brand-text, #fff);
+.ew-coop .ew-coop__btn--primary:hover {
   filter: brightness(1.06);
 }
 .ew-coop__wechat {
@@ -286,20 +284,6 @@ const STYLES = `
   min-height: 32px;
   padding: 0 14px;
   font-size: 13px;
-}
-.ew-coop--compact .ew-coop__wechat {
-  flex-basis: auto;
-  font-size: 12.5px;
-  white-space: nowrap;
-}
-.ew-coop__link {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ew-coop-brand, #1677ff);
-  white-space: nowrap;
-}
-.ew-coop__link:hover {
-  text-decoration: underline;
 }
 
 @media (max-width: 640px) {
@@ -385,7 +369,6 @@ function mergeOptions(options = {}) {
         email: options.email || CONTACT.email,
         wechat: options.wechat || CONTACT.wechat,
         github: options.github || CONTACT.github,
-        site: options.site || CONTACT.site,
         title: options.title || copy.title,
         sub: options.sub || copy.sub,
         services: normalizeServices(options.services, copy.services)
@@ -402,7 +385,6 @@ function signatureOf(ctx) {
         email: ctx.email,
         wechat: ctx.wechat,
         github: ctx.github,
-        site: ctx.site,
         title: ctx.title,
         sub: ctx.sub,
         services: ctx.services
@@ -411,10 +393,9 @@ function signatureOf(ctx) {
 function actionsHTML(ctx, compact) {
     const c = ctx.copy;
     const primary = `<a class="ew-coop__btn ew-coop__btn--primary" href="mailto:${esc(ctx.email)}">${esc(compact ? c.compactCta : c.ctaBtn)}</a>`;
-    // 整块形态的微信单独占一行，行动区只放邮件与 GitHub；紧凑条把微信与详情链接收进同一行
+    // 紧凑条只留邮件入口；整块形态额外给一个 GitHub 链接
     const secondary = compact
-        ? `<span class="ew-coop__wechat">${esc(c.wechatLabel)}${esc(c.wechatSep)}<b>${esc(ctx.wechat)}</b></span>
-      <a class="ew-coop__link" href="${esc(ctx.site)}" target="_blank" rel="noopener">${esc(c.compactMore)}</a>`
+        ? ""
         : `<a class="ew-coop__btn" href="${esc(ctx.github)}" target="_blank" rel="me noopener">GitHub</a>`;
     return `<div class="ew-coop__actions">
       ${primary}
@@ -474,7 +455,7 @@ function injectStyles(doc = typeof document !== "undefined" ? document : null) {
 }
 const HTMLElementBase = typeof HTMLElement !== "undefined" ? HTMLElement : class {
 };
-const ATTRS = ["variant", "lang", "email", "wechat", "github", "site", "title", "sub"];
+const ATTRS = ["variant", "lang", "email", "wechat", "github", "title", "sub"];
 let docLangObserver = null;
 /** 未显式声明 lang 时，跟随 <html lang> 的变化重新渲染（站点切换语言无需额外接入） */
 function watchDocumentLang() {
@@ -541,7 +522,6 @@ class EwCoopBannerElement extends HTMLElementBase {
             email: attr("email"),
             wechat: attr("wechat"),
             github: attr("github"),
-            site: attr("site"),
             title: attr("title"),
             sub: attr("sub"),
             services: this._services
