@@ -113,3 +113,10 @@ features:
 ::: tip 生产环境推荐按需引入
 上面的示例使用聚合包与全量样式，开箱即用。生产环境建议只安装并注册实际用到的插件，见[安装](./guide/installation)与[插件](./plugins/)。
 :::
+
+<div class="doc-section">
+  <h2>接单合作</h2>
+  <p class="subtitle">如果你需要现成的官网、中后台或组件库基建，可以直接找我。</p>
+</div>
+
+<ew-coop-banner variant="compact"></ew-coop-banner>
