@@ -1,4 +1,4 @@
-const s=[{id:"options",level:2,text:"Options"},{id:"methods",level:2,text:"Methods"},{id:"switch-flow",level:2,text:"Switch flow"},{id:"events-callbacks",level:2,text:"Events & callbacks"},{id:"dom",level:2,text:"DOM"},{id:"example",level:2,text:"Example"},{id:"related",level:2,text:"Related"}],i=[{type:"html",html:`<h1 id="colormode">ColorMode</h1>
+const s=[{id:"options",level:2,text:"Options"},{id:"methods",level:2,text:"Methods"},{id:"switch-flow",level:2,text:"Switch flow"},{id:"events-callbacks",level:2,text:"Events & callbacks"},{id:"dom",level:2,text:"DOM"},{id:"example",level:2,text:"Example"},{id:"known-issue-2032-and-earlier",level:2,text:"Known issue (2.0.32 and earlier)"},{id:"related",level:2,text:"Related"}],i=[{type:"html",html:`<h1 id="colormode">ColorMode</h1>
 `},{type:"html",html:`<p><code>ewColorPickerColorMode</code> provides <strong>Hex / RGB / HSL</strong> input modes. Switching rebuilds the channel input group.</p>
 `},{type:"html",html:`<table>
 <thead>
@@ -168,6 +168,13 @@ const s=[{id:"options",level:2,text:"Options"},{id:"methods",level:2,text:"Metho
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">picker.plugins.ewColorPickerColorMode.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setMode</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'hsl'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span></code></pre>`},{type:"html",html:`<h2 id="known-issue-2032-and-earlier">Known issue (2.0.32 and earlier)</h2>
+`},{type:"html",html:`<p>The up / down arrow icons of the mode switcher may render blank or squashed horizontally. The two <code>&lt;button&gt;</code> elements never reset the browser's default padding: a <code>24px</code> button with <code>box-sizing: border-box</code> loses <code>1px</code> of border and <code>1px 6px</code> of padding, leaving a <code>10px</code> content box, and the shared <code>.ew-color-picker-icon { max-width: 100% }</code> rule clamps the <code>16px</code> svg to that width. If the host page has a wider <code>button { padding }</code> override, the content box becomes <code>0</code> and the icon disappears entirely.</p>
+`},{type:"html",html:`<p>Until you upgrade to a version that includes the fix, add one rule to your stylesheet (replace the prefix if you use a custom one):</p>
+`},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">.ew-color-picker-mode-up-btn</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">.ew-color-picker-mode-down-btn</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  padding</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span>
 <span class="line"></span></code></pre>`},{type:"html",html:`<h2 id="related">Related</h2>
 `},{type:"html",html:`<ul>
 <li><a href="/ew-color-picker/plugins/input">Input</a> · <a href="/ew-color-picker/plugins/input-number">InputNumber</a> · <a href="/ew-color-picker/api/events#mode-change">Events</a></li>

@@ -1,4 +1,4 @@
-const s=[{id:"配置项",level:2,text:"配置项"},{id:"实例方法",level:2,text:"实例方法"},{id:"切换模式",level:3,text:"切换模式"},{id:"模式切换行为",level:2,text:"模式切换行为"},{id:"禁用状态",level:3,text:"禁用状态"},{id:"事件与回调",level:2,text:"事件与回调"},{id:"dom-结构",level:2,text:"DOM 结构"},{id:"完整示例",level:2,text:"完整示例"},{id:"相关",level:2,text:"相关"}],i=[{type:"html",html:`<h1 id="colormode-颜色模式">ColorMode 颜色模式</h1>
+const s=[{id:"配置项",level:2,text:"配置项"},{id:"实例方法",level:2,text:"实例方法"},{id:"切换模式",level:3,text:"切换模式"},{id:"模式切换行为",level:2,text:"模式切换行为"},{id:"禁用状态",level:3,text:"禁用状态"},{id:"事件与回调",level:2,text:"事件与回调"},{id:"dom-结构",level:2,text:"DOM 结构"},{id:"完整示例",level:2,text:"完整示例"},{id:"已知问题2032-及以前",level:2,text:"已知问题（2.0.32 及以前）"},{id:"相关",level:2,text:"相关"}],i=[{type:"html",html:`<h1 id="colormode-颜色模式">ColorMode 颜色模式</h1>
 `},{type:"html",html:`<p><code>ewColorPickerColorMode</code> 提供 <strong>Hex / RGB / HSL</strong> 三种输入模式。切换后底部输入区会重建为对应的分通道输入组。</p>
 `},{type:"html",html:`<table>
 <thead>
@@ -262,6 +262,13 @@ const s=[{id:"配置项",level:2,text:"配置项"},{id:"实例方法",level:2,te
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    console.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">log</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(picker.hsvaColor)</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  }</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">})</span></span>
+<span class="line"></span></code></pre>`},{type:"html",html:`<h2 id="已知问题2032-及以前">已知问题（2.0.32 及以前）</h2>
+`},{type:"html",html:`<p>模式切换器的上/下箭头图标可能显示为空白或横向压扁。原因是这两个 <code>&lt;button&gt;</code> 未清掉浏览器默认内边距：<code>24px</code> 按钮在 <code>box-sizing: border-box</code> 下扣掉 <code>1px</code> 边框与 <code>1px 6px</code> 内边距，内容盒只剩 <code>10px</code>，而通用图标规则 <code>.ew-color-picker-icon { max-width: 100% }</code> 会把 <code>16px</code> 的 svg 夹到内容盒宽度。宿主页面若有更宽的 <code>button { padding }</code> 覆盖，内容盒会算成 <code>0</code>，图标完全不可见。</p>
+`},{type:"html",html:`<p>升级到包含修复的版本前，业务方在自己样式表里补一条即可（自定义 <code>prefix</code> 时把前缀换成自己的）：</p>
+`},{type:"code",html:`<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">.ew-color-picker-mode-up-btn</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">.ew-color-picker-mode-down-btn</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  padding</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span>
 <span class="line"></span></code></pre>`},{type:"html",html:`<h2 id="相关">相关</h2>
 `},{type:"html",html:`<ul>
 <li><a href="/ew-color-picker/zh/plugins/input">Input 输入框</a></li>
