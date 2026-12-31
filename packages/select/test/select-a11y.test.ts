@@ -173,4 +173,28 @@ describe("Select 透传属性镜像", () => {
     select.open();
     expect(el.classList.contains("ew-select--open")).toBe(false);
   });
+
+  it("attrs 禁用触发的 onClose 中 setDisabled(true) 不会被 setAttrs 清空撤销", () => {
+    select = new Select({
+      items: [{ label: "Red", value: "red" }],
+      // 展开态下由 attrs 写入禁用会同步关闭浮层，宿主在回调里再次显式禁用
+      onClose: () => select!.setDisabled(true),
+    });
+    const el = select.getElement()!;
+    document.body.appendChild(el);
+    const trigger = el.querySelector(".ew-select__trigger") as HTMLElement;
+
+    select.open();
+    expect(el.classList.contains("ew-select--open")).toBe(true);
+
+    select.setAttrs({ disabled: true });
+    select.setAttrs({});
+
+    // 回调中的显式 setDisabled(true) 拿到最后写入权，清空 attrs 不能撤销
+    expect(trigger.hasAttribute("disabled")).toBe(true);
+    expect(el.classList.contains("ew-select--disabled")).toBe(true);
+
+    select.open();
+    expect(el.classList.contains("ew-select--open")).toBe(false);
+  });
 });

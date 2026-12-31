@@ -350,9 +350,12 @@ export default class Select {
       }
       if (key === "disabled") {
         hasDisabled = true;
-        this.applyDisabled(Boolean(value));
-        // attrs 成为禁用态的最后写入方 / attrs now owns the disabled state
+        // 先标记所有权再写 DOM：applyDisabled(true) 会同步触发 close()，宿主在
+        // onClose / onOpenChange 里调用 setDisabled 时，最后写入权应归宿主
+        // Mark ownership before touching the DOM: applyDisabled(true) closes the
+        // dropdown synchronously, so a setDisabled() call inside onClose must win
         this.disabledByAttrs = true;
+        this.applyDisabled(Boolean(value));
         return;
       }
       plain[key] = value;
