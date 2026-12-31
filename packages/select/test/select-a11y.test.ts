@@ -118,4 +118,38 @@ describe("Select 透传属性镜像", () => {
     expect(trigger.hasAttribute("aria-label")).toBe(false);
     expect(el.hasAttribute("aria-label")).toBe(false);
   });
+
+  it("attrs 写入的 placeholder 在 setAttrs 清空后被移除", () => {
+    select = new Select({
+      items: [{ label: "Red", value: "red" }],
+      filterable: true,
+      placeholder: "请选择",
+      attrs: { placeholder: "自定义占位" },
+    });
+    const el = select.getElement()!;
+    document.body.appendChild(el);
+    const input = el.querySelector(".ew-select__input") as HTMLInputElement;
+
+    expect(input.getAttribute("placeholder")).toBe("自定义占位");
+
+    select.setAttrs({});
+    expect(input.hasAttribute("placeholder")).toBe(false);
+  });
+
+  it("attrs 写入的 disabled 在 setAttrs 清空后解除禁用", () => {
+    select = new Select({
+      items: [{ label: "Red", value: "red" }],
+      attrs: { disabled: true },
+    });
+    const el = select.getElement()!;
+    document.body.appendChild(el);
+    const trigger = el.querySelector(".ew-select__trigger") as HTMLElement;
+
+    expect(trigger.hasAttribute("disabled")).toBe(true);
+    expect(el.classList.contains("ew-select--disabled")).toBe(true);
+
+    select.setAttrs({});
+    expect(trigger.hasAttribute("disabled")).toBe(false);
+    expect(el.classList.contains("ew-select--disabled")).toBe(false);
+  });
 });

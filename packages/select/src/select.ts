@@ -121,6 +121,8 @@ export default class Select {
   private appliedAttrs: AttrRecord = {};
   // 根节点上镜像过的 aria-*，同样用差异清理，宿主撤掉属性时不残留
   private appliedAriaAttrs: AttrRecord = {};
+  // attrs 里出现过 disabled 时置真，撤掉后要解除禁用，否则禁用态会残留
+  private appliedDisabledAttr = false;
   // appendTo 场景下滚动 / 视口变化后的重定位
   private viewportChangeHandler: ((event: Event) => void) | null = null;
   private repositionFrame = 0;
@@ -334,17 +336,25 @@ export default class Select {
     if (!this.trigger) return;
 
     const plain: AttrRecord = {};
+    let hasDisabled = false;
     Object.entries(this.options.attrs || {}).forEach(([key, value]) => {
       if (key === "class" || key === "className") {
         addClass(this.container!, normalizeClassName(value as string | string[]));
         return;
       }
       if (key === "disabled") {
+        hasDisabled = true;
         this.setDisabled(Boolean(value));
         return;
       }
       plain[key] = value;
     });
+
+    // disabled 不在 plain 里，单独做一次差异清理：上次由 attrs 设置过、本次撤掉了就解除
+    if (!hasDisabled && this.appliedDisabledAttr) {
+      this.setDisabled(false);
+    }
+    this.appliedDisabledAttr = hasDisabled;
 
     this.appliedAttrs = applyExtraAttrs(
       this.trigger,
@@ -1618,6 +1628,7 @@ export default class Select {
     this.optionNodes = [];
     this.appliedAttrs = {};
     this.appliedAriaAttrs = {};
+    this.appliedDisabledAttr = false;
     this.searchInput = null;
     this.stateNode = null;
     this.query = "";
