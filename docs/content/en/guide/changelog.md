@@ -5,6 +5,44 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.32
+
+Stable release: the gradient angle dial, Select dropdown tracking and stricter input parsing ship together, and the duplicated angle / colour / number helpers are consolidated into `@ew-color-picker/utils`.
+
+### Features
+
+- The gradient editor gains a visual angle dial: click or drag the dial to rotate, kept in sync with the numeric input; the keyboard supports arrow keys ±1°, `Shift` ±10° and `Home` / `End`, with `role="slider"` and `aria-value*` semantics. In the mini preset the dial shrinks to 20px and the input to 56px while the panel stays 220px wide (#121)
+- `appendTo` dropdowns in Select reposition on scroll and resize (any scroll container), hide when the trigger leaves the viewport, and cap their height on the roomier side when neither side fits (#113)
+
+### Refactor
+
+- Angle parsing is unified into the utils `parseAngle` / `angleToDegrees` / `parseAngleToDegrees` helpers, replacing three duplicated implementations in the gradient package; the gradient colour parser moved into the utils `parseColor`, the interpolation module lost 135 lines, and `eyedropper` reuses `resolveElement` (#122)
+- Shared types moved into dedicated `types.ts` files; number, string and class helpers (`decimalPlaces` / `roundTo` / `toPlainText` / `stripHTML` / `splitClassNames` and friends) moved into utils; the gradient `hslToRgb` / `rgbToHsl` collapse into utils, removing about 90 duplicated lines (#109 #110 #111)
+- Select passthrough class names are written with a single `addClass`, and `aria-*` attributes now get diff cleanup (#120)
+- The style bundle is slimmer: the unused `extend.scss` and duplicated `@keyframes` are gone, entries live in `entries.mjs`, lightningcss handles minification, and `all.min.css` drops from 73,270 B to 71,167 B (gzip 11,624 → 11,371 B) (#114)
+
+### Fixes
+
+- `parseColor` accepts 4/8-digit hex, percentage channels and the `rgb(0 0 0 / 50%)` space syntax, and parses `hsl()` without touching the DOM; invalid input such as `rgb(foo, 0, 0)` or `hsl(abc, 50%, 50%)` no longer yields objects containing `NaN` (#122)
+- `parseAngleToDegrees` only falls back to degrees for whole-token bare numbers, so `"120px"` and `"12garbage"` are no longer treated as angles (#122)
+- Select clears its disabled state when `setAttrs({})` drops `disabled`, without undoing an explicit `setDisabled(true)` from the host; when attrs trigger a close, a `setDisabled()` call inside `onClose` keeps the last write (#124)
+- Removed `peerDependenciesMeta` entries in `@ew-color-picker/utils` that had no matching peer declaration (#122)
+
+### Security
+
+- `pnpm.overrides` bumps `minimatch@11` to `11.0.31`, fixing the GHSA-p9q2-3w37-w9wr superlinear CPU DoS (development-only coverage toolchain) (#122)
+
+### Build & docs
+
+- The dev server binds `127.0.0.1` only, and the docs Vite version is aligned to 6.4.6 (#123)
+- New gradient angle dial example plus the shared "back to examples" navigation; `24-umd.html` now imports the full bundle from `@ew-color-picker/ew-color-picker` (#121 #124)
+- The gradient plugin docs (EN / ZH) describe the angle dial interactions; `llms.txt` / `llms-full.txt` are generated at build time (#114 #121)
+
+### Release notes
+
+- Published to the npm `latest` channel; `next` still points at `2.0.32-beta.4`, and the docs site deploys with the release
+- The root manifest and all 27 packages are bumped to `2.0.32`, with internal deps pointing at `^2.0.32`
+
 ## 2.0.32-beta.4
 
 Prerelease: unifies the colour and angle helpers and tightens handling of invalid input.

@@ -5,6 +5,44 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.32
+
+正式版本：渐变角度盘、Select 浮层跟随与更严格的输入解析一起转正，并把角度 / 颜色 / 数字等重复工具收敛到 `@ew-color-picker/utils`。
+
+### 新功能
+
+- 渐变编辑器新增可视化角度盘：点击或拖拽圆盘即可旋转，与右侧数字输入双向同步；键盘支持方向键 ±1°、`Shift` ±10°、`Home` / `End` 归位，并带 `role="slider"` 与 `aria-value*` 语义；mini 档自动缩到 20px、数字输入收到 56px，面板宽度保持 220px（#121）
+- Select 的 `appendTo` 浮层支持滚动 / resize 重定位（任意滚动容器均生效）、触发器滚出视口时自动隐藏、上下空间都不足时按较大一侧限高（#113）
+
+### 重构
+
+- 角度解析统一为 utils 的 `parseAngle` / `angleToDegrees` / `parseAngleToDegrees`，替换渐变包里三份重复实现；渐变的颜色解析并入 utils 的 `parseColor`，插值模块瘦身 135 行，`eyedropper` 改为复用 `resolveElement`（#122）
+- 各包公共类型抽离到独立的 `types.ts`；数字、字符串与类名工具（`decimalPlaces` / `roundTo` / `toPlainText` / `stripHTML` / `splitClassNames` 等）下沉到 utils；渐变的 `hslToRgb` / `rgbToHsl` 收敛到 utils，删除约 90 行重复实现（#109 #110 #111）
+- Select 透传类名精简为单次 `addClass`，并补上 `aria-*` 的差异清理（#120）
+- 样式包产物精简：删除未引用的 `extend.scss` 与重复 `@keyframes`，入口统一到 `entries.mjs`，改由 lightningcss 压缩，`all.min.css` 由 73,270 B 降到 71,167 B（gzip 11,624 → 11,371 B）（#114）
+
+### 修复
+
+- `parseColor` 支持 4/8 位 hex、百分比通道与 `rgb(0 0 0 / 50%)` 空格语法，`hsl()` 解析不再依赖 DOM；`rgb(foo, 0, 0)`、`hsl(abc, 50%, 50%)` 等非法输入不再返回含 `NaN` 的对象（#122）
+- `parseAngleToDegrees` 只对整串为无单位数字的 token 做度数兜底，`"120px"` / `"12garbage"` 不再被当作角度（#122）
+- Select 的 `setAttrs({})` 撤掉 `disabled` 时会解除禁用态，同时不再撤销宿主显式 `setDisabled(true)`；attrs 触发关闭时，`onClose` 里调用的 `setDisabled()` 保留最后写入权（#124）
+- 清理 `@ew-color-picker/utils` 中无对应声明的 `peerDependenciesMeta` 条目（#122）
+
+### 安全
+
+- `pnpm.overrides` 将 `minimatch@11` 提升到 `11.0.31`，修复 GHSA-p9q2-3w37-w9wr 超线性 CPU DoS（仅影响开发期覆盖率工具链）（#122）
+
+### 构建与文档
+
+- 开发服务器只绑定回环地址 `127.0.0.1`，docs 的 Vite 对齐到 6.4.6（#123）
+- 示例新增渐变角度盘演示页与统一的「返回示例首页」导航；`24-umd.html` 的全量导入改用 `@ew-color-picker/ew-color-picker`（#121 #124）
+- 中英文渐变插件文档补充角度盘操作说明；`llms.txt` / `llms-full.txt` 改为构建时生成（#114 #121）
+
+### 发布说明
+
+- 本版本发布到 npm 的 `latest` 频道，`next` 仍指向 `2.0.32-beta.4`；文档站随发布自动部署
+- 根清单与 27 个包统一为 `2.0.32`，内部依赖统一指向 `^2.0.32`
+
 ## 2.0.32-beta.4
 
 预发布版本：统一颜色与角度解析工具，收紧非法输入的处理。
