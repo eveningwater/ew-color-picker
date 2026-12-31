@@ -7,6 +7,18 @@ description: Release notes, feature deep dives and practical guides for ew-color
 
 Release notes, feature deep dives and practical guides for ew-color-picker. Every example in these posts is a complete HTML page that pulls the published build from a CDN, so you can copy it and run it directly.
 
+## 2026-12-31 · ew-color-picker 2.0.32
+
+An angle dial you can turn, Select dropdowns that follow the page, and fifteen copies of the same helpers collapsed into one.
+
+- **Angle dial**: click, drag or use the keyboard to set the gradient angle, kept in sync with the number field and exposed as `role="slider"` with `aria-value*`
+- **Dropdown tracking**: `appendTo` dropdowns reposition on any scroll container and on resize, hide when the trigger leaves the viewport, and cap their height on the roomier side
+- **Helpers consolidated**: angle, colour, HSL/RGB, number and class helpers move into `@ew-color-picker/utils`, removing 200+ lines of duplication
+- **Stricter parsers**: `parseColor` accepts 4/8-digit hex, percentage channels and the space syntax, and invalid input no longer yields `NaN`
+- **Ownership fix**: `setAttrs({})` no longer undoes a disabled state the host set explicitly
+
+[Read the full article →](/blog/2.0.32)
+
 ## 2026-12-22 · ew-color-picker 2.0.31
 
 Undo / redo, a genuinely reusable button, and a batch of typing and interaction fixes.

@@ -208,6 +208,7 @@ const enSidebar = {
       text: 'Blog',
       items: [
         { text: 'All Posts', link: '/blog/' },
+        { text: '2.0.32: a dial you can turn, and fifteen copies of the same helpers', link: '/blog/2.0.32' },
         { text: '2.0.31: undo / redo, and a truly reusable button', link: '/blog/2.0.31' },
         { text: '2.0.30: one UMD, a smaller surface, and a deprecation notice', link: '/blog/2.0.30' },
         { text: '2.0.29: theme and tabs packages, plus 2.0.28 fixes', link: '/blog/2.0.29' },
@@ -292,6 +293,7 @@ const zhSidebar = {
       text: '博客',
       items: [
         { text: '全部文章', link: '/zh/blog/' },
+        { text: '2.0.32：一个能转的角度盘，与十五份重复工具的收敛', link: '/zh/blog/2.0.32' },
         { text: '2.0.31：撤销与重做，以及一个真正通用的按钮', link: '/zh/blog/2.0.31' },
         { text: '2.0.30：一份 UMD、更小的维护面与弃用提示', link: '/zh/blog/2.0.30' },
         { text: '2.0.29：主题切换包、Tabs 包与 2.0.28 修复', link: '/zh/blog/2.0.29' },
