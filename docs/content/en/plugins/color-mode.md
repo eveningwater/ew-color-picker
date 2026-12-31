@@ -92,6 +92,19 @@ const picker = new ewColorPicker({
 picker.plugins.ewColorPickerColorMode.setMode('hsl')
 ```
 
+## Known issue (2.0.32 and earlier)
+
+The up / down arrow icons of the mode switcher may render blank or squashed horizontally. The two `<button>` elements never reset the browser's default padding: a `24px` button with `box-sizing: border-box` loses `1px` of border and `1px 6px` of padding, leaving a `10px` content box, and the shared `.ew-color-picker-icon { max-width: 100% }` rule clamps the `16px` svg to that width. If the host page has a wider `button { padding }` override, the content box becomes `0` and the icon disappears entirely.
+
+Until you upgrade to a version that includes the fix, add one rule to your stylesheet (replace the prefix if you use a custom one):
+
+```css
+.ew-color-picker-mode-up-btn,
+.ew-color-picker-mode-down-btn {
+  padding: 0;
+}
+```
+
 ## Related
 
 - [Input](./input.md) · [InputNumber](./input-number.md) · [Events](/api/events#mode-change)

@@ -140,6 +140,19 @@ picker.on('mode-change', (mode) => {
 })
 ```
 
+## 已知问题（2.0.32 及以前）
+
+模式切换器的上/下箭头图标可能显示为空白或横向压扁。原因是这两个 `<button>` 未清掉浏览器默认内边距：`24px` 按钮在 `box-sizing: border-box` 下扣掉 `1px` 边框与 `1px 6px` 内边距，内容盒只剩 `10px`，而通用图标规则 `.ew-color-picker-icon { max-width: 100% }` 会把 `16px` 的 svg 夹到内容盒宽度。宿主页面若有更宽的 `button { padding }` 覆盖，内容盒会算成 `0`，图标完全不可见。
+
+升级到包含修复的版本前，业务方在自己样式表里补一条即可（自定义 `prefix` 时把前缀换成自己的）：
+
+```css
+.ew-color-picker-mode-up-btn,
+.ew-color-picker-mode-down-btn {
+  padding: 0;
+}
+```
+
 ## 相关
 
 - [Input 输入框](./input.md)
