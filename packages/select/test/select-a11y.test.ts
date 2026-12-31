@@ -152,4 +152,25 @@ describe("Select 透传属性镜像", () => {
     expect(trigger.hasAttribute("disabled")).toBe(false);
     expect(el.classList.contains("ew-select--disabled")).toBe(false);
   });
+
+  it("setAttrs 清空不会撤销宿主显式 setDisabled(true)", () => {
+    select = new Select({
+      items: [{ label: "Red", value: "red" }],
+      attrs: { disabled: false },
+    });
+    const el = select.getElement()!;
+    document.body.appendChild(el);
+    const trigger = el.querySelector(".ew-select__trigger") as HTMLElement;
+
+    // 宿主随后显式禁用，禁用态所有权从 attrs 转到 setter
+    select.setDisabled(true);
+    select.setAttrs({});
+
+    expect(trigger.hasAttribute("disabled")).toBe(true);
+    expect(el.classList.contains("ew-select--disabled")).toBe(true);
+
+    // 禁用态仍然有效，open() 不应展开浮层
+    select.open();
+    expect(el.classList.contains("ew-select--open")).toBe(false);
+  });
 });

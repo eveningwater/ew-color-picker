@@ -123,6 +123,8 @@ export default class Select {
   private appliedAriaAttrs: AttrRecord = {};
   // attrs 里出现过 disabled 时置真，撤掉后要解除禁用，否则禁用态会残留
   private appliedDisabledAttr = false;
+  // 当前禁用态是否由 attrs 最后写入；显式 setDisabled 会接管所有权
+  private disabledByAttrs = false;
   // appendTo 场景下滚动 / 视口变化后的重定位
   private viewportChangeHandler: ((event: Event) => void) | null = null;
   private repositionFrame = 0;
@@ -326,8 +328,12 @@ export default class Select {
 
     this.applyAttrs();
 
+    // 显式 options.disabled 兜底：applyAttrs 可能已按 attrs 写入过禁用态，
+    // 这里再同步一次不改变所有权，避免 attrs 的禁用态在 setAttrs({}) 时无法清理
+    // Fallback for options.disabled: applyAttrs may have applied it already; syncing here
+    // keeps the attrs ownership intact so setAttrs({}) can still clear it
     if (this.options.disabled) {
-      this.setDisabled(true);
+      this.applyDisabled(true);
     }
   }
 
@@ -344,14 +350,19 @@ export default class Select {
       }
       if (key === "disabled") {
         hasDisabled = true;
-        this.setDisabled(Boolean(value));
+        this.applyDisabled(Boolean(value));
+        // attrs 成为禁用态的最后写入方 / attrs now owns the disabled state
+        this.disabledByAttrs = true;
         return;
       }
       plain[key] = value;
     });
 
-    // disabled 不在 plain 里，单独做一次差异清理：上次由 attrs 设置过、本次撤掉了就解除
-    if (!hasDisabled && this.appliedDisabledAttr) {
+    // disabled 不在 plain 里，单独做一次差异清理：上次由 attrs 写入、本次撤掉且之后没被
+    // 显式 setDisabled 接管，就解除禁用
+    // Diff disabled separately: clear it only when attrs owned the state and it was not
+    // taken over by an explicit setDisabled() call in between
+    if (!hasDisabled && this.appliedDisabledAttr && this.disabledByAttrs) {
       this.setDisabled(false);
     }
     this.appliedDisabledAttr = hasDisabled;
@@ -1307,6 +1318,15 @@ export default class Select {
   }
 
   public setDisabled(disabled: boolean) {
+    // 显式调用接管禁用态所有权，后续 setAttrs 清空不应撤销它
+    // An explicit call owns the state, so a later setAttrs({}) must not clear it
+    this.disabledByAttrs = false;
+    this.applyDisabled(disabled);
+  }
+
+  // 内部写禁用态：不改变所有权，供 attrs 与构造期复用
+  // Internal disabled writer: keeps ownership untouched for attrs and construction
+  private applyDisabled(disabled: boolean) {
     this.options.disabled = disabled;
     if (!this.container || !this.trigger) return;
 
@@ -1629,6 +1649,7 @@ export default class Select {
     this.appliedAttrs = {};
     this.appliedAriaAttrs = {};
     this.appliedDisabledAttr = false;
+    this.disabledByAttrs = false;
     this.searchInput = null;
     this.stateNode = null;
     this.query = "";
