@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>36. 可视化角度盘（2.0.32-beta.3 改动验证）</title>
+    <link rel="stylesheet" href="../packages/style/dist/index.css">
+    <link rel="stylesheet" href="../packages/style/dist/input-number.css">
+    <link rel="stylesheet" href="../packages/style/dist/select.css">
+    <link rel="stylesheet" href="../packages/style/dist/tooltip.css">
+    <link rel="stylesheet" href="../packages/style/dist/checkbox.css">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; background: #f5f5f5; }
+        .demo { max-width: 900px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; }
+        .item { margin-bottom: 24px; padding: 15px; border: 1px solid #e8e8e8; border-radius: 6px; }
+        .title { font-weight: 600; margin-bottom: 10px; }
+        .result { margin-top: 10px; padding: 8px; background: #f8f9fa; border-radius: 4px; font-family: monospace; font-size: 13px; word-break: break-all; }
+        .preview { margin-top: 10px; height: 40px; border-radius: 6px; border: 1px solid #e5e6eb; }
+        .hint { color: #999; font-size: 12px; margin-top: 8px; line-height: 1.7; }
+        .readout { margin-top: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .readout div { padding: 8px 10px; background: #f6f8fa; border-radius: 4px; font-family: monospace; font-size: 12px; }
+        .readout b { display: block; color: #999; font-weight: 400; font-size: 11px; margin-bottom: 4px; font-family: -apple-system, sans-serif; }
+        .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .row3 .item { margin-bottom: 0; }
+        .mode-title { font-size: 13px; color: #666; margin-bottom: 8px; }
+        kbd { padding: 1px 5px; border: 1px solid #d0d7de; border-bottom-width: 2px; border-radius: 4px; background: #fff; font-size: 11px; }
+    </style>
+    <script src="./back-to-index.js" defer></script>
+</head>
+<body>
+    <div class="demo">
+        <h2>36. 可视化角度盘</h2>
+        <div class="hint" style="margin-bottom:16px;">
+            覆盖 2.0.32-beta.3 的改动：角度盘点击 / 拖拽 / 键盘、与数字输入双向同步、锥形渐变用起始角、
+            径向不渲染角度盘、各面板档位下角度行不撑宽面板。
+        </div>
+
+        <div class="item">
+            <div class="title">1. 线性渐变 · 角度盘</div>
+            <div id="picker1"></div>
+            <div class="preview" id="preview1"></div>
+            <div class="result" id="result1"></div>
+            <div class="readout">
+                <div><b>角度盘 aria-valuenow</b><span id="aria1">-</span></div>
+                <div><b>数字输入框 value</b><span id="num1">-</span></div>
+                <div><b>指针旋转角度</b><span id="needle1">-</span></div>
+            </div>
+            <div class="hint">
+                点击圆盘任意位置或按住拖拽即可旋转；指针聚焦后可用 <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> 微调 1°，
+                加 <kbd>Shift</kbd> 为 10°，<kbd>Home</kbd> 归 0°、<kbd>End</kbd> 到 360°。
+                上方三项读数应始终与导出的 CSS 角度一致。
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="title">2. 锥形渐变 · 起始角（conicFrom）</div>
+            <div id="picker2"></div>
+            <div class="preview" id="preview2"></div>
+            <div class="result" id="result2"></div>
+            <div class="hint">锥形渐变的角度盘写的是 <code>from Ndeg</code>（<code>conicFrom</code>），不是 <code>linear</code> 的 <code>angle</code>。</div>
+        </div>
+
+        <div class="item">
+            <div class="title">3. 径向渐变 · 无角度盘（对照）</div>
+            <div id="picker3"></div>
+            <div class="preview" id="preview3"></div>
+            <div class="result" id="result3"></div>
+            <div class="hint">径向渐变没有方向概念，这一项不应出现任何角度盘节点（<code>.ew-gradient-angle-dial</code> 数量为 0）。</div>
+        </div>
+
+        <div class="item">
+            <div class="title">4. 类型切换时角度盘动态显隐</div>
+            <div id="picker4"></div>
+            <div class="preview" id="preview4"></div>
+            <div class="result" id="result4"></div>
+            <div class="hint">在面板里把「类型」在 Linear / Conic / Radial 之间切换：前两者显示角度盘与数字框，切到 Radial 后整组消失，切回后按当前类型重新渲染。</div>
+        </div>
+
+        <div class="item">
+            <div class="title">5. 面板档位下的角度行布局</div>
+            <div class="row3">
+                <div class="item">
+                    <div class="mode-title">panelMode: 'mini'</div>
+                    <div id="picker5"></div>
+                    <div class="result" id="result5"></div>
+                </div>
+                <div class="item">
+                    <div class="mode-title">panelMode: 'small'</div>
+                    <div id="picker6"></div>
+                    <div class="result" id="result6"></div>
+                </div>
+                <div class="item">
+                    <div class="mode-title">panelMode: 'large'</div>
+                    <div id="picker7"></div>
+                    <div class="result" id="result7"></div>
+                </div>
+            </div>
+            <div class="hint">
+                点开每个色块查看：mini 档角度盘缩到 20px、数字框收到 56px，面板宽度保持 220px 不被撑宽；
+                small / large 档为 32px 圆盘 + 84px 数字框，<code>360</code> 不会被裁切。
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import ewColorPicker from '../packages/ew-color-picker/src/index.ts';
+
+        const $ = (selector, root = document) => root.querySelector(selector);
+
+        function bindPreview(id, css) {
+            const preview = $(`#preview${id}`);
+            const result = $(`#result${id}`);
+            if (preview) preview.style.background = css;
+            if (result) result.textContent = css;
+        }
+
+        // 读取角度盘的三项读数，验证它们与导出 CSS 保持一致
+        function syncReadout(id) {
+            const root = document.getElementById(`picker${id}`)?.parentElement;
+            const dial = $('.ew-gradient-angle-dial', root);
+            const input = $('.ew-gradient-angle-group input', root);
+            const needle = $('.ew-gradient-angle-needle', root);
+            $('#aria1').textContent = dial ? (dial.getAttribute('aria-valuenow') ?? '-') : '无角度盘';
+            $('#num1').textContent = input ? input.value : '-';
+            $('#needle1').textContent = needle ? needle.style.transform || 'none' : '-';
+        }
+
+        const picker1 = new ewColorPicker({
+            el: '#picker1',
+            defaultColor: '#ef4444',
+            gradientStops: ['#ef4444', '#f59e0b', '#3b82f6'],
+            gradientType: 'linear',
+            gradientAngle: 90,
+            gradientChange(css) {
+                bindPreview(1, css);
+                syncReadout(1);
+            }
+        });
+        bindPreview(1, picker1.plugins.ewColorPickerGradient.getGradient());
+        syncReadout(1);
+
+        const picker2 = new ewColorPicker({
+            el: '#picker2',
+            gradient:
+                'conic-gradient(from 45deg at 50% 50%, #f43f5e 0%, #facc15 50%, #22c55e 100%)',
+            gradientChange: (css) => bindPreview(2, css)
+        });
+        bindPreview(2, picker2.plugins.ewColorPickerGradient.getGradient());
+
+        const picker3 = new ewColorPicker({
+            el: '#picker3',
+            gradient:
+                'radial-gradient(circle farthest-corner at 30% 30%, #22c55e 0%, #0ea5e9 60%, #1e293b 100%)',
+            gradientChange: (css) => bindPreview(3, css)
+        });
+        bindPreview(3, picker3.plugins.ewColorPickerGradient.getGradient());
+
+        const picker4 = new ewColorPicker({
+            el: '#picker4',
+            gradientStops: ['#6366f1', '#22d3ee'],
+            gradientType: 'linear',
+            gradientAngle: 135,
+            gradientChange: (css) => bindPreview(4, css)
+        });
+        bindPreview(4, picker4.plugins.ewColorPickerGradient.getGradient());
+
+        ['mini', 'small', 'large'].forEach((mode, index) => {
+            const picker = new ewColorPicker({
+                el: `#picker${5 + index}`,
+                panelMode: mode,
+                gradientStops: ['#f5222d', '#1890ff'],
+                gradientType: 'linear',
+                gradientAngle: 90,
+                gradientChange: (css) => bindPreview(5 + index, css)
+            });
+            bindPreview(5 + index, picker.plugins.ewColorPickerGradient.getGradient());
+        });
+
+        // 供控制台/自动化脚本读取
+        window.angleDemo = { picker1, picker2, picker3, picker4 };
+    </script>
+</body>
+</html>

@@ -118,4 +118,83 @@ describe("Select 透传属性镜像", () => {
     expect(trigger.hasAttribute("aria-label")).toBe(false);
     expect(el.hasAttribute("aria-label")).toBe(false);
   });
+
+  it("attrs 写入的 placeholder 在 setAttrs 清空后被移除", () => {
+    select = new Select({
+      items: [{ label: "Red", value: "red" }],
+      filterable: true,
+      placeholder: "请选择",
+      attrs: { placeholder: "自定义占位" },
+    });
+    const el = select.getElement()!;
+    document.body.appendChild(el);
+    const input = el.querySelector(".ew-select__input") as HTMLInputElement;
+
+    expect(input.getAttribute("placeholder")).toBe("自定义占位");
+
+    select.setAttrs({});
+    expect(input.hasAttribute("placeholder")).toBe(false);
+  });
+
+  it("attrs 写入的 disabled 在 setAttrs 清空后解除禁用", () => {
+    select = new Select({
+      items: [{ label: "Red", value: "red" }],
+      attrs: { disabled: true },
+    });
+    const el = select.getElement()!;
+    document.body.appendChild(el);
+    const trigger = el.querySelector(".ew-select__trigger") as HTMLElement;
+
+    expect(trigger.hasAttribute("disabled")).toBe(true);
+    expect(el.classList.contains("ew-select--disabled")).toBe(true);
+
+    select.setAttrs({});
+    expect(trigger.hasAttribute("disabled")).toBe(false);
+    expect(el.classList.contains("ew-select--disabled")).toBe(false);
+  });
+
+  it("setAttrs 清空不会撤销宿主显式 setDisabled(true)", () => {
+    select = new Select({
+      items: [{ label: "Red", value: "red" }],
+      attrs: { disabled: false },
+    });
+    const el = select.getElement()!;
+    document.body.appendChild(el);
+    const trigger = el.querySelector(".ew-select__trigger") as HTMLElement;
+
+    // 宿主随后显式禁用，禁用态所有权从 attrs 转到 setter
+    select.setDisabled(true);
+    select.setAttrs({});
+
+    expect(trigger.hasAttribute("disabled")).toBe(true);
+    expect(el.classList.contains("ew-select--disabled")).toBe(true);
+
+    // 禁用态仍然有效，open() 不应展开浮层
+    select.open();
+    expect(el.classList.contains("ew-select--open")).toBe(false);
+  });
+
+  it("attrs 禁用触发的 onClose 中 setDisabled(true) 不会被 setAttrs 清空撤销", () => {
+    select = new Select({
+      items: [{ label: "Red", value: "red" }],
+      // 展开态下由 attrs 写入禁用会同步关闭浮层，宿主在回调里再次显式禁用
+      onClose: () => select!.setDisabled(true),
+    });
+    const el = select.getElement()!;
+    document.body.appendChild(el);
+    const trigger = el.querySelector(".ew-select__trigger") as HTMLElement;
+
+    select.open();
+    expect(el.classList.contains("ew-select--open")).toBe(true);
+
+    select.setAttrs({ disabled: true });
+    select.setAttrs({});
+
+    // 回调中的显式 setDisabled(true) 拿到最后写入权，清空 attrs 不能撤销
+    expect(trigger.hasAttribute("disabled")).toBe(true);
+    expect(el.classList.contains("ew-select--disabled")).toBe(true);
+
+    select.open();
+    expect(el.classList.contains("ew-select--open")).toBe(false);
+  });
 });
