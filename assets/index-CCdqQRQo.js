@@ -1,5 +1,15 @@
-const e=[{id:"2026-12-22-ew-color-picker-2031",level:2,text:"2026-12-22 · ew-color-picker 2.0.31"},{id:"2026-12-09-ew-color-picker-2030",level:2,text:"2026-12-09 · ew-color-picker 2.0.30"},{id:"2026-12-08-ew-color-picker-2029",level:2,text:"2026-12-08 · ew-color-picker 2.0.29"},{id:"2026-12-08-ew-color-picker-2028",level:2,text:"2026-12-08 · ew-color-picker 2.0.28"},{id:"2026-12-07-ew-color-picker-2027",level:2,text:"2026-12-07 · ew-color-picker 2.0.27"}],o=[{type:"html",html:`<h1 id="博客">博客</h1>
+const e=[{id:"2026-12-31-ew-color-picker-2032",level:2,text:"2026-12-31 · ew-color-picker 2.0.32"},{id:"2026-12-22-ew-color-picker-2031",level:2,text:"2026-12-22 · ew-color-picker 2.0.31"},{id:"2026-12-09-ew-color-picker-2030",level:2,text:"2026-12-09 · ew-color-picker 2.0.30"},{id:"2026-12-08-ew-color-picker-2029",level:2,text:"2026-12-08 · ew-color-picker 2.0.29"},{id:"2026-12-08-ew-color-picker-2028",level:2,text:"2026-12-08 · ew-color-picker 2.0.28"},{id:"2026-12-07-ew-color-picker-2027",level:2,text:"2026-12-07 · ew-color-picker 2.0.27"}],o=[{type:"html",html:`<h1 id="博客">博客</h1>
 `},{type:"html",html:`<p>记录 ew-color-picker 的版本更新、功能设计与实践用法。文章里的示例都可以直接复制成 HTML 运行，通过 CDN 引入已发布的产物。</p>
+`},{type:"html",html:`<h2 id="2026-12-31-ew-color-picker-2032">2026-12-31 · ew-color-picker 2.0.32</h2>
+`},{type:"html",html:`<p>一个能转的渐变角度盘、跟随页面的 Select 浮层，以及十五份重复工具的收敛。</p>
+`},{type:"html",html:`<ul>
+<li><strong>角度盘</strong>：点击 / 拖拽 / 键盘调节渐变角度，与数字输入双向同步，带 <code>role=&quot;slider&quot;</code> 与 <code>aria-value*</code> 语义</li>
+<li><strong>浮层跟随</strong>：<code>appendTo</code> 下拉在任意滚动容器与 resize 后重定位，触发器滚出视口自动隐藏，上下都不够时按较大一侧限高</li>
+<li><strong>工具收敛</strong>：角度、颜色、HSL/RGB、数字与类名工具统一进 <code>@ew-color-picker/utils</code>，删除 200 行以上重复实现</li>
+<li><strong>解析更严格</strong>：<code>parseColor</code> 支持 4/8 位 hex、百分比通道与空格语法，非法输入不再产出 <code>NaN</code></li>
+<li><strong>所有权修复</strong>：<code>setAttrs({})</code> 不再撤销宿主显式设置的禁用态</li>
+</ul>
+`},{type:"html",html:`<p><a href="/ew-color-picker/zh/blog/2.0.32">阅读全文 →</a></p>
 `},{type:"html",html:`<h2 id="2026-12-22-ew-color-picker-2031">2026-12-22 · ew-color-picker 2.0.31</h2>
 `},{type:"html",html:`<p>撤销 / 重做、真正通用的按钮组件，以及一批类型与交互细节修复。</p>
 `},{type:"html",html:`<ul>

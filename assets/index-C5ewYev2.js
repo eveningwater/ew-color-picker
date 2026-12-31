@@ -1,5 +1,15 @@
-const e=[{id:"2026-12-22-ew-color-picker-2031",level:2,text:"2026-12-22 · ew-color-picker 2.0.31"},{id:"2026-12-09-ew-color-picker-2030",level:2,text:"2026-12-09 · ew-color-picker 2.0.30"},{id:"2026-12-08-ew-color-picker-2029",level:2,text:"2026-12-08 · ew-color-picker 2.0.29"},{id:"2026-12-08-ew-color-picker-2028",level:2,text:"2026-12-08 · ew-color-picker 2.0.28"},{id:"2026-12-07-ew-color-picker-2027",level:2,text:"2026-12-07 · ew-color-picker 2.0.27"}],t=[{type:"html",html:`<h1 id="blog">Blog</h1>
+const e=[{id:"2026-12-31-ew-color-picker-2032",level:2,text:"2026-12-31 · ew-color-picker 2.0.32"},{id:"2026-12-22-ew-color-picker-2031",level:2,text:"2026-12-22 · ew-color-picker 2.0.31"},{id:"2026-12-09-ew-color-picker-2030",level:2,text:"2026-12-09 · ew-color-picker 2.0.30"},{id:"2026-12-08-ew-color-picker-2029",level:2,text:"2026-12-08 · ew-color-picker 2.0.29"},{id:"2026-12-08-ew-color-picker-2028",level:2,text:"2026-12-08 · ew-color-picker 2.0.28"},{id:"2026-12-07-ew-color-picker-2027",level:2,text:"2026-12-07 · ew-color-picker 2.0.27"}],o=[{type:"html",html:`<h1 id="blog">Blog</h1>
 `},{type:"html",html:`<p>Release notes, feature deep dives and practical guides for ew-color-picker. Every example in these posts is a complete HTML page that pulls the published build from a CDN, so you can copy it and run it directly.</p>
+`},{type:"html",html:`<h2 id="2026-12-31-ew-color-picker-2032">2026-12-31 · ew-color-picker 2.0.32</h2>
+`},{type:"html",html:`<p>An angle dial you can turn, Select dropdowns that follow the page, and fifteen copies of the same helpers collapsed into one.</p>
+`},{type:"html",html:`<ul>
+<li><strong>Angle dial</strong>: click, drag or use the keyboard to set the gradient angle, kept in sync with the number field and exposed as <code>role=&quot;slider&quot;</code> with <code>aria-value*</code></li>
+<li><strong>Dropdown tracking</strong>: <code>appendTo</code> dropdowns reposition on any scroll container and on resize, hide when the trigger leaves the viewport, and cap their height on the roomier side</li>
+<li><strong>Helpers consolidated</strong>: angle, colour, HSL/RGB, number and class helpers move into <code>@ew-color-picker/utils</code>, removing 200+ lines of duplication</li>
+<li><strong>Stricter parsers</strong>: <code>parseColor</code> accepts 4/8-digit hex, percentage channels and the space syntax, and invalid input no longer yields <code>NaN</code></li>
+<li><strong>Ownership fix</strong>: <code>setAttrs({})</code> no longer undoes a disabled state the host set explicitly</li>
+</ul>
+`},{type:"html",html:`<p><a href="/ew-color-picker/blog/2.0.32">Read the full article →</a></p>
 `},{type:"html",html:`<h2 id="2026-12-22-ew-color-picker-2031">2026-12-22 · ew-color-picker 2.0.31</h2>
 `},{type:"html",html:`<p>Undo / redo, a genuinely reusable button, and a batch of typing and interaction fixes.</p>
 `},{type:"html",html:`<ul>
@@ -48,4 +58,4 @@ const e=[{id:"2026-12-22-ew-color-picker-2031",level:2,text:"2026-12-22 · ew-co
 <li><code>isClickOutside</code> accepts a predicate, so custom triggers no longer close the panel</li>
 </ul>
 `},{type:"html",html:`<p><a href="/ew-color-picker/blog/2.0.27">Read the full article →</a></p>
-`}];export{t as blocks,e as toc};
+`}];export{o as blocks,e as toc};
