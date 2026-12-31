@@ -1053,6 +1053,12 @@ $prefix: "ew-" !default;
   justify-content: center;
   border-radius: var(--mode-btn-radius);
   transition: all 0.2s;
+  // 清掉 UA 默认内边距：24px 按钮减去 1px 边框后内容盒只有 22px，
+  // 再减 12px 内边距会把 svg 压到 10px（受 .color-picker-icon 的 max-width: 100% 限制）
+  // Reset the UA padding: a 24px button leaves a 22px content box, and 12px of
+  // padding squeezes the svg to 10px via .color-picker-icon's max-width: 100%
+  padding: 0;
+  box-sizing: border-box;
 }
 /* 防止图标在 flex 布局中被压缩到 0 宽度 */
 .#{$prefix}color-picker-mode-up-btn svg,

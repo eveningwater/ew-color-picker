@@ -5,6 +5,26 @@ description: ew-color-picker 各版本的变更记录，含修复、新增与文
 
 # 更新日志
 
+## 2.0.33-beta.1
+
+预发布版本：修复颜色模式切换器箭头图标被压扁的问题，并升级 `ws` 依赖。
+
+### 修复
+
+- 颜色模式切换器（`.ew-color-picker-mode-up-btn` / `-down-btn`）的上 / 下箭头不再被压扁或消失：这两个按钮未清掉浏览器默认内边距，`box-sizing: border-box` 下 `24px` 按钮扣掉 `1px` 边框与 `1px 6px` 内边距后内容盒只剩 `10px`，再被 `.ew-color-picker-icon` 的 `max-width: 100%` 夹取，`16px` 图标实际只渲染成 `10×16`；宿主若覆盖更宽的 `button { padding }`，内容盒会算成 `0`，图标完全不可见。现已补 `padding: 0` 与 `box-sizing: border-box`
+
+### 依赖
+
+- `pnpm.overrides` 将 `ws` 统一到 `8.23.4`，修复 GHSA-8862-65x6-997w（超限载荷未中止解压导致的远程 DoS）、GHSA-25qv-j4h4-x525（大量小分片二次方时间处理导致的远程 DoS）与 GHSA-w7p6-25gg-jppr；`ws` 只出现在开发期工具链（jsdom / Vite 等），发布产物不受影响
+- `pnpm.overrides` 的 `glob` 由 `14.0.6` 提到 `15.0.14`，修复 GHSA-w4g8-mp59-hhc3、GHSA-ph72-6qx5-m2gq、GHSA-c2rc-mfgr-7g6v 与 GHSA-hp5p-9wvv-f553
+- 各包 devDependencies 的 `rimraf` 由 `^3.0.2` 升到 `^6.1.7`：`glob` 15 移除了回调式 API，`rimraf` 3 的 `clean` 脚本会直接报错；`rimraf` 6 改用 `glob` 15 的新 API，`pnpm -r clean` 与覆盖率链路已冒烟验证
+- `glob` 15 与 `rimraf` 6 要求 Node `20 || >=22`，与 CI 使用的 Node 20 一致；两者都只在开发期使用
+
+### 发布说明
+
+- 本版本发布到 npm 的 `next` 频道，`latest` 仍指向 `2.0.32`；发布流程跳过文档部署，但本次更新日志改动仍会由 Docs 工作流照常部署
+- 根清单与 27 个包统一为 `2.0.33-beta.1`，内部依赖统一指向 `^2.0.33-beta.1`
+
 ## 2.0.32
 
 正式版本：渐变角度盘、Select 浮层跟随与更严格的输入解析一起转正，并把角度 / 颜色 / 数字等重复工具收敛到 `@ew-color-picker/utils`。

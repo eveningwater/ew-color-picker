@@ -1,6 +1,6 @@
 {
   "name": "@ew-color-picker/style",
-  "version": "2.0.32",
+  "version": "2.0.33-beta.1",
   "description": "EW Color Picker Styles",
   "main": "dist/index.css",
   "style": "dist/index.css",
@@ -33,7 +33,7 @@
   "license": "MIT",
   "devDependencies": {
     "sass": "^1.60.0",
-    "rimraf": "^3.0.2"
+    "rimraf": "^6.1.7"
   },
   "publishConfig": {
     "access": "public"

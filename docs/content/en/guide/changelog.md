@@ -5,6 +5,26 @@ description: Release notes for ew-color-picker, including fixes, features and do
 
 # Changelog
 
+## 2.0.33-beta.1
+
+Prerelease: fixes the squashed arrow icons in the colour-mode switcher and upgrades the `ws` dependency.
+
+### Fixes
+
+- The up / down arrows of the colour-mode switcher (`.ew-color-picker-mode-up-btn` / `-down-btn`) are no longer squashed or invisible: the two buttons never reset the browser's default padding, so under `box-sizing: border-box` a `24px` button loses `1px` of border and `1px 6px` of padding, leaving a `10px` content box; the shared `.ew-color-picker-icon { max-width: 100% }` rule then clamped the `16px` icon to `10×16`. With a wider `button { padding }` override from the host the content box reaches `0` and the icon disappears entirely. The buttons now set `padding: 0` and `box-sizing: border-box`
+
+### Dependencies
+
+- `pnpm.overrides` pins `ws` to `8.23.4`, fixing GHSA-8862-65x6-997w (remote DoS from decompression not aborted when the payload limit is exceeded), GHSA-25qv-j4h4-x525 (remote DoS from quadratic processing of many small buffered chunks) and GHSA-w7p6-25gg-jppr; `ws` only appears in the development toolchain (jsdom / Vite and friends), so published artifacts are unaffected
+- The `glob` override moves from `14.0.6` to `15.0.14`, fixing GHSA-w4g8-mp59-hhc3, GHSA-ph72-6qx5-m2gq, GHSA-c2rc-mfgr-7g6v and GHSA-hp5p-9wvv-f553
+- `rimraf` in every package's devDependencies moves from `^3.0.2` to `^6.1.7`: `glob` 15 removed the callback API, so a `rimraf` 3 `clean` script throws; `rimraf` 6 uses the new `glob` 15 API, and both `pnpm -r clean` and the coverage pipeline were smoke-tested
+- `glob` 15 and `rimraf` 6 require Node `20 || >=22`, matching the Node 20 used in CI; both are development-only
+
+### Release notes
+
+- Published to the npm `next` channel; `latest` still points at `2.0.32`. The publish flow skips the docs deploy, but this changelog change is still deployed by the Docs workflow as usual
+- The root manifest and all 27 packages are bumped to `2.0.33-beta.1`, with internal deps pointing at `^2.0.33-beta.1`
+
 ## 2.0.32
 
 Stable release: the gradient angle dial, Select dropdown tracking and stricter input parsing ship together, and the duplicated angle / colour / number helpers are consolidated into `@ew-color-picker/utils`.
